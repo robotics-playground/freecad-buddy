@@ -2438,3 +2438,15 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
   RT-3 (red team, medium): disjoint slanted slots are refused `too_complex` ("at least 941") because their bounding boxes overlap, raw cut 0.81 s; a safe-side false refusal. Unblock: an exact distance or oriented-box pre-filter measured cheaper than the boolean. Probe: `p9.py` of the red-team scratchpad.
   blocker: a measured cost model for the number of face pairs whose bounding boxes overlap (across inputs, and inside a shape for a fuse), with a limit calibrated on combs, crossing plates and curved faces; each probe takes tens of seconds to minutes.
   unblock: add a face-pair count to `_check_part_boolean_inputs` with the same x-sweep as `_overlapping_solid_pairs`, and a limit that keeps the slowest measured accepted input under 60 s.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-ci-green-on-main.md`
+  summary: On ARM64 (Apple Silicon macOS, ARM Linux) FreeCAD evaluates a whole number past 2147483647 to 2147483647, so `feature_set_expression` stores it on an integer property without a refusal.
+  evidence: `Expression.cpp:350-351` `l = static_cast<int>(intpart);` is undefined for a value past `INT_MAX`; x86-64 `cvttsd2si` gives -2147483648 (refused by the int32 guard), ARM64 `fcvtzs` saturates to 2147483647 (inside the guard). Unverified: no ARM64 FreeCAD probe was run. Unblock: probe `evalExpression("3000000000")` on ARM64; if it reads 2147483647, compare against `evalExpression("(<text>) + 0.5")`, which returns a float with the real magnitude.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-ci-green-on-main.md`
+  summary: `_binding_problems` compares a binding's stored value with `evalExpression(text)`, and both wrap the same way on x86-64 Linux, so an existing integer binding driven past int32 by a new binding is not caught after the recompute.
+  evidence: container FreeCAD 1.1.4: `evalExpression("3000000000")` and the stored property both read -2147483648. Integer arithmetic (`.big * 2`) does not wrap (reads 4000000000), so the case needs a whole-number float result; unverified end to end. Unblock: an infc test with an indirect binding on Linux FreeCAD.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-ci-green-on-main.md`
+  summary: Other external tests run Python subprocesses with `text=True` and no `encoding`, and fail under an ASCII locale as soon as the child prints non-ASCII.
+  evidence: `test_harness_g0.py:89,274,288`, `test_harness_g1.py:70,386`, `test_gate_verdict.py:158`, `test_actor_run_g1.py:299,314`; they pass today because their output is ASCII. Unblock: give each an explicit `encoding="utf-8"`.

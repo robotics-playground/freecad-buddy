@@ -3377,6 +3377,19 @@ def _range_problem(
     if isinstance(current, bool):
         return None
     expected = round(number) if type(current) is int else number
+    if type(current) is int and abs(expected) > _MAX_INTEGER_PARAMETER:
+        # On x86-64 Linux FreeCAD's expression engine turns a whole number past 2147483647 into
+        # -2147483648 (Expression.cpp essentiallyInteger casts it to int), so the wrapped value
+        # is refused with the rest; the scratch probe cannot see that wrap.
+        wrapped = (
+            "; FreeCAD reads a whole number past 2147483647 as -2147483648 on some platforms"
+            if expected == -_MAX_INTEGER_PARAMETER - 1
+            else ""
+        )
+        return (
+            "expression.value_out_of_range",
+            f"{number} is outside the integer range +-{_MAX_INTEGER_PARAMETER}{wrapped}",
+        )
     assigned = candidate if _is_quantity(candidate) and type(current) is not int else expected
 
     def assign(scratch: object) -> object:

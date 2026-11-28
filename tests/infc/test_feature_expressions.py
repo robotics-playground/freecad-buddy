@@ -894,6 +894,28 @@ class RoundTwoRefusalTest(_ExpressionFixture):
                 # Act, Assert
                 self.assert_refused(item, "expression.value_out_of_range")
 
+    def test_Should_refuse_with_the_range_code_When_an_integer_is_minus_2147483648(self):
+        # Arrange
+        # On x86-64 Linux FreeCAD evaluates 3000000000 to -2147483648, so that value is refused
+        # on every platform: a real one cannot be told apart from a wrapped one.
+        item = bind("Params", "count", "-2147483648")
+
+        # Act, Assert
+        self.assert_refused(item, "expression.value_out_of_range")
+
+    def test_Should_bind_an_integer_When_it_is_at_the_symmetric_int32_limit(self):
+        for text in ("2147483647", "-2147483647"):
+            with self.subTest(text=text):
+                # Arrange
+                item = bind("Params", "count", text)
+
+                # Act
+                envelope = self.set_expressions(item)
+
+                # Assert
+                self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+                self.assertEqual(self.live("Params").count, int(text))
+
     def test_Should_refuse_with_the_range_code_When_a_percent_parameter_exceeds_100(self):
         # Arrange
         self.live("Params").addProperty("App::PropertyPercent", "share", "Parameters", "")

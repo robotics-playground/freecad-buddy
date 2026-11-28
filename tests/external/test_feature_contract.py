@@ -98,7 +98,11 @@ def test_datum_kind_matches_the_catalog_vocabulary():
 
 
 def test_the_contracts_ring_imports_nothing_outside_the_standard_library():
-    tree = ast.parse((REPO_ROOT / "src" / "freecad_buddy" / "contracts" / "feature.py").read_text())
+    tree = ast.parse(
+        (REPO_ROOT / "src" / "freecad_buddy" / "contracts" / "feature.py").read_text(
+            encoding="utf-8"
+        )
+    )
     imported = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):

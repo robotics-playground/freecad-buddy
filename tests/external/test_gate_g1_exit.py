@@ -252,6 +252,7 @@ def test_run_exit_without_key_exits_2_no_traceback():
         [sys.executable, str(BENCHMARKS / "runner.py"), "run", "G1", "--exit", "--run", "x"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env={k: v for k, v in _clean_env().items() if k != "FREECAD_BUDDY_UNSEAL_KEY"},
     )
     assert result.returncode == 2, result.stdout

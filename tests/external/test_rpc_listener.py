@@ -1111,6 +1111,16 @@ def test_Should_bind_and_write_the_own_file_When_a_discovery_file_is_nested_too_
     directory = _bind_with_alive_pids(monkeypatch, tmp_path, alive_pids=set())
     nested = directory / "rpc-99999999.json"
     nested.write_text("[" * 50_000, encoding="utf-8")
+    real_loads = json.loads
+
+    def loads_too_deep(text, *args, **kwargs):
+        # Python 3.14 checks C recursion against the real stack, so on Linux 50,000 levels
+        # parse to a JSONDecodeError; the decoder raises here as it does on smaller stacks.
+        if text.startswith("["):
+            raise RecursionError("maximum recursion depth exceeded")
+        return real_loads(text, *args, **kwargs)
+
+    monkeypatch.setattr(rpc_listener.json, "loads", loads_too_deep)
     target = RpcListener(
         _fake_registry(), Marshal(ThreadedExecutor()), TOKEN, appdata_dir=str(tmp_path)
     )
