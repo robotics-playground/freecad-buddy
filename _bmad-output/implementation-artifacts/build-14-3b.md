@@ -174,3 +174,29 @@ Mutants after round 2: m4 3 errors, m5 1, m8 1, m9 1, m10 1 (all red); logs `mut
 
 RT-4 (diagonal flip passes the bbox guard) and RT-6 (GUI render path has no automated test) accepted. RT-5: an owner-tag change is hidden by the `:H<hex>` strip in the frame comparison (the `#<hex>` and the other frame fields stay compared); not verified beyond that.
 Round 3 evidence: targeted infc modules in the container through a private path (`/tmp/fcb-infc-b3`, `infc_b3.sh`): `b3b.log` verify_tools + mutation_protocol + feature_tools + script_exec_bracket OK. Host: ruff clean, 5 scripts OK, `pytest tests/external` 17 failed (Appendix A) / 2133 passed. The first m11 run read stale bytecode and passed; the re-run is red.
+
+## Round 4 (UAT D-1, triage `triage-14-3b-r4.md`)
+
+Base 36079e14. Fix: `_POSITIVE_DATUM_TYPES` in `src/freecad_buddy/usecases/sketches.py` now holds `Distance`; `_NONZERO_DATUM_TYPES` and its branch are gone. A non-positive `Distance` raises `ValidationError` (`INVALID_INPUT`) before the transaction, in `sketch_set_datum` and `sketch_add_constraint`. No post-solve check, so no new lens round (product change under 40 lines).
+
+26.3 sign table (planegcs, `docs/references/FreeCAD/src/Mod/Sketcher/App/planegcs/Constraints.cpp`):
+
+| Distance form | Signed? | Source |
+|---------------|---------|--------|
+| point-to-point, line length | no (`norm - distance`) | 695-698 |
+| arc length | no (`arc length - distance`) | 3208 |
+| point-to-circle | no (branch flips on the sign) | 3135-3137 |
+| point-to-line, circle-to-line | no (`std::abs(distance)`) | 893-897, 3063-3066 |
+| circle-to-circle | signed gap | 2930 |
+| `DistanceX`, `DistanceY` | signed, stay legal | n/a |
+
+Circle-to-circle is refused too: a negative gap is met only while the circles overlap, and no sketch-state check here can tell. This is the one conservative choice beyond the triage.
+
+| Row | Test | Red on 36079e14 / green |
+|-----|------|-------------------------|
+| R4-1 | `test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket`, `test_a_non_positive_edge_length_is_rejected_before_the_bracket` (set_datum and add_constraint, -5 and 0) | red: `ValidationError not raised` at value=-5.0, both tests; green after |
+| R4-1 guards | `test_a_positive_distance_change_still_applies`, `test_a_signed_axis_offset_datum_change_to_a_negative_value_is_met` (DistanceX -5 met, `getPoint.x == -5`) | pass on both |
+
+The old test `test_a_distance_datum_accepts_a_negative_value_and_rejects_zero` asserted the defect and is replaced.
+Evidence: container, private path `/tmp/fcb-infc-b4`: `DatumSignRuleTest` + `SetDatumTest` 12 OK; whole `test_sketch_tools` 107 OK. Host: ruff clean, 5 scripts OK, `pytest tests/external` 17 failed (Appendix A) / 2133 passed.
+Not verified: UAT TC-03-15 on the rebuilt image (leader and verifier).

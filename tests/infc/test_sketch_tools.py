@@ -2066,28 +2066,84 @@ class DatumSignRuleTest(_SketchFixture):
 
         self.assert_fully_constrained(envelope)
 
-    def test_a_distance_datum_accepts_a_negative_value_and_rejects_zero(self):
-        # Distance is refused only at exactly zero (SketchObjectConstraints.cpp:203-204).
+    def _segment_with_distance(self, distance_spec):
         self.create("Rect", plane="XY")
-        self.add("Rect", RECTANGLE_GEOMETRY, RECTANGLE_CONSTRAINTS)
+        envelope = self.add(
+            "Rect",
+            [line([0, 0], [16, 0])],
+            [
+                coincident(0, 1, ORIGIN_GEO, ORIGIN_POS),
+                {"type": "Horizontal", "first": 0},
+                distance_spec,
+            ],
+        )
+        self.assert_fully_constrained(envelope)
 
-        self.assert_rejected_pre_bracket(
-            self.geometry_count,
-            sketches.sketch_add_constraint,
-            self.registry,
-            doc=self.handle,
-            sketch="Rect",
-            constraints=[{"type": "Distance", "first": 0, "value": mm(0.0)}],
+    def assert_non_positive_distance_rejected(self, distance_spec):
+        # A negative Distance passes setDatum (SketchObjectConstraints.cpp:200-204) and then
+        # solves to a collapsed sketch with no error, so the sign is refused as caller input.
+        self._segment_with_distance(distance_spec)
+
+        for value in (-5.0, 0.0):
+            with self.subTest(value=value):
+                self.assert_rejected_pre_bracket(
+                    self.geometry_count,
+                    sketches.sketch_set_datum,
+                    self.registry,
+                    doc=self.handle,
+                    sketch="Rect",
+                    constraint=3,
+                    value=mm(value),
+                )
+                self.assert_rejected_pre_bracket(
+                    self.geometry_count,
+                    sketches.sketch_add_constraint,
+                    self.registry,
+                    doc=self.handle,
+                    sketch="Rect",
+                    constraints=[dict(distance_spec, value=mm(value))],
+                )
+
+    def test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket(self):
+        self.assert_non_positive_distance_rejected(
+            {
+                "type": "Distance",
+                "first": 0,
+                "first_pos": 1,
+                "second": 0,
+                "second_pos": 2,
+                "value": mm(16.0),
+            }
         )
 
-        # A negative Distance reaches the solver rather than being refused as caller input.
-        envelope = sketches.sketch_add_constraint(
-            self.registry,
-            doc=self.handle,
-            sketch="Rect",
-            constraints=[{"type": "Distance", "first": 0, "value": mm(-4.0)}],
+    def test_a_non_positive_edge_length_is_rejected_before_the_bracket(self):
+        self.assert_non_positive_distance_rejected(
+            {"type": "Distance", "first": 0, "value": mm(16.0)}
         )
-        self.assertNotIn("must be positive", str(envelope.get("detail") or ""))
+
+    def test_a_positive_distance_change_still_applies(self):
+        self._segment_with_distance({"type": "Distance", "first": 0, "value": mm(16.0)})
+
+        envelope = sketches.sketch_set_datum(
+            self.registry, doc=self.handle, sketch="Rect", constraint=3, value=mm(9.0)
+        )
+
+        self.assert_fully_constrained(envelope)
+        sketch = self.document().getObject("Rect")
+        self.assertAlmostEqual(sketch.Constraints[2].Value, 9.0, places=9)
+        self.assertAlmostEqual(sketch.getPoint(0, 2).x, 9.0, places=9)
+
+    def test_a_signed_axis_offset_datum_change_to_a_negative_value_is_met(self):
+        self._segment_with_distance(distance_x(0, 1, 0, 2, 16.0))
+
+        envelope = sketches.sketch_set_datum(
+            self.registry, doc=self.handle, sketch="Rect", constraint=3, value=mm(-5.0)
+        )
+
+        self.assertEqual(envelope["status"], "OK")
+        sketch = self.document().getObject("Rect")
+        self.assertAlmostEqual(sketch.Constraints[2].Value, -5.0, places=9)
+        self.assertAlmostEqual(sketch.getPoint(0, 2).x, -5.0, places=9)
 
 
 class AngleEndpointFormTest(_SketchFixture):
