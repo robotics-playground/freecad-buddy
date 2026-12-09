@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import socket
 import sys
 from collections.abc import Iterator
@@ -57,9 +58,11 @@ def _appdata_dir() -> Path:
         base_path = Path.home() / ".local" / "share"
     freecad_root = base_path / "FreeCAD"
     if freecad_root.is_dir():
-        # Newest versioned dir (e.g. v26-3) whose freecad-buddy/ discovery folder exists.
+        # Newest versioned dir (e.g. v26-3) whose freecad-buddy/ discovery folder exists. The
+        # version compares as numbers: as text, v26-10 would sort below v26-3.
         versioned = sorted(
             (d for d in freecad_root.glob("v*") if (d / "freecad-buddy").is_dir()),
+            key=lambda d: tuple(int(part) for part in re.findall(r"\d+", d.name)),
             reverse=True,
         )
         if versioned:

@@ -2452,9 +2452,5 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
   evidence: `test_harness_g0.py:89,274,288`, `test_harness_g1.py:70,386`, `test_gate_verdict.py:158`, `test_actor_run_g1.py:299,314`; they pass today because their output is ASCII. Unblock: give each an explicit `encoding="utf-8"`.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-14-3-move-to-freecad-26-3.md`
-  summary: The newest FreeCAD user-data folder is chosen by string order, so `v26-10` loses to `v26-3`.
-  evidence: `src/freecad_buddy/adapters/rpc_client.py` (`sorted(..., reverse=True)` over `v*`) and `scripts/automation/uat_watchdog.py:160` (`sorted(...)[-1]`); tests use `v1-1` beside `v26-3`, which string and numeric order both rank the same. Fix with a numeric key when a second 26.x folder can exist.
-
-- source_spec: `_bmad-output/implementation-artifacts/spec-14-3-move-to-freecad-26-3.md`
   summary: `scripts/automation/fcb_py.sh` and `run_mcp_e2e.py` hard-code the container addon path `.../FreeCAD/v26-3/Mod/FreeCADBuddy`.
   evidence: after the next FreeCAD bump the folder name changes and `PYTHONPATH` names a missing folder that Python ignores silently. `fcb-freecad userdir` already prints the right path.

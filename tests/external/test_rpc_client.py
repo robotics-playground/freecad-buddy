@@ -117,8 +117,10 @@ def test_should_find_the_versioned_freecad_dir_when_no_appdata_variable_is_set(
     tmp_path, monkeypatch, platform, data_home
 ):
     # Arrange
-    versioned = tmp_path / data_home / "FreeCAD" / "v26-3"
+    versioned = tmp_path / data_home / "FreeCAD" / "v26-10"
     (versioned / "freecad-buddy").mkdir(parents=True)
+    for older in ("v1-1", "v26-3"):
+        (tmp_path / data_home / "FreeCAD" / older / "freecad-buddy").mkdir(parents=True)
     for name in ("FREECAD_BUDDY_RPC_DIR", "APPDATA", "XDG_DATA_HOME"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))

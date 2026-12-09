@@ -89,7 +89,7 @@ context:
 | 9 | blind, edge | bench: no reference hash, Rosetta caveat, unequal recompute counts | low | patched in report (hash, caveat, counts) |
 | 10 | blind | baseline evidence: image id, runner tail, unique test names | medium | patched: image id, tails, `module.Class.method` names |
 | 11 | blind | `fc114` tag drop vs open `export_multi_object` claim | low | claim settled by code (`exports.py:204-217` has no duplicate check); tag dropped |
-| 12 | blind, edge, gap | version dir sort is lexicographic (`v26-10` < `v26-3`) | medium | defer (pre-existing logic): deferred-work |
+| 12 | blind, edge, gap | version dir sort is lexicographic (`v26-10` < `v26-3`) | medium | fix round: numeric version-tuple sort at `rpc_client.py` and `uat_watchdog.py`; tests with `v26-10` fail on the old code |
 | 13 | edge, gap | `fcb_py.sh` / `CONTAINER_ADDON` hard-code `v26-3` | low | defer: deferred-work |
 | 14 | blind | README says "26.3.x" while 14.3b gaps remain; Windows/macOS path forms unmeasured | low | rejected: AD-11 makes 26.3 the supported build; unmeasured forms stated in report |
 | 15 | blind | spec title stale | false | rejected: fix is a spec edit |

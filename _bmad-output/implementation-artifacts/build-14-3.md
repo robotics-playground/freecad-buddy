@@ -79,6 +79,10 @@ No FreeCAD ran on the host. The original reference FCStd was only copied (`cp`) 
 
 Lenses (no `name` allowed for a teammate, so identified by prompt): review-blind-hunter-r1-s14-3 (opus, high), review-edge-cases-hunter-r1-s14-3 (opus, high), review-verification-gap-r1-s14-3 (sonnet, medium). Triage rows: spec `## Review Triage Log`.
 
+## Fix round (r2)
+
+Row 12 fixed: both version-folder pickers (`rpc_client._appdata_dir`, `uat_watchdog.default_workdir`) now compare the version as a number tuple. Tests add `v26-10` beside `v26-3` and `v1-1`; red on the old code (`test_uat_watchdog…newest_version_folder`, `test_rpc_client…versioned_freecad_dir[darwin|linux]` failed), green after. Deferred-work entry for it removed. Row 13 stays deferred.
+
 ## Not verified / open
 
 - Full UAT suite, CI run: 14.3b.
