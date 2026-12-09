@@ -1,15 +1,15 @@
 # Epic 14 status
 
 Goal: GUI responsiveness and MCP call latency, per `_bmad-output/specs/spec-gui-responsiveness/SPEC.md` (CAP-1..CAP-8), 10 stories from its `stories.yaml`.
-Done: none
-In progress: epic plan done (`plan-epic-14.md`, `epic-14-context.md`); order 14.1..14.10 approved by leader. Leader override of plan §4: no host 26.3 bench (user rule) — every timing runs in the container as a before/after ratio against a baseline captured in the same container on the same FreeCAD build; absolute host numbers from the research doc are reference only (Rosetta slows the container).
+Done: 14.3 — merged into feat/gui-responsiveness (story head ffe3b8a6)
+In progress: 14.3b — next (infc port to green, reference re-capture, CI/canary/package.xml pins, full UAT, then feature-branch push per decision 3)
 Pre-existing failures (do not chase): host `pytest tests/external` 18 failed / 2108 passed / 4 skipped, all host-environment (plan Appendix A). Host 26.3 infc numbers in plan Appendix B were taken before the no-host rule; treat as 14.3 hints only.
-Remaining (decision 9 order): 14.3 FreeCAD 26.3 move, 14.1 snapshot, 14.2 link cache, 14.4 queue and budgets, 14.5 progress, 14.6 readOnlyHint, 14.7 recompute:false and auto-close, 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
+Remaining: 14.1 snapshot, 14.2 link cache, 14.4 queue and budgets, 14.5 progress, 14.6 readOnlyHint, 14.7 recompute:false and auto-close, 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
 Branch / head: feat/gui-responsiveness @ e8aac7ea (integration branch)
 Blockers: none
 Open decisions: none (decisions 1-10 in epic-14-decisions.md)
 Open for the user to confirm: decision 9 (14.3 first)
-Agents alive: planner-epic-14 (sprint-status write), correct-course-epic-14 (spec + spine edits), builder-14-3 (plan phase)
+Agents alive: none
 Next: commit records on feat/gui-responsiveness, approve 14.3 plan, builder branches feat/gui-responsiveness-14-3
 Updated: 2026-12-09 at e8aac7ea
 
