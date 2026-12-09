@@ -133,7 +133,7 @@ def test_Should_drop_bridge_and_python_variables_When_building_the_launch_enviro
 
 def test_Should_find_the_discovery_file_by_pid_When_it_is_under_the_data_home(tmp_path):
     # Arrange
-    folder = tmp_path / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     wanted = folder / "probe-4242.json"
     wanted.write_text("{}", encoding="utf-8")
@@ -164,7 +164,7 @@ def test_Should_end_the_process_group_and_delete_the_discovery_file_When_stoppin
     monkeypatch, tmp_path
 ):
     # Arrange
-    folder = tmp_path / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     discovery = folder / "probe-4242.json"
     discovery.write_text("{}", encoding="utf-8")
@@ -377,7 +377,7 @@ def test_Should_return_the_record_of_the_freecad_below_apprun_When_healthz_names
     monkeypatch, tmp_path
 ):
     # Arrange
-    folder = tmp_path / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     (folder / "probe-11.json").write_text('{"pid": 11, "port": 1, "token": "t"}', encoding="utf-8")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
@@ -390,7 +390,7 @@ def test_Should_return_the_record_of_the_freecad_below_apprun_When_healthz_names
 
     # Assert
     assert record["pid"] == 11
-    assert record["user_app_data"] == str(tmp_path / "FreeCAD" / "v1-1")
+    assert record["user_app_data"] == str(tmp_path / "FreeCAD" / "v26-3")
 
 
 def test_Should_start_in_a_new_session_and_stop_with_the_freecad_pid_When_the_group_runs(
@@ -427,7 +427,7 @@ def test_Should_delete_the_discovery_files_of_every_started_pid_When_readiness_f
     monkeypatch, tmp_path
 ):
     # Arrange
-    folder = tmp_path / "data" / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "data" / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     leftover = folder / "probe-11.json"
     leftover.write_text("{}", encoding="utf-8")
@@ -622,7 +622,7 @@ def test_Should_see_the_process_table_before_the_kill_When_stop_collects_the_sta
     monkeypatch, tmp_path
 ):
     # Arrange
-    folder = tmp_path / "data" / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "data" / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     leftover = folder / "probe-11.json"
     leftover.write_text("{}", encoding="utf-8")

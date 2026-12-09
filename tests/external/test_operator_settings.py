@@ -8,7 +8,7 @@ from freecad_buddy.usecases.operator_settings import (
     resolve_env_overlay,
 )
 
-DEFAULT_DIR = Path("C:/Users/operator/AppData/Roaming/FreeCAD/v1-1/freecad-buddy")
+DEFAULT_DIR = Path("C:/Users/operator/AppData/Roaming/FreeCAD/v26-3/freecad-buddy")
 
 
 def test_Should_write_auto_approve_0_When_the_preference_is_off_and_the_env_is_unset():

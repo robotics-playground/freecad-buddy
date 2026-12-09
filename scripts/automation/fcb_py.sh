@@ -21,7 +21,7 @@ for argument in "$@"; do
     fcb_rewrite "$argument"
     args+=("$REPLY")
 done
-envs=(-e "PYTHONPATH=${FCB_ADDON:-/home/cua/.local/share/FreeCAD/v1-1/Mod/FreeCADBuddy}")
+envs=(-e "PYTHONPATH=${FCB_ADDON:-/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy}")
 while IFS= read -r line; do
     name="${line%%=*}"
     case "$name" in

@@ -41,7 +41,7 @@ the tools well.
 
 ## Requirements
 
-- FreeCAD 1.1.x.
+- FreeCAD 26.3.x.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/). The addon uses `uv` once, at
   first start, to build a private Python environment for the MCP server. FreeCAD's own Python
   cannot hold the MCP libraries.
@@ -52,16 +52,16 @@ the tools well.
 1. Download `FreeCADBuddy-<version>.zip` from the
    [GitHub releases](https://github.com/robotics-playground/freecad-buddy/releases).
 2. Extract it into the FreeCAD user `Mod` folder. The result must be `Mod/FreeCADBuddy/`.
-   - Windows: `%APPDATA%\FreeCAD\v1-1\Mod\`
-   - Linux: `~/.local/share/FreeCAD/v1-1/Mod/`
-   - macOS: `~/Library/Application Support/FreeCAD/v1-1/Mod/`
+   - Windows: `%APPDATA%\FreeCAD\v26-3\Mod\`
+   - Linux: `~/.local/share/FreeCAD/v26-3/Mod/`
+   - macOS: `~/Library/Application Support/FreeCAD/v26-3/Mod/`
 3. Install `uv` if it is not on `PATH`.
 4. Start FreeCAD.
 
 At first start the addon builds the environment in the background. When `uv` must download
 Python and the dependencies, this can take some minutes. The GUI does not wait for it. Then the
 MCP server starts on `:8765`. Progress goes to the addon log in the FreeCAD user data folder, for
-example `%APPDATA%\FreeCAD\v1-1\freecad-buddy\addon.log`:
+example `%APPDATA%\FreeCAD\v26-3\freecad-buddy\addon.log`:
 
 ```text
 provisioning the MCP proxy venv at ...\FreeCADBuddy\venv from freecad_buddy-0.0.1-py3-none-any.whl; log: ...\freecad-buddy\provision.log
@@ -93,7 +93,7 @@ builds the environment again for the new version.
 ### Uninstall
 
 Close FreeCAD, then delete these folders. Paths are in the FreeCAD user data folder, for example
-`%APPDATA%\FreeCAD\v1-1\` on Windows.
+`%APPDATA%\FreeCAD\v26-3\` on Windows.
 
 - `Mod/FreeCADBuddy`: the addon.
 - `FreeCADBuddy`: the private Python environment.

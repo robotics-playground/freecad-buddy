@@ -25,7 +25,7 @@ the container as follows:
 | 3a. Scripted runner and watchdog | `docker exec -u cua fcb-desktop fcb-py /repo/tests/uat/runner/run.py <scenarios> --out /repo/tests/uat/run/<run>/runner` and `... fcb-py /repo/scripts/automation/uat_watchdog.py --pid <freecad pid>`. Stop the container FreeCAD first; the runner starts its own with a temporary `-u`/`-s` profile and the probe (`tests/uat/runner/README.md`). |
 | 4. Change and measure | MCP server `freecad-buddy-docker`: the cache proxy `scripts/automation/mcp_cache_proxy.py` in front of `http://127.0.0.1:18765/mcp` (entry in `tests/close-loop/README.md`). |
 | 5. Visual check | `get_window_state` with `screenshot_out_file`, then `docker cp fcb-desktop:<file> <run evidence dir>`, then `Read` it. Compare only with captures from the same image: the container renders with Mesa software OpenGL and Linux fonts. |
-| 6. Prove the code ran | `addon.log` is `/home/cua/.local/share/FreeCAD/v1-1/freecad-buddy/addon.log` in the container. The installed addon is `/home/cua/.local/share/FreeCAD/v1-1/Mod/FreeCADBuddy/`. |
+| 6. Prove the code ran | `addon.log` is `/home/cua/.local/share/FreeCAD/v26-3/freecad-buddy/addon.log` in the container. The installed addon is `/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/`. |
 | 7. Shut down | Close the documents over MCP, then `docker exec -u cua fcb-desktop fcb-freecad stop`. Done when it prints `stopped` (not a kill) and `fcb-freecad status` shows no pid. |
 
 The headless sweeps (`run_mcp_e2e.py`, `run_mcp_edge_cases.py`) run the H1 host in the container too, started from the host `uv` env through `docker exec -i`; no conda env and no host FreeCAD is involved.

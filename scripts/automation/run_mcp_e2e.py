@@ -39,7 +39,7 @@ CONTAINER_REPO = "/repo"
 CONTAINER_OUT = "/tmp/fcb-sweeps"
 # The addon the image installs. The server cannot import ``freecad_buddy`` before ``import FreeCAD``
 # adds this folder, and the folder then wins over any other copy.
-CONTAINER_ADDON = "/home/cua/.local/share/FreeCAD/v1-1/Mod/FreeCADBuddy"
+CONTAINER_ADDON = "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy"
 
 # Analytic expected values for the golden models (independent oracle; see expected.yaml).
 GOLDEN_EXPECTED = {

@@ -157,7 +157,7 @@ def default_workdir() -> Path:
     if configured:
         return Path(configured)
     found = sorted(Path.home().glob(".local/share/FreeCAD/*/freecad-buddy/workdir"))
-    return found[-1] if found else Path.home() / ".local/share/FreeCAD/v1-1/freecad-buddy/workdir"
+    return found[-1] if found else Path.home() / ".local/share/FreeCAD/v26-3/freecad-buddy/workdir"
 
 
 def _reserved(root: Path, prefix: str) -> list[Path]:

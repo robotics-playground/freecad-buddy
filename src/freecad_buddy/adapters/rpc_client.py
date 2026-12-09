@@ -40,11 +40,11 @@ _MAX_FRAME_BYTES = 16 * 1024 * 1024
 
 def _appdata_dir() -> Path:
     # The listener writes its discovery file under FreeCAD.getUserAppDataDir(), which on Windows
-    # is the versioned ...\FreeCAD\v1-1\ dir — not the bare %APPDATA%. The external client cannot
+    # is the versioned ...\FreeCAD\v26-3\ dir — not the bare %APPDATA%. The external client cannot
     # import FreeCAD to resolve that, so FREECAD_BUDDY_RPC_DIR overrides the base directory that
     # holds the "freecad-buddy/" discovery folder; otherwise the known FreeCAD-versioned appdata
     # layout is probed before the bare base fallback. The base is %APPDATA% on Windows, else
-    # $XDG_DATA_HOME, else ~/.local/share, where Linux FreeCAD keeps ...FreeCAD/v1-1/.
+    # $XDG_DATA_HOME, else ~/.local/share, where Linux FreeCAD keeps ...FreeCAD/v26-3/.
     override = os.environ.get("FREECAD_BUDDY_RPC_DIR")
     if override:
         return Path(override)
@@ -57,7 +57,7 @@ def _appdata_dir() -> Path:
         base_path = Path.home() / ".local" / "share"
     freecad_root = base_path / "FreeCAD"
     if freecad_root.is_dir():
-        # Newest versioned dir (e.g. v1-1) whose freecad-buddy/ discovery folder exists.
+        # Newest versioned dir (e.g. v26-3) whose freecad-buddy/ discovery folder exists.
         versioned = sorted(
             (d for d in freecad_root.glob("v*") if (d / "freecad-buddy").is_dir()),
             reverse=True,

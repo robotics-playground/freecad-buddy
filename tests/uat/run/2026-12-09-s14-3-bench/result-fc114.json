@@ -1,0 +1,28 @@
+{
+ "tag": "fc114",
+ "freecad": "1.1.4",
+ "fine_grained_pref": true,
+ "open_s": 2.785,
+ "samples": [
+  {
+   "value": 31.0,
+   "recompute_s": 47.385,
+   "recomputed": 90
+  },
+  {
+   "value": 32.0,
+   "recompute_s": 46.526,
+   "recomputed": 90
+  },
+  {
+   "value": 33.0,
+   "recompute_s": 47.355,
+   "recomputed": 90
+  },
+  {
+   "value": 34.0,
+   "recompute_s": 48.112,
+   "recomputed": 90
+  }
+ ]
+}

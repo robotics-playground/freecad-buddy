@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run the FreeCAD AppImage's Python 3.11 with the pinned third-party packages of /opt/fcb-site
+# Run the FreeCAD AppImage's Python 3.13 with the pinned third-party packages of /opt/fcb-site
 # (mcp, trimesh, lib3mf at the uv.lock versions) and FreeCAD's own modules importable. The UAT
 # runner, the UAT watchdog and the H1 headless host start through it, because the addon's managed
 # venv exists only after a first FreeCAD start. Inside a desktop session it also exports DISPLAY

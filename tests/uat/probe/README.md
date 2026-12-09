@@ -38,7 +38,7 @@ starts and no discovery file is written.
 ## Discovery file
 
 `<FreeCAD user app data>/fcb-uat-probe/probe-<pid>.json`, on Windows
-`%APPDATA%\FreeCAD\v1-1\fcb-uat-probe\probe-<pid>.json`:
+`%APPDATA%\FreeCAD\v26-3\fcb-uat-probe\probe-<pid>.json`:
 
 ```json
 {"pid": 4420, "port": 51234, "token": "<32 hex>"}
@@ -64,7 +64,7 @@ The HTTP thread does not touch FreeCAD. It queues the read, and a Qt timer runs 
 thread every 50 ms. A read that times out is dropped; the main thread skips it later.
 
 ```powershell
-$probe = Get-Content "$env:APPDATA\FreeCAD\v1-1\fcb-uat-probe\probe-<pid>.json" | ConvertFrom-Json
+$probe = Get-Content "$env:APPDATA\FreeCAD\v26-3\fcb-uat-probe\probe-<pid>.json" | ConvertFrom-Json
 Invoke-RestMethod "http://127.0.0.1:$($probe.port)/snapshot" -Headers @{"X-Probe-Token" = $probe.token}
 ```
 

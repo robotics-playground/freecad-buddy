@@ -1,0 +1,28 @@
+{
+ "tag": "fc263",
+ "freecad": "26.3.0",
+ "fine_grained_pref": true,
+ "open_s": 2.745,
+ "samples": [
+  {
+   "value": 31.0,
+   "recompute_s": 5.86,
+   "recomputed": 35
+  },
+  {
+   "value": 32.0,
+   "recompute_s": 0.856,
+   "recomputed": 31
+  },
+  {
+   "value": 33.0,
+   "recompute_s": 5.385,
+   "recomputed": 35
+  },
+  {
+   "value": 34.0,
+   "recompute_s": 5.479,
+   "recomputed": 35
+  }
+ ]
+}

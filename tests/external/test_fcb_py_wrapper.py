@@ -102,7 +102,7 @@ def test_Should_run_docker_exec_as_cua_with_stdin_and_the_addon_path_When_it_sta
     # Assert
     lines = done.stdout.splitlines()
     assert lines[:4] == ["exec", "-i", "-u", "cua"]
-    assert "PYTHONPATH=/home/cua/.local/share/FreeCAD/v1-1/Mod/FreeCADBuddy" in lines
+    assert "PYTHONPATH=/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy" in lines
     assert lines[-4:] == ["fcb-desktop", "fcb-py", "-m", "freecad_buddy.hosts.main"]
 
 
