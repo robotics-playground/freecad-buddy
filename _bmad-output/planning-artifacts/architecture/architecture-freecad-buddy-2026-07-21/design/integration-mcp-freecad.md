@@ -260,6 +260,7 @@ class QtMainThreadExecutor(QtCore.QObject):     # constructed ON the main thread
 - While a call runs, the Qt event loop is blocked → the GUI freezes for the op's duration. Tools must stay atomic/short; long recomputes are an accepted freeze (research §3), surfaced to the user by the addon panel.
 - Use cases must **never** call `QApplication.processEvents()` (re-entrancy: a second RPC frame could interleave mid-transaction, violating AD-5/AD-20).
 - No thread inside FreeCAD can serve a call during a recompute. `Document::recompute` holds the GIL for the whole rebuild. Under the FreeCAD 26.3 async recompute the worker thread holds the GIL, and the main thread stalls in `PythonCommand::isActive` while it waits for the GIL (`src/Gui/Command.cpp`, research 2026-12-09 E6/E7). A listener thread, a pump, or a cache inside FreeCAD is therefore blocked for the same time. This is why the queue, the queue limit and progress reports live in the `RpcClient` owner (§2.1, §2.4).
+- With a FreeCAD GUI app alive, a property write from a non-main thread blocks on the main thread (`src/Gui/Application.cpp:520` `setHooks`; `src/App/Application.cpp:838-843`). Any future path that starts a GUI app inside the headless worker must not run tool bodies on a worker thread. The headless render path starts no GUI app (§6).
 - The 26.3 async-recompute worker threads change nothing else here: all tools default to main-thread execution; worker-side reads are out of scope until a `canRecomputeOnWorker()` capability probe justifies them.
 
 ### 3.4 GUI call path
@@ -380,22 +381,24 @@ Render code runs where FreeCAD lives. The **capability probe** sits in `adapters
 
 **Constructed-scene view control** (serves `query_screenshot.view` — mcp-tools-design §3.9). The scene is assembled per call, so include/exclude/transparency/focus never mutate document state, `Visibility` properties, or the live viewport:
 
-- **Include/exclude:** only listed (or all-visible-minus-excluded) objects get `subgraphFromObject(obj)` — hiding is simply not adding the subgraph. The default (no `include`) set additionally excludes container and datum types — `PartDesign::Body`, `App::Origin`/`App::Line`/`App::Plane`/`App::Point` — whose view-provider subgraph faults in a headless renderer (an Access violation that also corrupts the Coin library for every later object, so it cannot be caught and recovered); the default renders the shape-bearing leaf features instead. An explicit `include` naming such an object overrides the skip.
+- **Include/exclude:** only listed (or all-visible-minus-excluded) objects get a subgraph — hiding is simply not adding it. In GUI mode the subgraph is `subgraphFromObject(obj)`. In headless mode it is built from the shape (see the offscreen path below). The container and datum rule applies to both paths. The default (no `include`) set additionally excludes container and datum types — `PartDesign::Body`, `App::Origin`/`App::Line`/`App::Plane`/`App::Point` — whose view-provider subgraph faults in a headless renderer (an Access violation that also corrupts the Coin library for every later object, so it cannot be caught and recovered); the default renders the shape-bearing leaf features instead. An explicit `include` naming such an object overrides the skip.
 - **Style overrides:** each styled object's subgraph is wrapped in its own `SoSeparator` with a prepended `coin.SoMaterial` (transparency 0–1, optional diffuse color); highlight = a distinct accent material on the resolved target's subgraph.
 - **Focus framing:** resolve the focus selector to a sub-shape (same selector resolution as tool inputs), take its `BoundBox` grown by ~20 % margin, and aim the camera with `camera.pointAt`/orientation preset then `viewAll` against a proxy bbox cube — instead of `viewAll` on the whole scene root.
 - **Camera presets:** iso/front/top/… map to fixed `SbRotation`s (iso = the `make_snapshot.py` axonometric quaternion); `custom` takes a quaternion.
 - GUI mode runs this on the main thread via the marshal (Coin is GUI-thread-affine); headless runs it inline.
 
-**Offscreen path** (`adapters/render_probe.py` — the AD-1 Qt carve-out; adapted from FreeCAD's first-party `src/Tools/make_snapshot.py`):
+**Two scene sources, one renderer.** GUI mode (a live `Gui::Application`) takes each object's subgraph from `FreeCADGui.subgraphFromObject`. Headless mode builds the subgraph itself and never calls `subgraphFromObject`. Reason: on FreeCAD 26.3 a console `import FreeCADGui` is bootstrap-only (`src/Main/FreeCADGuiPy.cpp:70-76`), and `subgraphFromObject` exists only after `Gui::Application(true)` (`FreeCADGui.showMainWindow()`), which `setupWithoutGUI()` excludes (`src/Gui/ApplicationPy.cpp:293`). Starting a GUI app in the worker is not an option: it installs main-thread hooks, a property write from a non-main thread then blocks, and the `script_exec` thread executor deadlocks (see §3.3). Measured in the `fcb-desktop` container (26.3): the constructed scene renders a 200×200 box in 0.49 s, with no GUI app, no deadlock and no teardown crash.
+
+**Offscreen path** (`adapters/render_probe.py` — the AD-1 Qt carve-out; adapted from FreeCAD's first-party `src/Tools/make_snapshot.py`). The headless scene source, sketched:
 
 ```python
 def render_offscreen(doc, out_path: str, width: int = 1920, height: int = 1920,
                      orientation: str = "iso") -> RenderResult:
-    # FreeCADGui.setupWithoutGUI() already done by probe
+    # FreeCADGui.setupWithoutGUI() already done by probe; no Gui::Application exists
     root = coin.SoSeparator()
     root.addChild(camera); add_lighting(root, orientation)   # see "Lighting rig" below
     for obj in visible_objects(doc):                        # leaf shapes only — never a Body/datum
-        root.addChild(FreeCADGui.subgraphFromObject(obj))   # transient view provider
+        root.addChild(scene_from_shape(obj.Shape))          # faces: tessellate -> SoIndexedFaceSet; edges/wires (sketches): SoIndexedLineSet
     camera.viewAll(root, coin.SbViewportRegion(width, height))
     off = FreeCADGui.SoQtOffscreenRenderer(width, height)    # NEVER raw pivy SoOffscreenRenderer (#13356)
     off.setNumPasses(configured_msaa_samples())              # anti-aliasing from FreeCAD's own pref
@@ -420,6 +423,8 @@ root.addChild(env); root.addChild(light)
 - **Acceptance is two-sided** (`tests/infc/test_screenshot.py::CameraToneTest`), across all named cameras plus `custom`: mean interior tone differs from the background by **≥ 24/255 on at least one channel** *and* lies within **`[20, 235]` on every channel**, over **≥ 500 interior samples** (non-background pixels inside the middle 80 % of each axis). A one-sided "not black" test passes the white-face defect; a one-sided "not white" test re-admits the black-face defect.
 
 **Anti-aliasing (config-driven, not hard-coded):** the offscreen render uses the same multisample count the user configured for the live 3D viewport, read from FreeCAD's own preference — group `User parameter:BaseApp/Preferences/View`, key `AntiAliasing` — and applied via `SoQtOffscreenRenderer.setNumPasses` (which sets the FBO and GL-context sample count, `Gui/SoFCOffscreenRenderer.cpp`). The stored value is the `Gui::AntiAliasing` **enum value, which is NOT sequential** — from `Gui/Multisample.h`: `None=0, MSAA1x=1, MSAA2x=2, MSAA4x=3, MSAA6x=5, MSAA8x=4` — so it maps to samples `{0:0, 1:1, 2:2, 3:4, 4:8, 5:6}`, never by array index. A build without `setNumPasses`, or an enum value of 0/1, falls back to a single sample. This mapping was confirmed against the FreeCAD source under `docs/references/FreeCAD`, not assumed — see the source-verify standard.
+
+**Measurement scope.** The FreeCAD 1.1.1 measurements above stay valid as the rig rules (one light, off-axis offset, two-sided tone band). The pixel baselines and the tone numbers are re-measured on 26.3 in story 14.3b, because the headless scene is now built from tessellated shapes.
 
 CI render leg: `xvfb-run -a -s "-screen 0 1024x768x24"` + `LIBGL_ALWAYS_SOFTWARE=1` + `MESA_LOADER_DRIVER_OVERRIDE=llvmpipe` (FreeCAD's own CI recipe); a separate CI job that blocks merges (spine environments). One `SoQtOffscreenRenderer` + one `QGuiApplication` reused per process (leaking-singleton note in `SoFCOffscreenRenderer.h`). `QT_QPA_PLATFORM=offscreen` is secondary, validated per-image — historically no usable GL context.
 
