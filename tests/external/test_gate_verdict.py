@@ -325,7 +325,7 @@ def test_regression_f_one_red_g0_4_leg_fails(tmp_path):
     assert report["verdict"] != "OK"
 
 
-def test_should_pass_g0_4_when_only_the_green_1_1_x_leg_is_present(tmp_path):
+def test_should_pass_g0_4_when_only_the_green_26_3_leg_is_present(tmp_path):
     # Arrange
     evidence = tmp_path / "evidence"
     evidence.mkdir()

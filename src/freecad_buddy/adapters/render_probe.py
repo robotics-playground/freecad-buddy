@@ -380,7 +380,10 @@ def _shape_subgraph(coin, obj):
     deviation = max(shape.BoundBox.DiagonalLength * _DEVIATION, _MIN_DEVIATION)
     tessellated = []
     for face in () if _is_sketch(obj) else shape.Faces:
-        vertices, triangles = face.tessellate(deviation)
+        try:
+            vertices, triangles = face.tessellate(deviation)
+        except Exception:  # noqa: BLE001 - a face OCC cannot mesh is left out, as an edge is
+            continue
         tessellated.append(([(v.x, v.y, v.z) for v in vertices], [tuple(t) for t in triangles]))
     if tessellated:
         _add_faces(coin, node, tessellated)

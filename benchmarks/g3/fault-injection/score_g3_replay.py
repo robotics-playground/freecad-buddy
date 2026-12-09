@@ -39,6 +39,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -354,6 +355,12 @@ def bars_met(totals: dict) -> bool:
 # -- frames ------------------------------------------------------------------------------------
 
 
+# The ``:H<hex>`` of a mapped name is the document string hasher's id for the element history
+# (``App/ElementMap.cpp:697-722``). It differs between two runs of the same build (measured on
+# 26.3: ``:H366`` and ``:He9a`` for the same entity), so a frame is compared without it.
+_ENTITY_HASH = re.compile(r":H[0-9a-f]+")
+
+
 def comparable_frame(frame: dict | None) -> dict:
     """The frame fields a build must reproduce: kind, rounded origin and axes, named entity."""
     frame = frame or {}
@@ -369,7 +376,8 @@ def comparable_frame(frame: dict | None) -> dict:
         "axes": [rounded(axis) for axis in frame["axes"]] if frame.get("axes") else None,
     }
     if frame.get("kind") in NAMED_FRAME_KINDS:
-        fields["entity"] = frame.get("entity")
+        entity = frame.get("entity")
+        fields["entity"] = _ENTITY_HASH.sub(":H", entity) if isinstance(entity, str) else entity
     return fields
 
 

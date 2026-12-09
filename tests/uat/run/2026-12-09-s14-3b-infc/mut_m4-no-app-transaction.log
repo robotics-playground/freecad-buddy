@@ -34,7 +34,7 @@ test_Should_report_two_undo_steps_When_the_script_opens_its_own_transaction (inf
 test_Should_revert_only_the_pending_change_When_the_script_calls_doc_undo (infc.test_script_exec_bracket.BracketTest.test_Should_revert_only_the_pending_change_When_the_script_calls_doc_undo) ... ok
 test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable (infc.test_script_exec_bracket.BracketTest.test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable) ... ok
 test_Should_use_the_bare_prefix_When_the_code_has_no_non_blank_line (infc.test_script_exec_bracket.BracketTest.test_Should_use_the_bare_prefix_When_the_code_has_no_non_blank_line) ... ok
-test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects (infc.test_script_exec_bracket.CostTest.test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects) ... script_exec on 30 objects x 406 faces took 5.58 s
+test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects (infc.test_script_exec_bracket.CostTest.test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects) ... script_exec on 30 objects x 406 faces took 5.33 s
 ok
 test_Should_pass_recompute_false_through_the_handler_When_the_caller_sets_it (infc.test_script_exec_bracket.DispatchTest.test_Should_pass_recompute_false_through_the_handler_When_the_caller_sets_it) ... ok
 test_Should_serve_the_next_call_When_a_script_raises_system_exit_through_the_registry (infc.test_script_exec_bracket.DispatchTest.test_Should_serve_the_next_call_When_a_script_raises_system_exit_through_the_registry) ... ok
@@ -56,6 +56,7 @@ test_Should_return_ok_and_a_repr_note_When_the_result_repr_raises_a_base_excepti
 test_Should_return_the_printed_text_When_the_script_closes_stdout (infc.test_script_exec_bracket.HostileScriptObjectTest.test_Should_return_the_printed_text_When_the_script_closes_stdout) ... ok
 test_Should_serve_the_next_call_When_the_result_repr_raises_system_exit (infc.test_script_exec_bracket.ListenerTest.test_Should_serve_the_next_call_When_the_result_repr_raises_system_exit) ... ok
 test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it) ... ERROR
+test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one) ... ERROR
 test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it) ... ERROR
 test_Should_commit_the_late_body_When_the_caller_already_timed_out (infc.test_script_exec_bracket.TimeoutTest.test_Should_commit_the_late_body_When_the_caller_already_timed_out) ... ok
 test_Should_not_note_an_undo_When_the_script_adds_two_entries_to_a_stack_of_19 (infc.test_script_exec_bracket.UndoNoteTest.test_Should_not_note_an_undo_When_the_script_adds_two_entries_to_a_stack_of_19) ... ok
@@ -83,10 +84,19 @@ Traceback (most recent call last):
 IndexError: list index out of range
 
 ======================================================================
+ERROR: test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_script_exec_bracket.py", line 308, in test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one
+    self.assertEqual(self.other.UndoNames[0], f"script_exec {code}")
+                     ~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
 ERROR: test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/repo/tests/infc/test_script_exec_bracket.py", line 301, in test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it
+  File "/repo/tests/infc/test_script_exec_bracket.py", line 317, in test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it
     undone = self.registry.document_undo(self.other_handle)
   File "/repo/src/freecad_buddy/usecases/documents.py", line 666, in document_undo
     raise ValidationError(
@@ -95,7 +105,7 @@ Traceback (most recent call last):
 freecad_buddy.usecases.documents.ValidationError: nothing to undo on other: the undo stack is empty
 
 ----------------------------------------------------------------------
-Ran 69 tests in 8.342s
+Ran 70 tests in 7.957s
 
-FAILED (errors=2)
+FAILED (errors=3)
 exit=1

@@ -843,3 +843,18 @@ def test_should_write_nothing_to_the_registry_when_a_case_is_invalid_input(monke
     # Assert
     assert exit_code == 1
     assert "spec_assertions" not in registry.read_text(encoding="utf-8")
+
+
+def test_should_ignore_the_hash_postfix_when_a_named_frame_entity_is_compared():
+    # Arrange
+    reference = {"kind": "named_datum", "entity": "#32:1;:H366,F"}
+    rerun = {"kind": "named_datum", "entity": "#32:1;:He9a,F"}
+    moved = {"kind": "named_datum", "entity": "#33:1;:H366,F"}
+
+    # Act
+    same = replay.compare_frames({"build": reference}, {"build": rerun})
+    different = replay.compare_frames({"build": reference}, {"build": moved})
+
+    # Assert
+    assert same == []
+    assert len(different) == 1

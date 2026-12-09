@@ -3,6 +3,9 @@ name: canary
 # Weekly allowed-to-fail leg tracking the next FreeCAD development line (AD-11). A failure shows red
 # in Actions but never blocks a PR: the workflow runs only on schedule and dispatch, never on push
 # or PR.
+permissions:
+  contents: read
+
 on:
   schedule:
     - cron: "0 6 * * 1"  # Mondays 06:00 UTC
@@ -20,14 +23,15 @@ jobs:
       - id: setup
         name: Extract the latest weekly AppImage
         run: |
-          tag=$(GH_TOKEN=${{ github.token }} gh api "repos/FreeCAD/FreeCAD/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("weekly-"))][0].tag_name')
+          tag=$(GH_TOKEN=${{ github.token }} gh api "repos/FreeCAD/FreeCAD/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("weekly-"))][0].tag_name // empty')
           test -n "$tag"
           echo "weekly build: $tag"
           GH_TOKEN=${{ github.token }} gh release download "$tag" --repo FreeCAD/FreeCAD --pattern '*-Linux-x86_64.AppImage' --dir freecad-download
           chmod +x freecad-download/*.AppImage
           (cd freecad-download && ./*.AppImage --appimage-extract >/dev/null)
           mv freecad-download/squashfs-root freecad-app
-      # The package comes from `src/` through PYTHONPATH. The packages go to their own directory,
+      # `tests/run_tests.py` puts `src/` on the path itself; the External suite gets it through
+      # PYTHONPATH. The packages go to their own directory,
       # run by the AppImage's Python, and the numpy they pull in is removed again: FreeCAD's
       # compiled modules are built against the AppImage's numpy, and a second numpy earlier on
       # PYTHONPATH would shadow it. The External suite imports mcp, trimesh, lib3mf, jsonschema and
@@ -45,7 +49,9 @@ jobs:
       - name: In-FreeCAD suite
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 15
-        run: PYTHONPATH="$PWD/freecad-site" freecad-app/AppRun freecadcmd tests/run_tests.py
+        # AppRun exports QT_QPA_PLATFORM (xcb by default) and the runner has no display, so the
+        # render tests run under xvfb with software GL, as the ci.yml render leg does.
+        run: PYTHONPATH="$PWD/freecad-site" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1024x768x24" freecad-app/AppRun freecadcmd tests/run_tests.py
       - name: External suite
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 15

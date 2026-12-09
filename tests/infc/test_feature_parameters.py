@@ -951,6 +951,9 @@ class MultiByteOffsetRollbackTest(_ParametersFixture):
                 handle, lambda _h, document: document.getObject("Params").text
             )
             outcomes.append((block["rolled_back"], kept == text))
+            if not block["rolled_back"]:
+                self.assertEqual(envelope["status"], "SPEC_FAILED")
+                self.assertIn("could not be proven", block["post_verify"]["explanation"])
 
         # Assert
         self.assertTrue(any(reproduced), "the fixture must reproduce the corruption at some offset")

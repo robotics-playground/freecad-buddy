@@ -4,7 +4,7 @@
 
 verify_shape:
   suite: g0/fault-injection/
-  validator_sha: "6dcc8744dd9b1c4c5f369b99a858c5f371974d8d152b61a36df8dec142633904"
+  validator_sha: "16350d58181214effd2c8247a0590b110895681d5c7a49e7e7c3921a41f4f43d"
   last_run:
     run_id: fr-2026-12-09-1
     sensitivity: 1.0
@@ -79,7 +79,7 @@ grader:
 
 assertions:
   suite: g2/fault-injection/
-  validator_sha: "96718f824f2d6e1cbf7468c341e09bfbde219e7ff934f97980aa1ef9dc2922cb"
+  validator_sha: "2dea4e3484bc0717cd869db6d4b54c0a2923d06f9c64fb21b63b75e154e2f318"
   last_run:
     run_id: g2-2026-12-09-1
     sensitivity: 1.0
@@ -143,7 +143,7 @@ run_mutation:
 
 verify_sketch:
   suite: g2/fault-injection/
-  validator_sha: "ab748ae91e38d1c40228c0fab5c80647b6b6d5588766a820f0e745345aa92406"
+  validator_sha: "106ed8dcce17c7557422d5a85dbcd35921e2e046faec888b9612d23227f7b83c"
   last_run:
     run_id: g2-2026-12-09-1
     sensitivity: 0.0
@@ -174,7 +174,7 @@ verify_render_tone:
 
 spec_assertions:
   suite: g3/fault-injection/corrupted-plan/
-  validator_sha: "02fd7c0e363c9e0c68ad0313af372a9ece243e45d865882c50d841e92b0eea71"
+  validator_sha: "59b4f01d7885aa1b7fb13137e3aa7a477d392ca2d67d4410e29a4ea30fba0161"
   last_run:
     run_id: g3r-2026-12-09-26.3
     sensitivity: 1.0

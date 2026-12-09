@@ -292,6 +292,22 @@ class OtherDocumentTest(_BracketFixture):
         self.assertEqual(self.other.UndoNames[0], f"script_exec {code}")
         self.assertEqual(self.other.Box.Width, 5)
 
+    def test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one(
+        self,
+    ):
+        # Arrange
+        # ``setActiveTransaction`` reaches only the active document (``AutoTransaction.cpp:59-66``),
+        # so the other document must not depend on being the active one.
+        App.setActiveDocument(self.document.Name)
+        code = f'App.getDocument("{self.other.Name}").Box.Width = 5'
+
+        # Act
+        self.run_script(code)
+
+        # Assert
+        self.assertEqual(self.other.UndoNames[0], f"script_exec {code}")
+        self.assertFalse(self.other.HasPendingTransaction)
+
     def test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it(self):
         # Arrange
         code = f'App.getDocument("{self.other.Name}").Box.Width = 5'

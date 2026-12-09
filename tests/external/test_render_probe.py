@@ -142,7 +142,7 @@ def test_should_report_none_without_touching_qt_when_linux_has_no_display(monkey
     # Arrange
     class _Gui:
         @staticmethod
-        def showMainWindow():
+        def setupWithoutGUI():
             raise AssertionError("the probe reached Qt with no display")
 
     monkeypatch.setitem(sys.modules, "FreeCAD", type(sys)("FreeCAD"))

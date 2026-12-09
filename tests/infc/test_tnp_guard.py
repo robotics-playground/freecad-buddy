@@ -174,6 +174,25 @@ class RealFailureThroughTheBridgeTest(_BodyFixture):
         self.assertTrue(document.getObject(fillet.Name).isValid())
 
 
+    def test_Should_flag_the_invalid_fillet_at_layer_zero_When_the_pad_shrinks_without_a_bridge(
+        self,
+    ):
+        # Arrange
+        fillet = self._add_fillet()
+        snapshot = tnp_guard.snapshot_references(self.document)
+        self.pad.Length = 1.0
+        self.document.recompute()
+
+        # Act
+        audit = self._audit(snapshot)
+
+        # Assert
+        self.assertFalse(fillet.isValid())
+        self.assertEqual(audit["status"], "FLAGGED")
+        layer_zero = [f for f in audit["findings"] if f["layer"] == 0 and f["owner"] == "Fillet"]
+        self.assertEqual([f["verdict"] for f in layer_zero], ["BROKEN"])
+
+
 class SnapshotWitnessTest(_BodyFixture):
     def test_a_pad_carries_a_populated_element_map(self):
         self.assertGreater(self.pad.Shape.ElementMapSize, 0)

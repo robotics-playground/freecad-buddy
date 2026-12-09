@@ -21,7 +21,8 @@ g3/
 
 `frames-reference.json` was recorded on FreeCAD 26.3.0 (run `g3r-2026-12-09-26.3`). Its `entity`
 strings carry a `:H<hex>` postfix that is the document string hasher's id for the element history
-(`App/ElementMap.cpp:697-722`), so it can differ between builds while the frame stays the same.
+(`App/ElementMap.cpp:697-722`). It differs between two runs of the same build (measured: `:H366`
+and `:He9a`), so the frame comparison ignores it and the other fields of the entity stay compared.
 
 `runner run G3 --run <id>` and `runner --gate G3 --stub` fail all six criteria with
 `INVALID_INPUT`: no actor drives a spec and no collector reads a run yet. `runner faults G3` runs

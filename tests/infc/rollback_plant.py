@@ -36,8 +36,16 @@ class _AbortCommits:
 @contextlib.contextmanager
 def abort_restores_nothing(registry, handle):
     """Bind ``handle`` to a document whose abort keeps the changes; the call rebinds the rest."""
-    registry.rebind(handle, _AbortCommits(registry.with_document(handle, lambda _h, d: d)))
-    yield
+    real = registry.with_document(handle, lambda _h, d: d)
+    wrapper = _AbortCommits(real)
+    registry.rebind(handle, wrapper)
+    try:
+        yield
+    finally:
+        # A snapshot restore rebinds the handle to the reopened document; only a handle that still
+        # holds the wrapper goes back to the document it wrapped.
+        if registry.with_document(handle, lambda _h, d: d) is wrapper:
+            registry.rebind(handle, real)
 
 
 @contextlib.contextmanager

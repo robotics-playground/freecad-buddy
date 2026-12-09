@@ -31,7 +31,7 @@ _STEP_CONDITIONS = {
 # `working-directory`) can make a suite run nothing or exit 0, for example
 # `env: PYTEST_ADDOPTS: --co` collects the tests, runs none and exits 0.
 # PyYAML reads the workflow key `on` as the boolean True.
-_WORKFLOW_KEYS = {"name", True, "jobs"}
+_WORKFLOW_KEYS = {"name", True, "jobs", "permissions"}
 _JOB_KEYS = {"runs-on", "timeout-minutes", "steps"}
 _STEP_KEYS = {"name", "id", "uses", "with", "run", "if", "timeout-minutes"}
 _MASKING_TEXT = ("||", "set +e", "GITHUB_ENV")
