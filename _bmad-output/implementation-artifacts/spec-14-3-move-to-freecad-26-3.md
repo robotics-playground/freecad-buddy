@@ -97,19 +97,36 @@ context:
 | 17 | edge | bench script imports modules before `import FreeCAD` under plain Python | low | patched: invocation (`freecadcmd`) recorded in report |
 | 18 | gap | `export_multi_object` stale expectation unproven | low | settled by code, see row 11 |
 
-Round 2 (fix diff 9a048181..6341a912, lenses review-*-r2-s14-3, same models):
+Fix diff 9a048181..6341a912 (lenses review-*-r2-s14-3, same models):
 
 | # | Lens | Finding | Verdict | Route / evidence |
 |---|------|---------|---------|------------------|
 | 19 | edge, blind | watchdog glob `*` ranks a non-version sibling (`backup-2026`) above versions | medium | patched: glob `v*`; test adds `backup-2026`, red on the old glob |
 | 20 | edge, blind | same digit tuple (`v26-3`, `v26-3-old`) leaves the pick to glob order | low | rejected: contrived name, fix adds a tie rule |
 | 21 | blind | key duplicated in two files | low | rejected: the watchdog script is standalone (no `freecad_buddy` import); reason in report |
-| 22 | blind | stale newer folder hides a live listener | medium | fix round 3: `_appdata_dirs()` returns every versioned folder newest-first and `_live_records` walks them; test red on the old code (`None`), green now |
+| 22 | blind | stale newer folder hides a live listener | medium | commits 882125f2 and the one after it: `_appdata_dirs()` lists every versioned folder and `_live_records` ranks the records of all of them by file time (the design says "newest file whose pid is alive"); test red on 6341a912 (`None`), green now |
 | 23 | blind | tests miss the "newer folder without `freecad-buddy/`" and APPDATA/XDG branches | low | rejected: filter and branches pre-exist this change |
 | 24 | blind | row 13 entry omits other hard-coded `v26-3` places | low | patched: entry lists them |
 | 25 | blind | container image lacks the changed `rpc_client.py` | false | report states it; the container has one folder, behaviour equal |
 | 26 | blind | r2 note has no output or counts; history not state | low | patched: report section rewritten as state with counts |
 | 27 | gap | no-digit names sort last | low | rejected: `v*` glob plus a `freecad-buddy/` folder needed |
+
+Fix diff 6341a912..882125f2 (lenses review-*-r3-s14-3, same models):
+
+| # | Lens | Finding | Verdict | Route / evidence |
+|---|------|---------|---------|------------------|
+| 28 | gap, blind | no test where two folders hold live records; parametrized test asserts only `found[0]` | medium | patched: both-live test (newest file wins across folders), full-list assertion |
+| 29 | edge | two live FreeCADs: folder-first order can pin the other FreeCAD; stale record with a reused pid in the newer folder is yielded first | medium | patched: records rank by file time across folders (the design rule), test red on 882125f2 |
+| 30 | edge, blind | one `stat` error skips the whole folder | low | patched: per-file `stat` guard inside the scan |
+| 31 | edge | dead-pid test can flake when the OS reuses `ended.pid` | low | patched: `pid_alive` patched, no real process |
+| 32 | blind | walking every `v*` folder is a 1.1 compatibility path (Q5) | false | the old code already globbed `v*`; no 1.1 name is coded anywhere |
+| 33 | blind | design text and docstrings say "newest file"; code ranked by folder | medium | superseded by row 29: code and design now agree; docstrings were already right |
+| 34 | blind | macOS test edited here still fails on the host | low | patched: the test sets `sys.platform`; it passes on the host now |
+| 35 | blind | list shape of the override / APPDATA / XDG branches untested | low | patched: parametrized test |
+| 36 | blind | Q9 evidence misses the scripts checks | low | patched: report lists them |
+| 37 | blind | no log line names the chosen folder | low | rejected: new logging surface for a case the pin already reports |
+| 38 | edge | watchdog: stale newer workdir; `vbackup-2027` name | low | rejected: the watchdog runs in a container with one folder; name is contrived |
+| 39 | blind | ledger wording (`unblock`, round labels) | low | patched |
 
 ## Design Notes
 

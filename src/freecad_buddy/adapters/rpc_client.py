@@ -61,7 +61,8 @@ def _appdata_dirs() -> list[Path]:
     if freecad_root.is_dir():
         # Versioned dirs (e.g. v26-3) that hold a freecad-buddy/ discovery folder, newest first.
         # The version compares as numbers: as text, v26-10 would sort below v26-3. Every one is
-        # a candidate, because a stale newer folder must not hide a live listener in an older one.
+        # a candidate, because a stale record in a newer folder must not hide a live listener in
+        # an older one: records rank by file time across all of them.
         versioned = sorted(
             (d for d in freecad_root.glob("v*") if (d / "freecad-buddy").is_dir()),
             key=lambda d: tuple(int(part) for part in re.findall(r"\d+", d.name)),
@@ -127,25 +128,27 @@ def _timeout_envelope(message: str) -> ResultEnvelope:
 
 
 def _live_records(appdata_dir: str | Path | None) -> Iterator[dict]:
-    """The discovery records whose ``pid`` is alive: newest folder first, newest file first."""
+    """The discovery records whose ``pid`` is alive, newest file first across every folder."""
     bases = [Path(appdata_dir)] if appdata_dir is not None else _appdata_dirs()
+    dated: list[tuple[float, Path]] = []
     for base in bases:
-        directory = base / "freecad-buddy"
         try:
-            files = sorted(
-                directory.glob("rpc-*.json"), key=lambda p: p.stat().st_mtime, reverse=True
-            )
+            for path in (base / "freecad-buddy").glob("rpc-*.json"):
+                try:
+                    dated.append((path.stat().st_mtime, path))
+                except OSError:
+                    continue  # the listener removed its file while this scan ran
         except OSError:
             continue
-        for path in files:
-            try:
-                record = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                continue
-            pid = record.get("pid")
-            if not isinstance(pid, int) or not pid_alive(pid):
-                continue
-            yield record
+    for _modified, path in sorted(dated, key=lambda entry: entry[0], reverse=True):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        pid = record.get("pid")
+        if not isinstance(pid, int) or not pid_alive(pid):
+            continue
+        yield record
 
 
 def discover(appdata_dir: str | Path | None = None) -> dict | None:

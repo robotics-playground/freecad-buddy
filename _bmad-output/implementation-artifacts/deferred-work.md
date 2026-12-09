@@ -2454,4 +2454,4 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
 - source_spec: `_bmad-output/implementation-artifacts/spec-14-3-move-to-freecad-26-3.md`
   summary: `scripts/automation/fcb_py.sh`, `run_mcp_e2e.py`, the `uat_watchdog.default_workdir` fallback (and its test) and `tests/uat/runner/README.md:39` hard-code the container user-data folder `v26-3`.
   evidence: after the next FreeCAD bump the folder name changes and `PYTHONPATH` names a missing folder that Python ignores silently. `fcb-freecad userdir` already prints the right path.
-  unblock: Story 14.3b takes it.
+  unblock: Story 14.3b replaces the hard-coded folder with the path that `fcb-freecad userdir` prints.

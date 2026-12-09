@@ -132,7 +132,7 @@ def test_should_find_the_versioned_freecad_dir_when_no_appdata_variable_is_set(
     found = rpc_client._appdata_dirs()
 
     # Assert
-    assert found[0] == versioned
+    assert found == [versioned, versioned.parent / "v26-3", versioned.parent / "v1-1"]
 
 
 def test_call_no_listener_is_worker_crashed(tmp_path):
@@ -401,6 +401,7 @@ def test_Should_find_the_versioned_freecad_dir_When_no_appdata_variable_is_set(
 
     for name in ("FREECAD_BUDDY_RPC_DIR", "APPDATA", "XDG_DATA_HOME"):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(rpc_client.Path, "home", lambda: tmp_path)
     versioned = tmp_path / ".local" / "share" / "FreeCAD" / "v26-3"
     (versioned / "freecad-buddy").mkdir(parents=True)
@@ -412,27 +413,70 @@ def test_Should_find_the_versioned_freecad_dir_When_no_appdata_variable_is_set(
     assert found == versioned
 
 
-def test_Should_find_the_live_record_in_an_older_folder_When_the_newest_one_holds_a_dead_record(
-    tmp_path, monkeypatch
-):
-    # Arrange
+def _write_versioned_record(root, version, record, modified):
+    folder = root / version / "freecad-buddy"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"rpc-{record['pid']}.json"
+    path.write_text(json.dumps(record), encoding="utf-8")
+    os.utime(path, (modified, modified))
+
+
+def _use_linux_home(monkeypatch, tmp_path):
     for name in ("FREECAD_BUDDY_RPC_DIR", "APPDATA", "XDG_DATA_HOME"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setattr(sys, "platform", "linux")
-    freecad_root = tmp_path / ".local" / "share" / "FreeCAD"
-    ended = subprocess.Popen([sys.executable, "-c", "pass"])
-    ended.wait()
-    live_record = {"schema": 1, "pid": os.getpid(), "host": "127.0.0.1", "port": 1, "token": "t"}
-    stale_record = {**live_record, "pid": ended.pid}
-    for version, record in (("v26-10", stale_record), ("v26-3", live_record)):
-        folder = freecad_root / version / "freecad-buddy"
-        folder.mkdir(parents=True)
-        (folder / f"rpc-{record['pid']}.json").write_text(json.dumps(record), encoding="utf-8")
+    return tmp_path / ".local" / "share" / "FreeCAD"
+
+
+def test_Should_find_the_live_record_in_an_older_folder_When_the_newest_one_holds_a_dead_record(
+    tmp_path, monkeypatch
+):
+    # Arrange
+    freecad_root = _use_linux_home(monkeypatch, tmp_path)
+    live_record = {"schema": 1, "pid": 111, "host": "127.0.0.1", "port": 1, "token": "t"}
+    stale_record = {**live_record, "pid": 222}
+    monkeypatch.setattr(rpc_client, "pid_alive", lambda pid: pid == live_record["pid"])
+    _write_versioned_record(freecad_root, "v26-10", stale_record, modified=2_000)
+    _write_versioned_record(freecad_root, "v26-3", live_record, modified=1_000)
 
     # Act
     found = discover()
 
     # Assert
     assert found == live_record
+
+
+def test_Should_return_the_newest_file_across_folders_When_two_folders_hold_live_records(
+    tmp_path, monkeypatch
+):
+    # Arrange
+    freecad_root = _use_linux_home(monkeypatch, tmp_path)
+    older_folder_record = {"schema": 1, "pid": 111, "host": "127.0.0.1", "port": 1, "token": "a"}
+    newer_folder_record = {**older_folder_record, "pid": 222, "token": "b"}
+    monkeypatch.setattr(rpc_client, "pid_alive", lambda pid: True)
+    _write_versioned_record(freecad_root, "v26-3", older_folder_record, modified=2_000)
+    _write_versioned_record(freecad_root, "v26-10", newer_folder_record, modified=1_000)
+
+    # Act
+    found = discover()
+
+    # Assert
+    assert found == older_folder_record
+
+
+@pytest.mark.parametrize("variable", ["FREECAD_BUDDY_RPC_DIR", "APPDATA", "XDG_DATA_HOME"])
+def test_Should_list_the_one_base_folder_When_a_base_variable_is_set(
+    tmp_path, monkeypatch, variable
+):
+    # Arrange
+    for name in ("FREECAD_BUDDY_RPC_DIR", "APPDATA", "XDG_DATA_HOME"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv(variable, str(tmp_path))
+
+    # Act
+    found = rpc_client._appdata_dirs()
+
+    # Assert
+    assert found == [tmp_path]
