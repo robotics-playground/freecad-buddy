@@ -37,6 +37,23 @@ class ModelBoundsTest(unittest.TestCase):
         for name in list(App.listDocuments().keys()):
             App.closeDocument(name)
 
+    def test_should_measure_the_box_at_the_link_placement_when_a_link_is_visible(self):
+        # Arrange
+        box = self.document.addObject("Part::Box", "Box")
+        box.Length, box.Width, box.Height = 10, 20, 30
+        link = self.document.addObject("App::Link", "Link")
+        link.LinkedObject = box
+        link.Placement = App.Placement(App.Vector(100, 0, 0), App.Rotation())
+        box.Visibility = False
+        self.document.recompute()
+
+        # Act
+        measured = framing.model_bounds(self.document)
+
+        # Assert
+        for actual, wanted in zip(measured, (100.0, 0.0, 0.0, 110.0, 20.0, 30.0)):
+            self.assertAlmostEqual(actual, wanted, places=4, msg=f"measured {measured}")
+
     def test_should_measure_the_global_box_when_the_body_is_moved_and_rotated(self):
         # Arrange
         body = self.document.addObject("PartDesign::Body", "Body")

@@ -99,7 +99,7 @@ Per-call cost in the container (`probe_render_cost.py`, 800 x 600, iso): capabil
 
 ## Not verified
 
-GitHub Actions run (conda `freecad=26.3` legs, canary `gh` + AppImage + `pip --target`); full UAT on 26.3; Windows/macOS user-data folder (macOS form unverified); `planted_ops.py` narratives; the `.knowledge-base` GUI notes; whether `Fit All` is still a toolbar click only (test-plan wording kept).
+GitHub Actions run (conda `freecad=26.3` legs, canary `gh` + AppImage + `pip --target`); full UAT on 26.3; Windows/macOS user-data folder (macOS form unverified); `planted_ops.py` narratives; the `.knowledge-base` GUI notes; whether `Fit All` is still a toolbar click only (test-plan wording kept); offscreen screenshots of Points::Feature, FEM meshes, vertex-only shapes and datum planes (not drawn); per-object colour and transparency in offscreen screenshots (only `DefaultShapeColor` is honoured).
 
 ## Review (round 1)
 
@@ -112,7 +112,7 @@ Lenses (no `name` for a teammate, identified by prompt): Blind Hunter (opus, hig
 | E3 | Edge, med | A GUI command's booked transaction on another document could be committed | Patched by the same skip of a pending document |
 | E4/E9 | Edge, med/low | No active document / script switching the active document leave an app-level transaction | Gone with E2 (no application transaction any more) |
 | E5 | Edge, med | `face.tessellate` raising fails the whole screenshot | Patched: the face is skipped, as an edge is |
-| E6 | Edge, low-med | Offscreen draws no App::Link, point clouds, vertex-only shapes, datum planes | Accepted, finding: GUI path unchanged; listed under "Not verified" |
+| E6 | Edge, low-med | Offscreen draws no App::Link, point clouds, vertex-only shapes, datum planes | App::Link: FALSE on 26.3: a link has its own `Shape` at the link placement (`probe_link.py`: bbox 30..40 for a box linked at x=30), so the offscreen path already draws it. Tests added: link renders like the box moved by the link placement (pixel-equal), hidden link out of the default set, framing box at the link placement. Points, vertex-only shapes and datum planes stay accepted findings (see Not verified) |
 | E7 | Edge, low-med | Offscreen ignores per-object colour and transparency (GUI path does) | Accepted, finding: headless and GUI screenshots of coloured parts differ; only `DefaultShapeColor` is honoured |
 | E8 | Edge, low-med | Per-face/edge Python loops on large shapes | Accepted: measured 0.03 s for a box; no large-model measurement (not verified) |
 | E11 / B3 | Edge, Blind | `purgeTouched` in `read_sketch` could hide a real geometry move | Patched: purge only when a bbox signature of every geometry is unchanged. A move that keeps every bbox (swapped endpoints) would still be purged: accepted, noted |

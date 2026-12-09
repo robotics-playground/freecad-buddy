@@ -1055,6 +1055,57 @@ class ShapeSubgraphTest(unittest.TestCase):
         # Assert
         self.assertIsNone(node)
 
+    def _render_png(self, document, names):
+        scene = SceneSpec(
+            objects=names, orientation=screenshot._CAMERA_QUATS["iso"], width=200, height=200
+        )
+        handle, path = tempfile.mkstemp(suffix=".png")
+        os.close(handle)
+        self.addCleanup(os.remove, path)
+        result = OffscreenRenderPort().render(document, scene, path)
+        from PySide import QtGui
+
+        return result, QtGui.QImage(path)
+
+    def test_should_render_a_link_like_its_target_at_the_link_placement(self):
+        # Arrange
+        placement = App.Placement(App.Vector(30, 0, 0), App.Rotation())
+        box = self.document.getObject("Box")
+        link = self.document.addObject("App::Link", "Link")
+        link.LinkedObject = box
+        link.Placement = placement
+        self.document.recompute()
+        moved = App.newDocument("screenshot_moved_box")
+        self.addCleanup(App.closeDocument, moved.Name)
+        twin = moved.addObject("Part::Box", "Box")
+        twin.Length, twin.Width, twin.Height = BOX_L, BOX_W, BOX_H
+        twin.Placement = placement
+        moved.recompute()
+
+        # Act
+        link_result, link_image = self._render_png(self.document, ["Link"])
+        box_result, box_image = self._render_png(moved, ["Box"])
+
+        # Assert
+        self.assertEqual(link_result.rendered_objects, ["Link"])
+        self.assertEqual(box_result.rendered_objects, ["Box"])
+        self.assertEqual(link_image, box_image)
+
+    def test_should_leave_a_hidden_link_out_of_the_default_set(self):
+        # Arrange
+        link = self.document.addObject("App::Link", "Link")
+        link.LinkedObject = self.document.getObject("Box")
+        self.document.recompute()
+
+        # Act
+        visible = screenshot.is_default_renderable(link)
+        link.Visibility = False
+        hidden = screenshot.is_default_renderable(link)
+
+        # Assert
+        self.assertTrue(visible)
+        self.assertFalse(hidden)
+
     def test_should_report_the_same_rendered_names_when_either_provider_composes_the_scene(self):
         # Arrange
         from pivy import coin
