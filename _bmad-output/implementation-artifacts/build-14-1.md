@@ -56,3 +56,18 @@ Gates: ruff clean; infc container 1566 OK (infc4.log); external helper 7 pass. S
 ## Unstaged formatter changes (user to revert)
 My mistake: `ruff format tests src` ran over the whole tree and reformatted files I do not own. They are unstaged (` M`), uncommitted, and parsed AST-equal to HEAD (formatting only, no logic change; checked with `ast.dump` per file). Revert with `git checkout -- <file>`:
 src/freecad_buddy/contracts/fingerprint.py, src/freecad_buddy/hosts/gui_addon/bootstrap.py, src/freecad_buddy/usecases/sketches.py, tests/external/{test_check_imports,test_contracts,test_feature_contract,test_g2_benchmark,test_gate_g2_exit,test_harness_g0,test_harness_g1,test_managed_venv,test_scaffold,test_sketch_contract,test_version_consistency,test_view_fit,test_viewport_port}.py, tests/infc/{test_bootstrap_settings,test_confirm_gate,test_g2_driver,test_golden_models,test_screenshot,test_sketch_tools,test_tnp_guard}.py. (`tests/close-loop/check_harness.py` and the `_bmad-output` records were already modified before my work; not mine.)
+
+## Round 3 (low batch R3-1..R3-4)
+Base 22030256. Commits ff44ac8a (R3-1, R3-2, R3-3), 3662d063 (R3-4, own commit).
+
+| Row | Fix | Red on 22030256 | Green after |
+|---|---|---|---|
+| R3-1 | `shim.snapshot_save_settings`: every undo runs best-effort (`_undo_all`); a restore failure is re-raised only when the block did not raise | `test_Should_propagate_the_block_error_When_a_restore_also_raises` fails: `OverflowError: signed integer is greater than maximum` replaces `OSError: disk full` (export of 22030256 + new tests) | 9 pass in `test_snapshot_save_settings.py`, incl. a second test: other keys restored, restore error raised when only the restore fails |
+| R3-2 | `shim.py` comment: "level 6 is slower"; only levels 0/1/3/6 measured, binary BRep; `commit` in `levels/level-*.json` is `3e2142b0...+worktree` | n/a (comment, data) | JSON parses; `ruff check` clean |
+| R3-3 | infc `SnapshotSaveSettingsTest`: thumbnail set by operator is False inside `saveCopy` and True after; absent key is absent after; setUp/cleanup now put back `SaveThumbnail` | Mutant (drop the thumbnail key from the helper) fails 4 infc tests, among them both new ones | container run `infc.test_mutation_protocol` + `infc.test_preview`: 137 OK (private path `/tmp/fcb-infc-141r3`, removed after) |
+| R3-4 | `transaction.summarize_mutation`: no `(None)` clause; "snapshot path unknown" when the path is missing | `test_summarize_mutation.py`: 2 of 4 fail (`... proven: None.`) | 4 pass |
+
+Side effect: `transaction.py` is a source of the `run_mutation` validator, so `benchmarks/_registry/validators.yaml` `run_mutation.validator_sha` is refreshed to `fa551c1c...` (same step as bc460d1b); `last_run` not re-scored.
+Note: a first mutant run showed 0 failures because the container still served a stale `.pyc`; re-run with `PYTHONDONTWRITEBYTECODE=1` and a short wait gave the 4 failures above.
+
+Gates: `ruff check` + `ruff format --check` clean on the 5 files I edited; `check_imports`, `check_skill_shape`, `check_status_vocab`, `check_provenance`, `gen_schemas` exit 0. `pytest tests/external` in an export of head + my files: 2146 pass, 15 fail, all known host failures (13 `test_fcb_cua_wrapper`, 2 `test_fcb_py_wrapper`; Appendix A). `test_gate_g2_exit` leg-b passes in the export. Not run: GUI, image rebuild (not needed: shim/transaction load from `/repo/src`).
