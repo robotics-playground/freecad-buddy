@@ -41,7 +41,7 @@ the host, not for UAT.
 | Tool | Path | Role |
 |------|------|------|
 | `cua-driver` CLI | on `PATH` | launch, UIA click, menu, window screenshot |
-| `launch.json` | `_automation/uat/launch.json` | `{"path": "C:\\Program Files\\FreeCAD 1.1\\bin\\freecad.exe"}` |
+| `launch.json` | `_automation/uat/launch.json` | `{"path": "C:\\Program Files\\FreeCAD 26.3\\bin\\freecad.exe"}` |
 | Launch helper | `tests/uat/run/2026-10-03-01/evidence/launch.sh` | launch, wait for `:8765`, print pid, window id, new `addon.log` lines |
 | Launch with environment | `_automation/uat/launch_env.sh <tag> "<set statements>"` | same as the launch helper, but `cua-driver` starts `cmd.exe`, which sets the variables and starts FreeCAD |
 | Smoke script | `tests/uat/run/2026-10-03-01/evidence/e2e.py` | 13-check mutation, measure, export, screenshot run over `:8765` |

@@ -12,6 +12,7 @@ import math
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import FreeCAD as App
 
@@ -302,18 +303,19 @@ class ScreenshotTest(unittest.TestCase):
     def test_should_restore_visibility_when_the_render_raises_after_building_a_subgraph(self):
         if not _render_available():
             self.skipTest("no render context on this leg")
-        import FreeCADGui
-
-        # Arrange: the real call un-hides the object, then the render fails.
+        # Arrange: the subgraph build un-hides the object (``attach`` does in a live GUI,
+        # ``ViewProviderDocumentObject.cpp:360-363``), then the render fails.
         self.box.Visibility = False
-        real = FreeCADGui.subgraphFromObject
 
         def build_then_fail(obj):
-            real(obj)
+            obj.Visibility = True
             raise RuntimeError("planted render failure")
 
-        FreeCADGui.subgraphFromObject = build_then_fail
-        self.addCleanup(setattr, FreeCADGui, "subgraphFromObject", real)
+        patcher = mock.patch.object(
+            render_probe, "_shape_subgraph", lambda _coin, obj: build_then_fail(obj)
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
         scene = SceneSpec(
             objects=["Box"], orientation=screenshot._CAMERA_QUATS["iso"], width=64, height=64
         )
@@ -981,13 +983,104 @@ _BASE_COLOR = (0.4, 0.5, 0.6)
 
 
 class _CubeGui:
-    """A ``FreeCADGui`` stand-in whose every subgraph is a cube, so no GL context is needed."""
+    """A ``FreeCADGui`` stand-in, for ``_LiveState`` only."""
 
-    @staticmethod
-    def subgraphFromObject(_obj):  # noqa: N802 - mirrors the FreeCADGui API name
+
+def _cube_subgraph(_obj):
+    """A subgraph provider whose every subgraph is a cube, so no GL context is needed."""
+    from pivy import coin
+
+    return coin.SoCube()
+
+
+class ShapeSubgraphTest(unittest.TestCase):
+    """The subgraph the offscreen path builds keeps the rig's invariants a live GUI's does.
+
+    ``_add_subgraphs`` composes both paths; only the provider differs (``subgraphFromObject`` in a
+    live GUI, ``_shape_subgraph`` otherwise), so these tests pin what a provider must not do and
+    what the composition does with either.
+    """
+
+    def setUp(self):
+        self.document = App.newDocument("screenshot_shape_subgraph")
+        box = self.document.addObject("Part::Box", "Box")
+        box.Length, box.Width, box.Height = BOX_L, BOX_W, BOX_H
+        _add_square(self.document.addObject("Sketcher::SketchObject", "Sketch"))
+        self.document.recompute()
+
+    def tearDown(self):
+        App.closeDocument(self.document.Name)
+
+    def _count(self, node, type_name):
         from pivy import coin
 
-        return coin.SoCube()
+        action = coin.SoSearchAction()
+        action.setType(getattr(coin, type_name).getClassTypeId())
+        action.setInterest(coin.SoSearchAction.ALL)
+        action.apply(node)
+        return action.getPaths().getLength()
+
+    def test_should_add_no_light_when_a_solid_is_built(self):
+        # The offscreen renderer honors exactly one light, and the rig adds it; a second one from a
+        # subgraph puts every axis-aligned camera back at pure white.
+        from pivy import coin
+
+        # Act
+        node = render_probe._shape_subgraph(coin, self.document.getObject("Box"))
+
+        # Assert
+        self.assertEqual(self._count(node, "SoLight"), 0)
+        self.assertEqual(self._count(node, "SoIndexedFaceSet"), 1)
+
+    def test_should_draw_the_outline_alone_when_a_sketch_is_built(self):
+        # Arrange
+        from pivy import coin
+
+        # Act
+        node = render_probe._shape_subgraph(coin, self.document.getObject("Sketch"))
+
+        # Assert
+        self.assertEqual(self._count(node, "SoIndexedFaceSet"), 0)
+        self.assertEqual(self._count(node, "SoIndexedLineSet"), 1)
+
+    def test_should_return_nothing_when_the_shape_is_null(self):
+        # Arrange
+        from pivy import coin
+
+        empty = self.document.addObject("Part::Feature", "Empty")
+
+        # Act
+        node = render_probe._shape_subgraph(coin, empty)
+
+        # Assert
+        self.assertIsNone(node)
+
+    def test_should_report_the_same_rendered_names_when_either_provider_composes_the_scene(self):
+        # Arrange
+        from pivy import coin
+
+        scene = SceneSpec(
+            objects=["Sketch", "Box"],
+            orientation=screenshot._CAMERA_QUATS["iso"],
+            width=64,
+            height=64,
+        )
+        viewport = coin.SbViewportRegion(64, 64)
+        live = render_probe._LiveState(_CubeGui, self.document, "offscreen")
+
+        # Act
+        compositions = [
+            render_probe._add_subgraphs(
+                provider, coin, coin.SoSeparator(), self.document, scene, viewport, live
+            )
+            for provider in (
+                _cube_subgraph,
+                lambda source: render_probe._shape_subgraph(coin, source),
+            )
+        ]
+
+        # Assert
+        self.assertEqual(compositions, [["Sketch", "Box"], ["Sketch", "Box"]])
 
 
 class SubgraphLineColorTest(unittest.TestCase):
@@ -1020,7 +1113,9 @@ class SubgraphLineColorTest(unittest.TestCase):
         )
         live = render_probe._LiveState(_CubeGui, self.document, "offscreen")
         viewport = coin.SbViewportRegion(64, 64)
-        render_probe._add_subgraphs(_CubeGui, coin, root, self.document, scene, viewport, live)
+        render_probe._add_subgraphs(
+            _cube_subgraph, coin, root, self.document, scene, viewport, live
+        )
         child = root.getChild(0)
         if child.isOfType(coin.SoCube.getClassTypeId()):
             return True, None

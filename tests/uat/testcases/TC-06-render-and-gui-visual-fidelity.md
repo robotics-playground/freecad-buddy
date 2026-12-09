@@ -33,7 +33,7 @@ headless host with no GL context to prove the honest-degradation path.
 
 ## Preconditions
 
-- [ ] FreeCAD 1.1.x installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
+- [ ] FreeCAD 26.3 installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
 - [ ] The FreeCAD GUI is open (verify: `docker exec -u cua fcb-desktop pgrep -af '^/opt/freecad/usr/bin/freecad'` lists one process, and `list_windows` for that pid gives a title ending `FreeCAD <live version>`)
 - [ ] The MCP proxy serves `:8765` — the addon auto-spawns it on FreeCAD start (verify: `docker exec -u cua fcb-desktop ss -ltnp | grep ":8765"` returns a row). No manual `serve` command. If absent, restart FreeCAD or read `$FCB_USER_DIR/freecad-buddy/addon.log`.
 - [ ] `cua-driver` is reachable and in the interactive session (verify: `"$FCB_CUA" status` reports `Cua Driver daemon is running`)
@@ -68,7 +68,7 @@ echo '{"pid":<PID>,"window_id":<WID>,"include_screenshot":false}' | "$FCB_CUA" g
 echo '{"pid":<PID>,"element_token":"<Fit All token>"}' | "$FCB_CUA" click
 ```
 
-`invoke_menu(["View","Fit All"])` is **refused** on FreeCAD 1.1.x with `menu_path_unavailable` at
+`invoke_menu(["View","Fit All"])` is **refused** on FreeCAD 26.3 with `menu_path_unavailable` at
 segment 1, so the toolbar click is the fallback. It returns `route: "accessibility"` and reframes the
 view. The button exists in the UIA tree **only while a document is open**.
 

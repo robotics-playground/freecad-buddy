@@ -25,7 +25,7 @@ Add `-M` with the absolute path of this folder. Use a dedicated `-u` user config
 developer's `user.cfg` stays unchanged:
 
 ```powershell
-& "C:\Program Files\FreeCAD 1.1\bin\freecad.exe" -M D:\path\to\repo\tests\uat\probe -u $env:TEMP\fcb-uat\user.cfg
+& "C:\Program Files\FreeCAD 26.3\bin\freecad.exe" -M D:\path\to\repo\tests\uat\probe -u $env:TEMP\fcb-uat\user.cfg
 ```
 
 `-u` does not move the user `Mod` folder, so the bridge addon still loads. Add
@@ -72,7 +72,7 @@ Snapshot:
 
 ```json
 {
-  "freecad_version": "1.1.4",
+  "freecad_version": "26.3.0",
   "active_document": "box_10_20_30",
   "documents": [
     {"modified": false, "name": "box_10_20_30", "label": "box-10-20-30",
@@ -115,7 +115,7 @@ shows.
 ## Offline reader
 
 ```powershell
-& "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" tests\uat\probe\read_fcstd.py --pass <abs in.FCStd> <abs out.json>
+& "C:\Program Files\FreeCAD 26.3\bin\freecadcmd.exe" tests\uat\probe\read_fcstd.py --pass <abs in.FCStd> <abs out.json>
 ```
 
 `out.json` is `{"freecad_version", "documents": [{"name", "label", "objects"}]}`, with the same

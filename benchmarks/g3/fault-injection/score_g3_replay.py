@@ -3,8 +3,8 @@
 Run it in an interpreter that has FreeCAD and ``mcp`` (the micromamba env, or a CI headless
 leg)::
 
-    python benchmarks/g3/fault-injection/score_g3_replay.py --leg 1.1.x
-    python benchmarks/g3/fault-injection/score_g3_replay.py --leg 1.1.x --check \
+    python benchmarks/g3/fault-injection/score_g3_replay.py --leg 26.3
+    python benchmarks/g3/fault-injection/score_g3_replay.py --leg 26.3 --check \
         --frames-check benchmarks/g3/fault-injection/frames-reference.json
 
 The scorer spawns the headless H1 host over stdio and reaches FreeCAD only through its MCP
@@ -65,7 +65,7 @@ from score_export_verify import merge_validators_yaml  # noqa: E402
 VALIDATOR = "spec_assertions"
 SENSITIVITY_BAR = 0.95
 FALSE_ALARM_BAR = 0.05
-LEGS = ("1.1.x",)
+LEGS = ("26.3",)
 # The measurement sources behind verify_shape's §7.2 checks, and this scorer, which classifies
 # what they measure. Mirrored byte for byte by
 # runner._VALIDATOR_SOURCES["spec_assertions"], so a clean tree reads as CURRENT.

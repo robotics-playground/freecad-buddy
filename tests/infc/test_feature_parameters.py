@@ -886,6 +886,78 @@ class NoChangeTest(_ParametersFixture):
         self.assertNotIn("width", self.document().getObject("mm").PropertiesList)
 
 
+class MultiByteOffsetRollbackTest(_ParametersFixture):
+    """A snapshot restore of a string FreeCAD 26.3 cannot reopen unchanged is never reported proven.
+
+    A multi-byte character that straddles a byte offset near 44.5 KB of the saved XML reads back as
+    "?" (container probe, 2026-12-09: ``"a" * p + U+3CD8 * 40000`` for ``p`` of 1, 2, 4 and 5),
+    so the snapshot a rollback reopens can differ from the document it was taken from.
+    """
+
+    LONG_TEXT_CHARACTER = "\u3cd8"
+
+    def _long_text(self, prefix):
+        return "a" * prefix + self.LONG_TEXT_CHARACTER * 40000
+
+    def _reopens_unchanged(self, text):
+        directory = tempfile.mkdtemp(prefix="fcb_offset_")
+        self.addCleanup(shutil.rmtree, directory, True)
+        path = os.path.join(directory, "probe.FCStd")
+        self.document().saveCopy(path)
+        reopened = App.openDocument(path)
+        try:
+            return reopened.getObject("Params").text == text
+        finally:
+            App.closeDocument(reopened.Name)
+
+    def test_Should_never_report_a_changed_string_as_restored_When_the_snapshot_reopens_it_changed(
+        self,
+    ):
+        # Arrange
+        reproduced = []
+        outcomes = []
+        for prefix in range(6):
+            text = self._long_text(prefix)
+            handle = self.registry.document_create(f"offset{prefix}")["structured_content"]["doc"]
+            features.feature_parameters_define(
+                self.registry,
+                doc=handle,
+                varset="Params",
+                parameters=[{"name": "text", "type": "string", "value": text}],
+            )
+            self.handle = handle
+            reproduced.append(not self._reopens_unchanged(text))
+            real = features._write_parameter
+            writes = []
+
+            def write_then_fail(target, spec, real=real, writes=writes):
+                writes.append(spec["name"])
+                result = real(target, spec)
+                if len(writes) == 2:
+                    raise RuntimeError("planted failure after a write")
+                return result
+
+            # Act
+            with abort_restores_nothing(self.registry, handle):
+                with mock.patch.object(features, "_write_parameter", write_then_fail):
+                    envelope = features.feature_parameters_define(
+                        self.registry,
+                        doc=handle,
+                        varset="Params",
+                        parameters=[length("width", 99.0), length("depth", 98.0)],
+                    )
+            block = envelope["structured_content"]["mutation"]
+            kept = self.registry.with_document(
+                handle, lambda _h, document: document.getObject("Params").text
+            )
+            outcomes.append((block["rolled_back"], kept == text))
+
+        # Assert
+        self.assertTrue(any(reproduced), "the fixture must reproduce the corruption at some offset")
+        for rolled_back, unchanged in outcomes:
+            self.assertTrue(unchanged or not rolled_back, f"silent change: {outcomes}")
+
+
 class StringRangeTest(_ParametersFixture):
     def _round_trip(self, parameters):
         self.define(parameters)

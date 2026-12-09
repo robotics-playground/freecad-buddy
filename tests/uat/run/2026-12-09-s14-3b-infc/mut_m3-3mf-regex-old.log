@@ -1,0 +1,1504 @@
+test_bad_export_id_is_invalid_input (infc.test_export_tools.ExportBadInputTest.test_bad_export_id_is_invalid_input) ... ok
+test_export_id_bound_to_other_doc_is_invalid_input (infc.test_export_tools.ExportBadInputTest.test_export_id_bound_to_other_doc_is_invalid_input) ... ok
+test_non_finite_deflection_is_invalid_input (infc.test_export_tools.ExportBadInputTest.test_non_finite_deflection_is_invalid_input) ... ok
+test_null_shape_object_is_invalid_input (infc.test_export_tools.ExportBadInputTest.test_null_shape_object_is_invalid_input) ... ok
+test_unknown_doc_is_invalid_input (infc.test_export_tools.ExportBadInputTest.test_unknown_doc_is_invalid_input) ... ok
+test_verify_export_step_rejects_non_step_export_id (infc.test_export_tools.ExportBadInputTest.test_verify_export_step_rejects_non_step_export_id) ... ok
+test_zero_deflection_is_invalid_input (infc.test_export_tools.ExportBadInputTest.test_zero_deflection_is_invalid_input) ... ok
+test_mesh_volume_band_is_not_step_tolerance (infc.test_export_tools.ExportMeshTest.test_mesh_volume_band_is_not_step_tolerance) ... ok
+test_self_read_3mf_returns_facts (infc.test_export_tools.ExportMeshTest.test_self_read_3mf_returns_facts) ... ok
+test_self_read_stl_returns_facts (infc.test_export_tools.ExportMeshTest.test_self_read_stl_returns_facts) ... ok
+test_stl_and_3mf_share_one_tessellation (infc.test_export_tools.ExportMeshTest.test_stl_and_3mf_share_one_tessellation) ... ok
+test_should_fail_schema_check_when_recorded_ap_differs_from_file (infc.test_export_tools.ExportStepSchemaTest.test_should_fail_schema_check_when_recorded_ap_differs_from_file) ... ok
+test_should_fail_schema_check_with_null_measured_when_file_has_no_file_schema (infc.test_export_tools.ExportStepSchemaTest.test_should_fail_schema_check_with_null_measured_when_file_has_no_file_schema) ... ok
+test_should_leave_scheme_preference_unchanged_when_exporting (infc.test_export_tools.ExportStepSchemaTest.test_should_leave_scheme_preference_unchanged_when_exporting) ... FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_1gr8sugn/box.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_1gr8sugn/box.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_1gr8sugn/box.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_mylonghs/box.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_mylonghs/box.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_mylonghs/box.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   256 records (entities,sub-lists,scopes), 739 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_2ctw94yp/ap242.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2ctw94yp/ap242.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+********************ok
+test_should_restore_occ_default_schema_when_export_step_raises (infc.test_export_tools.ExportStepSchemaTest.test_should_restore_occ_default_schema_when_export_step_raises) ... ok
+test_should_restore_occ_default_schema_when_scheme_preference_unset (infc.test_export_tools.ExportStepSchemaTest.test_should_restore_occ_default_schema_when_scheme_preference_unset) ... ***********************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_2ctw94yp/ap214.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2ctw94yp/ap214.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File could not be created : /tmp/FCB_TMP_export_test_trxlkh0d/missing-folder/bridge.step
+[0m
+OCCT:  Step File could not be created : /tmp/FCB_TMP_export_test_trxlkh0d/missing-folder/bridge.step
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_trxlkh0d/plain.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_trxlkh0d/plain.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_rjxdc8j1/bridge.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_rjxdc8j1/bridge.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)ok
+test_should_restore_occ_default_schema_when_scheme_preference_unsupported (infc.test_export_tools.ExportStepSchemaTest.test_should_restore_occ_default_schema_when_scheme_preference_unsupported) ... ok
+test_should_restore_prior_step_unit_and_write_bridge_file_in_mm_when_exporting (infc.test_export_tools.ExportStepSchemaTest.test_should_restore_prior_step_unit_and_write_bridge_file_in_mm_when_exporting) ...                  ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_rjxdc8j1/plain.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_rjxdc8j1/plain.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_nkv58lmm/bridge.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_nkv58lmm/bridge.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_nkv58lmm/plain.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_nkv58lmm/plain.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_svk8gtm4/bridge.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_svk8gtm4/bridge.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Tok
+test_should_restore_prior_step_unit_when_export_step_raises (infc.test_export_tools.ExportStepSchemaTest.test_should_restore_prior_step_unit_when_export_step_raises) ... ok
+test_should_restore_scheme_preference_when_it_is_supported (infc.test_export_tools.ExportStepSchemaTest.test_should_restore_scheme_preference_when_it_is_supported) ... ok
+test_should_write_ap242_file_schema_and_pass_schema_check_when_ap242_requested (infc.test_export_tools.ExportStepSchemaTest.test_should_write_ap242_file_schema_and_pass_schema_check_when_ap242_requested) ... ransfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_svk8gtm4/plain.step(173 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_svk8gtm4/plain.step(173 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File could not be created : /tmp/FCB_TMP_export_test_2469m7q4/missing-folder/bridge.step
+[0m
+OCCT:  Step File could not be created : /tmp/FCB_TMP_export_test_2469m7q4/missing-folder/bridge.step
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_8l3c8wkm/bridge.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_8l3c8wkm/bridge.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_8l3c8wkm/plain.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_8l3c8wkm/plain.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeTyok
+test_should_write_ap242_file_schema_when_ap_omitted (infc.test_export_tools.ExportStepSchemaTest.test_should_write_ap242_file_schema_when_ap_omitted) ... ok
+test_should_write_automotive_design_when_ap214_follows_an_ap242_export (infc.test_export_tools.ExportStepSchemaTest.test_should_write_automotive_design_when_ap214_follows_an_ap242_export) ... pe = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_02balu_n/box.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_02balu_n/box.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_02balu_n/box.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_b8y51531/box.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_b8y51531/box.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_b8y51531/box.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_jc1fafrv/first.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_jc1fafrv/first.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_jc1fafrv/second.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_jc1fafrv/second.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_jok
+test_export_step_reports_verified_false (infc.test_export_tools.ExportStepTest.test_export_step_reports_verified_false) ... ok
+test_verify_export_step_detects_dropped_solid (infc.test_export_tools.ExportStepTest.test_verify_export_step_detects_dropped_solid) ... ok
+test_verify_export_step_round_trip_passes_with_banner (infc.test_export_tools.ExportStepTest.test_verify_export_step_round_trip_passes_with_banner) ... ok
+test_Should_export_a_compound_and_not_its_visible_children_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_export_a_compound_and_not_its_visible_children_When_objects_are_omitted) ... c1fafrv/second.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_8n6950kr/box.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_8n6950kr/box.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_0b3slz_4/box.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_0b3slz_4/box.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_0b3slz_4/box.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_2kk4qe4f/box.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2kk4qe4f/box.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_2kk4qe4f/box.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Traok
+test_Should_export_a_visible_mirror_source_with_the_mirror_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_export_a_visible_mirror_source_with_the_mirror_When_objects_are_omitted) ... ok
+test_Should_export_once_When_a_name_is_repeated (infc.test_export_tools.MultiObjectExportTest.test_Should_export_once_When_a_name_is_repeated) ... ok
+test_Should_export_only_the_body_and_free_solids_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_export_only_the_body_and_free_solids_When_objects_are_omitted) ... nsfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_130g_b4b/cmp.step(320 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_130g_b4b/cmp.step(320 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_cy3a3_qc/mirror.step(366 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_cy3a3_qc/mirror.step(366 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_v3ace67i/dup.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_v3ace67i/dup.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TCompound
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+ok
+test_Should_export_only_the_cut_When_a_boolean_hides_two_bodies_in_the_gui_way (infc.test_export_tools.MultiObjectExportTest.test_Should_export_only_the_cut_When_a_boolean_hides_two_bodies_in_the_gui_way) ... ok
+test_Should_export_the_sole_object_When_it_is_hidden_and_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_export_the_sole_object_When_it_is_hidden_and_objects_are_omitted) ... ok
+test_Should_fail_and_name_the_object_When_one_recorded_object_volume_is_wrong (infc.test_export_tools.MultiObjectExportTest.test_Should_fail_and_name_the_object_When_one_recorded_object_volume_is_wrong) ... ok
+test_Should_fail_the_match_check_When_a_recorded_object_holds_more_solids (infc.test_export_tools.MultiObjectExportTest.test_Should_fail_the_match_check_When_a_recorded_object_holds_more_solids) ... [32;1m Step File Name : /tmp/FCB_TMP_export_test_wq2czma9/all.step(689 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_wq2czma9/all.step(689 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_x5db2g0u/cut.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_x5db2g0u/cut.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_ha4mhtio/only.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_ha4mhtio/only.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_ga8oxqxd/three.step(304 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_ga8oxqxd/three.step(304 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_ga8oxqxd/three.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   484 records (entities,sub-lists,scopes), 1295 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 304 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*************************ok
+test_Should_fail_the_name_check_When_a_recorded_product_name_is_not_in_the_file (infc.test_export_tools.MultiObjectExportTest.test_Should_fail_the_name_check_When_a_recorded_product_name_is_not_in_the_file) ... ok
+test_Should_grade_only_the_solids_When_an_object_holds_a_solid_and_a_loose_face (infc.test_export_tools.MultiObjectExportTest.test_Should_grade_only_the_solids_When_an_object_holds_a_solid_and_a_loose_face) ... ******************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_mupg8e47/three.step(304 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_mupg8e47/three.step(304 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_mupg8e47/three.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   484 records (entities,sub-lists,scopes), 1295 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 304 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_q2br8ohc/three.step(304 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_q2br8ohc/three.step(304 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_q2br8ohc/three.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   484 records (entities,sub-lists,scopes), 1295 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 304 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_q6xuadlk/mixed.step(228 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCok
+test_Should_keep_a_solid_that_only_an_expression_or_attachment_references_When_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_keep_a_solid_that_only_an_expression_or_attachment_references_When_omitted) ... ok
+test_Should_keep_the_single_object_check_ids_When_one_object_is_verified (infc.test_export_tools.MultiObjectExportTest.test_Should_keep_the_single_object_check_ids_When_one_object_is_verified) ... ok
+test_Should_leave_no_file_When_naming_the_3mf_objects_fails (infc.test_export_tools.MultiObjectExportTest.test_Should_leave_no_file_When_naming_the_3mf_objects_fails) ... ok
+test_Should_match_objects_in_order_When_one_object_holds_several_solids (infc.test_export_tools.MultiObjectExportTest.test_Should_match_objects_in_order_When_one_object_holds_several_solids) ... B_TMP_export_test_q6xuadlk/mixed.step(228 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_q6xuadlk/mixed.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   362 records (entities,sub-lists,scopes), 974 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 228 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_nmmxjf62/all.step(442 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_nmmxjf62/all.step(442 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_vjky3e51/one.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_vjky3e51/one.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_vjky3e51/one.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TCompound
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_gr_k8sfv/fuse.ok
+test_Should_name_each_mesh_object_by_label_When_three_objects_go_to_3mf (infc.test_export_tools.MultiObjectExportTest.test_Should_name_each_mesh_object_by_label_When_three_objects_go_to_3mf) ... ERROR
+test_Should_name_each_object_and_verify_When_two_objects_share_one_shape (infc.test_export_tools.MultiObjectExportTest.test_Should_name_each_object_and_verify_When_two_objects_share_one_shape) ... ok
+test_Should_name_the_product_after_the_object_name_When_a_label_is_empty (infc.test_export_tools.MultiObjectExportTest.test_Should_name_the_product_after_the_object_name_When_a_label_is_empty) ... ok
+test_Should_name_the_root_product_after_the_document_When_several_objects_go_to_step (infc.test_export_tools.MultiObjectExportTest.test_Should_name_the_root_product_after_the_document_When_several_objects_go_to_step) ... step(378 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_gr_k8sfv/fuse.step(378 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_gr_k8sfv/fuse.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   575 records (entities,sub-lists,scopes), 1623 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 378 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_fnvbs808/shared.step(366 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_fnvbs808/shared.step(366 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_fnvbs808/shared.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   557 records (entities,sub-lists,scopes), 1578 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 366 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_q8brcnrq/blank.step(366 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_q8brcnrq/blank.step(366 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_q8brcnrq/blank.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   557 records (entities,sub-lists,scopes), 1578 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 366 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  Aok
+test_Should_pass_the_name_check_When_labels_are_long_or_hold_special_characters (infc.test_export_tools.MultiObjectExportTest.test_Should_pass_the_name_check_When_labels_are_long_or_hold_special_characters) ... ok
+test_Should_pass_with_one_volume_check_per_object_When_three_objects_go_to_step (infc.test_export_tools.MultiObjectExportTest.test_Should_pass_with_one_volume_check_per_object_When_three_objects_go_to_step) ... s Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_zmf4gke8/root.step(304 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_zmf4gke8/root.step(304 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_uzjusmyk/labels.step(885 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_uzjusmyk/labels.step(885 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_uzjusmyk/labels.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   1325 records (entities,sub-lists,scopes), 3807 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 885 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_0y6vdiig/three.step(304 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_0y6vdiig/three.step(304 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_0y6vdiig/three.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   484 records (entities,sub-lists,scopes), 1295 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 3ok
+test_Should_record_one_facet_count_per_object_When_touching_objects_go_to_stl (infc.test_export_tools.MultiObjectExportTest.test_Should_record_one_facet_count_per_object_When_touching_objects_go_to_stl) ... ok
+test_Should_record_the_file_name_When_a_3mf_label_holds_a_tab (infc.test_export_tools.MultiObjectExportTest.test_Should_record_the_file_name_When_a_3mf_label_holds_a_tab) ... ERROR
+test_Should_refuse_When_no_visible_solid_exists (infc.test_export_tools.MultiObjectExportTest.test_Should_refuse_When_no_visible_solid_exists) ... ok
+test_Should_refuse_and_write_nothing_When_one_selected_name_is_unknown (infc.test_export_tools.MultiObjectExportTest.test_Should_refuse_and_write_nothing_When_one_selected_name_is_unknown) ... ok
+test_Should_refuse_naming_the_object_When_a_selected_object_has_no_solid (infc.test_export_tools.MultiObjectExportTest.test_Should_refuse_naming_the_object_When_a_selected_object_has_no_solid) ... ok
+test_Should_self_read_the_recorded_counts_When_three_objects_go_to_3mf (infc.test_export_tools.MultiObjectExportTest.test_Should_self_read_the_recorded_counts_When_three_objects_go_to_3mf) ... ERROR
+test_Should_skip_a_hidden_object_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_skip_a_hidden_object_When_objects_are_omitted) ... ok
+test_Should_skip_a_solid_inside_a_hidden_part_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_skip_a_solid_inside_a_hidden_part_When_objects_are_omitted) ... ok
+test_Should_skip_the_tip_of_a_hidden_body_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_skip_the_tip_of_a_hidden_body_When_objects_are_omitted) ... ok
+test_Should_write_millimetres_and_the_schema_When_several_objects_go_to_step (infc.test_export_tools.MultiObjectExportTest.test_Should_write_millimetres_and_the_schema_When_several_objects_go_to_step) ... 04 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_2bvldusn/shown.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2bvldusn/shown.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_wnzbrylg/shown.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_wnzbrylg/shown.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_43t7_5te/shown.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_43t7_5te/shown.step(170 ents)  Write  Done
+
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 0                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 0                      ******
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot find RI for TopoDS_TSolid
+
+OCCT(trace): Warning: Cannot write color  for Assembly
+
+OCCT(trace): Info: Check for colors assigned to components in assembly
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all dok
+test_Should_write_one_merged_mesh_When_three_objects_go_to_stl (infc.test_export_tools.MultiObjectExportTest.test_Should_write_one_merged_mesh_When_three_objects_go_to_stl) ... ok
+test_Should_write_what_it_recorded_When_a_selected_part_holds_a_hidden_child (infc.test_export_tools.MultiObjectExportTest.test_Should_write_what_it_recorded_When_a_selected_part_holds_a_hidden_child) ... ok
+test_should_take_the_matrix_verdicts_when_the_step_volume_is_checked (infc.test_export_tools.StepVolumeVerdictTest.test_should_take_the_matrix_verdicts_when_the_step_volume_is_checked) ... ok
+
+======================================================================
+ERROR: test_Should_name_each_mesh_object_by_label_When_three_objects_go_to_3mf (infc.test_export_tools.MultiObjectExportTest.test_Should_name_each_mesh_object_by_label_When_three_objects_go_to_3mf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_export_tools.py", line 925, in test_Should_name_each_mesh_object_by_label_When_three_objects_go_to_3mf
+    path, _written = self._export(exports.export_3mf, "all.3mf", objects=names)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/tests/infc/test_export_tools.py", line 369, in _export
+    envelope = tool(self.registry, self.exports, doc=self.handle, path=path, **params)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 446, in export_3mf
+    return _mesh_export(registry, export_registry, "3mf", doc, path, objects, linear, angular)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 412, in _mesh_export
+    return registry.with_document(doc, write)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/documents.py", line 432, in with_document
+    return fn(handle, document)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 372, in write
+    _name_3mf_objects(path, [obj.Label for obj in objs])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 467, in _name_3mf_objects
+    data = _name_model_objects(data.decode("utf-8"), labels).encode("utf-8")
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 514, in _name_model_objects
+    raise RuntimeError(f"3MF holds {len(found)} objects for {len(labels)} selected")
+RuntimeError: 3MF holds 0 objects for 3 selected
+
+======================================================================
+ERROR: test_Should_record_the_file_name_When_a_3mf_label_holds_a_tab (infc.test_export_tools.MultiObjectExportTest.test_Should_record_the_file_name_When_a_3mf_label_holds_a_tab)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_export_tools.py", line 767, in test_Should_record_the_file_name_When_a_3mf_label_holds_a_tab
+    _path, written = self._export(exports.export_3mf, "tab.3mf", objects=["Tabbed", "Other"])
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/tests/infc/test_export_tools.py", line 369, in _export
+    envelope = tool(self.registry, self.exports, doc=self.handle, path=path, **params)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 446, in export_3mf
+    return _mesh_export(registry, export_registry, "3mf", doc, path, objects, linear, angular)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 412, in _mesh_export
+    return registry.with_document(doc, write)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/documents.py", line 432, in with_document
+    return fn(handle, document)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 372, in write
+    _name_3mf_objects(path, [obj.Label for obj in objs])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 467, in _name_3mf_objects
+    data = _name_model_objects(data.decode("utf-8"), labels).encode("utf-8")
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 514, in _name_model_objects
+    raise RuntimeError(f"3MF holds {len(found)} objects for {len(labels)} selected")
+RuntimeError: 3MF holds 0 objects for 2 selected
+
+======================================================================
+ERROR: test_Should_self_read_the_recorded_counts_When_three_objects_go_to_3mf (infc.test_export_tools.MultiObjectExportTest.test_Should_self_read_the_recorded_counts_When_three_objects_go_to_3mf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_export_tools.py", line 907, in test_Should_self_read_the_recorded_counts_When_three_objects_go_to_3mf
+    _path, written = self._export(exports.export_3mf, "all.3mf", objects=names)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/tests/infc/test_export_tools.py", line 369, in _export
+    envelope = tool(self.registry, self.exports, doc=self.handle, path=path, **params)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 446, in export_3mf
+    return _mesh_export(registry, export_registry, "3mf", doc, path, objects, linear, angular)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 412, in _mesh_export
+    return registry.with_document(doc, write)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/documents.py", line 432, in with_document
+    return fn(handle, document)
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 372, in write
+    _name_3mf_objects(path, [obj.Label for obj in objs])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 467, in _name_3mf_objects
+    data = _name_model_objects(data.decode("utf-8"), labels).encode("utf-8")
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/src/freecad_buddy/usecases/exports.py", line 514, in _name_model_objects
+    raise RuntimeError(f"3MF holds {len(found)} objects for {len(labels)} selected")
+RuntimeError: 3MF holds 0 objects for 3 selected
+
+----------------------------------------------------------------------
+Ran 59 tests in 1.352s
+
+FAILED (errors=3)
+exit=1

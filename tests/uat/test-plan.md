@@ -117,7 +117,7 @@ Every test case file has this shape, and nothing else:
      the scenario is proving a framing defect, the proxy is deliberately down, or the fit returns
      anything but `OK` — fit through the GUI instead. This path touches none of the code under test.
 
-     **On FreeCAD 1.1.x the GUI fit is a toolbar click, not a menu call.**
+     **On FreeCAD 26.3 the GUI fit is a toolbar click, not a menu call.**
      `invoke_menu(["View","Fit All"])` and `["View","Fit all"]` are both **refused** with
      `menu_path_unavailable`: Fit All is under `View > Standard Views`. Use the **Fit All** toolbar button
      resolved by `element_token` from a fresh `get_window_state` snapshot, which returns
@@ -224,7 +224,7 @@ document.
 
 ### Prerequisites
 - **The GUI legs run in the `fcb-desktop` container, never on the host**
-  (`tests/close-loop/README.md`). It runs FreeCAD 1.1.4 (Linux AppImage) with the release addon
+  (`tests/close-loop/README.md`). It runs FreeCAD 26.3 (Linux AppImage) with the release addon
   built from the code under test (`dist/addon/`). The build under test is the live version, read
   from `query_capabilities.freecad_version` at the start of the run
 - MCP server `freecad-buddy-docker` (`http://127.0.0.1:18765/mcp`, relayed to the container proxy

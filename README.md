@@ -260,7 +260,7 @@ Require previews for one FreeCAD start only (PowerShell):
 
 ```powershell
 $env:FREECAD_BUDDY_AUTO_APPROVE = "0"
-& "C:\Program Files\FreeCAD 1.1\bin\freecad.exe"
+& "C:\Program Files\FreeCAD 26.3\bin\freecad.exe"
 ```
 
 Do not use an empty value to turn the confirm gate on. A new process usually gets it as unset.
@@ -308,7 +308,7 @@ Run the in-FreeCAD suite with FreeCAD's own command-line interpreter. FreeCAD wr
 
 ```powershell
 $cfg = New-Item -ItemType Directory -Force "$env:TEMP\fcb-infc"
-& "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" -u "$cfg\user.cfg" -s "$cfg\system.cfg" tests/run_tests.py
+& "C:\Program Files\FreeCAD 26.3\bin\freecadcmd.exe" -u "$cfg\user.cfg" -s "$cfg\system.cfg" tests/run_tests.py
 ```
 
 For a dev install, link the source package into the FreeCAD `Mod` folder, or build a copy with

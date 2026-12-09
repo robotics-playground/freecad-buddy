@@ -8,7 +8,7 @@ machine-readable report. No FreeCAD GUI, no manual restarts: this process owns t
 Run from the uv env (which has the ``mcp`` client):
 ``uv run python scripts/automation/run_mcp_e2e.py``.
 The H1 server runs under ``fcb-py`` in the container (``tests/close-loop/README.md``): the
-AppImage's FreeCAD 1.1.4 Python with the pinned ``mcp``, ``trimesh`` and ``lib3mf``, and the
+AppImage's FreeCAD 26.3 Python with the pinned ``mcp``, ``trimesh`` and ``lib3mf``, and the
 addon installed in the image (``import FreeCAD`` puts ``Mod/FreeCADBuddy`` ahead of any
 other ``freecad_buddy``; rebuild the image after a change under ``src/``). Start the container
 first. Paths sent to the server are container paths; its exports and renders go to

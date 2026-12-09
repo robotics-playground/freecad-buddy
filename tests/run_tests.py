@@ -8,7 +8,6 @@ under tests/infc/ and runs them in one process. Phase 0: no cases yet → empty 
 passes (exit 0). This is tooling, not src/, so stdout use is fine.
 """
 
-import os
 import sys
 import unittest
 from pathlib import Path
@@ -46,11 +45,4 @@ def _is_top_level_script() -> bool:
 
 
 if _is_top_level_script():
-    exit_code = main()
-    # The render tests build FreeCAD's GUI application (`showMainWindow`, offscreen) and on 26.3 the
-    # interpreter teardown after that crashes: measured in the container, an empty script that only
-    # calls `FreeCADGui.showMainWindow()` ends with exit 139. `sys.exit` would turn a passing run
-    # into that crash code, so the verdict is written out and the process ends without teardown.
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(exit_code)
+    sys.exit(main())

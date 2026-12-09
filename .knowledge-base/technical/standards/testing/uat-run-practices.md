@@ -73,7 +73,7 @@ Rules:
    Template in [§4](#4-phase-agent-brief).
 5. **H1 host** (runs in the container; no conda env). Prove it before any phase:
    - `docker exec -u cua fcb-desktop fcb-py -c "import FreeCAD, mcp; print('H1 ok', '.'.join(FreeCAD.Version()[:3]))"`
-     prints `H1 ok 1.1.4`.
+     prints `H1 ok 26.3.0`.
    - `run_mcp_e2e.py` and `run_mcp_edge_cases.py` both exit 0. They run the H1 host in the
      container over the addon installed in the image (`import FreeCAD` puts `Mod/FreeCADBuddy` ahead of `/repo/src`), so rebuild the image after a change under `src/`.
    - **No pip numpy ahead of the AppImage's.** `fcb-py` uses FreeCAD's bundled numpy 1.26.4; the

@@ -2450,3 +2450,9 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
 - source_spec: `_bmad-output/implementation-artifacts/spec-ci-green-on-main.md`
   summary: Other external tests run Python subprocesses with `text=True` and no `encoding`, and fail under an ASCII locale as soon as the child prints non-ASCII.
   evidence: `test_harness_g0.py:89,274,288`, `test_harness_g1.py:70,386`, `test_gate_verdict.py:158`, `test_actor_run_g1.py:299,314`; they pass today because their output is ASCII. Unblock: give each an explicit `encoding="utf-8"`.
+
+- source_spec: `_bmad-output/implementation-artifacts/build-14-3b.md`
+  summary: A pending document transaction a human left open (a bare `removeObject` or property edit from the Python console) is joined by the next MCP mutation, so the bracket's commit or abort acts on the human's work too.
+  evidence: container FreeCAD 26.3 (`tests/uat/run/2026-12-09-s14-3b-infc/probe_remove.py`): after a bare `doc.removeObject("A")` the undo list reads `['Delete', 'setup']` and `HasPendingTransaction` is `True`; `openTransaction("buddy: op")` then changes nothing in the list, the added object joins `Delete`, and after `commitTransaction` the application transaction `('buddy: op', 3)` stays active. `probe_common2.py`: the next bracket then restored the deleted objects and lost its own object (Part boolean `common`). `transaction.run_mutation` (`usecases/transaction.py:725`) never reads `HasPendingTransaction` before `openTransaction`; `document_undo` already refuses on it (`documents.py:660`).
+  blocker: AD-5 has to say what a bracket does with a foreign pending transaction: commit it as its own step, refuse the call, or isolate (not join) it.
+  unblock: a user decision on commit, refuse or isolate; then a test that leaves a pending transaction, runs a mutation, and checks both the human's change and the mutation.

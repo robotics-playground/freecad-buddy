@@ -372,7 +372,7 @@ def test_should_report_invalid_input_when_the_leg_evidence_file_is_absent(tmp_pa
     status = checker.frames_status(evidence, reference)
 
     # Assert
-    assert status == "INVALID_INPUT (leg 1.1.x evidence absent: G3.E.3.1.1.x.json)"
+    assert status == "INVALID_INPUT (leg 26.3 evidence absent: G3.E.3.26.3.json)"
 
 
 def test_should_fail_naming_the_leg_case_and_field_when_a_leg_frame_drifts(tmp_path):
@@ -388,7 +388,7 @@ def test_should_fail_naming_the_leg_case_and_field_when_a_leg_frame_drifts(tmp_p
     status = checker.frames_status(evidence, reference)
 
     # Assert
-    assert status.startswith("FAIL (leg 1.1.x: case: axes")
+    assert status.startswith("FAIL (leg 26.3: case: axes")
 
 
 def test_should_fail_naming_the_file_when_a_leg_was_measured_on_another_freecad(tmp_path):
@@ -397,14 +397,14 @@ def test_should_fail_naming_the_file_when_a_leg_was_measured_on_another_freecad(
     reference.write_text(json.dumps({"frames": {"case": XY_FRAME}}), encoding="utf-8")
     (tmp_path / "evidence").mkdir()
     evidence = _evidence_dir(tmp_path / "evidence", {"case": XY_FRAME})
-    relabelled = {"leg": "1.1.x", "freecad_version": "1.2.0", "frames": {"case": XY_FRAME}}
-    (evidence / "G3.E.3.1.1.x.json").write_text(json.dumps(relabelled), encoding="utf-8")
+    relabelled = {"leg": "26.3", "freecad_version": "1.2.0", "frames": {"case": XY_FRAME}}
+    (evidence / "G3.E.3.26.3.json").write_text(json.dumps(relabelled), encoding="utf-8")
 
     # Act
     status = checker.frames_status(evidence, reference)
 
     # Assert
-    assert status == "FAIL (G3.E.3.1.1.x.json was measured on FreeCAD 1.2.0, not leg 1.1.x)"
+    assert status == "FAIL (G3.E.3.26.3.json was measured on FreeCAD 1.2.0, not leg 26.3)"
 
 
 def test_should_report_ok_when_the_leg_equals_the_reference(tmp_path):
@@ -602,7 +602,7 @@ def test_should_hold_a_frame_for_every_control_and_reverted_build_in_the_referen
     # Assert
     reference = json.loads(checker.FRAMES_REFERENCE.read_text(encoding="utf-8"))
     assert set(reference["frames"]) == expected
-    assert reference["leg"] == "1.1.x"
+    assert reference["leg"] == "26.3"
 
 
 def test_should_forward_the_frames_evidence_dir_when_runner_faults_g3_runs(monkeypatch, tmp_path):
@@ -777,7 +777,7 @@ def _main(monkeypatch, tmp_path: Path, rows: list, argv: list[str]) -> tuple[int
         return rows, {"c": XY_FRAME}
 
     monkeypatch.setattr(replay, "_run", fake_run)
-    return replay.main(["--leg", "1.1.x", "--run", "t", *argv]), registry
+    return replay.main(["--leg", "26.3", "--run", "t", *argv]), registry
 
 
 def test_should_exit_zero_and_write_the_block_when_the_run_is_clean(monkeypatch, tmp_path):
@@ -790,7 +790,7 @@ def test_should_exit_zero_and_write_the_block_when_the_run_is_clean(monkeypatch,
     # Assert
     assert exit_code == 0
     assert "spec_assertions:" in registry.read_text(encoding="utf-8")
-    assert (tmp_path / "artifacts" / "t" / "G3.E.3.1.1.x.json").is_file()
+    assert (tmp_path / "artifacts" / "t" / "G3.E.3.26.3.json").is_file()
 
 
 def test_should_exit_one_when_a_frame_drifts_from_the_reference(monkeypatch, tmp_path):

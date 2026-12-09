@@ -16,7 +16,7 @@ import FreeCAD as App
 import Part
 import Sketcher
 
-from freecad_buddy.usecases import confirm, shim, sketches, tnp_guard, transaction
+from freecad_buddy.usecases import confirm, features, shim, sketches, tnp_guard, transaction
 from freecad_buddy.usecases.documents import DocumentRegistry, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
 
@@ -139,6 +139,39 @@ class _BodyFixture(unittest.TestCase):
             if (owner is None or finding["owner"] == owner)
             and (prop is None or finding["prop"] == prop)
         ]
+
+
+class RealFailureThroughTheBridgeTest(_BodyFixture):
+    """Shrinking the pad under a fillet is refused and rolled back, on every FreeCAD this runs on.
+
+    FreeCAD 26.3 leaves the fillet Invalid with its links unmarked (measured: ``Base`` stays
+    ``Edge1`` to ``Edge4``), so the guard's protection here is the recompute and validity checks of
+    the mutation bracket, not a marked link.
+    """
+
+    def test_Should_refuse_and_restore_the_pad_When_a_shorter_pad_invalidates_the_fillet(self):
+        # Arrange
+        fillet = self._add_fillet()
+        posture = confirm.set_auto_approve(True)
+        self.addCleanup(confirm.set_auto_approve, posture)
+
+        # Act
+        envelope = features.feature_set_parameters(
+            self.registry,
+            doc=self.handle,
+            feature="Pad",
+            parameters={"Length": {"value": 1.0, "unit": "mm"}},
+        )
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertNotEqual(envelope["status"], "OK")
+        self.assertTrue(block["rolled_back"])
+        self.assertFalse(block["post_verify"]["passed"])
+        self.assertFalse(block["post_verify"]["recompute_clean"])
+        document = self.registry.with_document(self.handle, lambda _h, d: d)
+        self.assertAlmostEqual(document.getObject("Pad").Length.Value, PAD_LENGTH)
+        self.assertTrue(document.getObject(fillet.Name).isValid())
 
 
 class SnapshotWitnessTest(_BodyFixture):
