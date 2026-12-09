@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Iterable, Iterator
-from contextlib import ExitStack, contextmanager
+from contextlib import contextmanager
 from functools import lru_cache
 from typing import Callable, Literal, TypeVar
 
@@ -36,8 +36,9 @@ _SAVE_THUMBNAIL_KEY = "SaveThumbnail"
 # sherpa-pico-sensor.FCStd (123 objects, FreeCAD 26.3, fcb-desktop, headless), snapshot seconds,
 # n=3 per level: 0 -> 1.8/1.9/3.2, 1 -> 2.4/2.4/2.2, 3 -> 2.3/2.3/2.3, 6 -> 3.0/3.8/3.8; the stock
 # settings (ASCII BRep, level 7) took 11.7 s mean (n=5). Levels 0, 1 and 3 are equal within the
-# noise of n=3; 1 is the value AD-5 research measured, and levels 6 and up are slower. File sizes
-# per level were not measured.
+# noise of n=3; 1 is the value AD-5 research measured, and level 6 is slower. Only levels 0, 1, 3
+# and 6 were measured, with binary BRep, so 2, 4, 5 and 7-9 are untested. File sizes per level
+# were not measured.
 SNAPSHOT_COMPRESSION_LEVEL = 1
 
 # The addon's own preferences, edited on its page in Edit > Preferences.
@@ -154,15 +155,40 @@ def snapshot_save_settings(parameters: object | None = None) -> Iterator[None]:
         import FreeCAD
 
         parameters = FreeCAD.ParamGet(_DOCUMENT_PARAM_PATH)
-    with ExitStack() as restores:
-        # Registered one by one: the stack undoes every key already set, whichever step raises.
+    restores: list[Callable[[], None]] = []
+    try:
+        # Registered one by one: every key already set is undone, whichever step raises.
         for kind, key, value in (
             ("Bool", _SAVE_BINARY_BREP_KEY, True),
             ("Int", _COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL),
             ("Bool", _SAVE_THUMBNAIL_KEY, False),
         ):
-            restores.callback(_set_scoped(parameters, kind, key, value))
+            restores.append(_set_scoped(parameters, kind, key, value))
         yield
+    except BaseException:
+        # A failed restore must not replace the error already in flight (``saveCopy``'s).
+        _undo_all(restores)
+        raise
+    failure = _undo_all(restores)
+    if failure is not None:
+        raise failure
+
+
+def _undo_all(restores: list[Callable[[], None]]) -> Exception | None:
+    """Run every undo, last set first; one that raises does not stop the others.
+
+    ``SetInt`` parses a C ``int`` while ``GetInt`` returns a C ``long`` (``Base/ParameterPy.cpp``),
+    so a stored value above ``INT_MAX`` reads back but cannot be written back.
+
+    :return: the first error raised, or ``None``.
+    """
+    first_error: Exception | None = None
+    for restore in reversed(restores):
+        try:
+            restore()
+        except Exception as error:
+            first_error = first_error or error
+    return first_error
 
 
 @contextmanager

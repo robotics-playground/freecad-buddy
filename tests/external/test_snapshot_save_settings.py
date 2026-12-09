@@ -140,3 +140,42 @@ def test_Should_remove_the_thumbnail_key_When_it_was_absent():
     # Assert
     assert inside["SaveThumbnail"] is False
     assert parameters.booleans == {"SaveBinaryBrep": True}
+
+
+class CIntLimitedGroup(FakeParameterGroup):
+    """``SetInt`` parses a C ``int`` (``Base/ParameterPy.cpp``); larger values are unwritable."""
+
+    def SetInt(self, key, value):  # noqa: N802
+        if not -(2**31) <= value < 2**31:
+            raise OverflowError("signed integer is greater than maximum")
+        super().SetInt(key, value)
+
+
+def test_Should_propagate_the_block_error_When_a_restore_also_raises():
+    # Arrange
+    parameters = CIntLimitedGroup({"SaveBinaryBrep": False}, {"CompressionLevel": 2**31})
+
+    def act():
+        with shim.snapshot_save_settings(parameters):
+            raise OSError("disk full")
+
+    # Act / Assert
+    with pytest.raises(OSError, match="disk full"):
+        act()
+    assert parameters.booleans == {"SaveBinaryBrep": False}
+
+
+def test_Should_restore_the_other_keys_and_raise_the_restore_error_When_only_a_restore_fails():
+    # Arrange
+    parameters = CIntLimitedGroup(
+        {"SaveBinaryBrep": False, "SaveThumbnail": True}, {"CompressionLevel": 2**31}
+    )
+
+    def act():
+        with shim.snapshot_save_settings(parameters):
+            pass
+
+    # Act / Assert
+    with pytest.raises(OverflowError):
+        act()
+    assert parameters.booleans == {"SaveBinaryBrep": False, "SaveThumbnail": True}

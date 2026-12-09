@@ -1045,6 +1045,9 @@ class SnapshotSaveSettingsTest(_MutationFixture):
             "level": self._stored(
                 "CompressionLevel", self.parameters.GetInts, self.parameters.GetInt
             ),
+            "thumbnail": self._stored(
+                "SaveThumbnail", self.parameters.GetBools, self.parameters.GetBool
+            ),
         }
         self.addCleanup(self._put_back_profile, profile_before)
         self.parameters.SetBool("SaveBinaryBrep", False)
@@ -1060,10 +1063,13 @@ class SnapshotSaveSettingsTest(_MutationFixture):
             self.parameters.SetBool("SaveBinaryBrep", profile_before["binary"])
         if profile_before["level"] is not None:
             self.parameters.SetInt("CompressionLevel", profile_before["level"])
+        if profile_before["thumbnail"] is not None:
+            self.parameters.SetBool("SaveThumbnail", profile_before["thumbnail"])
 
     def _remove_settings(self):
         self.parameters.RemBool("SaveBinaryBrep")
         self.parameters.RemInt("CompressionLevel")
+        self.parameters.RemBool("SaveThumbnail")
 
     def _operator_settings(self):
         return (
@@ -1104,6 +1110,30 @@ class SnapshotSaveSettingsTest(_MutationFixture):
         # Assert
         self.assertNotIn("SaveBinaryBrep", self.parameters.GetBools())
         self.assertNotIn("CompressionLevel", self.parameters.GetInts())
+
+    def test_should_turn_the_thumbnail_off_inside_saveCopy_and_restore_it_When_the_operator_set_it(
+        self,
+    ):  # noqa: N802
+        # Arrange
+        self.parameters.SetBool("SaveThumbnail", True)
+        spy = _SaveCopySpy(self.document)
+
+        # Act
+        self._run("thumbnail set", _add_cylinder, document=spy)
+
+        # Assert
+        self.assertEqual([thumbnail for _, _, thumbnail in spy.seen], [False])
+        self.assertTrue(self.parameters.GetBool("SaveThumbnail", False))
+
+    def test_should_remove_the_thumbnail_key_When_the_operator_never_set_it(self):
+        # Arrange
+        self.parameters.RemBool("SaveThumbnail")
+
+        # Act
+        self._run("thumbnail absent", _add_cylinder)
+
+        # Assert
+        self.assertNotIn("SaveThumbnail", self.parameters.GetBools())
 
     def test_should_restore_the_operator_settings_When_saveCopy_raises(self):  # noqa: N802
         # Arrange

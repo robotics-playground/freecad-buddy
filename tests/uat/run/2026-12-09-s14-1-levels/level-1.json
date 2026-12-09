@@ -1,7 +1,7 @@
 {
   "document": "/repo/tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd",
   "freecad": "26.3.0",
-  "commit": "3e2142b0b5c4e37aa73afb9c9a49564631fe743b",
+  "commit": "3e2142b0b5c4e37aa73afb9c9a49564631fe743b+worktree",
   "image_id": "sha256:5e60aeba6992a301f43c80b922aea6586296bccc2cf6e00767a8b74cc63a803b",
   "mode": "headless",
   "snapshot_level": 1,
