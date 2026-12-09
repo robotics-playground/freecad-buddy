@@ -145,10 +145,17 @@ def _live_records(appdata_dir: str | Path | None) -> Iterator[dict]:
             record = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        pid = record.get("pid")
-        if not isinstance(pid, int) or not pid_alive(pid):
+        if not isinstance(record, dict):
             continue
-        yield record
+        pid = record.get("pid")
+        if not isinstance(pid, int):
+            continue
+        try:
+            alive = pid_alive(pid)
+        except (OverflowError, ValueError):  # a pid beyond the platform range makes os.kill raise
+            continue
+        if alive:
+            yield record
 
 
 def discover(appdata_dir: str | Path | None = None) -> dict | None:
