@@ -1,0 +1,26 @@
+2026-12-09 18:54:24,405 INFO freecad_buddy.hosts.gui_external: pinned to FreeCAD pid 62178
+2026-12-09 18:54:24,409 INFO freecad_buddy.hosts.gui_external: freecad-buddy GUI-external MCP server on http://127.0.0.1:8765/mcp
+Error in standalone SSE writer
+Traceback (most recent call last):
+  File "/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/mcp/server/streamable_http.py", line 765, in standalone_sse_writer
+    async for event_message in standalone_stream_reader:
+    ...<7 lines>...
+        await sse_stream_writer.send(event_data)
+  File "/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/anyio/abc/_streams.py", line 37, in __anext__
+    return await self.receive()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/anyio/streams/memory.py", line 141, in receive
+    raise ClosedResourceError from None
+anyio.ClosedResourceError
+ERROR:mcp.server.streamable_http:Error in standalone SSE writer
+Traceback (most recent call last):
+  File "/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/mcp/server/streamable_http.py", line 765, in standalone_sse_writer
+    async for event_message in standalone_stream_reader:
+    ...<7 lines>...
+        await sse_stream_writer.send(event_data)
+  File "/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/anyio/abc/_streams.py", line 37, in __anext__
+    return await self.receive()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/anyio/streams/memory.py", line 141, in receive
+    raise ClosedResourceError from None
+anyio.ClosedResourceError

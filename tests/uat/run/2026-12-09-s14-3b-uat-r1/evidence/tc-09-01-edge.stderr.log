@@ -1,0 +1,13 @@
+2026-12-09 19:07:08,485 INFO freecad_buddy.hosts.headless.worker: session-start sweep removed 1 leftover temp artifact(s)
+2026-12-09 19:07:08,685 INFO freecad_buddy.hosts.headless: audit log: /tmp/fcb-sweeps/audit.jsonl
+2026-12-09 19:07:08,686 WARNING freecad_buddy.mcp_server: SECURITY: script_exec ENABLED: any MCP client of this bridge can run Python with your user rights (to turn it off, clear Allow script_exec in Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_SCRIPT_EXEC=0)
+2026-12-09 19:07:08,686 WARNING freecad_buddy.mcp_server: SECURITY: mutation auto-approve ENABLED (to require preview_id, clear Auto-approve mutations in the FreeCAD GUI: Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_AUTO_APPROVE=0)
+2026-12-09 19:07:08,687 INFO freecad_buddy.hosts.headless: freecad-buddy headless MCP server starting (stdio)
+2026-12-09 19:07:08,717 INFO freecad_buddy.dispatch: INVALID_INPUT: unknown or stale document handle: fcb-doc:does-not-exist; call document_list for the current handles
+2026-12-09 19:07:08,763 INFO freecad_buddy.dispatch: INVALID_INPUT: unknown object: NoSuchObject
+2026-12-09 19:07:08,818 INFO freecad_buddy.dispatch: INVALID_INPUT: unknown or stale export_id: fcb-export:bogus
+2026-12-09 19:07:08,901 INFO freecad_buddy.dispatch: INVALID_INPUT: export_id fcb-export:2ujuM6kDmEVWn5CwViu-dA is not a step export
+2026-12-09 19:07:09,956 INFO freecad_buddy.dispatch: INVALID_INPUT: unknown or stale document handle: fcb-doc:qoSEKcDryxNiFv-R6NViMA; call document_list for the current handles
+2026-12-09 19:07:09,963 INFO freecad_buddy.dispatch: INVALID_INPUT: document_open failed for '/tmp/fcb-sweeps/nope-missing.FCStd': File '/tmp/fcb-sweeps/nope-missing.FCStd' does not exist!
+2026-12-09 19:07:10,128 INFO freecad_buddy.hosts.headless: MCP client closed stdin; stopping the headless worker
+2026-12-09 19:07:10,128 INFO freecad_buddy.rpc_listener: client closed the connection

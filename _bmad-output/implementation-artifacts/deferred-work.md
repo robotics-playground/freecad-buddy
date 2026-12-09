@@ -2465,3 +2465,10 @@ resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole
   blocker: AD-5 has to say whether the bracket may close a transaction it did not open (same decision as the pending-transaction entry above).
   unblock: user decision; then close only a transaction whose name equals the script's.
   status: closed by human decision 2026-12-09: risk accepted (epic-14-decisions.md row 18)
+
+- source_spec: `_bmad-output/implementation-artifacts/verify-14-3b.md` (UAT defect D-4, TC-16-04)
+  summary: A failed typed edit on a large document rolls back by proof (`rolled_back_verified`, `changed: []`, 3D view identical) but leaves GUI state changed: the Model tree is expanded and scrolled, the selection moves to another object (`rear_vents`), and the title shows `*` (document marked modified).
+  evidence: FreeCAD 26.3 in fcb-desktop, 178-object drawer copy, `Length 0` edit; `tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/tc-16-04-rr-before.png` vs `tc-16-04-rr-after.png`. Not proven a 26.3 regression (no 1.1.4 container baseline).
+  blocker: Story 14.9 (AD-38) builds the human-selection restore; the same GUI-state restore (selection, modified flag) should wrap rollback.
+  unblock: Story 14.9 — extend its selection restore to the rollback path and clear the modified flag when the proof shows the document unchanged; UAT TC-16-04 re-run.
+  status: open

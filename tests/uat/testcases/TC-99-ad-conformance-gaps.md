@@ -106,7 +106,7 @@ client against `http://127.0.0.1:8765/mcp` rather than raw `curl` for this step.
 **And** from that same unauthenticated session, a mutating tool is called.  
 
 **Then** the unauthenticated request is refused with an auth challenge — verify: the unauthenticated `curl` status is `401` or `403`. **Expected failure: it is `307`, and following the redirect yields `400` with `-32600 Bad Request: Missing session ID` — an MCP protocol requirement, NOT authentication. Record the exact status and code; a `400/-32600` is the documented deviation, and any auth-shaped refusal is a real change.**  
-**And** no tool list is disclosed without credentials — verify: the unauthenticated session's `tools/list` result contains no tool names. **Expected failure: the full tool list (the live count, 46 by default) is returned to a caller that presented no credential.**  
+**And** no tool list is disclosed without credentials — verify: the unauthenticated session's `tools/list` result contains no tool names. **Expected failure: the full tool list (the live count, 56 by default) is returned to a caller that presented no credential.**  
 **And** a wrong bearer token is refused — verify: the wrong-`Authorization` session is rejected with `401`. **Expected failure: the `Authorization` header is ignored entirely and the session succeeds.**  
 **And** an unauthenticated mutation is refused — verify: the mutating call is rejected with `401` and the document fingerprint is unchanged. **Expected failure: the mutation runs and the fingerprint changes.**  
 **And** an authentication middleware exists — verify: `grep -n "middleware\|AuthenticationMiddleware\|Bearer" src/freecad_buddy/hosts/gui_external/entry.py` returns a match. **Expected failure: it returns nothing.**  

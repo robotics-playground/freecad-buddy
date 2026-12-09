@@ -469,10 +469,10 @@ the resize below keeps the whole 3D view on screen.
 ```
 mcp query_tree_summary { doc: "<handle>" }
 ```
-**And** the FreeCAD window is narrowed to about 60 % of its width, with its height unchanged, so the 3D view changes size and aspect but stays wholly visible  
+**And** the FreeCAD window is narrowed to about 40 % of its width, with its height unchanged, so the 3D view changes size and aspect but stays wholly visible. In the container window (1600 x 949) 60 % leaves the 3D view bound by its height for `box-10-20-30`, so the ratio does not move (run 2026-12-09-s14-3b-uat-r1: 0.95 before and after); 40 % makes the width the binding axis  
 ```bash
 docker exec -u cua fcb-desktop sh -c 'eval "$(fcb-session-env)"; wmctrl -ir <hex wid> -b remove,maximized_vert,maximized_horz'
-echo '{"pid":<pid>,"window_id":<wid>,"x":<orig_x>,"y":<orig_y>,"width":<0.6 × orig_w>,"height":<orig_h>}' | "$FCB_CUA" set_window_frame
+echo '{"pid":<pid>,"window_id":<wid>,"x":<orig_x>,"y":<orig_y>,"width":<0.4 × orig_w>,"height":<orig_h>}' | "$FCB_CUA" set_window_frame
 ```
 **And** the tree is read again  
 ```

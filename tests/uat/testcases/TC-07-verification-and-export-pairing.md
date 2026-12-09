@@ -648,9 +648,9 @@ mcp document_close { doc: <H> }
 **Given** no files at any of the failure targets — verify: `rm -f "$RUN_DIR/evidence/tc-07-16-fail-"*.step "$RUN_DIR/evidence/tc-07-16-fail-"*.stl "$RUN_DIR/evidence/tc-07-16-fail-"*.3mf`  
 **And** `box-10-20-30.FCStd` is open as `<H>` with `<OBJ>` resolved — verify: `mcp document_open` returns `OK` and `mcp query_tree_summary { doc: <H> }` names the object  
 
-**When** each failure mode is driven at a distinct target path  
+**When** each failure mode is driven at a distinct target path. The multi-object target names one real and one unknown object: a repeated name is not a failure (named `objects` resolve in order with repeated names collapsed, `usecases/exports.py:111`, Story 13-5)  
 ```
-mcp export_step { doc: <H>, path: "$RUN_DIR/evidence/tc-07-16-fail-multi.step", objects: [<OBJ>, <OBJ>] }
+mcp export_step { doc: <H>, path: "$RUN_DIR/evidence/tc-07-16-fail-multi.step", objects: [<OBJ>, "NoSuchObject"] }
 mcp export_step { doc: <H>, path: "$RUN_DIR/evidence/tc-07-16-fail-unknown.step", objects: ["NoSuchObject"] }
 mcp export_stl  { doc: <H>, path: "$RUN_DIR/evidence/tc-07-16-fail-defl.stl", objects: [<OBJ>], linear: 0.00001 }
 mcp export_3mf  { doc: <H>, path: "$RUN_DIR/evidence/tc-07-16-fail-defl.3mf", objects: [<OBJ>], angular: 0.0 }

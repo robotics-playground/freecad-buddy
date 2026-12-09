@@ -262,9 +262,12 @@ mcp document_close { doc: <handle> }
 **Design Ref**: `verification-design.md` §1 (R6: snapshot deleted only after commit or proven rollback)
 
 **CONDITIONAL**: reaching `RollbackNotProven` needs both the abort and the snapshot restore to
-miss the pre-mutation fingerprint. Force both in-process with `script_exec`: turn undo off so the
-abort restores nothing (the **UndoMode 0 recipe** of TC-05-08), and wrap the restore function so it
-copies a DIFFERENT document over the snapshot file just before it reopens it. A shell watcher on
+miss the pre-mutation fingerprint. Force both in-process with `script_exec`. On FreeCAD 26.3 the
+abort always restores (`Document.UndoMode` always reads 1 and a write is ignored), so the
+**UndoMode 0 recipe** of TC-05-08 alone no longer reaches this path: the recipe also makes every
+fingerprint and mass-property comparison of `transaction` report a mismatch (the in-FreeCAD plant
+`abort_proof_mismatch` does the same once, `tests/infc/rollback_plant.py`), and wraps the restore
+function so it copies a DIFFERENT document over the snapshot file just before it reopens it. A shell watcher on
 the session temp folder is not used: the shell can be denied access there, and the timing window is
 not reliable. If `script_exec` is off, mark not-exercised — but the never-claims-restoration `Then`
 below must be checked in every run of the whole suite, because it is a claim-honesty property.
@@ -274,9 +277,9 @@ below must be checked in every run of the whole suite, because it is a claim-hon
 **And** the pre-mutation window is framed and captured — verify: `mcp view_fit_viewport { doc: <handle> }` returns `OK`, or failing that the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view); then `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-05-07-before.png"}' | "$FCB_CUA" get_window_state`  
 
 **When** the impossible fillet of TC-05-05 (radius 500 mm on `Edge1`) is previewed  
-**And** undo is turned off and the restore is wrapped, in one call. `shim.enable_undo` is patched to report `False` so the bracket cannot turn undo back on; the wrapper restores itself after one call  
+**And** undo is turned off, both comparisons are forced to mismatch, and the restore is wrapped, in one call. `shim.enable_undo` is patched to report `False` so the bracket cannot turn undo back on; the wrapper restores itself after one call; the comparisons stay patched until Cleanup  
 ```
-mcp script_exec { doc: <handle>, code: "import shutil\nfrom freecad_buddy.usecases import shim, transaction as _t\nshim._fcb_enable_undo = shim.enable_undo\nshim.enable_undo = lambda d: False\ndoc.UndoMode = 0\n_orig = _t._restore_from_snapshot\ndef _swap(document, snapshot_path):\n    _t._restore_from_snapshot = _orig\n    shutil.copyfile('<PROJECT_ROOT>/benchmarks/g0/golden-models/sphere-r10.FCStd', snapshot_path)\n    return _orig(document, snapshot_path)\n_t._restore_from_snapshot = _swap\nresult = doc.UndoMode" }
+mcp script_exec { doc: <handle>, code: "import shutil\nfrom freecad_buddy.usecases import shim, transaction as _t\nshim._fcb_enable_undo = shim.enable_undo\nshim.enable_undo = lambda d: False\ndoc.UndoMode = 0\n_orig = _t._restore_from_snapshot\ndef _swap(document, snapshot_path):\n    _t._restore_from_snapshot = _orig\n    shutil.copyfile('<PROJECT_ROOT>/benchmarks/g0/golden-models/sphere-r10.FCStd', snapshot_path)\n    return _orig(document, snapshot_path)\n_t._restore_from_snapshot = _swap\n_t._fcb_fp, _t._fcb_mp = _t.fingerprints_equal, _t.massprops_equal\n_t.fingerprints_equal = lambda a, b: False\n_t.massprops_equal = lambda a, b: False\nresult = doc.UndoMode" }
 ```
 **And** the previewed fillet is applied with its `confirm`, and the envelope is inspected  
 
@@ -291,9 +294,9 @@ mcp script_exec { doc: <handle>, code: "import shutil\nfrom freecad_buddy.usecas
 **And** *(visual)* what the human is left looking at is recorded, and it is not a restored document — verify: `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-05-07-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and write down what each one actually shows — a prism, a sphere, an empty viewport, a dialog. Either a changed or an unchanged after image is acceptable in this scenario, because the swap makes the outcome indeterminate; what must hold is that the envelope claimed no restoration. A window plainly showing the swapped sphere alongside a `rolled_back: true` claim is the defect. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the two images, and the recorded description must be of the picture, not of what the envelope says the document is.  
 
 **Cleanup**:
-Restore undo, remove the kept snapshot folder, then close without saving:
+Restore undo and the two comparisons, remove the kept snapshot folder, then close without saving:
 ```
-mcp script_exec { doc: <handle>, code: "import os, shutil\nfrom freecad_buddy.usecases import shim\nshim.enable_undo = shim._fcb_enable_undo\ndoc.UndoMode = 1\nshutil.rmtree(os.path.dirname(r'<snapshot_path>'))\nresult = shim.enable_undo(doc)" }
+mcp script_exec { doc: <handle>, code: "import os, shutil\nfrom freecad_buddy.usecases import shim, transaction as _t\n_t.fingerprints_equal, _t.massprops_equal = _t._fcb_fp, _t._fcb_mp\nshim.enable_undo = shim._fcb_enable_undo\ndoc.UndoMode = 1\nshutil.rmtree(os.path.dirname(r'<snapshot_path>'))\nresult = shim.enable_undo(doc)" }
 mcp document_close { doc: <handle> }
 ```
 `value_repr` is `True`. Then the **snapshot check** (Preconditions) returns `[]`.
@@ -613,15 +616,17 @@ mcp document_close { doc: <handle> }
 
 ---
 
-### TC-05-16: TNP flags REPOINTED when a referenced face moves; a dress-up off the Tip is refused
+### TC-05-16: A reference that rides its moved face is not flagged; a dress-up off the Tip is refused
 
 **Priority**: Critical
-**Design Ref**: `verification-design.md` §3 (AD-7, Layer 1 mapped-name grading)
+**Design Ref**: `verification-design.md` §3 (AD-7, Layer 1 mapped-name grading), `docs/decisions/017-tnp-witness-move-excused-when-support-moved.md` (epic decision 40)
 
 A chamfer on `Pad` while the Tip is `Fillet` no longer reaches the audit: a dress-up whose `base` is
 not the Body's `Tip` is refused before the bracket, because it would silently drop every feature
-after the base (Story 10.3 D9). The REPOINTED path is reached instead by moving the face an
-attachment references, as TC-03-20 does.
+after the base (Story 10.3 D9). Moving the face an attachment references, as TC-03-20 does, is
+excused by decision 017 (the same element rides its moved support), so the audit stays clean and
+the edit commits. The REPOINTED path (a real re-point, a witness tamper, a move the support does
+not explain) is TC-18-03.
 
 **Given** document A: a body with a 30 mm `Pad` and a 2 mm `Fillet` on `Edge1` of that pad, so the Body's `Tip` is `Fillet` — verify: `mcp query_dependencies { doc: <handle-a> }` shows `Fillet` depending on `Pad`  
 **And** document B, built as in the TC-03-20 Given: a Body with the 60 x 40 x 5 mm `PlatePad` and a sketch `BossProfile` attached to the plate's top face, holding one external edge projected from `PlatePad` — verify: `mcp query_dependencies { doc: <handle-b> }` shows an edge from `BossProfile` to `PlatePad`, and `mcp query_mass_properties { doc: <handle-b>, object: "PlatePad" }` returns `volume` = `12000.0`  
@@ -639,15 +644,12 @@ mcp feature_set_parameters { doc: <handle-b>, feature: "PlatePad", parameters: {
 ```
 
 **Then** the off-Tip dress-up is refused before the bracket — verify: the document A preview returns `INVALID_INPUT` with a message starting `dress-up base Pad is not the Tip of Body Body; the Tip is Fillet`, it carries no `mutation` block and no `snapshot_path`, and `mcp query_tree_summary { doc: <handle-a>, depth: 3 }` does not list `Chamfer`  
-**And** the audit flagged the moved reference — verify: on document B `mutation.post_verify.tnp_audit.status` equals `"FLAGGED"` and the envelope `status` is `SPEC_FAILED`  
-**And** a REPOINTED finding names the sketch's reference — verify: `tnp_audit.findings` contains an entry with `verdict: "REPOINTED"` and `owner` equal to `"BossProfile"`  
-**And** the finding names its layer — verify: that entry's `layer` is `1` or `2`  
-**And** post_verify failed on the audit, not earlier — verify: `recompute_clean` is `true`, `is_valid` is `true`, and `explanation` starts with `TNP audit flagged `  
-**And** the mutation was rolled back — verify: `mutation.rolled_back` is `true` and `mutation.rollback_proven` is `"rolled_back_verified"` or `"rolled_back_via_snapshot"`  
-**And** the plate did not change — verify: `mcp query_mass_properties { doc: <handle-b>, object: "PlatePad" }` still returns `volume` = `12000.0`  
-**And** the preview predicted it — verify: the document B `preview_dry_run` reports `diff.tnp_precheck.status` equal to `"FLAGGED"`  
+**And** the audit did not flag the reference that rides its moved face — verify: on document B `mutation.post_verify.tnp_audit.status` equals `"CLEAN"` with `findings=[]`, and the envelope `status` is `OK`  
+**And** the edit committed — verify: `mutation.rolled_back` is `false`, `recompute_clean` and `is_valid` are `true`, and `explanation` is null  
+**And** the plate took the new length — verify: `mcp query_mass_properties { doc: <handle-b>, object: "PlatePad" }` returns `volume` = `72000.0`  
+**And** the preview predicted it — verify: the document B `preview_dry_run` reports `diff.tnp_precheck.status` equal to `"CLEAN"`  
 **And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: <handle-b> }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test  
-**And** *(visual)* the human's window looks exactly as it did before the flagged mutation — verify: `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-05-16-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and say what each one shows. The after image must show the same thin plate as the before image, not a plate six times thicker, with `BossProfile` still drawn on its top face and the projected external edge still along a real edge of the plate. If the plate is thicker, or the sketch hangs in space away from the plate, the rollback restored the numbers but not the model, and that is the finding. The judgement is on the pixels alone — no MCP status, digest, or render may stand in for looking at the two images.  
+**And** *(visual)* the plate grew and the sketch rode it — verify: `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-05-16-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and say what each one shows. The after image must show the plate clearly thicker than in the before image, whole, with `BossProfile` drawn on its new top face. A sketch left hanging at the old height, away from the plate, is the finding. The projected external edge is drawn only in Sketcher edit mode, so it is not judged here (TC-03-20 judges it in edit mode). The judgement is on the pixels alone — no MCP status, digest, or render may stand in for looking at the two images.  
 
 **Cleanup**:
 ```bash

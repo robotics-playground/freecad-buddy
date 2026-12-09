@@ -32,6 +32,10 @@ the thing judged against it. Never the reverse. Where the two disagree, the wind
 disagreement is written to `$RUN_DIR/bugs.md` as a finding against the bridge.
 
 ## Preconditions
+- [ ] The hidden box fixture exists. FreeCAD 26.3 honours the `Visibility` stored in `Document.xml`, and `box-10-20-30` stores `true`, so the golden opens visible (on 1.1.x a file with no `GuiDocument.xml` opened hidden). Make a copy saved hidden, in the run folder (verify: `unzip -p "$RUN_DIR/evidence/box-hidden.FCStd" Document.xml | grep -A1 '"Visibility"'` shows `false`):
+  ```bash
+  docker exec -u cua fcb-desktop sh -c 'cd /tmp && FREECAD_USER_HOME=/tmp/fx fcb-py -c "import FreeCAD; d = FreeCAD.openDocument(\"/repo/benchmarks/g0/golden-models/box-10-20-30.FCStd\"); d.getObject(\"Box\").Visibility = False; d.saveAs(\"$RUN_DIR_C/evidence/box-hidden.FCStd\")"'
+  ```
 - [ ] FreeCAD 26.3 installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
 - [ ] FreeCAD GUI is open (verify: `docker exec -u cua fcb-desktop pgrep -af '^/opt/freecad/usr/bin/freecad'` lists one process, and `list_windows` for that pid gives a title ending `FreeCAD <live version>`)
 - [ ] The MCP proxy serves `:8765` — the addon auto-spawns it on FreeCAD start (verify: `docker exec -u cua fcb-desktop ss -ltnp | grep ":8765"` returns a row). No manual `serve` command.
@@ -205,7 +209,7 @@ Do not save.
 **Priority**: Critical
 **Design Ref**: `mcp-tools-design.md` §1.1 (document handles), `integration-mcp-freecad.md` §6 (constructed-scene offscreen render, AA)
 
-**Given** `box-10-20-30` is open and still hidden as shipped — verify: the tree lines of `mcp query_tree_summary {doc:<handle>}` is `- [FEATURE] Box`  
+**Given** the hidden box fixture (Preconditions) is open — verify: `mcp document_open { path: "$RUN_DIR/evidence/box-hidden.FCStd" }` returns `OK`, and the tree lines of `mcp query_tree_summary {doc:<handle>}` is `- [FEATURE] Box`  
 
 **When** the hidden state is recorded on both sides  
 ```bash
@@ -240,7 +244,7 @@ echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc
 **And** visible agrees on both sides — verify: the second `query_tree_summary` tree text is `v [FEATURE] Box`, AND `$RUN_DIR/evidence/tc-13-03-visible.png` shows the box drawn in the viewport  
 **And** the default render follows the live flag — verify: the second `query_screenshot` returns `scene.rendered_objects` equal to `["Box"]` with a non-null `resource_link`  
 **And** an explicit include overrides the flag in EITHER state — verify: `mcp query_screenshot {doc:<handle>, view:{include:["Box"]}}` returns `rendered_objects: ["Box"]` and a PNG while the `Box` line starts `-`  
-**And** the include render did not write the live flag — verify: after that render the `Box` line still starts `-`, the window still draws no box, and the title bar has no `*` modified marker. The render reads `Visibility` and restores it (Story 10.4 D2)  
+**And** the include render did not write the live flag — verify: after that render the `Box` line still starts `-`, the window still draws no box, and the render added no `*` modified marker: the title bar reads the same just before and just after the include render (the GUI toggle of this scenario already sets `*` on FreeCAD 26.3). The render reads `Visibility` and restores it (Story 10.4 D2)  
 **And** the toggle changed no geometry — verify: `mcp query_mass_properties {doc:<handle>, object:"Box"}` returns `volume` `6000.0` in both states  
 **And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if the scenario is grading GUI-side ground truth, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test. Rule 4 records `invoke_menu(["View","Fit All"])` as REFUSED on FreeCAD 26.3 with `menu_path_unavailable` at segment 1; when it is refused, fall back to the `Fit All` toolbar button by `element_token`, which is also GUI-side and touches none of the code under test  
 **And** *(visual)* the pixels followed the flag in both directions — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-13-03-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` `$RUN_DIR/evidence/tc-13-03-hidden.png` and `$RUN_DIR/evidence/tc-13-03-after.png` and say what each viewport contains. The hidden capture shows no solid, the after capture shows one box. A numeric flag flip with no pixel change is a parity defect. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
@@ -519,9 +523,9 @@ mcp query_mass_properties {doc:<handle>, object:"Box"}
 **And** the GUI gained the tree root — verify: the post-open `TreeItem` set contains a row for the `box-10-20-30` document that the before set did not have  
 **And** the GUI gained the object row — verify: the post-open `TreeItem` set contains a row labelled `Box`, matching the node in `query_tree_summary`  
 **And** the geometry agrees immediately — verify: `query_mass_properties` returns `volume` `6000.0`, `bbox` 0 to 10 by 0 to 20 by 0 to 30 mm, `com` `(5, 10, 15)`, faces `6`, edges `12`, vertices `8`, solids `1`  
-**And** the shipped visibility flag survived the open — verify: the `query_tree_summary` `Box` line starts `- `, and the GUI tree eye icon is struck through in `$RUN_DIR/evidence/tc-13-09-after-open.png`  
-**And** the fit is honest about the hidden object — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `SPEC_FAILED` with `detail.code` `view_fit.nothing_to_frame`, because the hidden state is the subject here (Rule 5). Do not run Show All. Frame through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot, which touches none of the code under test  
-**And** *(visual)* the MCP-opened document reached the human's screen — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-13-09-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and confirm the tab bar and Model panel show the opened document. The viewport is EXPECTED to be empty, because the fixture ships hidden. `document_open` returning a handle is the claim; the document visible in the tab bar is the evidence. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
+**And** the shipped visibility flag survived the open — verify: the `query_tree_summary` `Box` line starts `v ` (the golden stores `Visibility` `true`, which FreeCAD 26.3 honours), and the GUI tree eye icon is open and the box is drawn in `$RUN_DIR/evidence/tc-13-09-after-open.png`  
+**And** the fit frames the opened box — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`: on FreeCAD 26.3 the golden opens visible, because 26.3 honours the stored `Visibility` `true` (on 1.1.x it opened hidden and the fit returned `view_fit.nothing_to_frame`; the hidden case is TC-13-03). Do not run Show All  
+**And** *(visual)* the MCP-opened document reached the human's screen — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-13-09-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and confirm the tab bar and Model panel show the opened document. The viewport shows the whole box, framed. `document_open` returning a handle is the claim; the document visible in the tab bar is the evidence. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
 ```bash
@@ -737,7 +741,7 @@ Do not save either document.
 **Priority**: Critical
 **Design Ref**: `mcp-tools-design.md` §3.2 (tree text `v`/`-` marker), `integration-mcp-freecad.md` §3 (GUI mode, addon lifecycle)
 
-**Given** `box-10-20-30` is open and hidden as shipped — verify: the tree lines of `mcp query_tree_summary {doc:<handle>}` is `- [FEATURE] Box`  
+**Given** the hidden box fixture (Preconditions) is open — verify: `mcp document_open { path: "$RUN_DIR/evidence/box-hidden.FCStd" }` returns `OK`, and the tree lines of `mcp query_tree_summary {doc:<handle>}` is `- [FEATURE] Box`  
 **And** the FreeCAD Model tree is exposed in the accessibility tree — verify: a snapshot lists a `Tree` role element  
 
 **When** the MCP state is recorded before any GUI action  

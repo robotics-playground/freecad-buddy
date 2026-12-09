@@ -21,7 +21,7 @@ document, so the closing visual reads the human's own 3D view.
 
 - [ ] FreeCAD 26.3 installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
 - [ ] FreeCAD GUI is open and the addon spawned the proxy (verify: `docker exec -u cua fcb-desktop ss -ltnp | grep :8765` shows LISTEN)
-- [ ] The MCP tool surface is complete (verify: `tools/list` returns the live count: 45 typed tools, plus `script_exec` when it is on, so 46 by default)
+- [ ] The MCP tool surface is complete (verify: `tools/list` returns the live count: 55 typed tools, plus `script_exec` when it is on, so 56 by default)
 - [ ] The host runs the operator auto-approve posture, so a mutation needs no `preview_id` (verify: the addon log carries `SECURITY: mutation auto-approve ENABLED (to require preview_id, clear Auto-approve mutations in the FreeCAD GUI: Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_AUTO_APPROVE=0)`)
 - [ ] Auto-approve is on for this launch: the **Auto-approve mutations** preference is on (the default) and `FREECAD_BUDDY_AUTO_APPROVE` is unset, or the variable is `1` in the environment that launched FreeCAD. The preference off or the variable `0` turns the confirm gate on (verify: the banner line above is present in `$FCB_USER_DIR/freecad-buddy/addon.log` for this launch)
 - [ ] `cua-driver` can drive the FreeCAD window (verify: `echo '{"pid":<pid>,"window_id":<wid>}' | "$FCB_CUA" get_window_state` returns an element tree that lists the menu items `File`, `Edit` and `View`)

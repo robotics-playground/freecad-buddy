@@ -648,21 +648,23 @@ mcp document_close { doc: <handle> }
 **Priority**: Critical
 **Design Ref**: `mcp-tools-design.md` §4 (the gate applies to every geometry-intent tool)
 
-**VERIFIED SET: 19 tools carry a `confirm` property** — 8 `sketch_*` (`sketch_create`,
+**VERIFIED SET: 26 tools carry a `confirm` property** (`tool_catalog.tool_specs()`, input schemas) — 8 `sketch_*` (`sketch_create`,
 `sketch_add_geometry`, `sketch_remove_geometry`, `sketch_add_constraint`,
 `sketch_remove_constraint`, `sketch_set_datum`, `sketch_toggle_construction`,
-`sketch_add_external_geometry`) and 11 `feature_*` (`feature_pad`, `feature_pocket`,
+`sketch_add_external_geometry`), 17 `feature_*` (`feature_pad`, `feature_pocket`,
 `feature_revolve`, `feature_hole`, `feature_fillet`, `feature_chamfer`, `feature_pattern`,
-`feature_mirror`, `feature_datum`, `feature_body_create`, `feature_set_parameters`). The other
-mutating tools (`document_*`, `export_*`, `view_fit_viewport`, `script_exec`) carry no `confirm` and are out of scope
-here. This is the same 19 that `preview_dry_run` will accept.
+`feature_mirror`, `feature_datum`, `feature_body_create`, `feature_set_parameters`, `feature_loft`,
+`feature_sweep`, `feature_part_primitive`, `feature_part_boolean`, `feature_parameters_define`,
+`feature_set_expression`) and `document_object_delete`. The other
+mutating tools (the other `document_*`, `export_*`, `view_fit_viewport`, `script_exec`) carry no `confirm` and are out of scope
+here. This is the same 26 that `preview_dry_run` will accept.
 
-**Given** a document holding a body, a fully-constrained sketch, a `Pad` and a `Fillet`, so every one of the 19 tools has a valid target — verify: `mcp query_tree_summary { doc: <handle>, depth: 4 }` lists all four  
+**Given** a document holding a body, a fully-constrained sketch, a `Pad` and a `Fillet`, so every one of the 26 tools has a valid target — verify: `mcp query_tree_summary { doc: <handle>, depth: 4 }` lists all four  
 **And** the GUI host runs the confirm gate: FreeCAD was started with `FREECAD_BUDDY_AUTO_APPROVE=0`, or with the **Auto-approve mutations** preference off and the variable unset (the default is auto-approve on) — verify: the new `addon.log` lines from that launch do NOT contain `SECURITY: mutation auto-approve ENABLED`  
 **And** the model is framed BEFORE the before-capture, so both images share one camera — verify: `mcp view_fit_viewport { doc: <handle> }` returns `OK`; if it does not, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test  
 **And** the pre-attempt window state is captured — verify: `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-08-17-before.png"}' | "$FCB_CUA" get_window_state`  
 
-**When** for each of the 19 tools an otherwise-valid call is issued with the `confirm` key OMITTED entirely; the `feature_set_parameters` call writes `Length`, not `Visibility` alone (a `Visibility`-only write is display state and needs no confirm)  
+**When** for each of the 26 tools an otherwise-valid call is issued with the `confirm` key OMITTED entirely; the `feature_set_parameters` call writes `Length`, not `Visibility` alone (a `Visibility`-only write is display state and needs no confirm)  
 ```
 mcp feature_pad { doc: <handle>, body: "Body", profile: "Sketch", name: "Pad2", length: { value: 30, unit: "mm" } }
 mcp sketch_create { doc: <handle>, name: "Sketch2", plane: "XZ" }
@@ -670,16 +672,16 @@ mcp sketch_create { doc: <handle>, name: "Sketch2", plane: "XZ" }
 ```
 **And** the refusal message from each is recorded  
 
-**Then** all 19 are refused — verify: every one of the 19 calls returns a refusal, none returns `status: "OK"`  
-**And** the message is identical on all 19 — verify: each returns `this mutation requires a confirm; call preview_dry_run and pass the preview_id it returns as confirm.preview_id`  
-**And** a null confirm is refused too — verify: `confirm: null` on any of the 19 returns `Input validation error: …` (schema refusal: `confirm` is typed `object`) or the same product message; the input is refused either way  
-**And** nothing was mutated by any of them — verify: `mcp query_tree_summary { doc: <handle>, depth: 4 }` after all 19 calls lists the same nodes as the `Given`  
+**Then** all 26 are refused — verify: every one of the 26 calls returns a refusal, none returns `status: "OK"`  
+**And** the message is identical on all 26 — verify: each returns `this mutation requires a confirm; call preview_dry_run and pass the preview_id it returns as confirm.preview_id`  
+**And** a null confirm is refused too — verify: `confirm: null` on any of the 26 returns `Input validation error: …` (schema refusal: `confirm` is typed `object`) or the same product message; the input is refused either way  
+**And** nothing was mutated by any of them — verify: `mcp query_tree_summary { doc: <handle>, depth: 4 }` after all 26 calls lists the same nodes as the `Given`  
 **And** the set boundary is correct — verify: `mcp document_save { doc: <handle>, path: "$RUN_DIR/evidence/tc-08-17-save.FCStd" }` and `mcp export_stl { doc: <handle>, objects: ["Pad"], path: "$RUN_DIR/evidence/tc-08-17-export.stl" }` succeed WITHOUT a confirm, because they carry no `confirm` property  
-**And** the count is exactly 19 — verify: `mcp query_capabilities {}` or the `tools/list` response shows `confirm` in the input schema of exactly 19 tools  
-**And** each refused tool works once previewed — verify: for a sample of at least 3 of the 19, a `preview_dry_run` plus its token returns `status: "OK"`. If the sample includes `feature_set_parameters`, write `Fillet` `Radius`, not `Pad` `Length`: on FreeCAD 26.3 a new pad length breaks the fillet's edge reference, and the mutation then fails for a reason that is not the gate  
-**And** the display-state carve-out holds — verify: run the carve-out and its restore after the 19 refused calls and before the fit and the after-capture below, so before the previewed sample above (a confirmed sample changes the model, and the after-capture must show only the state the refusals left). Run the carve-out on the Body's tip feature, `Fillet`, because PartDesign hides every other feature of a Body when one feature becomes visible (`ViewProvider.cpp:279-296`) and a write on `Pad` would leave `Fillet` hidden after the restore. First record the `v`/`-` marks of the Body's tree lines (`mcp query_tree_summary { doc: <handle>, depth: 4 }`) and read `structured_content.properties.Visibility` of `mcp query_object { doc: <handle>, object: "Fillet" }` as `<V0>`; then `mcp feature_set_parameters { doc: <handle>, feature: "Fillet", parameters: { Visibility: <the opposite of <V0>> } }` with no `confirm` returns `status: "OK"` with `mutation.changed: []`, and its audit `approval` line has `mode: "display_state"`; restore `<V0>` with `{ Visibility: <V0> }` on `Fillet`, and the Body's tree lines carry the same `v`/`-` marks as before the carve-out, before the after-capture  
+**And** the count is exactly 26 — verify: `mcp query_capabilities {}` or the `tools/list` response shows `confirm` in the input schema of exactly 26 tools  
+**And** each refused tool works once previewed — verify: for a sample of at least 3 of the 26, a `preview_dry_run` plus its token returns `status: "OK"`. If the sample includes `feature_set_parameters`, write `Fillet` `Radius`, not `Pad` `Length`: on FreeCAD 26.3 a new pad length breaks the fillet's edge reference, and the mutation then fails for a reason that is not the gate  
+**And** the display-state carve-out holds — verify: run the carve-out and its restore after the 26 refused calls and before the fit and the after-capture below, so before the previewed sample above (a confirmed sample changes the model, and the after-capture must show only the state the refusals left). Run the carve-out on the Body's tip feature, `Fillet`, because PartDesign hides every other feature of a Body when one feature becomes visible (`ViewProvider.cpp:279-296`) and a write on `Pad` would leave `Fillet` hidden after the restore. First record the `v`/`-` marks of the Body's tree lines (`mcp query_tree_summary { doc: <handle>, depth: 4 }`) and read `structured_content.properties.Visibility` of `mcp query_object { doc: <handle>, object: "Fillet" }` as `<V0>`; then `mcp feature_set_parameters { doc: <handle>, feature: "Fillet", parameters: { Visibility: <the opposite of <V0>> } }` with no `confirm` returns `status: "OK"` with `mutation.changed: []`, and its audit `approval` line has `mode: "display_state"`; restore `<V0>` with `{ Visibility: <V0> }` on `Fillet`, and the Body's tree lines carry the same `v`/`-` marks as before the carve-out, before the after-capture  
 **And** *(visual)* the model is framed with the same camera as the before-capture — verify: `mcp view_fit_viewport { doc: <handle> }` returns `OK`; if it does not, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test  
-**And** *(visual)* none of the 19 refusals changed the model on screen — verify: capture immediately after the 19 refused calls and BEFORE the previewed sample, to `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-08-17-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and state what features you see in each. The two images must be visually IDENTICAL by eye — the same body, sketch, pad and fillet, with no added, removed or altered feature, and no error dialog left open. A fail-closed gate that nonetheless let one of the 19 reach the window is the exact defect this catches. The judgement is on the pixels alone — no MCP status, refusal message, tree summary or render may stand in for looking at the image.  
+**And** *(visual)* none of the 26 refusals changed the model on screen — verify: capture immediately after the 26 refused calls and BEFORE the previewed sample, to `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-08-17-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and state what features you see in each. The two images must be visually IDENTICAL by eye — the same body, sketch, pad and fillet, with no added, removed or altered feature, and no error dialog left open. A fail-closed gate that nonetheless let one of the 26 reach the window is the exact defect this catches. The judgement is on the pixels alone — no MCP status, refusal message, tree summary or render may stand in for looking at the image.  
 
 **Cleanup**:
 ```bash
@@ -758,7 +760,7 @@ mcp preview_dry_run { doc: <handle>, operation: { tool: "feature_pad", args: "no
 ```
 
 **Then** a non-previewable tool is named and the alternatives listed — verify: `document_save` returns `not a previewable mutation tool: 'document_save' (previewable: ` followed by the comma-separated sorted tool list  
-**And** the listed set is the 19 gated tools — verify: the `previewable:` list holds exactly the 8 `sketch_*` and 11 `feature_*` names, and no `document_*`, `export_*` or `script_exec`  
+**And** the listed set is the 26 gated tools — verify: the `previewable:` list holds exactly the 8 `sketch_*` and 17 `feature_*` names and `document_object_delete` (the set of TC-08-17), and no other `document_*`, no `export_*` and no `script_exec`  
 **And** `script_exec` is not previewable — verify: the `script_exec` call returns the same message form with `'script_exec'` quoted (`tool_catalog.py` `preview_op_table` excludes it)  
 **And** an unknown tool gets the same treatment — verify: `no_such_tool` returns the same message form with its own name quoted  
 **And** a missing `tool` is refused — verify: the first malformed call returns `Input validation error: …` (schema refusal: `operation` requires `tool`) or the product message `preview_dry_run requires operation.tool`; the input is refused either way  

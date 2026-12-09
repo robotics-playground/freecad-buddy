@@ -1,0 +1,38 @@
+[
+ {
+  "tool": "query_tree_summary",
+  "start": 614035.290963458,
+  "end": 614035.297691666,
+  "status": "OK"
+ },
+ {
+  "tool": "query_mass_properties",
+  "start": 614035.297706791,
+  "end": 614035.33431225,
+  "status": "OK"
+ },
+ {
+  "tool": "verify_shape",
+  "start": 614035.334319291,
+  "end": 614035.375745458,
+  "status": "OK"
+ },
+ {
+  "tool": "query_object",
+  "start": 614035.37574925,
+  "end": 614035.382891958,
+  "status": "OK"
+ },
+ {
+  "tool": "query_placement",
+  "start": 614035.382894833,
+  "end": 614035.39268625,
+  "status": "OK"
+ },
+ {
+  "tool": "document_list",
+  "start": 614035.392689541,
+  "end": 614035.399327166,
+  "status": "OK"
+ }
+]

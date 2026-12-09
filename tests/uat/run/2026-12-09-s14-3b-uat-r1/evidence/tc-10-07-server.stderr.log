@@ -1,0 +1,39 @@
+2026-12-09 19:24:16,346 INFO freecad_buddy.hosts.headless.worker: session-start sweep removed 1 leftover temp artifact(s)
+2026-12-09 19:24:16,752 INFO freecad_buddy.hosts.headless: audit log: /repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/tc-10-07-audit.jsonl
+2026-12-09 19:24:16,764 WARNING freecad_buddy.mcp_server: SECURITY: script_exec ENABLED: any MCP client of this bridge can run Python with your user rights (to turn it off, clear Allow script_exec in Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_SCRIPT_EXEC=0)
+2026-12-09 19:24:16,764 WARNING freecad_buddy.mcp_server: SECURITY: mutation auto-approve ENABLED (to require preview_id, clear Auto-approve mutations in the FreeCAD GUI: Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_AUTO_APPROVE=0)
+2026-12-09 19:24:16,767 INFO freecad_buddy.hosts.headless: freecad-buddy headless MCP server starting (stdio)
+2026-12-09 19:25:12,423 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:25:16,087 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:25:47,795 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:25:57,205 INFO freecad_buddy.rpc_listener: client closed the connection
+2026-12-09 19:26:29,681 INFO freecad_buddy.dispatch: INVALID_INPUT: unknown object: NoSuchObject
+2026-12-09 19:27:25,164 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:27:27,198 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:27:29,309 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:27:31,458 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:27:33,576 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:27:34,914 INFO freecad_buddy.rpc_listener: client closed the connection
+2026-12-09 19:29:53,260 INFO freecad_buddy.hosts.headless: MCP client closed stdin; stopping the headless worker
+2026-12-09 19:29:53,263 INFO freecad_buddy.rpc_listener: client closed the connection
+2026-12-09 19:29:57,140 INFO freecad_buddy.hosts.headless.worker: session-start sweep removed 1 leftover temp artifact(s)
+2026-12-09 19:29:57,388 INFO freecad_buddy.hosts.headless: audit log: /repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/tc-10-07-audit.jsonl
+2026-12-09 19:29:57,391 WARNING freecad_buddy.mcp_server: SECURITY: script_exec ENABLED: any MCP client of this bridge can run Python with your user rights (to turn it off, clear Allow script_exec in Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_SCRIPT_EXEC=0)
+2026-12-09 19:29:57,391 WARNING freecad_buddy.mcp_server: SECURITY: mutation auto-approve ENABLED (to require preview_id, clear Auto-approve mutations in the FreeCAD GUI: Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_AUTO_APPROVE=0)
+2026-12-09 19:29:57,392 INFO freecad_buddy.hosts.headless: freecad-buddy headless MCP server starting (stdio)
+2026-12-09 19:30:28,349 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:30:30,375 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:30:32,493 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:30:34,603 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:30:36,720 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:30:38,117 INFO freecad_buddy.rpc_listener: client closed the connection
+2026-12-09 19:31:32,020 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:31:34,061 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:31:36,168 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:31:38,287 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:31:40,404 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:31:41,784 INFO freecad_buddy.rpc_listener: client closed the connection
+2026-12-09 19:33:47,818 INFO freecad_buddy.rpc_listener: refused a second client: a session is active
+2026-12-09 19:33:57,511 INFO freecad_buddy.rpc_listener: client closed the connection
+2026-12-09 19:34:24,091 INFO freecad_buddy.hosts.headless: MCP client closed stdin; stopping the headless worker
+2026-12-09 19:34:24,095 INFO freecad_buddy.rpc_listener: client closed the connection

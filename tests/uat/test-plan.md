@@ -2,11 +2,11 @@
 
 ## 1. Overview
 
-This suite validates the **shipped** tool surface of the FreeCAD MCP bridge: the **45 typed tools**
+This suite validates the **shipped** tool surface of the FreeCAD MCP bridge: the **55 typed tools**
 returned by `tool_specs()`, plus `script_exec`. `script_exec` is on by default. It is off when
 `FREECAD_BUDDY_SCRIPT_EXEC=0` is set or the **Allow script_exec** preference is cleared, and when
 `FREECAD_BUDDY_UNATTENDED=1` is set without `FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED=1`. A run reads
-the tool count from `tools/list` (46 by default) and the FreeCAD version from
+the tool count from `tools/list` (56 by default) and the FreeCAD version from
 `query_capabilities.freecad_version`; no test case writes either as a literal. It covers the
 work of Epics 1-3 (Phases 0-2) across all three hosts: the GUI addon path, the H1 headless host
 (a front process and a FreeCAD worker), and the H2 external HTTP proxy on

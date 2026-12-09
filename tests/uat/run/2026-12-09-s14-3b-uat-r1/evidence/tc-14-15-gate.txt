@@ -1,0 +1,5 @@
+check_imports OK
+exit=0
+usecases/_tc14_probe.py:2 -- 'FreeCADGui.ActiveDocument' is banned; operate on the explicit doc handle, never the process-global active document
+usecases/_tc14_probe.py:1 -- Qt/FreeCADGui/PySide import 'FreeCADGui' allowed only in hosts/** and adapters/render_probe.py
+exit=1

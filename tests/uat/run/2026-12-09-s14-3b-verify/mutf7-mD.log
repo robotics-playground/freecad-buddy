@@ -1,0 +1,246 @@
+test_a_bad_point_pos_is_rejected (infc.test_sketch_tools.AddConstraintTest.test_a_bad_point_pos_is_rejected) ... ok
+test_a_conflicting_set_rolls_back_with_named_diagnostics (infc.test_sketch_tools.AddConstraintTest.test_a_conflicting_set_rolls_back_with_named_diagnostics) ... Rect: Over-constrained sketch
+Remove at least one of the following conflicting constraints:10
+, 12
+
+ok
+test_a_geo_id_outside_the_sketch_is_rejected_but_the_axes_are_not (infc.test_sketch_tools.AddConstraintTest.test_a_geo_id_outside_the_sketch_is_rejected_but_the_axes_are_not) ... ok
+test_a_named_constraint_lands_on_the_id_the_tool_reports (infc.test_sketch_tools.AddConstraintTest.test_a_named_constraint_lands_on_the_id_the_tool_reports) ... ok
+test_a_non_driving_dimensional_constraint_does_not_constrain (infc.test_sketch_tools.AddConstraintTest.test_a_non_driving_dimensional_constraint_does_not_constrain) ... ok
+test_bad_arity_is_rejected_before_the_transaction_opens (infc.test_sketch_tools.AddConstraintTest.test_bad_arity_is_rejected_before_the_transaction_opens) ... ok
+test_constraints_that_reach_zero_dof_return_one_based_ids (infc.test_sketch_tools.AddConstraintTest.test_constraints_that_reach_zero_dof_return_one_based_ids) ... ok
+test_should_roll_back_as_recompute_error_when_a_constraint_makes_the_sketch_redundant (infc.test_sketch_tools.AddConstraintTest.test_should_roll_back_as_recompute_error_when_a_constraint_makes_the_sketch_redundant) ... Rect: Sketch with redundant constraints
+Remove the following redundant constraint:
+12
+
+
+ok
+test_the_conflicting_ids_are_reported_as_named_one_based_refs (infc.test_sketch_tools.AddConstraintTest.test_the_conflicting_ids_are_reported_as_named_one_based_refs) ... Rect: Sketch with conflicting constraints
+Remove at least one of the following conflicting constraints:10
+, 11
+
+ok
+test_a_rolled_back_add_reports_no_geo_ids_and_no_constraint_ids (infc.test_sketch_tools.AddGeometryTest.test_a_rolled_back_add_reports_no_geo_ids_and_no_constraint_ids) ... ok
+test_an_empty_geometry_list_is_rejected_pre_bracket (infc.test_sketch_tools.AddGeometryTest.test_an_empty_geometry_list_is_rejected_pre_bracket) ... ok
+test_construction_flag_is_honoured (infc.test_sketch_tools.AddGeometryTest.test_construction_flag_is_honoured) ... ok
+test_geometry_without_constraints_rolls_back_and_names_the_dof (infc.test_sketch_tools.AddGeometryTest.test_geometry_without_constraints_rolls_back_and_names_the_dof) ... ok
+test_malformed_geometry_specs_are_rejected_pre_bracket (infc.test_sketch_tools.AddGeometryTest.test_malformed_geometry_specs_are_rejected_pre_bracket) ... ok
+test_unknown_and_non_sketch_targets_are_rejected (infc.test_sketch_tools.AddGeometryTest.test_unknown_and_non_sketch_targets_are_rejected) ... ok
+test_an_angle_with_only_one_position_is_rejected_before_the_bracket (infc.test_sketch_tools.AngleEndpointFormTest.test_an_angle_with_only_one_position_is_rejected_before_the_bracket) ... ok
+test_g2_dev_001_rectangle_8_by_16_on_xy (infc.test_sketch_tools.BenchmarkShapeTest.test_g2_dev_001_rectangle_8_by_16_on_xy) ... ok
+test_g2_dev_002_circle_diameter_12_at_origin_on_xy (infc.test_sketch_tools.BenchmarkShapeTest.test_g2_dev_002_circle_diameter_12_at_origin_on_xy) ... ok
+test_g2_dev_003_square_30_on_a_planar_face (infc.test_sketch_tools.BenchmarkShapeTest.test_g2_dev_003_square_30_on_a_planar_face) ... ok
+test_g2_dev_004_equilateral_triangle_side_6_on_xz (infc.test_sketch_tools.BenchmarkShapeTest.test_g2_dev_004_equilateral_triangle_side_6_on_xz) ... ok
+test_g2_dev_005_slot_20_by_10_with_r5_ends_on_xy (infc.test_sketch_tools.BenchmarkShapeTest.test_g2_dev_005_slot_20_by_10_with_r5_ends_on_xy) ... ok
+test_a_body_naming_a_non_body_object_is_rejected_before_the_bracket (infc.test_sketch_tools.BodyAdoptionTest.test_a_body_naming_a_non_body_object_is_rejected_before_the_bracket) ... ok
+test_a_face_attached_sketch_is_adopted_too (infc.test_sketch_tools.BodyAdoptionTest.test_a_face_attached_sketch_is_adopted_too) ... ok
+test_a_sketch_created_with_a_body_is_adopted_into_it (infc.test_sketch_tools.BodyAdoptionTest.test_a_sketch_created_with_a_body_is_adopted_into_it) ... ok
+test_a_sketch_created_without_a_body_stays_at_document_root (infc.test_sketch_tools.BodyAdoptionTest.test_a_sketch_created_without_a_body_stays_at_document_root) ... ok
+test_adopting_a_sketch_leaves_the_body_tip_unset (infc.test_sketch_tools.BodyAdoptionTest.test_adopting_a_sketch_leaves_the_body_tip_unset)
+Adoption must place the sketch in the Body without promoting it to the Tip. ... ok
+test_an_unknown_body_is_rejected_before_the_bracket (infc.test_sketch_tools.BodyAdoptionTest.test_an_unknown_body_is_rejected_before_the_bracket) ... ok
+test_a_circle_to_circle_gap_accepts_a_negative_value_and_is_met (infc.test_sketch_tools.DatumSignRuleTest.test_a_circle_to_circle_gap_accepts_a_negative_value_and_is_met) ... ok
+test_a_non_positive_edge_length_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_edge_length_is_rejected_before_the_bracket) ... 
+  test_a_non_positive_edge_length_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_edge_length_is_rejected_before_the_bracket) (value=-5.0) ... FAIL
+  test_a_non_positive_edge_length_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_edge_length_is_rejected_before_the_bracket) (value=0.0) ... FAIL
+test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket) ... 
+  test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket) (value=-5.0) ... FAIL
+  test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket) (value=0.0) ... FAIL
+test_a_positive_distance_change_still_applies (infc.test_sketch_tools.DatumSignRuleTest.test_a_positive_distance_change_still_applies) ... ok
+test_a_signed_axis_offset_datum_change_to_a_negative_value_is_met (infc.test_sketch_tools.DatumSignRuleTest.test_a_signed_axis_offset_datum_change_to_a_negative_value_is_met) ... ok
+test_an_angle_datum_accepts_a_negative_value (infc.test_sketch_tools.DatumSignRuleTest.test_an_angle_datum_accepts_a_negative_value) ... ok
+test_every_successful_call_carries_a_mutation_and_an_agreeing_sketch_state (infc.test_sketch_tools.EnvelopeShapeTest.test_every_successful_call_carries_a_mutation_and_an_agreeing_sketch_state) ... ok
+test_the_audit_params_carry_the_confirm_passthrough (infc.test_sketch_tools.EnvelopeShapeTest.test_the_audit_params_carry_the_confirm_passthrough) ... ok
+test_a_missing_edge_selector_is_rejected_pre_bracket (infc.test_sketch_tools.ExternalGeometryTest.test_a_missing_edge_selector_is_rejected_pre_bracket) ... ok
+test_an_external_geo_id_deeper_than_the_projection_list_is_rejected (infc.test_sketch_tools.ExternalGeometryTest.test_an_external_geo_id_deeper_than_the_projection_list_is_rejected) ... ok
+test_an_unresolvable_selector_is_rejected (infc.test_sketch_tools.ExternalGeometryTest.test_an_unresolvable_selector_is_rejected) ... ok
+test_geometry_can_be_constrained_to_the_first_projected_external_edge (infc.test_sketch_tools.ExternalGeometryTest.test_geometry_can_be_constrained_to_the_first_projected_external_edge) ... ok
+test_projecting_a_model_edge_grows_the_external_geometry_list (infc.test_sketch_tools.ExternalGeometryTest.test_projecting_a_model_edge_grows_the_external_geometry_list) ... ok
+test_a_raise_after_the_snapshot_restore_still_rebinds_the_handle (infc.test_sketch_tools.NoTransactionLeftOpenTest.test_a_raise_after_the_snapshot_restore_still_rebinds_the_handle)
+The rebind runs in a ``finally``, so it survives a raise on the way out of the bracket. ... ok
+test_a_rolled_back_op_leaves_no_transaction_open (infc.test_sketch_tools.NoTransactionLeftOpenTest.test_a_rolled_back_op_leaves_no_transaction_open) ... Rect: Over-constrained sketch
+Remove at least one of the following conflicting constraints:10
+, 12
+
+ok
+test_an_op_that_raised_inside_the_bracket_leaves_no_transaction_open (infc.test_sketch_tools.NoTransactionLeftOpenTest.test_an_op_that_raised_inside_the_bracket_leaves_no_transaction_open) ... ok
+test_no_sketch_tool_leaves_a_transaction_open_on_its_success_path (infc.test_sketch_tools.NoTransactionLeftOpenTest.test_no_sketch_tool_leaves_a_transaction_open_on_its_success_path) ... Rect: Over-constrained sketch
+Remove at least one of the following conflicting constraints:11
+, 12
+
+ok
+test_a_non_finite_coordinate_is_rejected (infc.test_sketch_tools.NonFiniteAndUnitGuardTest.test_a_non_finite_coordinate_is_rejected) ... ok
+test_a_non_finite_datum_value_is_rejected (infc.test_sketch_tools.NonFiniteAndUnitGuardTest.test_a_non_finite_datum_value_is_rejected) ... ok
+test_a_non_finite_quantity_value_is_rejected (infc.test_sketch_tools.NonFiniteAndUnitGuardTest.test_a_non_finite_quantity_value_is_rejected) ... ok
+test_a_rad_datum_on_an_angle_constraint_is_rejected (infc.test_sketch_tools.NonFiniteAndUnitGuardTest.test_a_rad_datum_on_an_angle_constraint_is_rejected) ... ok
+test_rad_is_not_an_accepted_angle_unit (infc.test_sketch_tools.NonFiniteAndUnitGuardTest.test_rad_is_not_an_accepted_angle_unit) ... ok
+test_should_place_the_point_at_start_when_a_point_gives_start (infc.test_sketch_tools.PointGeometryTest.test_should_place_the_point_at_start_when_a_point_gives_start) ... ok
+test_should_refuse_naming_both_fields_when_a_point_gives_neither_start_nor_center (infc.test_sketch_tools.PointGeometryTest.test_should_refuse_naming_both_fields_when_a_point_gives_neither_start_nor_center) ... ok
+test_should_refuse_naming_both_fields_when_a_point_gives_start_and_center (infc.test_sketch_tools.PointGeometryTest.test_should_refuse_naming_both_fields_when_a_point_gives_start_and_center) ... ok
+test_a_forced_snapshot_restore_rebinds_the_registry_to_the_live_document (infc.test_sketch_tools.RegistryRebindTest.test_a_forced_snapshot_restore_rebinds_the_registry_to_the_live_document) ... ok
+test_rebind_rejects_an_unknown_handle (infc.test_sketch_tools.RegistryRebindTest.test_rebind_rejects_an_unknown_handle) ... ok
+test_rebind_replaces_the_object_a_handle_holds (infc.test_sketch_tools.RegistryRebindTest.test_rebind_replaces_the_object_a_handle_holds) ... ok
+test_the_next_tool_call_on_the_rebound_handle_succeeds (infc.test_sketch_tools.RegistryRebindTest.test_the_next_tool_call_on_the_rebound_handle_succeeds) ... ok
+test_empty_removal_lists_are_rejected_pre_bracket (infc.test_sketch_tools.RemoveTest.test_empty_removal_lists_are_rejected_pre_bracket) ... ok
+test_removing_a_dimension_leaves_the_sketch_loose_and_rolls_back (infc.test_sketch_tools.RemoveTest.test_removing_a_dimension_leaves_the_sketch_loose_and_rolls_back) ... ok
+test_removing_a_geo_id_outside_the_sketch_is_rejected (infc.test_sketch_tools.RemoveTest.test_removing_a_geo_id_outside_the_sketch_is_rejected) ... ok
+test_removing_a_redundant_constraint_commits (infc.test_sketch_tools.RemoveTest.test_removing_a_redundant_constraint_commits) ... Rect: Sketch with redundant constraints
+Remove the following redundant constraint:
+12
+
+
+ok
+test_removing_an_unknown_constraint_is_rejected (infc.test_sketch_tools.RemoveTest.test_removing_an_unknown_constraint_is_rejected) ... ok
+test_removing_every_geometry_leaves_an_empty_constrained_sketch (infc.test_sketch_tools.RemoveTest.test_removing_every_geometry_leaves_an_empty_constrained_sketch) ... ok
+test_removing_geometry_that_leaves_the_sketch_loose_rolls_back (infc.test_sketch_tools.RemoveTest.test_removing_geometry_that_leaves_the_sketch_loose_rolls_back) ... ok
+test_a_full_turn_arc_is_rejected_like_a_zero_span_one (infc.test_sketch_tools.ReviewPatchTest.test_a_full_turn_arc_is_rejected_like_a_zero_span_one) ... ok
+test_a_name_already_on_the_sketch_is_rejected_before_the_bracket_opens (infc.test_sketch_tools.ReviewPatchTest.test_a_name_already_on_the_sketch_is_rejected_before_the_bracket_opens) ... ok
+test_a_name_repeated_within_one_request_is_rejected_before_the_bracket_opens (infc.test_sketch_tools.ReviewPatchTest.test_a_name_repeated_within_one_request_is_rejected_before_the_bracket_opens) ... ok
+test_a_non_positive_datum_is_rejected_before_the_bracket (infc.test_sketch_tools.ReviewPatchTest.test_a_non_positive_datum_is_rejected_before_the_bracket) ... ok
+test_a_radius_on_a_sketch_axis_is_rejected (infc.test_sketch_tools.ReviewPatchTest.test_a_radius_on_a_sketch_axis_is_rejected) ... ok
+test_a_rolled_back_constraint_add_reports_no_constraint_ids (infc.test_sketch_tools.ReviewPatchTest.test_a_rolled_back_constraint_add_reports_no_constraint_ids) ... Rect: Over-constrained sketch
+Remove at least one of the following conflicting constraints:10
+, 12
+
+ok
+test_a_second_pos_on_point_on_object_is_rejected_rather_than_dropped (infc.test_sketch_tools.ReviewPatchTest.test_a_second_pos_on_point_on_object_is_rejected_rather_than_dropped) ... ok
+test_a_signed_axis_offset_still_accepts_a_negative_datum (infc.test_sketch_tools.ReviewPatchTest.test_a_signed_axis_offset_still_accepts_a_negative_datum) ... ok
+test_a_tangent_with_only_one_pos_is_rejected_rather_than_silently_reshaped (infc.test_sketch_tools.ReviewPatchTest.test_a_tangent_with_only_one_pos_is_rejected_rather_than_silently_reshaped) ... ok
+test_a_third_on_a_type_that_cannot_consume_it_is_rejected_rather_than_dropped (infc.test_sketch_tools.ReviewPatchTest.test_a_third_on_a_type_that_cannot_consume_it_is_rejected_rather_than_dropped) ... ok
+test_an_empty_constraint_name_is_rejected_rather_than_matching_an_unnamed_one (infc.test_sketch_tools.ReviewPatchTest.test_an_empty_constraint_name_is_rejected_rather_than_matching_an_unnamed_one) ... ok
+test_an_untouched_redundant_sketch_still_blocks_a_commit (infc.test_sketch_tools.ReviewPatchTest.test_an_untouched_redundant_sketch_still_blocks_a_commit) ... Other: Sketch with redundant constraints
+Remove the following redundant constraint:
+12
+
+
+Other: Sketch with redundant constraints
+Remove the following redundant constraint:
+12
+
+
+Other: Sketch with redundant constraints
+Remove the following redundant constraint:
+12
+
+
+Other: Sketch with redundant constraints
+Remove the following redundant constraint:
+12
+
+
+ok
+test_a_datum_can_be_named_by_constraint_name (infc.test_sketch_tools.SetDatumTest.test_a_datum_can_be_named_by_constraint_name) ... ok
+test_a_deg_value_on_a_length_constraint_is_rejected (infc.test_sketch_tools.SetDatumTest.test_a_deg_value_on_a_length_constraint_is_rejected) ... ok
+test_a_length_datum_is_applied_by_one_based_id (infc.test_sketch_tools.SetDatumTest.test_a_length_datum_is_applied_by_one_based_id) ... ok
+test_a_missing_value_is_rejected_pre_bracket (infc.test_sketch_tools.SetDatumTest.test_a_missing_value_is_rejected_pre_bracket) ... ok
+test_a_non_dimensional_target_is_rejected (infc.test_sketch_tools.SetDatumTest.test_a_non_dimensional_target_is_rejected) ... ok
+test_an_angle_datum_in_degrees_is_converted_to_radians (infc.test_sketch_tools.SetDatumTest.test_an_angle_datum_in_degrees_is_converted_to_radians) ... ok
+test_an_out_of_range_or_unknown_constraint_is_rejected (infc.test_sketch_tools.SetDatumTest.test_an_out_of_range_or_unknown_constraint_is_rejected) ... ok
+test_should_constrain_the_point_coordinate_when_distance_x_and_y_name_one_point (infc.test_sketch_tools.SinglePointDistanceTest.test_should_constrain_the_point_coordinate_when_distance_x_and_y_name_one_point) ... ok
+test_should_refuse_a_lone_first_pos_when_the_type_is_not_distance_x_or_y (infc.test_sketch_tools.SinglePointDistanceTest.test_should_refuse_a_lone_first_pos_when_the_type_is_not_distance_x_or_y) ... ok
+test_should_refuse_naming_second_when_distance_x_gives_second_pos_without_second (infc.test_sketch_tools.SinglePointDistanceTest.test_should_refuse_naming_second_when_distance_x_gives_second_pos_without_second) ... ok
+test_should_refuse_when_single_point_distance_y_names_the_edge_with_first_pos_zero (infc.test_sketch_tools.SinglePointDistanceTest.test_should_refuse_when_single_point_distance_y_names_the_edge_with_first_pos_zero) ... ok
+test_base_plane_sketch_commits_empty_and_fully_constrained (infc.test_sketch_tools.SketchCreateTest.test_base_plane_sketch_commits_empty_and_fully_constrained) ... ok
+test_each_base_plane_matches_the_freecad_origin_plane_rotation (infc.test_sketch_tools.SketchCreateTest.test_each_base_plane_matches_the_freecad_origin_plane_rotation) ... ok
+test_geometric_selector_is_rejected_pre_bracket (infc.test_sketch_tools.SketchCreateTest.test_geometric_selector_is_rejected_pre_bracket) ... ok
+test_missing_and_double_target_are_rejected_pre_bracket (infc.test_sketch_tools.SketchCreateTest.test_missing_and_double_target_are_rejected_pre_bracket) ... ok
+test_non_planar_face_is_rejected_before_the_transaction_opens (infc.test_sketch_tools.SketchCreateTest.test_non_planar_face_is_rejected_before_the_transaction_opens) ... ok
+test_planar_face_sketch_attaches_through_attachment_support (infc.test_sketch_tools.SketchCreateTest.test_planar_face_sketch_attaches_through_attachment_support) ... ok
+test_unknown_plane_is_rejected_pre_bracket (infc.test_sketch_tools.SketchCreateTest.test_unknown_plane_is_rejected_pre_bracket) ... ok
+test_a_sketch_rolled_back_out_of_existence_still_reports_a_state (infc.test_sketch_tools.SketchStateTest.test_a_sketch_rolled_back_out_of_existence_still_reports_a_state) ... ok
+test_a_successful_call_reports_a_readable_state (infc.test_sketch_tools.SketchStateTest.test_a_successful_call_reports_a_readable_state) ... ok
+test_a_sketch_mutation_reads_its_reported_state_in_one_window (infc.test_sketch_tools.StateCoherenceTest.test_a_sketch_mutation_reads_its_reported_state_in_one_window) ... ok
+test_point_symmetry_takes_an_optional_third_pos (infc.test_sketch_tools.SymmetricConstraintTest.test_point_symmetry_takes_an_optional_third_pos) ... ok
+test_symmetric_without_explicit_point_positions_is_rejected (infc.test_sketch_tools.SymmetricConstraintTest.test_symmetric_without_explicit_point_positions_is_rejected) ... ok
+test_symmetry_about_the_vertical_axis_pins_a_line (infc.test_sketch_tools.SymmetricConstraintTest.test_symmetry_about_the_vertical_axis_pins_a_line) ... ok
+test_a_dimensional_datum_still_commits_with_a_value (infc.test_sketch_tools.TangencySenseTest.test_a_dimensional_datum_still_commits_with_a_value) ... ok
+test_a_sense_on_a_dimensional_constraint_is_rejected_before_the_bracket (infc.test_sketch_tools.TangencySenseTest.test_a_sense_on_a_dimensional_constraint_is_rejected_before_the_bracket) ... ok
+test_a_value_on_a_tangent_is_rejected_before_the_bracket (infc.test_sketch_tools.TangencySenseTest.test_a_value_on_a_tangent_is_rejected_before_the_bracket) ... ok
+test_both_value_and_sense_is_rejected (infc.test_sketch_tools.TangencySenseTest.test_both_value_and_sense_is_rejected) ... ok
+test_each_sense_commits_on_a_tangent_constraint (infc.test_sketch_tools.TangencySenseTest.test_each_sense_commits_on_a_tangent_constraint) ... ok
+test_neither_value_nor_sense_is_rejected (infc.test_sketch_tools.TangencySenseTest.test_neither_value_nor_sense_is_rejected) ... ok
+test_a_geo_id_listed_twice_is_rejected_because_a_double_toggle_is_a_no_op (infc.test_sketch_tools.ToggleConstructionTest.test_a_geo_id_listed_twice_is_rejected_because_a_double_toggle_is_a_no_op) ... ok
+test_toggling_an_unknown_geo_id_is_rejected (infc.test_sketch_tools.ToggleConstructionTest.test_toggling_an_unknown_geo_id_is_rejected) ... ok
+test_toggling_construction_commits_and_flips_the_flag (infc.test_sketch_tools.ToggleConstructionTest.test_toggling_construction_commits_and_flips_the_flag) ... ok
+
+======================================================================
+FAIL: test_a_non_positive_edge_length_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_edge_length_is_rejected_before_the_bracket) (value=-5.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mut/f7mD/tests/infc/test_sketch_tools.py", line 2091, in assert_non_positive_distance_rejected
+    self.assert_rejected_pre_bracket(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.geometry_count,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        value=mm(value),
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/mut/f7mD/tests/infc/test_sketch_tools.py", line 187, in assert_rejected_pre_bracket
+    with self.assertRaises(ValidationError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_a_non_positive_edge_length_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_edge_length_is_rejected_before_the_bracket) (value=0.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mut/f7mD/tests/infc/test_sketch_tools.py", line 2091, in assert_non_positive_distance_rejected
+    self.assert_rejected_pre_bracket(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.geometry_count,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        value=mm(value),
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/mut/f7mD/tests/infc/test_sketch_tools.py", line 187, in assert_rejected_pre_bracket
+    with self.assertRaises(ValidationError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket) (value=-5.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mut/f7mD/tests/infc/test_sketch_tools.py", line 2091, in assert_non_positive_distance_rejected
+    self.assert_rejected_pre_bracket(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.geometry_count,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        value=mm(value),
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/mut/f7mD/tests/infc/test_sketch_tools.py", line 187, in assert_rejected_pre_bracket
+    with self.assertRaises(ValidationError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket (infc.test_sketch_tools.DatumSignRuleTest.test_a_non_positive_point_to_point_distance_is_rejected_before_the_bracket) (value=0.0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mut/f7mD/tests/infc/test_sketch_tools.py", line 2091, in assert_non_positive_distance_rejected
+    self.assert_rejected_pre_bracket(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.geometry_count,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        value=mm(value),
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/mut/f7mD/tests/infc/test_sketch_tools.py", line 187, in assert_rejected_pre_bracket
+    with self.assertRaises(ValidationError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 108 tests in 0.900s
+
+FAILED (failures=4)
+exit=1

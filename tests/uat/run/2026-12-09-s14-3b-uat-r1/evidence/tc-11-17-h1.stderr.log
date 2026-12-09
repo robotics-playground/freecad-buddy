@@ -1,0 +1,7 @@
+2026-12-09 19:53:46,538 INFO freecad_buddy.hosts.headless.worker: session-start sweep removed 0 leftover temp artifact(s)
+2026-12-09 19:53:46,918 INFO freecad_buddy.hosts.headless: audit log: /repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/tc-11-17-audit.jsonl
+2026-12-09 19:53:46,920 WARNING freecad_buddy.mcp_server: SECURITY: mutation auto-approve ENABLED (to require preview_id, clear Auto-approve mutations in the FreeCAD GUI: Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_AUTO_APPROVE=0)
+2026-12-09 19:53:46,921 INFO freecad_buddy.hosts.headless: freecad-buddy headless MCP server starting (stdio)
+Tool 'script_exec' not listed, no validation will be performed
+2026-12-09 19:53:47,027 INFO freecad_buddy.hosts.headless: MCP client closed stdin; stopping the headless worker
+2026-12-09 19:53:47,028 INFO freecad_buddy.rpc_listener: client closed the connection

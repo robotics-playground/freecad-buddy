@@ -1,0 +1,7 @@
+== document_open {'path': '/repo/benchmarks/g0/golden-models/box-10-20-30.FCStd'} secs=0.1 isError=False
+{"schema": "fcb.result-envelope/1", "status": "OK", "detail": null, "structured_content": {"doc": "fcb-doc:XasIhc_gwaadbYhmqLXI1w", "name": "box_10_20_30", "label": "box-10-20-30", "path": "/repo/benchmarks/g0/golden-models/box-10-20-30.FCStd"}, "text": "Opened box-10-20-30 -> fcb-doc:XasIhc_gwaadbYhmqLXI1w."}
+{"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:XasIhc_gwaadbYhmqLXI1w","name":"box_10_20_30","label":"box-10-20-30","path":"/repo/benchmarks/g0/golden-models/box-10-20-30.FCStd"},"text":"Opened box-10-20-30 -> fcb-doc:XasIhc_gwaadbYhmqLXI1w."}
+== query_tree_summary {'doc': 'fcb-doc:XasIhc_gwaadbYhmqLXI1w'} secs=0.0 isError=False
+
+OK: 1 objects, 1 shown.
+v [FEATURE] Box

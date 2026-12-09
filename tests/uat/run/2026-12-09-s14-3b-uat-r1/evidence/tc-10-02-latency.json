@@ -1,0 +1,127 @@
+[
+ {
+  "tool": "query_tree_summary",
+  "duration_s": 0.003660083981230855,
+  "status": "OK"
+ },
+ {
+  "tool": "query_mass_properties",
+  "duration_s": 0.007420375011861324,
+  "status": "OK"
+ },
+ {
+  "tool": "verify_shape",
+  "duration_s": 0.04452962498180568,
+  "status": "OK"
+ },
+ {
+  "tool": "query_screenshot",
+  "duration_s": 1.2523241670569405,
+  "status": "OK"
+ },
+ {
+  "tool": "document_list",
+  "duration_s": 0.0071809160290285945,
+  "status": "OK"
+ },
+ {
+  "tool": "query_tree_summary",
+  "duration_s": 0.004074875032529235,
+  "status": "OK"
+ },
+ {
+  "tool": "query_mass_properties",
+  "duration_s": 0.013948416104540229,
+  "status": "OK"
+ },
+ {
+  "tool": "verify_shape",
+  "duration_s": 0.044953875010833144,
+  "status": "OK"
+ },
+ {
+  "tool": "query_screenshot",
+  "duration_s": 0.15325437497813255,
+  "status": "OK"
+ },
+ {
+  "tool": "document_list",
+  "duration_s": 0.005920832976698875,
+  "status": "OK"
+ },
+ {
+  "tool": "query_tree_summary",
+  "duration_s": 0.004129833076149225,
+  "status": "OK"
+ },
+ {
+  "tool": "query_mass_properties",
+  "duration_s": 0.007946792058646679,
+  "status": "OK"
+ },
+ {
+  "tool": "verify_shape",
+  "duration_s": 0.036094791954383254,
+  "status": "OK"
+ },
+ {
+  "tool": "query_screenshot",
+  "duration_s": 0.27670275000855327,
+  "status": "OK"
+ },
+ {
+  "tool": "document_list",
+  "duration_s": 0.009404042037203908,
+  "status": "OK"
+ },
+ {
+  "tool": "query_tree_summary",
+  "duration_s": 0.003491958952508867,
+  "status": "OK"
+ },
+ {
+  "tool": "query_mass_properties",
+  "duration_s": 0.010358709027059376,
+  "status": "OK"
+ },
+ {
+  "tool": "verify_shape",
+  "duration_s": 0.03655716695357114,
+  "status": "OK"
+ },
+ {
+  "tool": "query_screenshot",
+  "duration_s": 0.14992537500802428,
+  "status": "OK"
+ },
+ {
+  "tool": "document_list",
+  "duration_s": 0.005932625033892691,
+  "status": "OK"
+ },
+ {
+  "tool": "query_tree_summary",
+  "duration_s": 0.0033290829742327332,
+  "status": "OK"
+ },
+ {
+  "tool": "query_mass_properties",
+  "duration_s": 0.010895792045630515,
+  "status": "OK"
+ },
+ {
+  "tool": "verify_shape",
+  "duration_s": 0.03945191600359976,
+  "status": "OK"
+ },
+ {
+  "tool": "query_screenshot",
+  "duration_s": 0.13850974990054965,
+  "status": "OK"
+ },
+ {
+  "tool": "document_list",
+  "duration_s": 0.0052258329233154655,
+  "status": "OK"
+ }
+]

@@ -133,10 +133,10 @@ asyncio.run(main())
 "
 ```
 
-**Then** the count is the live count — verify: the command above prints `46` with `script_exec` on (the default: 45 typed tools plus `script_exec`); under an off posture (`FREECAD_BUDDY_SCRIPT_EXEC=0`, or `FREECAD_BUDDY_UNATTENDED=1` without `FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED=1`) it prints `45`. Record the count; later test cases compare with it  
+**Then** the count is the live count — verify: the command above prints `56` with `script_exec` on (the default: 55 typed tools of `tool_catalog.tool_specs()` plus `script_exec`); under an off posture (`FREECAD_BUDDY_SCRIPT_EXEC=0`, or `FREECAD_BUDDY_UNATTENDED=1` without `FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED=1`) it prints `55`. Record the count; later test cases compare with it  
 **And** the internal RPC-only writers are filtered out — verify: `grep -E "export_self_read_(stl|3mf)" "$RUN_DIR/evidence/tc-01-03-tools_list.json"` returns nothing  
 **And** `script_exec` follows its posture — verify: `grep script_exec "$RUN_DIR/evidence/tc-01-03-tools_list.json"` returns one line on the default posture (no `FREECAD_BUDDY_SCRIPT_EXEC`, `FREECAD_BUDDY_UNATTENDED` or `FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED` set; **Allow script_exec** at its default, on), and nothing under an off posture  
-**And** family counts match the catalog — verify: `python -c "import json,collections;n=json.load(open('$RUN_DIR/evidence/tc-01-03-tools_list.json'));print({p:sum(1 for x in n if x.startswith(p)) for p in ('document_','query_','verify_','export_','sketch_','feature_','preview_','view_','script_')})"` returns `document_: 7, query_: 8, verify_: 6, export_: 3, sketch_: 8, feature_: 11, preview_: 1, view_: 1, script_: 1` (`script_: 0` under an off posture)  
+**And** family counts match the catalog — verify: `python -c "import json,collections;n=json.load(open('$RUN_DIR/evidence/tc-01-03-tools_list.json'));print({p:sum(1 for x in n if x.startswith(p)) for p in ('document_','query_','verify_','export_','sketch_','feature_','preview_','view_','script_')})"` returns `document_: 8, query_: 11, verify_: 6, export_: 3, sketch_: 8, feature_: 17, preview_: 1, view_: 1, script_: 1` (`script_: 0` under an off posture)  
 **And** the 13 read-only-profile names are all present — verify: `python -c "import json;n=set(json.load(open('$RUN_DIR/evidence/tc-01-03-tools_list.json')));ro={'query_capabilities','query_tree_summary','query_object','query_mass_properties','query_dependencies','query_sketch_info','query_placement','verify_shape','verify_sketch','verify_recompute','document_open','document_close','document_list'};print(ro<=n)"` returns `True`  
 **And** every input schema is closed — verify: the same client run with `t.inputSchema.get('additionalProperties')` shows `False` for every tool in the live count  
 **And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test  
@@ -208,8 +208,8 @@ for s in sorted(tool_specs(), key=lambda s: s.name):
 
 **Then** only four distinct budgets exist — verify: the dump's timeout column has exactly the values `30.0`, `60.0`, `120.0`, `180.0`  
 **And** `preview_dry_run` is the only 180 s tool — verify: `... | awk -F'\t' '$2==180.0'` returns exactly one row, `preview_dry_run`  
-**And** the 30 s set is correct — verify: the rows with `30.0` are exactly the 11 names `document_create`, `document_close`, `document_list`, `query_capabilities`, `query_tree_summary`, `query_object`, `query_mass_properties`, `query_dependencies`, `query_sketch_info`, `query_placement`, `view_fit_viewport` (`tool_specs()` leaves out `script_exec`, whose own budget is also 30 s, `tool_catalog.py:1069`)  
-**And** the 60 s set is correct — verify: the rows with `60.0` are exactly `document_open`, `query_screenshot`, `verify_shape`, `verify_sketch`  
+**And** the 30 s set is correct — verify: the rows with `30.0` are exactly the 12 names `document_create`, `document_close`, `document_list`, `query_capabilities`, `query_tree_summary`, `query_object`, `query_mass_properties`, `query_dependencies`, `query_sketch_info`, `query_placement`, `query_parameters`, `view_fit_viewport` (`tool_specs()` leaves out `script_exec`, whose own budget is also 30 s, `tool_catalog.py:1069`)  
+**And** the 60 s set is correct — verify: the rows with `60.0` are exactly `document_open`, `query_interference`, `query_screenshot`, `query_section`, `verify_shape`, `verify_sketch`  
 **And** every `sketch_*`, `feature_*`, and `export_*` tool is 120 s — verify: `... | awk -F'\t' '$1 ~ /^(sketch_|feature_|export_)/ && $2!=120.0'` returns nothing  
 **And** the mutating flag agrees with the family — verify: every `query_*` and `verify_*` row has `mutating` `False`, and every `sketch_*`, `feature_*`, `export_*` row has `True`  
 **And** document lifecycle tools are marked mutating even when they change no geometry — verify: `document_open` and `document_close` both report `mutating` `True`, because they open and close documents; this is why neither appears in a mutating-means-geometry reading of the catalog  
@@ -414,7 +414,11 @@ docker exec -u cua fcb-desktop fcb-freecad start
 **Priority**: High
 **Design Ref**: `integration-mcp-clients.md` §2 (attach and fail fast), `integration-mcp-freecad.md` §1 (discovery)
 
-**Given** at least one discovery file names a pid that no longer exists — verify: `docker exec -u cua -e FCB_USER_DIR fcb-desktop sh -c 'ls "$FCB_USER_DIR"/freecad-buddy/rpc-*.json'` lists more pids than `docker exec -u cua fcb-desktop pgrep -fc '^/opt/freecad/usr/bin/freecad'`. An unclean kill leaves these behind, so the directory normally already holds several.  
+**Given** one discovery file names a pid that no longer exists. The bridge deletes every dead-pid record when it starts (`RpcListener._sweep_orphan_discovery`, `adapters/rpc_listener.py:266`), so a record left by an unclean kill lives only until the next FreeCAD start; plant one that models it: a copy of the live record with a dead pid, port 9 (nothing listens there) and a token of its own  
+```bash
+docker exec -u cua fcb-desktop fcb-py -c "import glob,json,secrets; d='/home/cua/.local/share/FreeCAD/v26-3/freecad-buddy'; r=json.load(open(sorted(glob.glob(d+'/rpc-*.json'))[0])); r.update(pid=999999, port=9, token=secrets.token_urlsafe(32)); open(d+'/rpc-999999.json','w').write(json.dumps(r)); print('planted')"
+```
+— verify: `docker exec -u cua fcb-desktop sh -c 'ls /home/cua/.local/share/FreeCAD/v26-3/freecad-buddy/rpc-*.json'` lists `rpc-999999.json` beside the live record, and `docker exec -u cua fcb-desktop ps -p 999999 -o pid=` prints nothing; `<dead pid>` below is `999999`  
 **And** a golden model is open on the live FreeCAD so the closing visual has a subject — verify: `mcp document_open { path: "$PROJECT_ROOT/benchmarks/g0/golden-models/box-10-20-30.FCStd" }` returns `OK`; record the handle  
 **And** the live window is framed and captured before the attach attempt — verify: the model is framed (run Show All, then `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`, or failing that the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view)), then `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-01-11-before.png"}' | "$FCB_CUA" get_window_state`  
 
@@ -444,8 +448,9 @@ print('elapsed', round(time.monotonic()-t0, 2))
 **And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test  
 **And** *(visual)* the failed attach on a dead pid left the live window untouched — verify: `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-01-11-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and say what is on screen in each: the same one box-shaped solid, whole, no edge cut off, at the same size and position, and no dialog or error popup raised by the refused connection. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
-**Cleanup**: leave the stale files. They are the input for a re-run of this scenario.
+**Cleanup**: remove the planted record (the next FreeCAD start would sweep it anyway) and close the document.
 ```
+docker exec -u cua fcb-desktop rm /home/cua/.local/share/FreeCAD/v26-3/freecad-buddy/rpc-999999.json
 mcp document_close { doc: "<handle>" }
 ```
 

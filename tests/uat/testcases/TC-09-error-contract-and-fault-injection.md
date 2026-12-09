@@ -918,7 +918,7 @@ mcp tools/list {}
 **And** one full healthy round trip is driven: open a golden model as `<H>`, verify its shape, export STEP, verify the export, close the document  
 
 **Then** the server still answers `tools/list` — verify: the call returns without error  
-**And** the full tool surface is still present — verify: the listing holds the live count (45 typed tools, plus `script_exec` when it is on: 46 by default), the same count `tools/list` returned at the start of the run; a short count means the server degraded  
+**And** the full tool surface is still present — verify: the listing holds the live count (55 typed tools, plus `script_exec` when it is on: 56 by default), the same count `tools/list` returned at the start of the run; a short count means the server degraded  
 **And** the process id is unchanged — verify: the recorded id still names a live process; a new id means it crashed and restarted  
 **And** the healthy round trip completes — verify: every call in the round trip returns `OK`  
 **And** the exported geometry is still correct after all the abuse — verify: `verify_export_step` reports `export_step.volume` within 0.1 % of the golden model's analytic volume  

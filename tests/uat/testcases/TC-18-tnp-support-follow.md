@@ -106,7 +106,8 @@ mcp script_exec { code: "from freecad_buddy.usecases import tnp_guard\nd = doc.g
 
 **03d — a mapped name that changes is never excused.** **Given** `tc18_03c_vertical_edge` with a datum axis `EdgeAxis` (`kind: "axis"`, `map_mode: "TwoPointLine"`) on the vertical edge at `x = 20, y = 0`  
 **When** `mcp feature_set_parameters { doc: <handle>, feature: "Block", parameters: { Length: { value: 15, unit: "mm" } } }`  
-**Then** verify: `status` `SPEC_FAILED`, `rolled_back` `true`, finding `EdgeAxis.AttachmentSupport` `REPOINTED` layer 1 "now maps to a different element". This is the safe-side false positive decision 017 records ("A vertical edge also grades `REPOINTED`, from the mapped-name check"); a `CLEAN` result here means that rule changed and the case needs review  
+**Then** the edge keeps its mapped name on FreeCAD 26.3, so the move is excused — verify: `status` `OK`, `rolled_back` `false`, `tnp_audit.status` `CLEAN`, and a `script_exec` read of `EdgeAxis.AttachmentSupport` before and after names the same edge. On FreeCAD 1.1.x the edge was renamed and this graded `REPOINTED` layer 1 "now maps to a different element" (the safe-side false positive decision 017 records, "A vertical edge also grades `REPOINTED`, from the mapped-name check"); 26.3 PartDesign keeps the edge names valid across a length change (Story 14.3b build report, finding 8, `probe_tnp.py`). The "a changed mapped name is never excused" rule itself is 03a  
+**And** *(visual)* the axis rides its edge — verify: after a fit, a `cua-driver` capture `$RUN_DIR/evidence/tc-18-03d-after.png` shows the datum axis along the vertical edge at the new 15 mm block length, not left at the old corner  
 
 **Cleanup**: `mcp document_close { doc: <handle> }` for each sub-scenario
 

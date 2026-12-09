@@ -88,7 +88,7 @@ FREECAD_BUDDY_AUDIT_LOG=$RUN_DIR/evidence/tc-11-01-audit.jsonl \
 **And** the proxy's tools are listed at `http://127.0.0.1:18765/mcp` (the host relay of the container's `:8765`)  
 **And** `query_capabilities {}` is called on both hosts  
 
-**Then** the H1 surface is the live count — verify: the `tools/list` length is the typed tool count plus one (46 with the shipped catalog)  
+**Then** the H1 surface is the live count — verify: the `tools/list` length is the typed tool count plus one (56 with the shipped catalog)  
 **And** `script_exec` is listed on H1 — verify: a listed tool has `name` equal to `script_exec`  
 **And** the proxy surface matches — verify: the proxy's `tools/list` has the same length and also lists `script_exec`  
 **And** the operator is warned at startup — verify: `tc-11-01-h1.stderr.log` contains `SECURITY: script_exec ENABLED: any MCP client of this bridge can run Python with your user rights`, and the GUI's `addon.log` has the same line from its start  
@@ -137,7 +137,7 @@ FREECAD_BUDDY_UNATTENDED=1 FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED=true        "$FC
 FREECAD_BUDDY_UNATTENDED=yes                                                "$FCB_PYTHON" -m freecad_buddy.hosts.main serve --transport stdio --mode inline 2> "$RUN_DIR/evidence/tc-11-02-f.stderr.log"
 ```
 
-**Then** `FREECAD_BUDDY_SCRIPT_EXEC=0` turns it off — verify: run `a` lists the typed tool count (45 with the shipped catalog), no tool named `script_exec`, and `exec_enabled` `false`  
+**Then** `FREECAD_BUDDY_SCRIPT_EXEC=0` turns it off — verify: run `a` lists the typed tool count (55 with the shipped catalog), no tool named `script_exec`, and `exec_enabled` `false`  
 **And** any value other than exactly `1` turns it off — verify: run `b` gives the same result as run `a`  
 **And** an unattended run turns it off — verify: run `c` gives the same result as run `a`  
 **And** the unattended opt-in turns it on again — verify: run `d` lists the typed count plus one, including `script_exec`, and `exec_enabled` is `true`  
@@ -165,8 +165,9 @@ mcp document_close { doc: "<handle>" }
 **Host**: H1 headless. The H1 front writes the `before` line of an exec call ahead of execution
 and the `after` line when it returns (`adapters/mcp_server.py:276-291`). `AuditSink._record`
 (`adapters/audit_log.py:51-69`) writes `event:"exec"` and also persists the executed `code`
-string, not only its digest. `script_exec` runs outside the AD-5 bracket, so neither line carries
-a fingerprint.
+string, not only its digest. `script_exec` is bracketed (it returns `fingerprint_before` and
+`fingerprint_after`, `hosts/tool_catalog.py:1564`), so the `after` line carries the call's real
+`fingerprint_before`; the `before` line, written ahead of the run, has none.
 
 **Given** the default posture: none of the three exec variables is set — verify: `env | grep -E 'FREECAD_BUDDY_(SCRIPT_EXEC|UNATTENDED)'` returns nothing  
 **And** a known audit-log path is set — verify: `echo $FREECAD_BUDDY_AUDIT_LOG` prints `$RUN_DIR/evidence/tc-11-03-audit.jsonl`  
@@ -191,7 +192,7 @@ python3 -c "import json;[print(json.loads(l)['event'], json.loads(l)['tool'], js
 **And** the executed source is persisted — verify: both lines carry a `code` field equal to the submitted code string  
 **And** the `before` line was written ahead of execution — verify: the first line has no `verify_verdict` key  
 **And** the after line carries the verdict — verify: the second line has `verify_verdict` `OK`  
-**And** no fingerprint is claimed — verify: `fingerprint_before` is `null` on both lines  
+**And** only the after line claims a fingerprint — verify: `fingerprint_before` is `null` on the `before` line, and on the `after` line it is a 64-character hexadecimal digest equal to the digest of the `script_exec` result's `fingerprint_before`  
 **And** each line is a valid audit record — verify: each line's `schema` is `fcb.audit-record/1`  
 **And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test  
 **And** *(visual)* the window is identical to `tc-11-03-before.png` — verify: `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-11-03-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and state what is on screen: the same single box, whole and framed, no new object in the viewport, no dialog raised. The exec ran on the separate H1 host; an exec that reached across into the human's application is what the audit-file assertions cannot catch. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
@@ -226,9 +227,9 @@ mutation path and `script_exec` the path for the rest. `preview_op_table`
 **And** `preview_dry_run` is called the same way with `tool: "no_such_tool"`, a name that is not a tool at all  
 
 **Then** `script_exec` is the only generic code tool — verify: `grep -riE '"(exec|eval|script|run_python|run_code)"' src/freecad_buddy/hosts/tool_catalog.py` matches only `audit_event="exec"` in `SCRIPT_EXEC_SPEC` (`hosts/tool_catalog.py:1051-1071`)  
-**And** every other mutating tool is typed — verify: among the live count of listed names (46 by default), no mutating name falls outside the `document_*`, `sketch_*`, `feature_*` and `export_*` families, `view_fit_viewport` and `script_exec`  
+**And** every other mutating tool is typed — verify: among the live count of listed names (56 by default), no mutating name falls outside the `document_*`, `sketch_*`, `feature_*` and `export_*` families, `view_fit_viewport` and `script_exec`  
 **And** `script_exec` is not previewable — verify: previewing it returns `status=INVALID_INPUT` with `detail.message` starting `not a previewable mutation tool: 'script_exec'`  
-**And** the refusal lists what IS previewable — verify: `detail.message` contains `(previewable: ` followed by `sketch_`/`feature_` names only  
+**And** the refusal lists what IS previewable — verify: `detail.message` contains `(previewable: ` followed by the gated set of TC-08-17 only: `sketch_` and `feature_` names and `document_object_delete`, no `script_exec`  
 **And** an unknown name is refused the same way — verify: the third call returns `status=INVALID_INPUT` with the same `not a previewable mutation tool:` prefix  
 **And** every input schema is closed — verify: `python3 -c "import json;s=json.load(open('.../tool_surface.json'));print(all(t['input_schema'].get('additionalProperties') is False for t in s))"` returns `True`  
 **And** an untyped extra argument is rejected — verify: any tool called with an undeclared key returns the schema refusal `Input validation error: …`, not an envelope  
