@@ -140,4 +140,25 @@ Lenses (no `name` for a teammate, identified by prompt): Blind Hunter (opus, hig
 | V7 | Verification | No render cost line | Added: first render 0.36 s, later 0.03 s; no leak test beyond the full-suite run |
 | V9 | Verification | No break-once log for the pin test | Done by hand (3 mutations red, then restored); no log kept |
 
-Round 2: no new lens round; the patch is below the ~60-line product threshold of decision 15 (`verify.py` guard, `shim.py` two functions, `render_probe.py` try/except). Final numbers after the patch: full `run_tests.py` in the container 1542 run, OK, exit 0 (`full4.log`); e2e 29/29; edge cases 14/14; mutants m4 (3 errors) and m5 (1 failure) re-run red.
+### Round 2 (three new lenses on 2aaee610..HEAD: Blind opus/high, Edge opus/high, Verification sonnet/medium)
+
+| # | Lens | Finding | Outcome |
+|---|------|---------|---------|
+| V-m7 | Verification, high | Link mutant m7 survived | Not a gap in the tests: on 26.3 an `App::Link` has its own `Shape` at the link placement (`probe_link.py`), so there is no link code to mutate; m7 mutated nothing real. E6 (round 1) was false for 26.3; link tests kept as regression tests; no product change |
+| V-run | Verification, med | No full run after the HEAD tests | `full5.log`: 1548 run, OK, exit 0, on an image rebuilt after the last product edit |
+| V-E5 | Verification, med | Tessellate skip untested | New test with a planted meshing failure; mutant m9 red |
+| V-E3 | Verification, med | Pending-transaction skip untested | New shim-level test; mutant m8 red |
+| V-B3 | Verification, med | Signature guard untested | New test (stable until geometry changes); mutant m10 (constant signature) red |
+| V-V6 | Verification, med | Rollback branch could be skipped | Test now also asserts at least one offset made the proof refuse |
+| B-1 | Blind, med | Link render test could pass on two null images | Asserts the image is not null and not blank |
+| B-4/E-12 | Blind, Edge | Target found by object identity (wrapper) | Patched: compared by `Name` |
+| B-5/E-5 | Blind, Edge | Signature `None == None` fails open; bbox misses swapped endpoints | Patched: purge only with a readable signature. Swapped endpoints / arc direction: accepted, noted |
+| E-3 | Edge, med | Comment named the wrong mechanism for `;:H<hex>` | Patched: it is the owner object tag (`ElementNamingUtils.h:67`, `ElementMap.cpp:680-692`); regex takes a negative tag; `#<hex>` stays compared (equal in both measured runs) |
+| E-9 | Edge | Plant `finally` could mask a failure | Patched (try/except) |
+| E-10 | Edge | Canary test did not check xvfb or `permissions` | Two tests added |
+| E-1 | Edge, HIGH | Booking another document drops a person's booked-but-empty GUI edit (HasPendingTransaction is only true after a change; Python can read a booking only for the active document) | **Not fixed, escalated**: same AD-5 decision as the deferred pending-transaction entry. The risk existed with 1.1's application transaction too. Leader decision needed on whether script_exec may book other documents in GUI mode |
+| E-2 | Edge, HIGH | `commit_active_transaction` still runs after every script and commits a person's active transaction | **Not fixed, deferred entry written** (second entry). Two existing tests patch it to test the commit-failure phase; removing it needs the AD-5 decision |
+| E-6/7/8, B-2/7/8/9 | Edge, Blind | Other documents commit before the target recompute; transaction-description entries leak; commit can silently skip; open before `try`; broad `except` in `commit_transactions` | Accepted, low |
+| E-11 | Edge, low | A face that fails to mesh is not reported | Accepted |
+
+Mutants after round 2: m4 3 errors, m5 1, m8 1, m9 1, m10 1 (all red); logs `mut_*.log`. Final numbers: full `run_tests.py` 1548 run OK exit 0 (`full5.log`); e2e 29/29; edge 14/14; host `pytest tests/external` 17 failed = Appendix A, 2130 passed.

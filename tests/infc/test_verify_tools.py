@@ -873,6 +873,22 @@ class VerifySketchTest(_DocFixture):
         self.assertEqual([(g.StartPoint, g.EndPoint) for g in sk.Geometry], geometry_before)
         self.assertNotIn("Touched", list(sk.State))
 
+    def test_should_change_the_geometry_signature_only_when_the_geometry_changes(self):
+        # Arrange
+        self._fully_constrained_sketch()
+        sketch = self.document.getObject("Sketch")
+        before = verify._geometry_signature(sketch)
+
+        # Act
+        unchanged = verify._geometry_signature(sketch)
+        sketch.addGeometry(Part.LineSegment(App.Vector(50, 50, 0), App.Vector(60, 50, 0)), False)
+        changed = verify._geometry_signature(sketch)
+
+        # Assert
+        self.assertIsNotNone(before)
+        self.assertEqual(unchanged, before)
+        self.assertNotEqual(changed, before)
+
     def test_should_pass_with_a_warning_when_constraints_are_only_partially_redundant(self):
         # Arrange
         document = _FakeSketchDocument(_FakeSketch(partially_redundant=[3]))

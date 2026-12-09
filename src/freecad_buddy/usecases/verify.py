@@ -466,6 +466,7 @@ def read_sketch(document: object, sketch: str | None = None) -> ResultEnvelope:
         not was_touched
         and "Touched" in getattr(obj, "State", ())
         and callable(purge_touched)
+        and signature_before is not None
         and _geometry_signature(obj) == signature_before
     ):
         # A successful solve() writes the solved geometry back

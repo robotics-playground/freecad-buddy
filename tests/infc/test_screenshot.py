@@ -1043,6 +1043,30 @@ class ShapeSubgraphTest(unittest.TestCase):
         self.assertEqual(self._count(node, "SoIndexedFaceSet"), 0)
         self.assertEqual(self._count(node, "SoIndexedLineSet"), 1)
 
+    def test_should_leave_a_face_out_when_it_cannot_be_meshed(self):
+        # Arrange
+        from pivy import coin
+
+        class _BrokenFace:
+            def tessellate(self, _deviation):
+                raise RuntimeError("planted meshing failure")
+
+        class _Shape:
+            BoundBox = type("Box", (), {"DiagonalLength": 10.0})()
+            Faces = [_BrokenFace()]
+            Edges = []
+
+            def isNull(self):  # noqa: N802 - FreeCAD's name
+                return False
+
+        obj = type("Obj", (), {"Shape": _Shape()})()
+
+        # Act
+        node = render_probe._shape_subgraph(coin, obj)
+
+        # Assert
+        self.assertEqual(self._count(node, "SoIndexedFaceSet"), 0)
+
     def test_should_return_nothing_when_the_shape_is_null(self):
         # Arrange
         from pivy import coin
@@ -1089,6 +1113,8 @@ class ShapeSubgraphTest(unittest.TestCase):
         # Assert
         self.assertEqual(link_result.rendered_objects, ["Link"])
         self.assertEqual(box_result.rendered_objects, ["Box"])
+        self.assertFalse(link_image.isNull())
+        self.assertNotEqual(link_image.pixel(100, 100), link_image.pixel(0, 0), "nothing drawn")
         self.assertEqual(link_image, box_image)
 
     def test_should_leave_a_hidden_link_out_of_the_default_set(self):

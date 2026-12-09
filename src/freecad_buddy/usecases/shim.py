@@ -442,7 +442,7 @@ def open_transactions_on_other_documents(document: object, name: str) -> list:
 
     opened = []
     for other in FreeCAD.listDocuments().values():
-        if other is document or getattr(other, "HasPendingTransaction", False):
+        if other.Name == document.Name or getattr(other, "HasPendingTransaction", False):
             continue
         other.openTransaction(name)
         opened.append(other)

@@ -308,6 +308,22 @@ class OtherDocumentTest(_BracketFixture):
         self.assertEqual(self.other.UndoNames[0], f"script_exec {code}")
         self.assertFalse(self.other.HasPendingTransaction)
 
+    def test_Should_not_book_a_document_that_holds_a_pending_transaction(self):
+        # Arrange
+        # A person's unfinished work on the other document: booking again would commit it
+        # (``Document.cpp:455-482``).
+        self.other.openTransaction("person edit")
+        self.other.Box.Height = 7
+        self.assertTrue(self.other.HasPendingTransaction)
+
+        # Act
+        booked = shim.open_transactions_on_other_documents(self.document, "script")
+
+        # Assert
+        self.assertEqual(booked, [])
+        self.assertTrue(self.other.HasPendingTransaction)
+        self.other.commitTransaction()
+
     def test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it(self):
         # Arrange
         code = f'App.getDocument("{self.other.Name}").Box.Width = 5'

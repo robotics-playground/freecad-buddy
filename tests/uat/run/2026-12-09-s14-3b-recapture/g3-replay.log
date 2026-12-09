@@ -13,6 +13,6 @@
   g3-fault-plan-wrong-hole-diameter                    DETECTED       
   g3-fault-plan-wrong-plate-thickness                  DETECTED       
   planted=10 detected=10 controls=14 flagged=0 sensitivity=1.000 false_alarm=0.000
-  evidence: /tmp/rc1796829379/benchmarks/gate-artifacts/g3/g3r-2026-12-09-26.3/G3.E.3.26.3.json
-  wrote /tmp/rc1796829379/benchmarks/_registry/validators.yaml
+  evidence: /tmp/rc1796830368/benchmarks/gate-artifacts/g3/g3r-2026-12-09-26.3/G3.E.3.26.3.json
+  wrote /tmp/rc1796830368/benchmarks/_registry/validators.yaml
 rc=0

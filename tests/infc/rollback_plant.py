@@ -44,8 +44,11 @@ def abort_restores_nothing(registry, handle):
     finally:
         # A snapshot restore rebinds the handle to the reopened document; only a handle that still
         # holds the wrapper goes back to the document it wrapped.
-        if registry.with_document(handle, lambda _h, d: d) is wrapper:
-            registry.rebind(handle, real)
+        try:
+            if registry.with_document(handle, lambda _h, d: d) is wrapper:
+                registry.rebind(handle, real)
+        except Exception:  # noqa: BLE001 - a handle the body released must not hide its failure
+            pass
 
 
 @contextlib.contextmanager

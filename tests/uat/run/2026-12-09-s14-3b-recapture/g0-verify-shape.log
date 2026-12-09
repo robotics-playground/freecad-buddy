@@ -14,7 +14,7 @@
   planted=11 detected=11 sensitivity=1.000
   controls=1 flagged=0 false_alarm=0.000
   wilson_ci=[0.741, 1.000]
-  wrote /tmp/rc1796829379/benchmarks/_registry/validators.yaml
+  wrote /tmp/rc1796830368/benchmarks/_registry/validators.yaml
 FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
 (C) 2001-2026 FreeCAD contributors
 FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.

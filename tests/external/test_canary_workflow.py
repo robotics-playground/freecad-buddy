@@ -189,3 +189,26 @@ def test_should_run_the_suites_after_a_failed_suite_only_when_the_install_succee
     # Assert
     assert conditions == _STEP_CONDITIONS
     assert "if" not in job
+
+
+def test_should_run_the_in_freecad_suite_under_a_virtual_display_when_the_steps_are_read():
+    # Arrange
+    steps = _canary_job()["steps"]
+
+    # Act
+    command = _step_starting(steps, "In-FreeCAD suite")["run"]
+
+    # Assert
+    # AppRun exports QT_QPA_PLATFORM, so a runner with no display aborts the suite without it.
+    assert "xvfb-run" in command
+
+
+def test_should_grant_read_only_contents_when_the_workflow_token_is_used():
+    # Arrange
+    workflow = _load(CANARY_WORKFLOW)
+
+    # Act
+    permissions = workflow["permissions"]
+
+    # Assert
+    assert permissions == {"contents": "read"}

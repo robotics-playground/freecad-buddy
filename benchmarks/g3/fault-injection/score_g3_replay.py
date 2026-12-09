@@ -355,10 +355,12 @@ def bars_met(totals: dict) -> bool:
 # -- frames ------------------------------------------------------------------------------------
 
 
-# The ``:H<hex>`` of a mapped name is the document string hasher's id for the element history
-# (``App/ElementMap.cpp:697-722``). It differs between two runs of the same build (measured on
-# 26.3: ``:H366`` and ``:He9a`` for the same entity), so a frame is compared without it.
-_ENTITY_HASH = re.compile(r":H[0-9a-f]+")
+# The ``;:H<hex>`` postfix of a mapped name is the tag of the owning object (``POSTFIX_TAG``,
+# ``App/ElementNamingUtils.h:67``; written at ``App/ElementMap.cpp:680-692``, negative tags as
+# ``H-<hex>``). It differs between two runs of the same build (measured on 26.3: ``:H366`` and
+# ``:He9a`` for the same entity), so a frame is compared without it. The ``#<hex>`` before it, the
+# element's own id, stayed equal in those runs and stays compared.
+_ENTITY_HASH = re.compile(r":H-?[0-9a-f]+")
 
 
 def comparable_frame(frame: dict | None) -> dict:

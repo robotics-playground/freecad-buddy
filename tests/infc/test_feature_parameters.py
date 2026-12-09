@@ -957,6 +957,10 @@ class MultiByteOffsetRollbackTest(_ParametersFixture):
 
         # Assert
         self.assertTrue(any(reproduced), "the fixture must reproduce the corruption at some offset")
+        self.assertTrue(
+            any(not rolled_back for rolled_back, _ in outcomes),
+            f"no offset made the proof refuse: {outcomes}",
+        )
         for rolled_back, unchanged in outcomes:
             self.assertTrue(unchanged or not rolled_back, f"silent change: {outcomes}")
 
