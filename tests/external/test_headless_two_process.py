@@ -789,23 +789,28 @@ registry.dispatch("no_such_tool", {})
 print(json.dumps(sorted(sys.modules)))
 """
 
+# FreeCAD 26.3 `Transient.cleanup` deletes every module-valued global of `__main__` except FreeCAD,
+# App, os, sys, traceback and inspect once the first `import FreeCAD` runs. The probe therefore
+# binds functions and classes, which survive, and never a module it still needs afterwards.
 _WORKER_PROBE = """
-import json, sys
+import sys
+from json import dumps
 from freecad_buddy.adapters.marshal import InlineExecutor, Marshal
-from freecad_buddy.hosts.headless import worker
+from freecad_buddy.hosts.headless.worker import build_registry, verify_freecad_importable
 from freecad_buddy.usecases.capabilities import Capabilities
 from freecad_buddy.usecases.documents import DocumentRegistry
 
-worker.verify_freecad_importable()
-worker.build_registry(DocumentRegistry(), Capabilities.from_env({}), Marshal(InlineExecutor()))
-print(json.dumps(sorted(sys.modules)))
+verify_freecad_importable()
+build_registry(DocumentRegistry(), Capabilities.from_env({}), Marshal(InlineExecutor()))
+print(dumps(sorted(sys.modules)))
 """
 
 
 def _probe_modules(code: str, *args: str) -> set[str]:
     result = subprocess.run(
-        [sys.executable, "-c", code, *args], capture_output=True, check=True, timeout=120
+        [sys.executable, "-c", code, *args], capture_output=True, check=False, timeout=120
     )
+    assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
     return set(json.loads(result.stdout.decode("utf-8").strip().splitlines()[-1]))
 
 
