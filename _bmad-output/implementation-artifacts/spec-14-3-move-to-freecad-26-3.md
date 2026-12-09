@@ -127,6 +127,14 @@ Fix diff 6341a912..882125f2 (lenses review-*-r3-s14-3, same models):
 | 37 | blind | no log line names the chosen folder | low | rejected: new logging surface for a case the pin already reports |
 | 38 | edge | watchdog: stale newer workdir; `vbackup-2027` name | low | rejected: the watchdog runs in a container with one folder; name is contrived |
 | 39 | blind | ledger wording (`unblock`, round labels) | low | patched |
+| 40 | red team RT-1 | malformed record (list, null, pid >= 2**63) in an older folder makes `discover()` raise | medium | patched: `_live_records` skips a non-object record and a pid that makes `pid_alive` raise (80cc5e5e) |
+| 41 | red team RT-2 | no test for the stat guard and the glob guard | low | patched: one test per guard; each mutant dies (80cc5e5e) |
+| 42 | edge, blind | bool pid and deeply nested JSON (`RecursionError`) still escape or hide the live record | medium | patched: bool pid skipped as in the listener sweep; `RecursionError` caught (bef21858) |
+| 43 | edge, blind | Windows: a pid above 0xFFFFFFFF makes ctypes raise, `pid_alive` answers True | medium | patched: `pid_alive` returns False above the DWORD range; test needs no Windows (d796c49f) |
+| 44 | verification | `ValueError` clause has no test | low | patched: clause removed (unreachable) |
+| 45 | edge | FIFO or large file named `rpc-*.json` blocks or fills memory on read | low | rejected: needs a hostile local writer; not an exception path; listener guards it, client does not; open for the leader |
+| 46 | blind | live-pid record without valid host/port hides an older live listener | low | rejected: pre-existing `_connect` behaviour, not part of R4-1 |
+| 47 | blind | `bootstrap.py:446` `pid_alive` on a healthz pid | note | closed by row 43 |
 
 ## Design Notes
 

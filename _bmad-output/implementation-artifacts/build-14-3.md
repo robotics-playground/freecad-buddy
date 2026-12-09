@@ -90,3 +90,14 @@ Lenses (no `name` allowed for a teammate, so identified by prompt): review-blind
 - `export_multi_object` on 1.1.4.
 - Windows install-folder names for 26.3 in `README.md`.
 - (Resolved after review: `tests/external/test_headless_worker_main.py` starts the worker with `-m` against a stub `FreeCAD.py` that applies the same cleanup; it fails on the old `__main__` guard and passes on the new one.)
+
+## Round 4
+
+Base 5f08692f. Head d796c49f. Commits: 80cc5e5e, bef21858, d796c49f.
+
+- R4-1: `_live_records` skips a record that is not a JSON object, a bool pid, deeply nested JSON, and a pid that makes `pid_alive` raise. Tests: `test_Should_skip_a_malformed_newer_record_When_an_older_folder_holds_the_live_record` (list, null, huge-pid, bool-pid, deeply-nested). Red on 5f08692f: 3 of 3 failed at first; bool and nested cases red on 80cc5e5e. Green after. Cross-folder newest-file test and older-folder live-record test stay green.
+- R4-2: tests for the stat guard and the glob guard. Mutant without the stat guard: 1 failed. Mutant without the glob guard: 1 failed. (The first stat test put the vanishing file in a second folder, so the glob guard hid the mutant; it moved into the live record's folder.)
+- Windows: `pid_alive` returns False for a pid above 0xFFFFFFFF (`usecases/process.py`). New `tests/external/test_process.py`: red before, green after, runs on any host.
+- Lenses (Blind opus, Edge opus, Verification sonnet): no high. Patched: bool pid, `RecursionError`, Windows pid range, unreachable `ValueError`. Not patched: FIFO or large file read (row 45), host/port check (row 46). Triage rows 40-47.
+- Gates: ruff clean; 5 scripts checks pass; `pytest tests/external`: 17 failed, 2123 passed, 4 skipped. The 17 are Appendix A (13 cua wrapper, 2 py wrapper, parameters contract, uat runner container). `test_rpc_client` passes on this host. `ruff format --check` flags 3 old files I did not touch.
+- Not verified: Windows run of `pid_alive`; container; CI.
