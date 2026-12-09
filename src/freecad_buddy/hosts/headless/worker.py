@@ -141,4 +141,10 @@ def run() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(run())
+    # FreeCADInit.py (`Transient.cleanup`, FreeCAD 26.3) deletes every module-valued global except
+    # FreeCAD, App, os, sys, traceback and inspect from the namespace that first imports FreeCAD.
+    # Under `-m` that namespace is `__main__`, which would lose `shim`, `confirm`, `json` and the
+    # rest while `run()` still needs them, so `run()` comes from the imported copy of this module.
+    from freecad_buddy.hosts.headless.worker import run as run_in_module
+
+    raise SystemExit(run_in_module())

@@ -41,7 +41,7 @@ Step 3 (H1 legs) runs in the container too. Steps 6, 6a and 7 apply through MCP 
 - [ ] Proxy pinned to that FreeCAD (verify: `curl -fsS http://127.0.0.1:18765/healthz` shows a
       number in `freecad_pid` equal to the pid from `fcb-freecad status`)
 - [ ] `addon.log` has `spawned MCP proxy` (verify:
-      `docker exec -u cua fcb-desktop grep "spawned MCP proxy" /home/cua/.local/share/FreeCAD/v1-1/freecad-buddy/addon.log`)
+      `docker exec -u cua fcb-desktop grep "spawned MCP proxy" /home/cua/.local/share/FreeCAD/v26-3/freecad-buddy/addon.log`)
 
 ---
 

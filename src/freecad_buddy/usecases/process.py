@@ -7,11 +7,12 @@ import os
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 _STILL_ACTIVE = 259
 _ERROR_ACCESS_DENIED = 5
+_MAX_PROCESS_ID = 0xFFFFFFFF  # a Windows process id is a DWORD; ctypes rejects a larger value
 
 
 def pid_alive(pid: int) -> bool:
     """Cross-platform best-effort liveness check for a recorded ``pid``."""
-    if pid <= 0:
+    if pid <= 0 or pid > _MAX_PROCESS_ID:
         return False
     if os.name == "nt":
         try:

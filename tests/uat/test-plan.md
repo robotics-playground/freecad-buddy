@@ -272,8 +272,8 @@ export RUN_DIR="$PROJECT_ROOT/tests/uat/run/$(date +%F)-01"     # absolute; pick
 export MSYS_NO_PATHCONV=1                                       # Git Bash on Windows: keep /opt/... in docker exec arguments
 export FCB_PYTHON="$PROJECT_ROOT/scripts/automation/fcb_py.sh"  # runs the container's fcb-py (FreeCAD + mcp) from a host shell
 export FCB_CUA="$PROJECT_ROOT/scripts/automation/fcb_cua.sh"      # runs the container's cua-driver from a host shell
-export FCB_USER_DIR=/home/cua/.local/share/FreeCAD/v1-1           # FreeCAD user data in the container (container path)
-export FCB_CONFIG_DIR=/home/cua/.config/FreeCAD/v1-1              # FreeCAD user.cfg folder in the container (container path)
+export FCB_USER_DIR=/home/cua/.local/share/FreeCAD/v26-3           # FreeCAD user data in the container (container path)
+export FCB_CONFIG_DIR=/home/cua/.config/FreeCAD/v26-3              # FreeCAD user.cfg folder in the container (container path)
 export RUN_DIR_C="/repo${RUN_DIR#$PROJECT_ROOT}"                  # RUN_DIR as the container sees it (for docker exec -e)
 mkdir -p "$RUN_DIR/evidence"
 ```
@@ -290,7 +290,7 @@ written under the run folder.
 
 To start FreeCAD with a `FREECAD_BUDDY_*` variable, pass it to the helper:
 `docker exec -u cua -e NAME=value fcb-desktop fcb-freecad start`. In the container, the GUI
-defaults below that name a user data folder are under `$FCB_USER_DIR` (`/home/cua/.local/share/FreeCAD/v1-1/`).
+defaults below that name a user data folder are under `$FCB_USER_DIR` (`/home/cua/.local/share/FreeCAD/v26-3/`).
 
 The GUI host reads its operator settings once, at bridge start, from Edit > Preferences >
 **FreeCAD Buddy**. A `FREECAD_BUDDY_*` variable that is set in the environment FreeCAD inherits wins
@@ -304,8 +304,8 @@ only **Round numbers to FreeCAD display precision** applies at once.
 | `RUN_DIR` | this run's folder, absolute; every evidence path is written against it | `$PROJECT_ROOT/tests/uat/run/2026-09-13-01` |
 | `FCB_PYTHON` | wrapper that runs the container's `fcb-py` (the AppImage's Python with FreeCAD and `mcp`) for the H1 legs; it rewrites `$PROJECT_ROOT` to `/repo` in its arguments and `FREECAD_BUDDY_*` values | `$PROJECT_ROOT/scripts/automation/fcb_py.sh` |
 | `FCB_CUA` | wrapper that runs the container's `cua-driver` for the GUI legs: `echo '<json>' \| "$FCB_CUA" <tool>`; it maps the host `$PROJECT_ROOT` and `$RUN_DIR` in the JSON to `/repo/...`, and passes `status`, `doctor`, `list-tools`, `describe` through | `$PROJECT_ROOT/scripts/automation/fcb_cua.sh` |
-| `FCB_USER_DIR` | FreeCAD user data folder in the container (addon log, discovery file, `Mod/`, `FreeCADBuddy/venv`); read it with `docker exec -u cua fcb-desktop` | `/home/cua/.local/share/FreeCAD/v1-1` |
-| `FCB_CONFIG_DIR` | FreeCAD config folder in the container (`user.cfg`, read only) | `/home/cua/.config/FreeCAD/v1-1` |
+| `FCB_USER_DIR` | FreeCAD user data folder in the container (addon log, discovery file, `Mod/`, `FreeCADBuddy/venv`); read it with `docker exec -u cua fcb-desktop` | `/home/cua/.local/share/FreeCAD/v26-3` |
+| `FCB_CONFIG_DIR` | FreeCAD config folder in the container (`user.cfg`, read only) | `/home/cua/.config/FreeCAD/v26-3` |
 | `RUN_DIR_C` | `RUN_DIR` as the container sees it; use it in `docker exec -e NAME=...` values | `/repo/tests/uat/run/2026-09-13-01` |
 | `FREECAD_BUDDY_SCRIPT_EXEC` | `script_exec` switch: unset or `"1"` = on; any other value (use `"0"`) = off. Overrides the **Allow script_exec** preference (`ScriptExec`, default on) | `0` |
 | `FREECAD_BUDDY_UNATTENDED` | marks an unattended run; exactly `"1"` turns `script_exec` off unless `FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED=1`. Any other value is off | `1` |

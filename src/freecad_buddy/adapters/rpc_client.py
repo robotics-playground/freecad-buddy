@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import socket
 import sys
 from collections.abc import Iterator
@@ -38,16 +39,17 @@ _DEFAULT_READ_TIMEOUT_S = 130.0
 _MAX_FRAME_BYTES = 16 * 1024 * 1024
 
 
-def _appdata_dir() -> Path:
+def _appdata_dirs() -> list[Path]:
+    """The base directories that may hold the ``freecad-buddy/`` discovery folder, best first."""
     # The listener writes its discovery file under FreeCAD.getUserAppDataDir(), which on Windows
-    # is the versioned ...\FreeCAD\v1-1\ dir — not the bare %APPDATA%. The external client cannot
+    # is the versioned ...\FreeCAD\v26-3\ dir — not the bare %APPDATA%. The external client cannot
     # import FreeCAD to resolve that, so FREECAD_BUDDY_RPC_DIR overrides the base directory that
     # holds the "freecad-buddy/" discovery folder; otherwise the known FreeCAD-versioned appdata
     # layout is probed before the bare base fallback. The base is %APPDATA% on Windows, else
-    # $XDG_DATA_HOME, else ~/.local/share, where Linux FreeCAD keeps ...FreeCAD/v1-1/.
+    # $XDG_DATA_HOME, else ~/.local/share, where Linux FreeCAD keeps ...FreeCAD/v26-3/.
     override = os.environ.get("FREECAD_BUDDY_RPC_DIR")
     if override:
-        return Path(override)
+        return [Path(override)]
     base = os.environ.get("APPDATA") or os.environ.get("XDG_DATA_HOME")
     if base:
         base_path = Path(base)
@@ -57,14 +59,18 @@ def _appdata_dir() -> Path:
         base_path = Path.home() / ".local" / "share"
     freecad_root = base_path / "FreeCAD"
     if freecad_root.is_dir():
-        # Newest versioned dir (e.g. v1-1) whose freecad-buddy/ discovery folder exists.
+        # Versioned dirs (e.g. v26-3) that hold a freecad-buddy/ discovery folder, newest first.
+        # The version compares as numbers: as text, v26-10 would sort below v26-3. Every one is
+        # a candidate, because a stale record in a newer folder must not hide a live listener in
+        # an older one: records rank by file time across all of them.
         versioned = sorted(
             (d for d in freecad_root.glob("v*") if (d / "freecad-buddy").is_dir()),
+            key=lambda d: tuple(int(part) for part in re.findall(r"\d+", d.name)),
             reverse=True,
         )
         if versioned:
-            return versioned[0]
-    return base_path
+            return versioned
+    return [base_path]
 
 
 def _worker_crashed(message: str, *, unreachable: bool = False) -> ResultEnvelope:
@@ -122,22 +128,34 @@ def _timeout_envelope(message: str) -> ResultEnvelope:
 
 
 def _live_records(appdata_dir: str | Path | None) -> Iterator[dict]:
-    """The discovery records whose ``pid`` is alive, newest first."""
-    base = Path(appdata_dir) if appdata_dir is not None else _appdata_dir()
-    directory = base / "freecad-buddy"
-    try:
-        files = sorted(directory.glob("rpc-*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
-    except OSError:
-        return
-    for path in files:
+    """The discovery records whose ``pid`` is alive, newest file first across every folder."""
+    bases = [Path(appdata_dir)] if appdata_dir is not None else _appdata_dirs()
+    dated: list[tuple[float, Path]] = []
+    for base in bases:
+        try:
+            for path in (base / "freecad-buddy").glob("rpc-*.json"):
+                try:
+                    dated.append((path.stat().st_mtime, path))
+                except OSError:
+                    continue  # the listener removed its file while this scan ran
+        except OSError:
+            continue
+    for _modified, path in sorted(dated, key=lambda entry: entry[0], reverse=True):
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):  # RecursionError: deeply nested JSON
+            continue
+        if not isinstance(record, dict):
             continue
         pid = record.get("pid")
-        if not isinstance(pid, int) or not pid_alive(pid):
+        if not isinstance(pid, int) or isinstance(pid, bool):
             continue
-        yield record
+        try:
+            alive = pid_alive(pid)
+        except OverflowError:  # a pid beyond the platform range makes os.kill raise
+            continue
+        if alive:
+            yield record
 
 
 def discover(appdata_dir: str | Path | None = None) -> dict | None:
