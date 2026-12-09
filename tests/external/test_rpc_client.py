@@ -129,10 +129,10 @@ def test_should_find_the_versioned_freecad_dir_when_no_appdata_variable_is_set(
     monkeypatch.setattr(sys, "platform", platform)
 
     # Act
-    found = rpc_client._appdata_dir()
+    found = rpc_client._appdata_dirs()
 
     # Assert
-    assert found == versioned
+    assert found[0] == versioned
 
 
 def test_call_no_listener_is_worker_crashed(tmp_path):
@@ -406,7 +406,33 @@ def test_Should_find_the_versioned_freecad_dir_When_no_appdata_variable_is_set(
     (versioned / "freecad-buddy").mkdir(parents=True)
 
     # Act
-    found = rpc_client._appdata_dir()
+    found = rpc_client._appdata_dirs()[0]
 
     # Assert
     assert found == versioned
+
+
+def test_Should_find_the_live_record_in_an_older_folder_When_the_newest_one_holds_a_dead_record(
+    tmp_path, monkeypatch
+):
+    # Arrange
+    for name in ("FREECAD_BUDDY_RPC_DIR", "APPDATA", "XDG_DATA_HOME"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    monkeypatch.setattr(sys, "platform", "linux")
+    freecad_root = tmp_path / ".local" / "share" / "FreeCAD"
+    ended = subprocess.Popen([sys.executable, "-c", "pass"])
+    ended.wait()
+    live_record = {"schema": 1, "pid": os.getpid(), "host": "127.0.0.1", "port": 1, "token": "t"}
+    stale_record = {**live_record, "pid": ended.pid}
+    for version, record in (("v26-10", stale_record), ("v26-3", live_record)):
+        folder = freecad_root / version / "freecad-buddy"
+        folder.mkdir(parents=True)
+        (folder / f"rpc-{record['pid']}.json").write_text(json.dumps(record), encoding="utf-8")
+
+    # Act
+    found = discover()
+
+    # Assert
+    assert found == live_record

@@ -104,7 +104,7 @@ Round 2 (fix diff 9a048181..6341a912, lenses review-*-r2-s14-3, same models):
 | 19 | edge, blind | watchdog glob `*` ranks a non-version sibling (`backup-2026`) above versions | medium | patched: glob `v*`; test adds `backup-2026`, red on the old glob |
 | 20 | edge, blind | same digit tuple (`v26-3`, `v26-3-old`) leaves the pick to glob order | low | rejected: contrived name, fix adds a tie rule |
 | 21 | blind | key duplicated in two files | low | rejected: the watchdog script is standalone (no `freecad_buddy` import); reason in report |
-| 22 | blind | stale newer folder hides a live listener | medium | defer (pre-existing, same for `v1-1` vs `v26-3`): deferred-work |
+| 22 | blind | stale newer folder hides a live listener | medium | fix round 3: `_appdata_dirs()` returns every versioned folder newest-first and `_live_records` walks them; test red on the old code (`None`), green now |
 | 23 | blind | tests miss the "newer folder without `freecad-buddy/`" and APPDATA/XDG branches | low | rejected: filter and branches pre-exist this change |
 | 24 | blind | row 13 entry omits other hard-coded `v26-3` places | low | patched: entry lists them |
 | 25 | blind | container image lacks the changed `rpc_client.py` | false | report states it; the container has one folder, behaviour equal |

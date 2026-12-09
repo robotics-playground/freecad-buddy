@@ -39,7 +39,8 @@ _DEFAULT_READ_TIMEOUT_S = 130.0
 _MAX_FRAME_BYTES = 16 * 1024 * 1024
 
 
-def _appdata_dir() -> Path:
+def _appdata_dirs() -> list[Path]:
+    """The base directories that may hold the ``freecad-buddy/`` discovery folder, best first."""
     # The listener writes its discovery file under FreeCAD.getUserAppDataDir(), which on Windows
     # is the versioned ...\FreeCAD\v26-3\ dir — not the bare %APPDATA%. The external client cannot
     # import FreeCAD to resolve that, so FREECAD_BUDDY_RPC_DIR overrides the base directory that
@@ -48,7 +49,7 @@ def _appdata_dir() -> Path:
     # $XDG_DATA_HOME, else ~/.local/share, where Linux FreeCAD keeps ...FreeCAD/v26-3/.
     override = os.environ.get("FREECAD_BUDDY_RPC_DIR")
     if override:
-        return Path(override)
+        return [Path(override)]
     base = os.environ.get("APPDATA") or os.environ.get("XDG_DATA_HOME")
     if base:
         base_path = Path(base)
@@ -58,16 +59,17 @@ def _appdata_dir() -> Path:
         base_path = Path.home() / ".local" / "share"
     freecad_root = base_path / "FreeCAD"
     if freecad_root.is_dir():
-        # Newest versioned dir (e.g. v26-3) whose freecad-buddy/ discovery folder exists. The
-        # version compares as numbers: as text, v26-10 would sort below v26-3.
+        # Versioned dirs (e.g. v26-3) that hold a freecad-buddy/ discovery folder, newest first.
+        # The version compares as numbers: as text, v26-10 would sort below v26-3. Every one is
+        # a candidate, because a stale newer folder must not hide a live listener in an older one.
         versioned = sorted(
             (d for d in freecad_root.glob("v*") if (d / "freecad-buddy").is_dir()),
             key=lambda d: tuple(int(part) for part in re.findall(r"\d+", d.name)),
             reverse=True,
         )
         if versioned:
-            return versioned[0]
-    return base_path
+            return versioned
+    return [base_path]
 
 
 def _worker_crashed(message: str, *, unreachable: bool = False) -> ResultEnvelope:
@@ -125,22 +127,25 @@ def _timeout_envelope(message: str) -> ResultEnvelope:
 
 
 def _live_records(appdata_dir: str | Path | None) -> Iterator[dict]:
-    """The discovery records whose ``pid`` is alive, newest first."""
-    base = Path(appdata_dir) if appdata_dir is not None else _appdata_dir()
-    directory = base / "freecad-buddy"
-    try:
-        files = sorted(directory.glob("rpc-*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
-    except OSError:
-        return
-    for path in files:
+    """The discovery records whose ``pid`` is alive: newest folder first, newest file first."""
+    bases = [Path(appdata_dir)] if appdata_dir is not None else _appdata_dirs()
+    for base in bases:
+        directory = base / "freecad-buddy"
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            files = sorted(
+                directory.glob("rpc-*.json"), key=lambda p: p.stat().st_mtime, reverse=True
+            )
+        except OSError:
             continue
-        pid = record.get("pid")
-        if not isinstance(pid, int) or not pid_alive(pid):
-            continue
-        yield record
+        for path in files:
+            try:
+                record = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            pid = record.get("pid")
+            if not isinstance(pid, int) or not pid_alive(pid):
+                continue
+            yield record
 
 
 def discover(appdata_dir: str | Path | None = None) -> dict | None:
