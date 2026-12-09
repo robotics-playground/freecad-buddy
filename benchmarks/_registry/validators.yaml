@@ -19,12 +19,12 @@ verify_shape:
 
 verify_export_stl:
   suite: g0/export-fault-injection/
-  validator_sha: "f78af8ca27973b39d8da4418a2a48fe8a74c4656542a5b6a815a31fb521c0235"
+  validator_sha: "42eacb7749ec53aa6b55e3bd7c5105c57c7221b527ad93a572ebe116e1ff528a"
   last_run:
-    run_id: er-2026-11-26-1
+    run_id: er-2026-12-09-1
     sensitivity: 1.0
     false_alarm: 0.0
-    date: 2026-11-26
+    date: 2026-12-09
     wilson_ci:
       rate: 1.0
       low: 0.7225
@@ -34,12 +34,12 @@ verify_export_stl:
 
 verify_export_3mf:
   suite: g0/export-fault-injection/
-  validator_sha: "f78af8ca27973b39d8da4418a2a48fe8a74c4656542a5b6a815a31fb521c0235"
+  validator_sha: "42eacb7749ec53aa6b55e3bd7c5105c57c7221b527ad93a572ebe116e1ff528a"
   last_run:
-    run_id: er-2026-11-26-1
+    run_id: er-2026-12-09-1
     sensitivity: 1.0
     false_alarm: 0.0
-    date: 2026-11-26
+    date: 2026-12-09
     wilson_ci:
       rate: 1.0
       low: 0.7225
@@ -49,12 +49,12 @@ verify_export_3mf:
 
 verify_export_step:
   suite: g0/export-fault-injection/
-  validator_sha: "f78af8ca27973b39d8da4418a2a48fe8a74c4656542a5b6a815a31fb521c0235"
+  validator_sha: "42eacb7749ec53aa6b55e3bd7c5105c57c7221b527ad93a572ebe116e1ff528a"
   last_run:
-    run_id: er-2026-11-26-1
+    run_id: er-2026-12-09-1
     sensitivity: 1.0
     false_alarm: 0.0
-    date: 2026-11-26
+    date: 2026-12-09
     wilson_ci:
       rate: 1.0
       low: 0.7412
