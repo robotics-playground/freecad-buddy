@@ -1092,6 +1092,8 @@ class ShapeSubgraphTest(unittest.TestCase):
         return result, QtGui.QImage(path)
 
     def test_should_render_a_link_like_its_target_at_the_link_placement(self):
+        if not _render_available():
+            self.skipTest("no render context on this leg")
         # Arrange
         placement = App.Placement(App.Vector(30, 0, 0), App.Rotation())
         box = self.document.getObject("Box")
