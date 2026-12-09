@@ -175,3 +175,50 @@ and frees port 8765` twice in `mcp-proxy.log` (file logger and stderr handler in
 Container `fcb-desktop` up on the `f7cce5d1` image, FreeCAD pid 3837 started by `fcb-freecad start`
 (no env), healthz `freecad_pid` 3837, 0 documents open, no dialog. No process of mine running. Drawer
 copies deleted.
+
+## CI (Q11)
+
+Push `origin/feat/gui-responsiveness` @ `3e2142b0`. One run for the push: workflow `ci`, run 48414723870
+(watched in the background with `gh run watch --exit-status`; usual duration 7-8 min). **Conclusion: failure. Q11 FAIL.**
+
+| Job | Result | Time |
+|-----|--------|------|
+| arch-checks | success | 21:56:33-21:59:15Z |
+| render | success | 21:56:33-22:01:37Z |
+| headless (26.3, 3.11) | **failure** | 21:56:33-22:01:39Z |
+| g0-verdict | skipped (needs headless) | - |
+
+Failing step: `In-FreeCAD suite (stdlib unittest, one process)`: `Ran 1558 tests in 211.972s`,
+`FAILED (errors=1, skipped=28)`. The one error:
+`ERROR: test_should_render_a_link_like_its_target_at_the_link_placement (infc.test_screenshot.ShapeSubgraphTest)` ->
+`freecad_buddy.adapters.render_probe.RenderError: no display server: DISPLAY, WAYLAND_DISPLAY and QT_QPA_PLATFORM are all unset`
+(`tests/infc/test_screenshot.py:1110` via `_render_png` `:1089`, `render_probe.py:258`).
+
+Cause: test defect. The link render test (added in `43291a79`) has no `_render_available()` skip
+(`tests/infc/test_screenshot.py:33`), unlike the other render tests, so on the headless leg (no display)
+it errors instead of skipping. It passed in `fcb-desktop` because the container has a display. Product
+code is not implicated. Fix: guard the test (or its class) with the same `_render_available()` skip; the
+`render` leg already runs it with a display. No canary run was triggered by this push.
+
+### CI run 2 (after the leader's test guard)
+
+Push `66e8d77b`, workflow `ci`, run 48415948072 (background watch). **Conclusion: failure. Q11 still FAIL.**
+
+| Job | Result | Time |
+|-----|--------|------|
+| arch-checks | success | 22:03:14-22:05:56Z |
+| render | success | 22:03:14-22:08:00Z |
+| headless (26.3, 3.11) | **failure** | 22:03:14-22:09:01Z |
+| g0-verdict | skipped (needs headless) | - |
+
+The In-FreeCAD step now passes: `Ran 1558 tests in 133.662s`, `OK (skipped=29)`. The next step,
+`Two-process headless host (stdio end to end, import probes)`, fails: `1 failed, 20 passed, 1 skipped`;
+`FAILED tests/external/test_headless_two_process.py::test_should_hold_no_mcp_when_the_worker_has_built_its_registry - subprocess.CalledProcessError: ... returned non-zero exit status 1`.
+The probe (`_WORKER_PROBE`, `tests/external/test_headless_two_process.py:795-801`) runs the conda 26.3
+Python: `worker.verify_freecad_importable()` then `worker.build_registry(...)`, and exits 1. The
+child's stderr is captured but not printed (`_probe_modules`, `:805-809`, `check=True`), so the
+cause is NOT proven from the log. This step never ran in CI run 1 (the In-FreeCAD step failed first),
+and it is skipped on the macOS host ("this interpreter can import FreeCAD"), so it is a first-time
+26.3 conda failure. Not reproduced by me: the leader closed the container to this story. Next step for
+the owner: print `result.stderr` on failure, or run the probe under an interpreter that imports
+FreeCAD 26.3 (`fcb-py` in `fcb-desktop`).
