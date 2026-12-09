@@ -468,8 +468,15 @@ def test_Should_return_the_newest_file_across_folders_When_two_folders_hold_live
 
 @pytest.mark.parametrize(
     "junk",
-    ["[1, 2]", "null", '{"pid": 18446744073709551616}', '{"pid": true}', "[" * 100_000],
-    ids=["list", "null", "huge-pid", "bool-pid", "deeply-nested"],
+    [
+        "[1, 2]",
+        "null",
+        '{"pid": 18446744073709551616}',
+        '{"pid": 2147483648}',
+        '{"pid": true}',
+        "[" * 100_000,
+    ],
+    ids=["list", "null", "huge-pid", "pid-beyond-pid_t", "bool-pid", "deeply-nested"],
 )
 def test_Should_skip_a_malformed_newer_record_When_an_older_folder_holds_the_live_record(
     tmp_path, monkeypatch, junk
