@@ -200,3 +200,21 @@ Circle-to-circle stays legal: `_is_circle_gap` (both elements whole circles or a
 The old test `test_a_distance_datum_accepts_a_negative_value_and_rejects_zero` asserted the defect and is replaced.
 Evidence: container, private path `/tmp/fcb-infc-b4`: `DatumSignRuleTest` + `SetDatumTest` 12 OK; whole `test_sketch_tools` 107 OK. Host: ruff clean, 5 scripts OK, `pytest tests/external` 17 failed (Appendix A) / 2133 passed.
 Not verified: UAT TC-03-15 on the rebuilt image (leader and verifier).
+
+## Round 5 (UAT D-2)
+
+R5-1: the profile sketch stayed visible after pad, pocket, revolve and hole. On 26.3 a closed visible sketch draws as a filled face, so a through hole looked closed.
+
+Fix (`src/freecad_buddy/usecases/features.py`): `_extrude_tool` op (pad, pocket), `feature_revolve` op and `feature_hole` op now call `hidden = _hide(document, [profile])` and return `[feature.Name, body_obj.Name, *hidden]`, the same as loft and sweep. The hide sits inside the mutation bracket, so a rollback or undo restores the sketch. The `_hide` docstring says "a feature" now. Hole consumes its sketch the same way, so it is included.
+
+| Test (`tests/infc/test_feature_tools.py`) | Red on f9f0ec30 / green |
+|---|---|
+| `PadTest.test_Should_hide_the_profile_and_show_the_pad_When_a_pad_commits_and_show_it_on_undo` | red (profile Visibility True) / green |
+| `PocketTest.test_Should_hide_the_profile_When_a_pocket_commits` | red / green |
+| `RevolveTest.test_Should_hide_the_profile_When_a_revolve_commits` | red / green |
+| `HoleTest.test_Should_hide_the_profile_When_a_hole_commits` | red / green |
+| `PadTest.test_Should_keep_the_profile_visible_When_a_pad_fails_and_rolls_back` | pass on both (guard) |
+
+Red run: PadTest, PocketTest, RevolveTest, HoleTest, 37 tests, `FAILED (failures=4)`. Green run: 37 tests OK. Whole infc suite in the container (`/tmp/fcb-infc-b5`): `Ran 1558 tests ... OK (skipped=1)`, so no `changed` or post_verify expectation moved. N-09 closed in `deferred-work.md`.
+Host gates: ruff clean, 5 scripts OK, `pytest tests/external` 17 failed (Appendix A), 2133 passed.
+Not verified: UAT TC-04-05 and TC-03-15 on a rebuilt image (verifier).

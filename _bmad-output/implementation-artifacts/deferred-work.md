@@ -1905,6 +1905,7 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
 - source_spec: `_bmad-output/implementation-artifacts/spec-10-8-d-uat-gate-1-run.md`
   summary: The profile sketch consumed by `feature_pad`, `feature_pocket` or `feature_revolve` stays visible; FreeCAD's own Pad command hides it. No Then covers it.
   evidence: `usecases/features.py:516-532`; `tests/uat/run/2026-10-23-02/evidence/tc-04-10-top.png`, TC-04-06/15/17, TC-05-15 captures (`bugs.md` N-09).
+resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole` call `_hide(document, [profile])` inside the mutation, as loft and sweep do (`usecases/features.py`). Tests: `PadTest`, `PocketTest`, `RevolveTest`, `HoleTest` in `tests/infc/test_feature_tools.py` (story 14.3b round 5, R5-1).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-10-8-d-uat-gate-1-run.md`
   summary: `feature_datum` returns a wrong feature state: `feature_state.body ""`, `is_tip false`, and `shape_summary` volume 4e+101, area 8e+100 for an infinite datum plane.

@@ -574,7 +574,8 @@ def _extrude_tool(
         shim.extrude_symmetric(feature, bool(midplane))
         if taper_angle is not None:
             feature.TaperAngle = _bounded_angle(taper_angle, "taper_angle", -90.0, 90.0)
-        return [feature.Name, body_obj.Name]
+        hidden = _hide(document, [profile])
+        return [feature.Name, body_obj.Name, *hidden]
 
     params = {
         "doc": doc,
@@ -810,7 +811,8 @@ def feature_revolve(
             )
         feature.Reversed = bool(reversed)
         shim.extrude_symmetric(feature, bool(midplane))
-        return [feature.Name, body_obj.Name]
+        hidden = _hide(document, [profile])
+        return [feature.Name, body_obj.Name, *hidden]
 
     params = {
         "doc": doc,
@@ -1015,7 +1017,7 @@ def _has_bspline_edge(shapes: list[object]) -> bool:
 
 
 def _hide(document: object, names: list[object]) -> list[str]:
-    """Hide the sketches a loft or sweep consumed, as the GUI does; return the hidden names."""
+    """Hide the sketches a feature consumed, as the GUI does; return the hidden names."""
     hidden = []
     for name in names:
         obj = document.getObject(name) if isinstance(name, str) else None
@@ -1465,7 +1467,8 @@ def feature_hole(
         if cut_depth is not None:
             feature.HoleCutDepth = _positive_length(cut_depth, "cut_depth")
         feature.Reversed = bool(reversed)
-        return [feature.Name, body_obj.Name]
+        hidden = _hide(document, [profile])
+        return [feature.Name, body_obj.Name, *hidden]
 
     params = {
         "doc": doc,
