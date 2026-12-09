@@ -127,7 +127,7 @@ The unverified set:
 1. Before any recomputing mutation takes its gate fingerprint. A batch (§1.5) is a recomputing mutation.
 2. Before a `recompute: false` mutation that reads the geometry of another object (a face or edge selector, a reference). The test is the same per-tool "reads geometry" flag that the batch uses, never a guess.
 3. On demand, as `document_recompute`.
-4. Before every other bridge path that calls `recompute()` outside `run_mutation`: `verify_sketch` (§4), and the `script_exec` bracket when the call does not set `recompute: false` (§1.1.1). A failed close there returns the same `unverified.close_failed` refusal, and the check or the script does not run. `document_undo` is the one exception (above).
+4. Before every other bridge path that calls `recompute()` outside `run_mutation`: `verify_sketch` (§4), `verify_recompute`, and the `script_exec` bracket when the call does not set `recompute: false` (§1.1.1). A failed close there returns the same `unverified.close_failed` refusal, and the check or the script does not run. `verify_sketch` and `verify_recompute` keep `readOnlyHint: true` (AD-37) although they may commit the `close unverified` transaction: the close settles only the agent's own earlier edits, and the call queue serializes calls. `document_undo` is the one exception (above).
 
 ```python
 def close_unverified(handle, doc) -> ValidationReport:

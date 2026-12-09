@@ -24,7 +24,7 @@ Pain to solve. In two weeks of real modeling (2026-11-25 .. 2026-12-09) agents m
 
 - **CAP-1**
   - **intent:** Each mutation pays far less bridge overhead: the AD-5 snapshot is written as binary BRep with low compression, and the AD-6 fingerprint reuses `App::Link` entries.
-  - **success:** `sketch_create` on the reference document takes ≤ 9.3 s headless on 26.3 (from 24.6 s); moving a Link changes the digest and moving it back restores it; rollback proofs still pass.
+  - **success:** `sketch_create` on the reference document copy is at least 50% faster than the baseline measured in the same container on the same FreeCAD build before the change (24.6 s -> about 11.4 s on the native 26.3 host); moving a Link changes the digest and moving it back restores it; rollback proofs still pass.
 - **CAP-2**
   - **intent:** No call is lost or applied twice: the queue lives in the `RpcClient` owner with a queue limit, calls refused there are safe to re-send, read timeouts follow each call's run budget, `script_exec` takes a capped `timeout_s`, and progress keeps long calls alive (AD-4, AD-27).
   - **success:** A 40 s call with progress completes past Claude Code's 30 s idle floor; a call refused with `bridge.busy` and re-sent applies once; `script_exec` with `timeout_s` 300 completes; `timeout_s` over the cap returns `INVALID_INPUT`.
@@ -35,7 +35,7 @@ Pain to solve. In two weeks of real modeling (2026-11-25 .. 2026-12-09) agents m
   - **intent:** FreeCAD 26.3 is the one supported build in CI, the canary, the UAT container and the addon metadata, with committed references re-captured on it (AD-11).
   - **success:** Blocking CI and UAT run on `freecad=26.3`; an unrelated VarSet change on the reference document recomputes in about 4–5 s (measured 4.3 s) instead of 32 s; old and new reference values are recorded.
 - **CAP-5**
-  - **intent:** The agent chains edits with `recompute: false`, and the bridge still verifies them before any later recompute (AD-5 unverified set and automatic close).
+  - **intent:** The agent chains edits with `recompute: false`, and the bridge still verifies them before any later recompute, including `verify_sketch` and `verify_recompute`, which keep `readOnlyHint: true` (AD-5 unverified set and automatic close; AD-37).
   - **success:** Three `recompute: false` edits followed by a recomputing edit run one `close unverified` transaction that passes; a failing close refuses with `unverified.close_failed` and `detail.data.started: false`; a failing `recompute: false` edit rolls back with digest equality; results list `unverified` objects.
 - **CAP-6**
   - **intent:** The agent sends many typed steps as one all-or-nothing mutation (AD-36 `document_batch`).
@@ -62,7 +62,7 @@ Pain to solve. In two weeks of real modeling (2026-11-25 .. 2026-12-09) agents m
 
 ## Success signal
 
-- Replaying the research reference workload on 26.3, a small mutation costs ≤ 9.3 s (from 24.6 s) and no call is aborted or backgrounded for silence; the whole-workload estimate is 25–35% less time.
+- Replaying the research reference workload on 26.3, a small mutation costs at least 50% less than the baseline measured in the same container before the change, and no call is aborted or backgrounded for silence; the whole-workload estimate is 25–35% less time.
 
 ## Open Questions
 

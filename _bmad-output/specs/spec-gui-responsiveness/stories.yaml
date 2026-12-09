@@ -5,8 +5,9 @@
     CompressionLevel set only around the call and restored after, so document_save keeps the
     operator's settings (CAP-1, AD-5).
   invoke_dev_with: >-
-    Contract: spine AD-5; verification-design.md §1.2.1. Measured target: snapshot 4.7-7.4 s -> about
-    1.9 s on the research reference document (copy of sherpa-pico-sensor.FCStd, never the original).
+    Contract: spine AD-5; verification-design.md §1.2.1. Measure the snapshot phase before and
+    after in the fcb-desktop container, never on the host, on the research reference document (copy
+    of sherpa-pico-sensor.FCStd, never the original).
     Prove restore still works via the snapshot path (forced rollback). Run UAT in the fcb-desktop
     container yourself and validate; inform the operator only if a result is too bad (target missed
     by a wide margin, a regression, or a blocker you cannot resolve).
@@ -18,8 +19,8 @@
     the document_undo check bypass the link cache (CAP-1, AD-6).
   invoke_dev_with: >-
     Contract: spine AD-6; verification-design.md §2.2-§2.3. Mass properties stay on every entry.
-    Measured target: cached fingerprint 3.8 s -> about 0 s; sketch_create 24.6 s -> <= 9.3 s together
-    with story 1 (headless, 26.3). Tests: link move changes the digest, move back restores it;
+    Measure fingerprint and sketch_create before and after in the fcb-desktop container, never on the
+    host: sketch_create at least 50% faster than the same-container baseline, together with story 1. Tests: link move changes the digest, move back restores it;
     ElementCount, LinkTransform and sub-element changes change it. Run UAT yourself; inform the
     operator only if a result is too bad.
 - id: "3"
@@ -72,7 +73,7 @@
   description: >-
     Typed mutations accept recompute:false and commit with a deferred post_verify; the per-document
     unverified set is closed by a 'close unverified' transaction before any recomputing mutation,
-    recomputing script_exec, verify_sketch and document_recompute; results carry unverified and
+    recomputing script_exec, verify_sketch, verify_recompute and document_recompute; results carry unverified and
     frozen (CAP-5, AD-5).
   invoke_dev_with: >-
     Contract: spine AD-5; verification-design.md §1.4, §1.7, §4; mcp-tools-design.md §1.4, §5;

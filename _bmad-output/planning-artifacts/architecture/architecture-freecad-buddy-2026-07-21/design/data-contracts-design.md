@@ -77,7 +77,7 @@ These codes use the existing `ErrorDetail` fields. `data` is code-specific, so n
 
 | `status` | `detail.code` | `detail.data` | Producer |
 | --- | --- | --- | --- |
-| `RECOMPUTE_ERROR` | `unverified.close_failed` | `started: false`; `objects: [{name: str, status: str}]` | the close of the unverified set, before the gate fingerprint of a recomputing mutation, before a `recompute: false` mutation that reads geometry, before `verify_sketch`, or before a `script_exec` call that recomputes (AD-5) |
+| `RECOMPUTE_ERROR` | `unverified.close_failed` | `started: false`; `objects: [{name: str, status: str}]` | the close of the unverified set, before the gate fingerprint of a recomputing mutation, before a `recompute: false` mutation that reads geometry, before `verify_sketch` or `verify_recompute`, or before a `script_exec` call that recomputes (AD-5) |
 | `TIMEOUT` | `bridge.busy` | `started: false` | the process that owns the `RpcClient` (MCP proxy or headless front), when a call still waits in its queue at the queue limit (AD-27) |
 | `INVALID_INPUT` | `batch.invalid_step` | `step: int` (0-based) | `document_batch`, before the batch starts: unknown step tool, a tool that is not a step tool, step `params` that fail that tool's input schema or carry `doc`, `confirm` or `recompute` (AD-36) |
 | `INVALID_INPUT` | `batch.name_collision` | `step: int` (0-based) | `document_batch`, before the batch starts: a name a step creates repeats in the batch or is already an object `Name` in the document (AD-36) |
