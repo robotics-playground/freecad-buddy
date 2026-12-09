@@ -1,0 +1,10 @@
+level9 primitive OK
+level9 save OK
+level9 keys after bools [] ints ['CompressionLevel']
+default primitive OK
+default save OK
+default keys after bools [] ints []
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+

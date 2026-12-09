@@ -1,0 +1,207 @@
+SRC /repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m2_level_kept/src/freecad_buddy/__init__.py
+BadPad: No object linked
+BadPad: No object linked
+BadPad: No object linked
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+Bin======================================================================
+FAIL: test_should_remove_the_keys_When_the_operator_never_set_them (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_remove_the_keys_When_the_operator_never_set_them)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m2_level_kept/tests/infc/test_mutation_protocol.py", line 1106, in test_should_remove_the_keys_When_the_operator_never_set_them
+    self.assertNotIn("CompressionLevel", self.parameters.GetInts())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'CompressionLevel' unexpectedly found in ['CompressionLevel']
+
+======================================================================
+FAIL: test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m2_level_kept/tests/infc/test_mutation_protocol.py", line 1157, in test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot
+    self.assertEqual(self._operator_settings(), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, 1) != (False, 9)
+
+First differing element 1:
+1
+9
+
+- (False, 1)
+?         ^
+
++ (False, 9)
+?         ^
+
+
+======================================================================
+FAIL: test_should_restore_the_operator_settings_When_a_mutation_commits (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_operator_settings_When_a_mutation_commits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m2_level_kept/tests/infc/test_mutation_protocol.py", line 1095, in test_should_restore_the_operator_settings_When_a_mutation_commits
+    self.assertEqual(self._operator_settings(), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, 1) != (False, 9)
+
+First differing element 1:
+1
+9
+
+- (False, 1)
+?         ^
+
++ (False, 9)
+?         ^
+
+
+======================================================================
+FAIL: test_should_restore_the_operator_settings_When_saveCopy_raises (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_operator_settings_When_saveCopy_raises)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m2_level_kept/tests/infc/test_mutation_protocol.py", line 1119, in test_should_restore_the_operator_settings_When_saveCopy_raises
+    self.assertEqual(self._operator_settings(), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, 1) != (False, 9)
+
+First differing element 1:
+1
+9
+
+- (False, 1)
+?         ^
+
++ (False, 9)
+?         ^
+
+
+======================================================================
+FAIL: test_should_write_the_preview_copy_with_the_fast_settings_When_previewing (infc.test_preview.PreviewCopySettingsTest.test_should_write_the_preview_copy_with_the_fast_settings_When_previewing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m2_level_kept/tests/infc/test_preview.py", line 940, in test_should_write_the_preview_copy_with_the_fast_settings_When_previewing
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        (
+        ^
+    ...<4 lines>...
+        (False, 9, True),
+        ^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Tuples differ: (False, 1, True) != (False, 9, True)
+
+First differing element 1:
+1
+9
+
+- (False, 1, True)
+?         ^
+
++ (False, 9, True)
+?         ^
+
+
+----------------------------------------------------------------------
+Ran 135 tests in 2.866s
+
+FAILED (failures=5)
+DEAD infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_remove_the_keys_When_the_operator_never_set_them
+DEAD infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot
+DEAD infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_operator_settings_When_a_mutation_commits
+DEAD infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_operator_settings_When_saveCopy_raises
+DEAD infc.test_preview.PreviewCopySettingsTest.test_should_write_the_preview_copy_with_the_fast_settings_When_previewing
+MUT m2_level_kept ran 135 failures 5
+Tools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology

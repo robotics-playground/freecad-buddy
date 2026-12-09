@@ -469,7 +469,9 @@ def preview_dry_run(
     temp_handle: str | None = None
     gated_args_digest: str | None = None
     try:
-        live.saveCopy(path)
+        # The copy is thrown away: the fast snapshot settings apply to it as to the rollback one.
+        with shim.snapshot_save_settings():
+            live.saveCopy(path)
         # Every console message inside this block concerns the TempDoc, not the human's document.
         with shim.notifications_muted():
             opened = registry.document_open(path)

@@ -537,12 +537,11 @@ def summarize_mutation(block: dict) -> str:
     case, which is summarized as such rather than as a commit.
     """
     if block["rolled_back"]:
-        return (
-            f"Mutation rolled back ({block['rollback_proven']}): "
-            f"{block['post_verify']['explanation']}"
-        )
+        proof = f" ({block['rollback_proven']})" if block["rollback_proven"] else ""
+        return f"Mutation rolled back{proof}: {block['post_verify']['explanation']}"
     if not block["post_verify"]["passed"]:
-        return f"Mutation failed and its rollback could not be proven: {block['snapshot_path']}."
+        snapshot_path = block.get("snapshot_path") or "snapshot path unknown"
+        return f"Mutation failed and its rollback could not be proven: {snapshot_path}."
     return f"Mutation committed; fingerprint {block['fingerprint_after']['digest'][:12]}."
 
 
@@ -715,7 +714,8 @@ def _bracket(
         refs_before = tnp_guard.snapshot_references(document)
         state_before = state_probe(document) if state_probe is not None else None
         snapshot_path = temp_snapshot_path(document)
-        document.saveCopy(snapshot_path)
+        with shim.snapshot_save_settings():
+            document.saveCopy(snapshot_path)
     except Exception as exc:  # noqa: BLE001 - setup failure must not escape as a raw exception
         if snapshot_path is not None:
             _delete_snapshot(snapshot_path)

@@ -11,6 +11,7 @@ import glob
 import hashlib
 import os
 import unittest
+import zipfile
 
 import FreeCAD as App
 import Part
@@ -985,6 +986,226 @@ class ApplicationTransactionTest(_MutationFixture):
 
         # Assert
         self.assertIsNone(App.getActiveTransaction())
+
+
+_DOCUMENT_PARAMETERS = "User parameter:BaseApp/Preferences/Document"
+
+
+class _SaveCopySpy:
+    """Delegates to a real document and records what ``saveCopy`` ran under and wrote.
+
+    ``seen`` holds the Document settings at the call; ``entries`` the zip entry names of the file
+    it wrote. With ``fail`` the call raises after reading the settings, as a full disk would.
+    """
+
+    def __init__(self, inner, fail=False):
+        object.__setattr__(self, "_inner", inner)
+        object.__setattr__(self, "_fail", fail)
+        object.__setattr__(self, "seen", [])
+        object.__setattr__(self, "entries", [])
+
+    def __getattr__(self, item):
+        return getattr(object.__getattribute__(self, "_inner"), item)
+
+    def __setattr__(self, item, value):
+        setattr(object.__getattribute__(self, "_inner"), item, value)
+
+    def saveCopy(self, path):  # noqa: N802 - FreeCAD's name
+        parameters = App.ParamGet(_DOCUMENT_PARAMETERS)
+        self.seen.append(
+            (
+                parameters.GetBool("SaveBinaryBrep", False),
+                parameters.GetInt("CompressionLevel", -1),
+                parameters.GetBool("SaveThumbnail", True),
+            )
+        )
+        if object.__getattribute__(self, "_fail"):
+            raise _PlantedFailure("planted saveCopy failure")
+        object.__getattribute__(self, "_inner").saveCopy(path)
+        with zipfile.ZipFile(path) as archive:
+            self.entries.extend(entry.filename for entry in archive.infolist())
+
+
+def _shape_entry_names(archive):
+    return [entry.filename for entry in archive.infolist() if not entry.filename.endswith(".xml")]
+
+
+class SnapshotSaveSettingsTest(_MutationFixture):
+    """The snapshot is written as binary BRep at a low zip level; the operator's values survive."""
+
+    OPERATOR_LEVEL = 9
+
+    def setUp(self):
+        super().setUp()
+        self.parameters = App.ParamGet(_DOCUMENT_PARAMETERS)
+        profile_before = {
+            "binary": self._stored(
+                "SaveBinaryBrep", self.parameters.GetBools, self.parameters.GetBool
+            ),
+            "level": self._stored(
+                "CompressionLevel", self.parameters.GetInts, self.parameters.GetInt
+            ),
+            "thumbnail": self._stored(
+                "SaveThumbnail", self.parameters.GetBools, self.parameters.GetBool
+            ),
+        }
+        self.addCleanup(self._put_back_profile, profile_before)
+        self.parameters.SetBool("SaveBinaryBrep", False)
+        self.parameters.SetInt("CompressionLevel", self.OPERATOR_LEVEL)
+
+    @staticmethod
+    def _stored(key, listing, read):
+        return read(key) if key in listing() else None
+
+    def _put_back_profile(self, profile_before):
+        self._remove_settings()
+        if profile_before["binary"] is not None:
+            self.parameters.SetBool("SaveBinaryBrep", profile_before["binary"])
+        if profile_before["level"] is not None:
+            self.parameters.SetInt("CompressionLevel", profile_before["level"])
+        if profile_before["thumbnail"] is not None:
+            self.parameters.SetBool("SaveThumbnail", profile_before["thumbnail"])
+
+    def _remove_settings(self):
+        self.parameters.RemBool("SaveBinaryBrep")
+        self.parameters.RemInt("CompressionLevel")
+        self.parameters.RemBool("SaveThumbnail")
+
+    def _operator_settings(self):
+        return (
+            self.parameters.GetBool("SaveBinaryBrep", True),
+            self.parameters.GetInt("CompressionLevel", -1),
+        )
+
+    def test_should_write_the_snapshot_as_binary_brep_at_the_low_level_When_a_mutation_runs(self):
+        # Arrange
+        spy = _SaveCopySpy(self.document)
+
+        # Act
+        _, envelope = self._run("spied snapshot", _add_cylinder, document=spy)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK")
+        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL, False)])
+        self.assertTrue([name for name in spy.entries if name.endswith(".bin")], spy.entries)
+        self.assertFalse([name for name in spy.entries if name.endswith(".brp")], spy.entries)
+
+    def test_should_restore_the_operator_settings_When_a_mutation_commits(self):
+        # Arrange
+        expected = self._operator_settings()
+
+        # Act
+        self._run("commit", _add_cylinder)
+
+        # Assert
+        self.assertEqual(self._operator_settings(), expected)
+
+    def test_should_remove_the_keys_When_the_operator_never_set_them(self):
+        # Arrange
+        self._remove_settings()
+
+        # Act
+        self._run("commit without keys", _add_cylinder)
+
+        # Assert
+        self.assertNotIn("SaveBinaryBrep", self.parameters.GetBools())
+        self.assertNotIn("CompressionLevel", self.parameters.GetInts())
+
+    def test_should_turn_the_thumbnail_off_inside_saveCopy_and_restore_it_When_the_operator_set_it(
+        self,
+    ):  # noqa: N802
+        # Arrange
+        self.parameters.SetBool("SaveThumbnail", True)
+        spy = _SaveCopySpy(self.document)
+
+        # Act
+        self._run("thumbnail set", _add_cylinder, document=spy)
+
+        # Assert
+        self.assertEqual([thumbnail for _, _, thumbnail in spy.seen], [False])
+        self.assertTrue(self.parameters.GetBool("SaveThumbnail", False))
+
+    def test_should_remove_the_thumbnail_key_When_the_operator_never_set_it(self):
+        # Arrange
+        self.parameters.RemBool("SaveThumbnail")
+
+        # Act
+        self._run("thumbnail absent", _add_cylinder)
+
+        # Assert
+        self.assertNotIn("SaveThumbnail", self.parameters.GetBools())
+
+    def test_should_restore_the_operator_settings_When_saveCopy_raises(self):  # noqa: N802
+        # Arrange
+        expected = self._operator_settings()
+        spy = _SaveCopySpy(self.document, fail=True)
+
+        # Act
+        _, envelope = self._run("failing snapshot", _add_cylinder, document=spy)
+
+        # Assert
+        self.assertEqual(envelope["status"], "SPEC_FAILED")
+        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL, False)])
+        self.assertEqual(self._operator_settings(), expected)
+
+    def test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot(self):
+        # Arrange
+        self._add_padded_body()
+        pad_volume = self.document.getObject("Pad").Shape.Volume
+        before = fingerprint(self.document)
+
+        # Act
+        with abort_proof_mismatch():
+            document, envelope = self._run("forced pad rollback", _raise_after_add)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        self.assertIsNot(document, self.document)
+        restored = document.getObject("Pad").Shape
+        self.assertFalse(restored.isNull())
+        self.assertAlmostEqual(restored.Volume, pad_volume, places=6)
+        self.assertEqual(
+            [entry["name"] for entry in fingerprint(document)["objects"]],
+            [entry["name"] for entry in before["objects"]],
+        )
+
+    def test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot(self):
+        # Arrange
+        before = fingerprint(self.document)
+        expected = self._operator_settings()
+
+        # Act
+        with abort_proof_mismatch():
+            document, envelope = self._run("forced snapshot rollback", _add_then_fail)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        self.assertIsNot(document, self.document)
+        self.assertTrue(fingerprints_equal(fingerprint(document), before))
+        self.assertEqual(self._operator_settings(), expected)
+
+    def test_should_save_with_the_operator_settings_When_document_save_follows_a_mutation(self):
+        # Arrange
+        self._run("commit", _add_cylinder)
+        expected = self._operator_settings()
+        saved_path = os.path.join(temp_dir(), "operator_settings_save.FCStd")
+        control_path = os.path.join(temp_dir(), "operator_settings_control.FCStd")
+        self.document.saveCopy(control_path)
+
+        # Act
+        saved = self.registry.document_save(doc=self.handle, path=saved_path)
+
+        # Assert
+        self.assertEqual(saved["status"], "OK")
+        self.assertEqual(self._operator_settings(), expected)
+        with zipfile.ZipFile(saved_path) as archive, zipfile.ZipFile(control_path) as control:
+            # Document.xml differs by the save-as label, so only the shape entries are compared.
+            names = _shape_entry_names(archive)
+            control_names = _shape_entry_names(control)
+        self.assertFalse([name for name in names if name.endswith(".bin")], names)
+        self.assertEqual(names, control_names)
 
 
 if __name__ == "__main__":

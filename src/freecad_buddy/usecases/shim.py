@@ -27,6 +27,20 @@ _STEP_PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/Part/STEP"
 _FREECAD_STEP_SCHEMES = frozenset({"AP203", "AP214CD", "AP214DIS", "AP214IS", "AP242DIS"})
 _OCC_DEFAULT_STEP_SCHEME = "AP214IS"
 _UNITS_PARAM_PATH = "User parameter:BaseApp/Preferences/Units"
+_DOCUMENT_PARAM_PATH = "User parameter:BaseApp/Preferences/Document"
+_SAVE_BINARY_BREP_KEY = "SaveBinaryBrep"
+_COMPRESSION_LEVEL_KEY = "CompressionLevel"
+_SAVE_THUMBNAIL_KEY = "SaveThumbnail"
+# Zip level of the snapshot ``saveCopy``. With SaveBinaryBrep on, the shape payload is already
+# compact, so the deflate pass costs CPU for little gain. Measured on a copy of
+# sherpa-pico-sensor.FCStd (123 objects, FreeCAD 26.3, fcb-desktop, headless), snapshot seconds,
+# n=3 per level: 0 -> 1.8/1.9/3.2, 1 -> 2.4/2.4/2.2, 3 -> 2.3/2.3/2.3, 6 -> 3.0/3.8/3.8; the stock
+# settings (ASCII BRep, level 7) took 11.7 s mean (n=5). Levels 0, 1 and 3 are equal within the
+# noise of n=3; 1 is the value AD-5 research measured, and level 6 is slower. Only levels 0, 1, 3
+# and 6 were measured, with binary BRep, so 2, 4, 5 and 7-9 are untested. File sizes per level
+# were not measured.
+SNAPSHOT_COMPRESSION_LEVEL = 1
+
 # The addon's own preferences, edited on its page in Edit > Preferences.
 BUDDY_PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/FreeCADBuddy"
 ROUND_TO_DISPLAY_KEY = "RoundToDisplay"
@@ -107,6 +121,74 @@ def notifications_muted() -> Iterator[None]:
         for level, status in saved.items():
             if status is not None:
                 console.SetStatus(_NOTIFICATION_OBSERVER, level, status)
+
+
+def _set_scoped(parameters: object, kind: str, key: str, value: object) -> Callable[[], None]:
+    """Set ``key`` (``kind`` is ``"Bool"`` or ``"Int"``) and return the call that undoes it.
+
+    The undo writes the previous value back, or removes the key when it was absent.
+    """
+    previous = (
+        getattr(parameters, f"Get{kind}")(key)
+        if key in getattr(parameters, f"Get{kind}s")()
+        else None
+    )
+    getattr(parameters, f"Set{kind}")(key, value)
+    if previous is None:
+        return lambda: getattr(parameters, f"Rem{kind}")(key)
+    return lambda: getattr(parameters, f"Set{kind}")(key, previous)
+
+
+@contextmanager
+def snapshot_save_settings(parameters: object | None = None) -> Iterator[None]:
+    """Write a throwaway ``saveCopy`` as binary BRep, low zip level, no thumbnail, then undo it.
+
+    ``saveCopy`` reads ``SaveBinaryBrep``, ``CompressionLevel`` and, in the GUI, ``SaveThumbnail``
+    from the Document preference group. Each previous value comes back on exit, even when the
+    block raises, and a key that was absent is removed, so ``document_save`` keeps the operator's
+    own settings (AD-5). The GUI thumbnail renders the 3D view, which a snapshot never needs
+    (FreeCAD's recovery writer turns it off the same way).
+
+    :param parameters: the Document parameter group; the FreeCAD one when omitted.
+    """
+    if parameters is None:
+        import FreeCAD
+
+        parameters = FreeCAD.ParamGet(_DOCUMENT_PARAM_PATH)
+    restores: list[Callable[[], None]] = []
+    try:
+        # Registered one by one: every key already set is undone, whichever step raises.
+        for kind, key, value in (
+            ("Bool", _SAVE_BINARY_BREP_KEY, True),
+            ("Int", _COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL),
+            ("Bool", _SAVE_THUMBNAIL_KEY, False),
+        ):
+            restores.append(_set_scoped(parameters, kind, key, value))
+        yield
+    except BaseException:
+        # A failed restore must not replace the error already in flight (``saveCopy``'s).
+        _undo_all(restores)
+        raise
+    failure = _undo_all(restores)
+    if failure is not None:
+        raise failure
+
+
+def _undo_all(restores: list[Callable[[], None]]) -> Exception | None:
+    """Run every undo, last set first; one that raises does not stop the others.
+
+    ``SetInt`` parses a C ``int`` while ``GetInt`` returns a C ``long`` (``Base/ParameterPy.cpp``),
+    so a stored value above ``INT_MAX`` reads back but cannot be written back.
+
+    :return: the first error raised, or ``None``.
+    """
+    first_error: Exception | None = None
+    for restore in reversed(restores):
+        try:
+            restore()
+        except Exception as error:
+            first_error = first_error or error
+    return first_error
 
 
 @contextmanager

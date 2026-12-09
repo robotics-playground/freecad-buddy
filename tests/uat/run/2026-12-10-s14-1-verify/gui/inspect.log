@@ -1,0 +1,1 @@
+gui_saved.FCStd | shapes: ['Body.Shape.brp', 'Profile.InternalShape.brp', 'Profile.Shape.brp', 'Pad.AddSubShape.brp', 'Pad.Shape.brp', 'Pad.SuppressedShape.brp'] | flag bits: [0] | probe Document.xml 43599 -> 3737 | matching zlib levels: [7] | thumbnail: True
