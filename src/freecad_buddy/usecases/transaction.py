@@ -715,7 +715,8 @@ def _bracket(
         refs_before = tnp_guard.snapshot_references(document)
         state_before = state_probe(document) if state_probe is not None else None
         snapshot_path = temp_snapshot_path(document)
-        document.saveCopy(snapshot_path)
+        with shim.snapshot_save_settings():
+            document.saveCopy(snapshot_path)
     except Exception as exc:  # noqa: BLE001 - setup failure must not escape as a raw exception
         if snapshot_path is not None:
             _delete_snapshot(snapshot_path)

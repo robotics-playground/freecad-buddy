@@ -28,6 +28,17 @@ _FREECAD_STEP_SCHEMES = frozenset({"AP203", "AP214CD", "AP214DIS", "AP214IS", "A
 _OCC_DEFAULT_STEP_SCHEME = "AP214IS"
 _UNITS_PARAM_PATH = "User parameter:BaseApp/Preferences/Units"
 # The addon's own preferences, edited on its page in Edit > Preferences.
+_DOCUMENT_PARAM_PATH = "User parameter:BaseApp/Preferences/Document"
+_SAVE_BINARY_BREP_KEY = "SaveBinaryBrep"
+_COMPRESSION_LEVEL_KEY = "CompressionLevel"
+# Zip level of the snapshot ``saveCopy``. With SaveBinaryBrep on, the shape payload is already
+# compact, so the deflate pass costs CPU and saves little disk. Measured on a copy of
+# sherpa-pico-sensor.FCStd (123 objects, FreeCAD 26.3, fcb-desktop), snapshot seconds, n=3 per
+# level: 0 -> 1.8/1.9/3.2, 1 -> 2.4/2.4/2.2, 3 -> 2.3/2.3/2.3, 6 -> 3.0/3.8/3.8; the stock settings
+# (ASCII BRep, level 7) took 11.7 s mean. Levels 0, 1 and 3 are equal within noise; 1 keeps a
+# compressed file and avoids the slower levels.
+SNAPSHOT_COMPRESSION_LEVEL = 1
+
 BUDDY_PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/FreeCADBuddy"
 ROUND_TO_DISPLAY_KEY = "RoundToDisplay"
 AUTO_APPROVE_KEY = "AutoApprove"
@@ -107,6 +118,45 @@ def notifications_muted() -> Iterator[None]:
         for level, status in saved.items():
             if status is not None:
                 console.SetStatus(_NOTIFICATION_OBSERVER, level, status)
+
+
+@contextmanager
+def snapshot_save_settings(parameters: object | None = None) -> Iterator[None]:
+    """Write the rollback snapshot as binary BRep with a low zip level, then undo the change.
+
+    ``saveCopy`` reads ``SaveBinaryBrep`` and ``CompressionLevel`` from the Document preference
+    group. The previous values come back in a ``finally``, and a key that was absent is removed,
+    so ``document_save`` keeps the operator's own settings (AD-5).
+
+    :param parameters: the Document parameter group; the FreeCAD one when omitted.
+    """
+    if parameters is None:
+        import FreeCAD
+
+        parameters = FreeCAD.ParamGet(_DOCUMENT_PARAM_PATH)
+    binary_before = (
+        parameters.GetBool(_SAVE_BINARY_BREP_KEY)
+        if _SAVE_BINARY_BREP_KEY in parameters.GetBools()
+        else None
+    )
+    level_before = (
+        parameters.GetInt(_COMPRESSION_LEVEL_KEY)
+        if _COMPRESSION_LEVEL_KEY in parameters.GetInts()
+        else None
+    )
+    try:
+        parameters.SetBool(_SAVE_BINARY_BREP_KEY, True)
+        parameters.SetInt(_COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL)
+        yield
+    finally:
+        if binary_before is None:
+            parameters.RemBool(_SAVE_BINARY_BREP_KEY)
+        else:
+            parameters.SetBool(_SAVE_BINARY_BREP_KEY, binary_before)
+        if level_before is None:
+            parameters.RemInt(_COMPRESSION_LEVEL_KEY)
+        else:
+            parameters.SetInt(_COMPRESSION_LEVEL_KEY, level_before)
 
 
 @contextmanager

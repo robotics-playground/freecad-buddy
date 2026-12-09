@@ -1,0 +1,61 @@
+{
+  "document": "/repo/tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd",
+  "freecad": "26.3.0",
+  "commit": "3e2142b0b5c4e37aa73afb9c9a49564631fe743b",
+  "image_id": "sha256:5e60aeba6992a301f43c80b922aea6586296bccc2cf6e00767a8b74cc63a803b",
+  "mode": "headless",
+  "objects": 123,
+  "phases": {
+    "sketch_create": {
+      "cold": {
+        "tool": 48.0680743970006,
+        "snapshot": 11.674633359005384
+      },
+      "tool": {
+        "n": 5,
+        "mean": 29.415837913799624,
+        "median": 28.85560402199917,
+        "min": 27.971547733999614,
+        "max": 31.33596828100417,
+        "samples": [
+          31.33596828100417,
+          30.166322442993987,
+          28.749747089001175,
+          28.85560402199917,
+          27.971547733999614
+        ]
+      },
+      "snapshot": {
+        "n": 5,
+        "mean": 11.722131377201004,
+        "median": 11.572227504999319,
+        "min": 11.482248169006198,
+        "max": 12.33691950100183,
+        "samples": [
+          12.33691950100183,
+          11.572227504999319,
+          11.660442109001451,
+          11.482248169006198,
+          11.55881960199622
+        ]
+      }
+    },
+    "savecopy_operator": {
+      "n": 5,
+      "mean": 12.293160727400391,
+      "median": 12.33042876899708,
+      "min": 11.932719697004359,
+      "max": 12.866070017997117,
+      "samples": [
+        11.932719697004359,
+        11.957589925004868,
+        12.866070017997117,
+        12.33042876899708,
+        12.37899522799853
+      ],
+      "file_bytes": 52708497
+    }
+  },
+  "path": "headless freecadcmd in fcb-desktop (amd64 under Rosetta), scripts/automation/time_snapshot_phase.py, repo src via sys.path",
+  "note": "before story 14.1; shared CAP-1 baseline for 14.1 and 14.2; copy of sherpa-pico-sensor.FCStd, 123 objects"
+}
