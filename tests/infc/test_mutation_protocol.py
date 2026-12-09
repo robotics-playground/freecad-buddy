@@ -1013,7 +1013,11 @@ class _SaveCopySpy:
     def saveCopy(self, path):  # noqa: N802 - FreeCAD's name
         parameters = App.ParamGet(_DOCUMENT_PARAMETERS)
         self.seen.append(
-            (parameters.GetBool("SaveBinaryBrep", False), parameters.GetInt("CompressionLevel", -1))
+            (
+                parameters.GetBool("SaveBinaryBrep", False),
+                parameters.GetInt("CompressionLevel", -1),
+                parameters.GetBool("SaveThumbnail", True),
+            )
         )
         if object.__getattribute__(self, "_fail"):
             raise _PlantedFailure("planted saveCopy failure")
@@ -1076,7 +1080,7 @@ class SnapshotSaveSettingsTest(_MutationFixture):
 
         # Assert
         self.assertEqual(envelope["status"], "OK")
-        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL)])
+        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL, False)])
         self.assertTrue([name for name in spy.entries if name.endswith(".bin")], spy.entries)
         self.assertFalse([name for name in spy.entries if name.endswith(".brp")], spy.entries)
 
@@ -1111,7 +1115,7 @@ class SnapshotSaveSettingsTest(_MutationFixture):
 
         # Assert
         self.assertEqual(envelope["status"], "SPEC_FAILED")
-        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL)])
+        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL, False)])
         self.assertEqual(self._operator_settings(), expected)
 
     def test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot(self):

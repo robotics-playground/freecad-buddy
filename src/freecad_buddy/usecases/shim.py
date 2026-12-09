@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Iterable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from functools import lru_cache
 from typing import Callable, Literal, TypeVar
 
@@ -30,6 +30,7 @@ _UNITS_PARAM_PATH = "User parameter:BaseApp/Preferences/Units"
 _DOCUMENT_PARAM_PATH = "User parameter:BaseApp/Preferences/Document"
 _SAVE_BINARY_BREP_KEY = "SaveBinaryBrep"
 _COMPRESSION_LEVEL_KEY = "CompressionLevel"
+_SAVE_THUMBNAIL_KEY = "SaveThumbnail"
 # Zip level of the snapshot ``saveCopy``. With SaveBinaryBrep on, the shape payload is already
 # compact, so the deflate pass costs CPU for little gain. Measured on a copy of
 # sherpa-pico-sensor.FCStd (123 objects, FreeCAD 26.3, fcb-desktop, headless), snapshot seconds,
@@ -121,13 +122,31 @@ def notifications_muted() -> Iterator[None]:
                 console.SetStatus(_NOTIFICATION_OBSERVER, level, status)
 
 
+def _set_scoped(parameters: object, kind: str, key: str, value: object) -> Callable[[], None]:
+    """Set ``key`` (``kind`` is ``"Bool"`` or ``"Int"``) and return the call that undoes it.
+
+    The undo writes the previous value back, or removes the key when it was absent.
+    """
+    previous = (
+        getattr(parameters, f"Get{kind}")(key)
+        if key in getattr(parameters, f"Get{kind}s")()
+        else None
+    )
+    getattr(parameters, f"Set{kind}")(key, value)
+    if previous is None:
+        return lambda: getattr(parameters, f"Rem{kind}")(key)
+    return lambda: getattr(parameters, f"Set{kind}")(key, previous)
+
+
 @contextmanager
 def snapshot_save_settings(parameters: object | None = None) -> Iterator[None]:
-    """Write the rollback snapshot as binary BRep with a low zip level, then undo the change.
+    """Write a throwaway ``saveCopy`` as binary BRep, low zip level, no thumbnail, then undo it.
 
-    ``saveCopy`` reads ``SaveBinaryBrep`` and ``CompressionLevel`` from the Document preference
-    group. The previous values come back in a ``finally``, and a key that was absent is removed,
-    so ``document_save`` keeps the operator's own settings (AD-5).
+    ``saveCopy`` reads ``SaveBinaryBrep``, ``CompressionLevel`` and, in the GUI, ``SaveThumbnail``
+    from the Document preference group. Each previous value comes back on exit, even when the
+    block raises, and a key that was absent is removed, so ``document_save`` keeps the operator's
+    own settings (AD-5). The GUI thumbnail renders the 3D view, which a snapshot never needs
+    (FreeCAD's recovery writer turns it off the same way).
 
     :param parameters: the Document parameter group; the FreeCAD one when omitted.
     """
@@ -135,33 +154,15 @@ def snapshot_save_settings(parameters: object | None = None) -> Iterator[None]:
         import FreeCAD
 
         parameters = FreeCAD.ParamGet(_DOCUMENT_PARAM_PATH)
-    binary_before = (
-        parameters.GetBool(_SAVE_BINARY_BREP_KEY)
-        if _SAVE_BINARY_BREP_KEY in parameters.GetBools()
-        else None
-    )
-    level_before = (
-        parameters.GetInt(_COMPRESSION_LEVEL_KEY)
-        if _COMPRESSION_LEVEL_KEY in parameters.GetInts()
-        else None
-    )
-    try:
-        parameters.SetBool(_SAVE_BINARY_BREP_KEY, True)
-        parameters.SetInt(_COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL)
+    with ExitStack() as restores:
+        # Registered one by one: the stack undoes every key already set, whichever step raises.
+        for kind, key, value in (
+            ("Bool", _SAVE_BINARY_BREP_KEY, True),
+            ("Int", _COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL),
+            ("Bool", _SAVE_THUMBNAIL_KEY, False),
+        ):
+            restores.callback(_set_scoped(parameters, kind, key, value))
         yield
-    finally:
-        # Each key restores on its own: a restore that raises must not leave the other key at
-        # the snapshot value.
-        try:
-            if binary_before is None:
-                parameters.RemBool(_SAVE_BINARY_BREP_KEY)
-            else:
-                parameters.SetBool(_SAVE_BINARY_BREP_KEY, binary_before)
-        finally:
-            if level_before is None:
-                parameters.RemInt(_COMPRESSION_LEVEL_KEY)
-            else:
-                parameters.SetInt(_COMPRESSION_LEVEL_KEY, level_before)
 
 
 @contextmanager

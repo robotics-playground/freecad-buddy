@@ -43,22 +43,28 @@ def test_Should_set_binary_brep_and_the_low_level_When_inside_the_block():
 
     # Act
     with shim.snapshot_save_settings(parameters):
-        inside = (parameters.booleans["SaveBinaryBrep"], parameters.integers["CompressionLevel"])
+        inside = (
+            parameters.booleans["SaveBinaryBrep"],
+            parameters.integers["CompressionLevel"],
+            parameters.booleans["SaveThumbnail"],
+        )
 
     # Assert
-    assert inside == (True, shim.SNAPSHOT_COMPRESSION_LEVEL)
+    assert inside == (True, shim.SNAPSHOT_COMPRESSION_LEVEL, False)
 
 
 def test_Should_restore_the_operator_values_When_the_keys_were_set():
     # Arrange
-    parameters = FakeParameterGroup({"SaveBinaryBrep": False}, {"CompressionLevel": 7})
+    parameters = FakeParameterGroup(
+        {"SaveBinaryBrep": False, "SaveThumbnail": True}, {"CompressionLevel": 7}
+    )
 
     # Act
     with shim.snapshot_save_settings(parameters):
         pass
 
     # Assert
-    assert parameters.booleans == {"SaveBinaryBrep": False}
+    assert parameters.booleans == {"SaveBinaryBrep": False, "SaveThumbnail": True}
     assert parameters.integers == {"CompressionLevel": 7}
 
 
@@ -121,3 +127,16 @@ def test_Should_still_restore_the_level_When_restoring_the_binary_flag_raises():
     with pytest.raises(OverflowError):
         act()
     assert parameters.integers == {"CompressionLevel": 7}
+
+
+def test_Should_remove_the_thumbnail_key_When_it_was_absent():
+    # Arrange
+    parameters = FakeParameterGroup({"SaveBinaryBrep": True})
+
+    # Act
+    with shim.snapshot_save_settings(parameters):
+        inside = dict(parameters.booleans)
+
+    # Assert
+    assert inside["SaveThumbnail"] is False
+    assert parameters.booleans == {"SaveBinaryBrep": True}
