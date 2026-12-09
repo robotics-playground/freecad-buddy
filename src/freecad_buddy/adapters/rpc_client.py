@@ -143,16 +143,16 @@ def _live_records(appdata_dir: str | Path | None) -> Iterator[dict]:
     for _modified, path in sorted(dated, key=lambda entry: entry[0], reverse=True):
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):  # RecursionError: deeply nested JSON
             continue
         if not isinstance(record, dict):
             continue
         pid = record.get("pid")
-        if not isinstance(pid, int):
+        if not isinstance(pid, int) or isinstance(pid, bool):
             continue
         try:
             alive = pid_alive(pid)
-        except (OverflowError, ValueError):  # a pid beyond the platform range makes os.kill raise
+        except OverflowError:  # a pid beyond the platform range makes os.kill raise
             continue
         if alive:
             yield record
