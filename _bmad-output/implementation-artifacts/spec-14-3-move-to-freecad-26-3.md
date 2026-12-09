@@ -97,6 +97,20 @@ context:
 | 17 | edge | bench script imports modules before `import FreeCAD` under plain Python | low | patched: invocation (`freecadcmd`) recorded in report |
 | 18 | gap | `export_multi_object` stale expectation unproven | low | settled by code, see row 11 |
 
+Round 2 (fix diff 9a048181..6341a912, lenses review-*-r2-s14-3, same models):
+
+| # | Lens | Finding | Verdict | Route / evidence |
+|---|------|---------|---------|------------------|
+| 19 | edge, blind | watchdog glob `*` ranks a non-version sibling (`backup-2026`) above versions | medium | patched: glob `v*`; test adds `backup-2026`, red on the old glob |
+| 20 | edge, blind | same digit tuple (`v26-3`, `v26-3-old`) leaves the pick to glob order | low | rejected: contrived name, fix adds a tie rule |
+| 21 | blind | key duplicated in two files | low | rejected: the watchdog script is standalone (no `freecad_buddy` import); reason in report |
+| 22 | blind | stale newer folder hides a live listener | medium | defer (pre-existing, same for `v1-1` vs `v26-3`): deferred-work |
+| 23 | blind | tests miss the "newer folder without `freecad-buddy/`" and APPDATA/XDG branches | low | rejected: filter and branches pre-exist this change |
+| 24 | blind | row 13 entry omits other hard-coded `v26-3` places | low | patched: entry lists them |
+| 25 | blind | container image lacks the changed `rpc_client.py` | false | report states it; the container has one folder, behaviour equal |
+| 26 | blind | r2 note has no output or counts; history not state | low | patched: report section rewritten as state with counts |
+| 27 | gap | no-digit names sort last | low | rejected: `v*` glob plus a `freecad-buddy/` folder needed |
+
 ## Design Notes
 
 The 26.3 AppImage differs from 1.1.4 in four ways that touch this Story: Qt 6.8.3 to 6.11.3, Python 3.11 to 3.13, numpy 1.26 to 2.5, user dir `v1-1` to `v26-3`.

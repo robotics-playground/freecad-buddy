@@ -159,7 +159,7 @@ def default_workdir() -> Path:
         return Path(configured)
     # The version compares as numbers: as text, v26-10 would sort below v26-3.
     found = sorted(
-        Path.home().glob(".local/share/FreeCAD/*/freecad-buddy/workdir"),
+        Path.home().glob(".local/share/FreeCAD/v*/freecad-buddy/workdir"),
         key=lambda path: tuple(int(part) for part in re.findall(r"\d+", path.parents[1].name)),
     )
     return found[-1] if found else Path.home() / ".local/share/FreeCAD/v26-3/freecad-buddy/workdir"

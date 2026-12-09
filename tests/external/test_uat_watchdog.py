@@ -236,7 +236,7 @@ def test_should_find_the_newest_version_folder_when_the_workdir_variable_is_unse
     # Arrange
     monkeypatch.delenv("FREECAD_BUDDY_WORKDIR", raising=False)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    for version in ("v1-1", "v26-3", "v26-10"):
+    for version in ("v1-1", "v26-3", "v26-10", "backup-2026"):
         (tmp_path / ".local/share/FreeCAD" / version / "freecad-buddy/workdir").mkdir(parents=True)
 
     # Act

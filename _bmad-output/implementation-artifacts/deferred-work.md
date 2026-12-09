@@ -2452,5 +2452,9 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
   evidence: `test_harness_g0.py:89,274,288`, `test_harness_g1.py:70,386`, `test_gate_verdict.py:158`, `test_actor_run_g1.py:299,314`; they pass today because their output is ASCII. Unblock: give each an explicit `encoding="utf-8"`.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-14-3-move-to-freecad-26-3.md`
-  summary: `scripts/automation/fcb_py.sh` and `run_mcp_e2e.py` hard-code the container addon path `.../FreeCAD/v26-3/Mod/FreeCADBuddy`.
+  summary: `scripts/automation/fcb_py.sh`, `run_mcp_e2e.py`, the `uat_watchdog.default_workdir` fallback (and its test) and `tests/uat/runner/README.md:39` hard-code the container user-data folder `v26-3`.
   evidence: after the next FreeCAD bump the folder name changes and `PYTHONPATH` names a missing folder that Python ignores silently. `fcb-freecad userdir` already prints the right path.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-3-move-to-freecad-26-3.md`
+  summary: `rpc_client._appdata_dir` returns only the newest versioned folder, so a stale newer folder with a `freecad-buddy/` hides a live listener in an older one.
+  evidence: `src/freecad_buddy/adapters/rpc_client.py` returns `versioned[0]` and `discover()` looks for live records there only; walk the folders newest-first and stop at the first live record. Pre-existing (the same holds for `v1-1` beside `v26-3`).

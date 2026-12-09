@@ -79,9 +79,9 @@ No FreeCAD ran on the host. The original reference FCStd was only copied (`cp`) 
 
 Lenses (no `name` allowed for a teammate, so identified by prompt): review-blind-hunter-r1-s14-3 (opus, high), review-edge-cases-hunter-r1-s14-3 (opus, high), review-verification-gap-r1-s14-3 (sonnet, medium). Triage rows: spec `## Review Triage Log`.
 
-## Fix round (r2)
+## Version-folder pick (Q5)
 
-Row 12 fixed: both version-folder pickers (`rpc_client._appdata_dir`, `uat_watchdog.default_workdir`) now compare the version as a number tuple. Tests add `v26-10` beside `v26-3` and `v1-1`; red on the old code (`test_uat_watchdog…newest_version_folder`, `test_rpc_client…versioned_freecad_dir[darwin|linux]` failed), green after. Deferred-work entry for it removed. Row 13 stays deferred.
+`rpc_client._appdata_dir` and `uat_watchdog.default_workdir` take the newest `v*` FreeCAD user-data folder by its numbers (`v26-10` above `v26-3` above `v1-1`); the watchdog only looks at `v*` names (a sibling such as `backup-2026` is ignored). The two small key expressions are separate copies on purpose: the watchdog script is standalone and imports nothing from `freecad_buddy`. Tests: `test_uat_watchdog…newest_version_folder` (folders `v1-1`, `v26-3`, `v26-10`, `backup-2026`) and `test_rpc_client…versioned_freecad_dir_when_no_appdata_variable_is_set[darwin|linux]` (folders `v1-1`, `v26-3`, `v26-10`); each failed on the previous code and passes now. Host gates after the change: ruff clean; `pytest tests/external` 18 failed / 2109 passed / 4 skipped (the same 18; `test_rpc_client…test_Should_find_the_versioned_freecad_dir_When_no_appdata_variable_is_set` is one of them, macOS path). The running container image still holds the pre-fix copy of `rpc_client.py`; it has one folder (`v26-3`), so its behaviour does not change. Open in deferred-work: a stale newer folder hides a live listener in an older one (pre-existing).
 
 ## Not verified / open
 
