@@ -101,3 +101,23 @@ def test_Should_restore_and_propagate_When_the_block_raises():
         act()
     assert parameters.booleans == {"SaveBinaryBrep": True}
     assert parameters.integers == {"CompressionLevel": 9}
+
+
+def test_Should_still_restore_the_level_When_restoring_the_binary_flag_raises():
+    # Arrange
+    class RaisingGroup(FakeParameterGroup):
+        def SetBool(self, key, value):  # noqa: N802
+            if not value:
+                raise OverflowError("planted restore failure")
+            super().SetBool(key, value)
+
+    parameters = RaisingGroup({"SaveBinaryBrep": False}, {"CompressionLevel": 7})
+
+    def act():
+        with shim.snapshot_save_settings(parameters):
+            pass
+
+    # Act / Assert
+    with pytest.raises(OverflowError):
+        act()
+    assert parameters.integers == {"CompressionLevel": 7}

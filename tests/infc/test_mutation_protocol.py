@@ -988,19 +988,21 @@ class ApplicationTransactionTest(_MutationFixture):
         self.assertIsNone(App.getActiveTransaction())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 _DOCUMENT_PARAMETERS = "User parameter:BaseApp/Preferences/Document"
 
 
 class _SaveCopySpy:
-    """Delegates to a real document and records the Document settings ``saveCopy`` runs under."""
+    """Delegates to a real document and records what ``saveCopy`` ran under and wrote.
 
-    def __init__(self, inner):
+    ``seen`` holds the Document settings at the call; ``entries`` the zip entry names of the file
+    it wrote. With ``fail`` the call raises after reading the settings, as a full disk would.
+    """
+
+    def __init__(self, inner, fail=False):
         object.__setattr__(self, "_inner", inner)
+        object.__setattr__(self, "_fail", fail)
         object.__setattr__(self, "seen", [])
+        object.__setattr__(self, "entries", [])
 
     def __getattr__(self, item):
         return getattr(object.__getattribute__(self, "_inner"), item)
@@ -1013,15 +1015,15 @@ class _SaveCopySpy:
         self.seen.append(
             (parameters.GetBool("SaveBinaryBrep", False), parameters.GetInt("CompressionLevel", -1))
         )
-        return object.__getattribute__(self, "_inner").saveCopy(path)
+        if object.__getattribute__(self, "_fail"):
+            raise _PlantedFailure("planted saveCopy failure")
+        object.__getattribute__(self, "_inner").saveCopy(path)
+        with zipfile.ZipFile(path) as archive:
+            self.entries.extend(entry.filename for entry in archive.infolist())
 
 
-def _shape_entry_sizes(archive):
-    return [
-        (entry.filename, entry.compress_size)
-        for entry in archive.infolist()
-        if not entry.filename.endswith(".xml")
-    ]
+def _shape_entry_names(archive):
+    return [entry.filename for entry in archive.infolist() if not entry.filename.endswith(".xml")]
 
 
 class SnapshotSaveSettingsTest(_MutationFixture):
@@ -1032,9 +1034,28 @@ class SnapshotSaveSettingsTest(_MutationFixture):
     def setUp(self):
         super().setUp()
         self.parameters = App.ParamGet(_DOCUMENT_PARAMETERS)
+        profile_before = {
+            "binary": self._stored(
+                "SaveBinaryBrep", self.parameters.GetBools, self.parameters.GetBool
+            ),
+            "level": self._stored(
+                "CompressionLevel", self.parameters.GetInts, self.parameters.GetInt
+            ),
+        }
+        self.addCleanup(self._put_back_profile, profile_before)
         self.parameters.SetBool("SaveBinaryBrep", False)
         self.parameters.SetInt("CompressionLevel", self.OPERATOR_LEVEL)
-        self.addCleanup(self._remove_settings)
+
+    @staticmethod
+    def _stored(key, listing, read):
+        return read(key) if key in listing() else None
+
+    def _put_back_profile(self, profile_before):
+        self._remove_settings()
+        if profile_before["binary"] is not None:
+            self.parameters.SetBool("SaveBinaryBrep", profile_before["binary"])
+        if profile_before["level"] is not None:
+            self.parameters.SetInt("CompressionLevel", profile_before["level"])
 
     def _remove_settings(self):
         self.parameters.RemBool("SaveBinaryBrep")
@@ -1056,6 +1077,8 @@ class SnapshotSaveSettingsTest(_MutationFixture):
         # Assert
         self.assertEqual(envelope["status"], "OK")
         self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL)])
+        self.assertTrue([name for name in spy.entries if name.endswith(".bin")], spy.entries)
+        self.assertFalse([name for name in spy.entries if name.endswith(".brp")], spy.entries)
 
     def test_should_restore_the_operator_settings_When_a_mutation_commits(self):
         # Arrange
@@ -1077,6 +1100,41 @@ class SnapshotSaveSettingsTest(_MutationFixture):
         # Assert
         self.assertNotIn("SaveBinaryBrep", self.parameters.GetBools())
         self.assertNotIn("CompressionLevel", self.parameters.GetInts())
+
+    def test_should_restore_the_operator_settings_When_saveCopy_raises(self):  # noqa: N802
+        # Arrange
+        expected = self._operator_settings()
+        spy = _SaveCopySpy(self.document, fail=True)
+
+        # Act
+        _, envelope = self._run("failing snapshot", _add_cylinder, document=spy)
+
+        # Assert
+        self.assertEqual(envelope["status"], "SPEC_FAILED")
+        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL)])
+        self.assertEqual(self._operator_settings(), expected)
+
+    def test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot(self):
+        # Arrange
+        self._add_padded_body()
+        pad_volume = self.document.getObject("Pad").Shape.Volume
+        before = fingerprint(self.document)
+
+        # Act
+        with abort_proof_mismatch():
+            document, envelope = self._run("forced pad rollback", _raise_after_add)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        self.assertIsNot(document, self.document)
+        restored = document.getObject("Pad").Shape
+        self.assertFalse(restored.isNull())
+        self.assertAlmostEqual(restored.Volume, pad_volume, places=6)
+        self.assertEqual(
+            [entry["name"] for entry in fingerprint(document)["objects"]],
+            [entry["name"] for entry in before["objects"]],
+        )
 
     def test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot(self):
         # Arrange
@@ -1110,7 +1168,11 @@ class SnapshotSaveSettingsTest(_MutationFixture):
         self.assertEqual(self._operator_settings(), expected)
         with zipfile.ZipFile(saved_path) as archive, zipfile.ZipFile(control_path) as control:
             # Document.xml differs by the save-as label, so only the shape entries are compared.
-            sizes = _shape_entry_sizes(archive)
-            control_sizes = _shape_entry_sizes(control)
-        self.assertFalse([name for name, _ in sizes if name.endswith(".bin")], sizes)
-        self.assertEqual(sizes, control_sizes)
+            names = _shape_entry_names(archive)
+            control_names = _shape_entry_names(control)
+        self.assertFalse([name for name in names if name.endswith(".bin")], names)
+        self.assertEqual(names, control_names)
+
+
+if __name__ == "__main__":
+    unittest.main()

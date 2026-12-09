@@ -7,7 +7,7 @@ Phases (``FCB_TIMING_PHASES``, comma-separated, default both):
 
 - ``sketch_create``: the whole ``sketch_create`` tool call through ``run_mutation`` (gate
   fingerprint, snapshot, op, recompute, post-verify, commit, after-fingerprint). Each sample also
-  reports ``snapshot_seconds``, the time the production snapshot ``saveCopy`` took inside that call.
+  reports ``snapshot``, the time the production snapshot ``saveCopy`` took inside that call.
   After each sample the document is fingerprinted, untimed, so the next call starts with a warm
   fingerprint cache as in an agent loop. The empty sketches stay in the copy. The first call is
   ``cold`` and is kept out of the statistics.
@@ -23,7 +23,10 @@ Run::
 
     docker exec -u cua -e FCB_DRAWER_COPY=/repo/tests/uat/run/<run>/copy.FCStd \
         -e FCB_TIMING_OUT=/repo/tests/uat/run/<run>/report.json -e FCB_COMMIT=<sha> \
-        -e FCB_IMAGE_ID=<id> fcb-desktop sh -c '<plan-epic-14 §3 freecadcmd command, this file>'
+        -e FCB_IMAGE_ID=<id> fcb-desktop sh -c 'cd /tmp && PYTHONPATH=/opt/fcb-site \
+        FREECAD_USER_HOME=/tmp/bench-home FREECAD_BUDDY_WORKDIR=/tmp/bench-work \
+        /opt/freecad/AppRun freecadcmd -u /tmp/user.cfg -s /tmp/system.cfg \
+        /repo/scripts/automation/time_snapshot_phase.py'
 
 The report holds, per phase, ``n``, ``mean``, ``median``, ``min``, ``max`` and the samples in
 seconds. The document copy is never saved.
@@ -108,6 +111,11 @@ def _sketch_create_phase(registry, handle, runs: int) -> dict:
     finally:
         registry.rebind(handle, real)
     snapshot_seconds = timed.save_copy_seconds
+    if len(snapshot_seconds) != len(tool_seconds):
+        raise RuntimeError(
+            f"{len(snapshot_seconds)} snapshots timed for {len(tool_seconds)} calls: "
+            "a rollback replaced the timed document"
+        )
     return {
         "cold": {"tool": tool_seconds[0], "snapshot": snapshot_seconds[0]},
         "tool": _summary(tool_seconds[1:]),
@@ -146,6 +154,8 @@ def _inputs() -> tuple[str, Path, int, tuple[str, ...]]:
         runs = int(os.environ.get("FCB_TIMING_N", "5"))
     except ValueError:
         _refuse("FCB_TIMING_N must be an integer")
+    if runs < 1:
+        _refuse("FCB_TIMING_N must be at least 1")
     phases = tuple(os.environ.get("FCB_TIMING_PHASES", ",".join(ALL_PHASES)).split(","))
     unknown = [phase for phase in phases if phase not in ALL_PHASES]
     if unknown:

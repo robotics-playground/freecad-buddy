@@ -27,18 +27,19 @@ _STEP_PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/Part/STEP"
 _FREECAD_STEP_SCHEMES = frozenset({"AP203", "AP214CD", "AP214DIS", "AP214IS", "AP242DIS"})
 _OCC_DEFAULT_STEP_SCHEME = "AP214IS"
 _UNITS_PARAM_PATH = "User parameter:BaseApp/Preferences/Units"
-# The addon's own preferences, edited on its page in Edit > Preferences.
 _DOCUMENT_PARAM_PATH = "User parameter:BaseApp/Preferences/Document"
 _SAVE_BINARY_BREP_KEY = "SaveBinaryBrep"
 _COMPRESSION_LEVEL_KEY = "CompressionLevel"
 # Zip level of the snapshot ``saveCopy``. With SaveBinaryBrep on, the shape payload is already
-# compact, so the deflate pass costs CPU and saves little disk. Measured on a copy of
-# sherpa-pico-sensor.FCStd (123 objects, FreeCAD 26.3, fcb-desktop), snapshot seconds, n=3 per
-# level: 0 -> 1.8/1.9/3.2, 1 -> 2.4/2.4/2.2, 3 -> 2.3/2.3/2.3, 6 -> 3.0/3.8/3.8; the stock settings
-# (ASCII BRep, level 7) took 11.7 s mean. Levels 0, 1 and 3 are equal within noise; 1 keeps a
-# compressed file and avoids the slower levels.
+# compact, so the deflate pass costs CPU for little gain. Measured on a copy of
+# sherpa-pico-sensor.FCStd (123 objects, FreeCAD 26.3, fcb-desktop, headless), snapshot seconds,
+# n=3 per level: 0 -> 1.8/1.9/3.2, 1 -> 2.4/2.4/2.2, 3 -> 2.3/2.3/2.3, 6 -> 3.0/3.8/3.8; the stock
+# settings (ASCII BRep, level 7) took 11.7 s mean (n=5). Levels 0, 1 and 3 are equal within the
+# noise of n=3; 1 is the value AD-5 research measured, and levels 6 and up are slower. File sizes
+# per level were not measured.
 SNAPSHOT_COMPRESSION_LEVEL = 1
 
+# The addon's own preferences, edited on its page in Edit > Preferences.
 BUDDY_PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/FreeCADBuddy"
 ROUND_TO_DISPLAY_KEY = "RoundToDisplay"
 AUTO_APPROVE_KEY = "AutoApprove"
@@ -149,14 +150,18 @@ def snapshot_save_settings(parameters: object | None = None) -> Iterator[None]:
         parameters.SetInt(_COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL)
         yield
     finally:
-        if binary_before is None:
-            parameters.RemBool(_SAVE_BINARY_BREP_KEY)
-        else:
-            parameters.SetBool(_SAVE_BINARY_BREP_KEY, binary_before)
-        if level_before is None:
-            parameters.RemInt(_COMPRESSION_LEVEL_KEY)
-        else:
-            parameters.SetInt(_COMPRESSION_LEVEL_KEY, level_before)
+        # Each key restores on its own: a restore that raises must not leave the other key at
+        # the snapshot value.
+        try:
+            if binary_before is None:
+                parameters.RemBool(_SAVE_BINARY_BREP_KEY)
+            else:
+                parameters.SetBool(_SAVE_BINARY_BREP_KEY, binary_before)
+        finally:
+            if level_before is None:
+                parameters.RemInt(_COMPRESSION_LEVEL_KEY)
+            else:
+                parameters.SetInt(_COMPRESSION_LEVEL_KEY, level_before)
 
 
 @contextmanager
