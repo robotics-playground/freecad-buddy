@@ -537,12 +537,11 @@ def summarize_mutation(block: dict) -> str:
     case, which is summarized as such rather than as a commit.
     """
     if block["rolled_back"]:
-        return (
-            f"Mutation rolled back ({block['rollback_proven']}): "
-            f"{block['post_verify']['explanation']}"
-        )
+        proof = f" ({block['rollback_proven']})" if block["rollback_proven"] else ""
+        return f"Mutation rolled back{proof}: {block['post_verify']['explanation']}"
     if not block["post_verify"]["passed"]:
-        return f"Mutation failed and its rollback could not be proven: {block['snapshot_path']}."
+        snapshot_path = block.get("snapshot_path") or "snapshot path unknown"
+        return f"Mutation failed and its rollback could not be proven: {snapshot_path}."
     return f"Mutation committed; fingerprint {block['fingerprint_after']['digest'][:12]}."
 
 
