@@ -11,6 +11,9 @@ Phases (``FCB_TIMING_PHASES``, comma-separated, default both):
   After each sample the document is fingerprinted, untimed, so the next call starts with a warm
   fingerprint cache as in an agent loop. The empty sketches stay in the copy. The first call is
   ``cold`` and is kept out of the statistics.
+- ``snapshot_restore``: ``FreeCAD.openDocument`` on a snapshot, the read of a forced rollback, for
+  a file written with the stock settings (ASCII BRep, level 7) and one written with
+  ``snapshot_save_settings`` (binary BRep, level 1). Reports ``stock`` and ``snapshot`` summaries.
 - ``savecopy_operator``: a plain ``saveCopy`` with the operator's Document settings, the control for
   what ``document_save`` costs.
 
@@ -34,6 +37,7 @@ seconds. The document copy is never saved.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import statistics
@@ -57,7 +61,7 @@ from freecad_buddy.usecases.transaction import (  # noqa: E402
     temp_snapshot_path,
 )
 
-ALL_PHASES = ("sketch_create", "savecopy_operator")
+ALL_PHASES = ("sketch_create", "savecopy_operator", "snapshot_restore")
 
 
 class _TimedSaveCopy:
@@ -138,6 +142,28 @@ def _savecopy_operator_phase(registry, handle, runs: int) -> dict:
     return result
 
 
+def _snapshot_restore_phase(registry, handle, runs: int) -> dict:
+    document = registry.with_document(handle, lambda _h, d: d)
+    result = {}
+    for label, settings in (
+        ("stock", contextlib.nullcontext),
+        ("snapshot", shim.snapshot_save_settings),
+    ):
+        seconds = []
+        for _ in range(runs):
+            path = temp_snapshot_path(document)
+            with settings():
+                document.saveCopy(path)
+            started = time.perf_counter()
+            reopened = FreeCAD.openDocument(path)
+            seconds.append(time.perf_counter() - started)
+            FreeCAD.closeDocument(reopened.Name)
+            result.setdefault("file_bytes", {})[label] = os.path.getsize(path)
+            _delete_snapshot(path)
+        result[label] = _summary(seconds)
+    return result
+
+
 def _refuse(message: str) -> NoReturn:
     print(message, file=sys.stderr)
     raise SystemExit(1)
@@ -183,6 +209,7 @@ def main(copy: str, runs: int, phases: tuple[str, ...]) -> dict:
         runners = {
             "sketch_create": _sketch_create_phase,
             "savecopy_operator": _savecopy_operator_phase,
+            "snapshot_restore": _snapshot_restore_phase,
         }
         report["phases"] = {phase: runners[phase](registry, handle, runs) for phase in phases}
     except Exception:  # noqa: BLE001 - the report must name the failure in either host
