@@ -2,8 +2,9 @@
 
 ``render_capability()`` runs the detection ladder once per process (cached) and reports
 ``"gui_constructed" | "offscreen" | "none"`` plus a reason. ``OffscreenRenderPort`` implements
-the ``RenderPort`` protocol: it builds a fresh Coin scene from ``subgraphFromObject`` per object,
-renders it offscreen with ``FreeCADGui.SoQtOffscreenRenderer``, and writes a PNG.
+the ``RenderPort`` protocol: it builds a fresh Coin scene per object, from ``subgraphFromObject``
+in a live GUI and from the shape's own tessellation otherwise, renders it offscreen with
+``FreeCADGui.SoQtOffscreenRenderer``, and writes a PNG.
 
 Every ``FreeCADGui``/``pivy.coin``/Qt import is function-local so the module stays importable
 without a GUI stack; this is the only ring outside ``hosts/`` allowed those imports.
@@ -26,6 +27,25 @@ _ACCENT_COLOR = (1.0, 0.55, 0.0)
 # every unstyled sketch in this fixed dark #212529 instead, so the image never depends on the
 # operator's profile.
 _SKETCH_LINE_COLOR = (0x21 / 255.0, 0x25 / 255.0, 0x29 / 255.0)
+
+# The offscreen path draws each shape from its own tessellation, because FreeCAD 26.3 gives a
+# console process no ``subgraphFromObject`` (``Main/FreeCADGuiPy.cpp:70-76`` exposes only the
+# bootstrap functions) and building the GUI application instead leaves hooks that block any
+# property write from another thread. ``_FACE_MATERIAL`` is FreeCAD's stock material
+# (App/Material.cpp, ``Material::setType``, default case): the material the tone band below was
+# measured with. ``_EDGE_COLOR`` is the
+# default ``LineColor`` of 25/255. ``_DEVIATION`` is the tessellation tolerance as a fraction of the
+# bounding-box diagonal, the 0.5 % the 3D view uses by default.
+_FACE_MATERIAL = {
+    "ambientColor": (0.3333, 0.3333, 0.3333),
+    "diffuseColor": (0.8, 0.8, 0.9),
+    "specularColor": (0.5333, 0.5333, 0.5333),
+    "shininess": 0.9,
+}
+_EDGE_COLOR = (25 / 255.0, 25 / 255.0, 25 / 255.0)
+_EDGE_WIDTH = 2.0
+_DEVIATION = 0.005
+_MIN_DEVIATION = 1e-4
 
 # Focus framing: the bbox spans 1/_FRAME_GROW of the frame's binding axis, leaving ~20% margin.
 # _MIN_FRAME_EXTENT floors every derived extent so a bbox degenerate on a projected axis still
@@ -68,6 +88,7 @@ _AMBIENT_INTENSITY = 0.70
 # hard-coded value.
 _AA_PREF_GROUP = "User parameter:BaseApp/Preferences/View"
 _AA_PREF_KEY = "AntiAliasing"
+_SHAPE_COLOR_PREF_KEY = "DefaultShapeColor"
 _AA_ENUM_TO_SAMPLES = {0: 0, 1: 1, 2: 2, 3: 4, 4: 8, 5: 6}
 
 # Without this Coin couples the diffuse and transparency overrides, so a style that overrides only
@@ -167,6 +188,21 @@ def _add_lighting(coin, root, orientation) -> None:
     root.addChild(headlight)
 
 
+def _configured_shape_color() -> tuple[float, float, float]:
+    """Return the diffuse color of a face: the 3D view's default shape color, else the stock one.
+
+    The preference is a packed ``0xRRGGBBAA`` under ``_AA_PREF_GROUP``; a profile without it draws
+    the stock material's diffuse.
+    """
+    import FreeCAD
+
+    group = FreeCAD.ParamGet(_AA_PREF_GROUP)
+    packed = int(group.GetUnsigned(_SHAPE_COLOR_PREF_KEY, 0))
+    if _SHAPE_COLOR_PREF_KEY not in group.GetUnsigneds():
+        return _FACE_MATERIAL["diffuseColor"]
+    return tuple(((packed >> shift) & 0xFF) / 255.0 for shift in (24, 16, 8))
+
+
 def _configured_msaa_samples() -> int:
     """Return the multisample count from FreeCAD's 3D-view anti-aliasing preference (0 if unset)."""
     import FreeCAD
@@ -233,8 +269,15 @@ class OffscreenRenderPort:
         viewport = coin.SbViewportRegion(scene.width, scene.height)
 
         live = _LiveState(FreeCADGui, document, mode)
+        if mode == "gui_constructed":
+            make_subgraph = FreeCADGui.subgraphFromObject
+        else:
+
+            def make_subgraph(source):
+                return _shape_subgraph(coin, source)
+
         try:
-            rendered = _add_subgraphs(FreeCADGui, coin, root, document, scene, viewport, live)
+            rendered = _add_subgraphs(make_subgraph, coin, root, document, scene, viewport, live)
         finally:
             live.restore()
 
@@ -286,8 +329,12 @@ class _LiveState:
             self._gui_document.Modified = self._modified
 
 
-def _add_subgraphs(gui, coin, root, document, scene, viewport, live: _LiveState) -> list[str]:
+def _add_subgraphs(
+    make_subgraph, coin, root, document, scene, viewport, live: _LiveState
+) -> list[str]:
     """Add each scene object's subgraph to ``root``; return the names that drew something.
+
+    ``make_subgraph(source)`` returns the Coin node that draws ``source``, or ``None``.
 
     A subgraph with an empty bounding box draws nothing, so it is left out and its name does not
     count as rendered: a scene of only such subgraphs is an empty scene, never a blank PNG. Styles
@@ -300,13 +347,106 @@ def _add_subgraphs(gui, coin, root, document, scene, viewport, live: _LiveState)
         if source is None:
             continue
         live.record(source)
-        sub = gui.subgraphFromObject(source)
+        sub = make_subgraph(source)
         if sub is None or _is_empty(coin, sub, viewport):
             continue
         base_color = _SKETCH_LINE_COLOR if _is_sketch(source) else None
         root.addChild(_wrap_style(coin, sub, styles.get(name), scene.highlight == name, base_color))
         rendered.append(name)
     return rendered
+
+
+def _shape_subgraph(coin, obj):
+    """Return a Coin node that draws ``obj`` from its shape or mesh, or ``None`` when it has none.
+
+    A shape with faces draws them from their tessellation, each face with its own vertices so a
+    crease between faces stays sharp, with the shape's edges as lines. A sketch draws its edges
+    alone, although FreeCAD 26.3 builds a face for a closed profile: the outline is what the
+    sketch's line color and the style colors apply to. A ``Mesh::Feature`` draws its facets. Lines
+    ignore the light, so a line takes exactly the color it is given.
+    """
+    mesh = getattr(obj, "Mesh", None)
+    shape = getattr(obj, "Shape", None)
+    node = coin.SoSeparator()
+    if mesh is not None and shape is None:
+        points, facets = mesh.Topology
+        _add_faces(coin, node, [([(p.x, p.y, p.z) for p in points], [tuple(f) for f in facets])])
+        return node
+    if shape is None:
+        return None
+    is_null = getattr(shape, "isNull", None)
+    if is_null is not None and is_null():
+        return None
+    deviation = max(shape.BoundBox.DiagonalLength * _DEVIATION, _MIN_DEVIATION)
+    tessellated = []
+    for face in () if _is_sketch(obj) else shape.Faces:
+        try:
+            vertices, triangles = face.tessellate(deviation)
+        except Exception:  # noqa: BLE001 - a face OCC cannot mesh is left out, as an edge is
+            continue
+        tessellated.append(([(v.x, v.y, v.z) for v in vertices], [tuple(t) for t in triangles]))
+    if tessellated:
+        _add_faces(coin, node, tessellated)
+    _add_edges(coin, node, shape, deviation)
+    return node
+
+
+def _add_faces(coin, node, pieces) -> None:
+    """Add ``pieces``, each ``(vertices, triangles)``, to ``node`` as one lit face set."""
+    points: list[tuple[float, float, float]] = []
+    indices: list[int] = []
+    for vertices, triangles in pieces:
+        offset = len(points)
+        points.extend(vertices)
+        for a, b, c in triangles:
+            indices.extend((offset + a, offset + b, offset + c, -1))
+    if not indices:
+        return
+    material = coin.SoMaterial()
+    for field_name, value in _FACE_MATERIAL.items():
+        field = getattr(material, field_name)
+        field.setValue(*value) if isinstance(value, tuple) else field.setValue(value)
+    material.diffuseColor.setValue(*_configured_shape_color())
+    hints = coin.SoShapeHints()
+    hints.creaseAngle.setValue(0.5)
+    coordinates = coin.SoCoordinate3()
+    coordinates.point.setValues(0, len(points), points)
+    faces = coin.SoIndexedFaceSet()
+    faces.coordIndex.setValues(0, len(indices), indices)
+    for child in (material, hints, coordinates, faces):
+        node.addChild(child)
+
+
+def _add_edges(coin, node, shape, deviation: float) -> None:
+    """Add the edges of ``shape`` to ``node`` as unlit lines."""
+    points: list[tuple[float, float, float]] = []
+    indices: list[int] = []
+    for edge in shape.Edges:
+        try:
+            polyline = edge.discretize(Deflection=deviation)
+        except Exception:  # noqa: BLE001 - an edge FreeCAD cannot discretize is left out
+            continue
+        if len(polyline) < 2:
+            continue
+        start = len(points)
+        points.extend((p.x, p.y, p.z) for p in polyline)
+        indices.extend((*range(start, start + len(polyline)), -1))
+    if not indices:
+        return
+    light_model = coin.SoLightModel()
+    light_model.model.setValue(coin.SoLightModel.BASE_COLOR)
+    material = coin.SoMaterial()
+    material.diffuseColor.setValue(*_EDGE_COLOR)
+    style = coin.SoDrawStyle()
+    style.lineWidth.setValue(_EDGE_WIDTH)
+    coordinates = coin.SoCoordinate3()
+    coordinates.point.setValues(0, len(points), points)
+    lines = coin.SoIndexedLineSet()
+    lines.coordIndex.setValues(0, len(indices), indices)
+    separator = coin.SoSeparator()
+    for child in (light_model, material, style, coordinates, lines):
+        separator.addChild(child)
+    node.addChild(separator)
 
 
 def _is_sketch(obj) -> bool:

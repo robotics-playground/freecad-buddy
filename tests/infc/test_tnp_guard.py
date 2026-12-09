@@ -16,7 +16,7 @@ import FreeCAD as App
 import Part
 import Sketcher
 
-from freecad_buddy.usecases import confirm, shim, sketches, tnp_guard, transaction
+from freecad_buddy.usecases import confirm, features, shim, sketches, tnp_guard, transaction
 from freecad_buddy.usecases.documents import DocumentRegistry, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
 
@@ -117,6 +117,18 @@ class _BodyFixture(unittest.TestCase):
             sketch.addConstraint(Sketcher.Constraint("Coincident", index, 2, (index + 1) % 4, 1))
         return sketch
 
+    def _shrink_pad_and_mark_links_missing(self, fillet):
+        """Shrink the pad below the fillet radius, then mark Edge1 and Edge2 the way FreeCAD does.
+
+        ``GeoFeature::_getElementName`` writes ``?<index>`` for a mapped name its shape no longer
+        holds (``App/GeoFeature.cpp:117-128``). On FreeCAD 26.3 the shrink leaves the fillet
+        Invalid but every entry unmarked (measured: ``Base`` stays ``Edge1..Edge4``), so the
+        marked state the guard has to read is written directly.
+        """
+        self.pad.Length = 1.0
+        self.document.recompute()
+        fillet.Base = (self.pad, ["?Edge1", "?Edge2", "Edge3", "Edge4"])
+
     def _audit(self, snapshot, written=None):
         return tnp_guard.audit_references(self.document, snapshot, written)
 
@@ -127,6 +139,58 @@ class _BodyFixture(unittest.TestCase):
             if (owner is None or finding["owner"] == owner)
             and (prop is None or finding["prop"] == prop)
         ]
+
+
+class RealFailureThroughTheBridgeTest(_BodyFixture):
+    """Shrinking the pad under a fillet is refused and rolled back, on every FreeCAD this runs on.
+
+    FreeCAD 26.3 leaves the fillet Invalid with its links unmarked (measured: ``Base`` stays
+    ``Edge1`` to ``Edge4``), so the guard's protection here is the recompute and validity checks of
+    the mutation bracket, not a marked link.
+    """
+
+    def test_Should_refuse_and_restore_the_pad_When_a_shorter_pad_invalidates_the_fillet(self):
+        # Arrange
+        fillet = self._add_fillet()
+        posture = confirm.set_auto_approve(True)
+        self.addCleanup(confirm.set_auto_approve, posture)
+
+        # Act
+        envelope = features.feature_set_parameters(
+            self.registry,
+            doc=self.handle,
+            feature="Pad",
+            parameters={"Length": {"value": 1.0, "unit": "mm"}},
+        )
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertNotEqual(envelope["status"], "OK")
+        self.assertTrue(block["rolled_back"])
+        self.assertFalse(block["post_verify"]["passed"])
+        self.assertFalse(block["post_verify"]["recompute_clean"])
+        document = self.registry.with_document(self.handle, lambda _h, d: d)
+        self.assertAlmostEqual(document.getObject("Pad").Length.Value, PAD_LENGTH)
+        self.assertTrue(document.getObject(fillet.Name).isValid())
+
+
+    def test_Should_flag_the_invalid_fillet_at_layer_zero_When_the_pad_shrinks_without_a_bridge(
+        self,
+    ):
+        # Arrange
+        fillet = self._add_fillet()
+        snapshot = tnp_guard.snapshot_references(self.document)
+        self.pad.Length = 1.0
+        self.document.recompute()
+
+        # Act
+        audit = self._audit(snapshot)
+
+        # Assert
+        self.assertFalse(fillet.isValid())
+        self.assertEqual(audit["status"], "FLAGGED")
+        layer_zero = [f for f in audit["findings"] if f["layer"] == 0 and f["owner"] == "Fillet"]
+        self.assertEqual([f["verdict"] for f in layer_zero], ["BROKEN"])
 
 
 class SnapshotWitnessTest(_BodyFixture):
@@ -304,10 +368,9 @@ class LayerOneTest(_BodyFixture):
         is re-graded above it — not that the record produces Layer-0 findings exclusively, which
         would also hold if a surviving entry's verdict were being suppressed.
         """
-        self._add_fillet()
+        fillet = self._add_fillet()
         snapshot = tnp_guard.snapshot_references(self.document)
-        self.pad.Length = 1.0
-        self.document.recompute()
+        self._shrink_pad_and_mark_links_missing(fillet)
 
         live = tnp_guard.snapshot_references(self.document)
         marked = [
@@ -328,10 +391,9 @@ class LayerOneTest(_BodyFixture):
         is Layer 0's to report, but the entry beside it that moved is Layer 1's, and only a
         per-entry skip reports each once.
         """
-        self._add_fillet()
+        fillet = self._add_fillet()
         snapshot = tnp_guard.snapshot_references(self.document)
-        self.pad.Length = 1.0
-        self.document.recompute()
+        self._shrink_pad_and_mark_links_missing(fillet)
 
         live = tnp_guard.snapshot_references(self.document)
         marked = [
@@ -1235,9 +1297,16 @@ class SupportFollowTest(_BodyFixture):
         self.assertEqual(audit["status"], "CLEAN")
         self.assertEqual([(f["verdict"], f["layer"]) for f in findings], [("PASS", 2)])
 
-    def test_Should_pass_the_moving_fillet_edge_and_still_break_renumbered_ones_When_pad_grows(
+    def test_Should_pass_every_fillet_edge_at_layer_two_When_pad_grows(
         self,
     ):
+        """Growing the pad moves the fillet's edges; each one still descends from its source.
+
+        FreeCAD 26.3 keeps ``Edge1`` to ``Edge4`` and their mapped names when the pad grows
+        (measured: the fillet stays valid and the audit is CLEAN), so no entry is renumbered. The
+        break of an entry that stops resolving is
+        ``test_a_reference_that_stops_resolving_is_broken_at_layer_one``.
+        """
         # Arrange
         fillet = self._add_fillet()
         snapshot = tnp_guard.snapshot_references(self.document)
@@ -1248,13 +1317,11 @@ class SupportFollowTest(_BodyFixture):
         findings = self._findings(audit, "Fillet", "Base")
 
         # Assert
-        self.assertFalse(fillet.isValid(), "FreeCAD itself marks the renumbered fillet invalid")
-        moved = [f for f in findings if "Edge4" in f["detail"]]
-        self.assertEqual([(f["verdict"], f["layer"]) for f in moved], [("PASS", 2)])
-        broken = [f for f in findings if f["verdict"] == "BROKEN"]
-        self.assertTrue(broken, "FreeCAD renumbers Edge1 and Edge2; a real break must still report")
-        self.assertNotIn("REPOINTED", [f["verdict"] for f in findings])
-        self.assertEqual(audit["status"], "FLAGGED")
+        self.assertTrue(fillet.isValid())
+        self.assertEqual(
+            [(f["verdict"], f["layer"]) for f in findings], [("PASS", 2)] * len(FILLET_EDGES)
+        )
+        self.assertEqual(audit["status"], "CLEAN")
 
     def test_Should_flag_repointed_When_the_support_element_count_changed(self):
         # Arrange

@@ -5,7 +5,6 @@ back from the live document, never read from the tool under test.
 """
 
 import unittest
-from unittest import mock
 
 import FreeCAD as App
 import Part
@@ -13,8 +12,9 @@ import Sketcher
 
 from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod
 from freecad_buddy.hosts.tool_catalog import preview_op_table
-from freecad_buddy.usecases import features, preview, shim, sketches, transaction
+from freecad_buddy.usecases import features, preview, sketches, transaction
 from freecad_buddy.usecases import fingerprint as fingerprint_module
+from infc.rollback_plant import abort_restores_nothing
 from infc.test_feature_tools import _FeatureFixture, _snapshot_leftovers
 
 WIDTH = 12.0
@@ -410,16 +410,15 @@ class RollbackTest(_ExpressionFixture):
 
     def test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_binding_in_place(self):
         # Arrange
-        # With undo off the abort restores nothing, and the shape fingerprint still compares
-        # equal because a binding that changes no value leaves every shape alone; only the
-        # binding read-back sees the leftover.
+        # The abort restores nothing, and the shape fingerprint still compares equal because a
+        # binding that changes no value leaves every shape alone; only the binding read-back sees
+        # the leftover.
         self.set_expressions(bind("Other", "Height", "Params.width"))
-        self.document().UndoMode = 0
         before = self.bindings()
         items = [bind("Other", "Height", None), bind("Box", "Height", "Box.Height + 1 mm")]
 
         # Act
-        with mock.patch.object(shim, "enable_undo", return_value=False):
+        with abort_restores_nothing(self.registry, self.handle):
             envelope = self.set_expressions(*items)
 
         # Assert
@@ -776,23 +775,25 @@ class ClosureTest(_ExpressionFixture):
         self.assertNotEqual(envelope["status"], "OK")
         self.assertIsNone(App.getActiveTransaction())
 
-    def test_Should_report_the_recorded_step_When_a_no_change_call_runs_on_touched_objects(self):
+    def test_Should_report_no_step_When_a_no_change_call_runs_on_touched_objects(self):
         # Arrange
-        # A property edit that is not recomputed leaves the object touched; the bracket's
-        # recompute then writes inside the transaction and FreeCAD commits it as a step.
+        # A property edit that is not recomputed leaves the VarSet touched. FreeCAD 26.3 opens a
+        # document transaction on the first property change (``Document.cpp:290-293, 455-482``),
+        # and the bracket's recompute of a touched VarSet writes no property, so no step is
+        # recorded (measured: the undo list is the same before and after the call).
         self.set_expressions(bind("Box", "Length", "Params.width * 2"))
         document = self.document()
         document.openTransaction("user edit")
         self.live("Params").tilt = 45.0
         document.commitTransaction()
+        names_before = list(document.UndoNames)
 
         # Act
         envelope = self.set_expressions(bind("Box", "Length", "Params.width*2"))
 
         # Assert
-        recorded = list(document.UndoNames)[0].startswith("buddy: set expressions")
-        self.assertEqual(envelope["structured_content"]["undo_steps"], 1 if recorded else 0)
-        self.assertTrue(recorded, "FreeCAD should have committed a step on the touched document")
+        self.assertEqual(list(document.UndoNames), names_before)
+        self.assertEqual(envelope["structured_content"]["undo_steps"], 0)
 
 
 class RoundTwoRefusalTest(_ExpressionFixture):

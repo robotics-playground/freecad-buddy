@@ -1,0 +1,34 @@
+== ruff
+All checks passed!
+exit=0
+== check_imports
+check_imports OK
+exit=0
+== check_status_vocab
+check_status_vocab OK
+exit=0
+== check_provenance
+check_provenance OK
+exit=0
+== check_skill_shape
+exit=0
+== gen_schemas --check
+gen_schemas --check OK
+exit=0
+== pytest
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_run_the_tool_as_cua_in_the_session_When_a_tool_name_is_given
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_root_When_a_json_string_holds_it
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_leave_a_sibling_folder_alone_When_its_name_starts_with_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_backslash_root_When_json_escapes_the_backslashes
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_leave_a_backslash_sibling_alone_When_its_name_starts_with_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_other_double_backslashes_When_the_string_is_not_below_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_root_When_it_follows_a_flag_prefix_inside_json
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_line_breaks_When_the_json_spans_lines
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_expand_the_literal_tokens_When_a_single_quoted_line_keeps_them
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_map_run_dir_c_to_its_container_path_When_the_token_is_a_longer_name
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_the_closing_quote_When_the_text_ends_with_one
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_not_expand_an_ampersand_When_the_root_holds_one
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_return_the_exit_code_of_docker_When_it_fails[arguments0]
+FAILED tests/external/test_fcb_py_wrapper.py::test_Should_rewrite_the_repository_prefix_When_arguments_and_variables_hold_it
+FAILED tests/external/test_fcb_py_wrapper.py::test_Should_rewrite_a_path_below_the_root_When_project_root_has_a_trailing_slash
+15 failed, 2133 passed, 6 skipped, 6 warnings in 87.32s (0:01:27)

@@ -51,7 +51,7 @@ _STEP_FILE_SCHEMAS = {
 _FILE_SCHEMA_IDENTIFIER = re.compile(r"FILE_SCHEMA\s*\(\s*\(\s*'\s*([A-Za-z0-9_]+)")
 _3MF_MODEL_PART = "3D/3dmodel.model"
 _3MF_CONTENT_TYPES_PART = "[Content_Types].xml"
-_3MF_OBJECT_TAG = re.compile(r'<object id="(\d+)" type="(model|surface)">')
+_3MF_OBJECT_TAG = re.compile(r'<object id="(\d+)" type="(model|surface)"(?: name="[^"]*")?>')
 _LINK_PROPERTY_TYPES = frozenset(
     {
         "App::PropertyLink",

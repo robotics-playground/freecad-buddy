@@ -1905,6 +1905,7 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
 - source_spec: `_bmad-output/implementation-artifacts/spec-10-8-d-uat-gate-1-run.md`
   summary: The profile sketch consumed by `feature_pad`, `feature_pocket` or `feature_revolve` stays visible; FreeCAD's own Pad command hides it. No Then covers it.
   evidence: `usecases/features.py:516-532`; `tests/uat/run/2026-10-23-02/evidence/tc-04-10-top.png`, TC-04-06/15/17, TC-05-15 captures (`bugs.md` N-09).
+resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole` call `_hide(document, [profile])` inside the mutation, as loft and sweep do (`usecases/features.py`). Tests: `PadTest`, `PocketTest`, `RevolveTest`, `HoleTest` in `tests/infc/test_feature_tools.py` (story 14.3b round 5, R5-1).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-10-8-d-uat-gate-1-run.md`
   summary: `feature_datum` returns a wrong feature state: `feature_state.body ""`, `is_tip false`, and `shape_summary` volume 4e+101, area 8e+100 for an infinite datum plane.
@@ -2451,7 +2452,23 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
   summary: Other external tests run Python subprocesses with `text=True` and no `encoding`, and fail under an ASCII locale as soon as the child prints non-ASCII.
   evidence: `test_harness_g0.py:89,274,288`, `test_harness_g1.py:70,386`, `test_gate_verdict.py:158`, `test_actor_run_g1.py:299,314`; they pass today because their output is ASCII. Unblock: give each an explicit `encoding="utf-8"`.
 
-- source_spec: `_bmad-output/implementation-artifacts/spec-14-3-move-to-freecad-26-3.md`
-  summary: `scripts/automation/fcb_py.sh`, `run_mcp_e2e.py`, the `uat_watchdog.default_workdir` fallback (and its test) and `tests/uat/runner/README.md:39` hard-code the container user-data folder `v26-3`.
-  evidence: after the next FreeCAD bump the folder name changes and `PYTHONPATH` names a missing folder that Python ignores silently. `fcb-freecad userdir` already prints the right path.
-  unblock: Story 14.3b replaces the hard-coded folder with the path that `fcb-freecad userdir` prints.
+- source_spec: `_bmad-output/implementation-artifacts/build-14-3b.md`
+  summary: A pending document transaction a human left open (a bare `removeObject` or property edit from the Python console) is joined by the next MCP mutation, so the bracket's commit or abort acts on the human's work too.
+  evidence: container FreeCAD 26.3 (`tests/uat/run/2026-12-09-s14-3b-infc/probe_remove.py`): after a bare `doc.removeObject("A")` the undo list reads `['Delete', 'setup']` and `HasPendingTransaction` is `True`; `openTransaction("buddy: op")` then changes nothing in the list, the added object joins `Delete`, and after `commitTransaction` the application transaction `('buddy: op', 3)` stays active. `probe_common2.py`: the next bracket then restored the deleted objects and lost its own object (Part boolean `common`). `transaction.run_mutation` (`usecases/transaction.py:725`) never reads `HasPendingTransaction` before `openTransaction`; `document_undo` already refuses on it (`documents.py:660`).
+  blocker: AD-5 has to say what a bracket does with a foreign pending transaction: commit it as its own step, refuse the call, or isolate (not join) it.
+  unblock: a user decision on commit, refuse or isolate; then a test that leaves a pending transaction, runs a mutation, and checks both the human's change and the mutation.
+  status: closed by human decision 2026-12-09: risk accepted (epic-14-decisions.md row 18)
+
+- source_spec: `_bmad-output/implementation-artifacts/build-14-3b.md`
+  summary: `script_exec` commits the application's active transaction whatever its name, so a GUI command a person has open on the active document is committed by an MCP script call.
+  evidence: container FreeCAD 26.3 (`tests/infc/test_script_exec_bracket.py`, probe in the build report): with `other.openTransaction("person edit")` and a property write pending on the active document, `script_exec` on another document ends with `HasPendingTransaction` False on the person's document. `shim.commit_active_transaction` (`usecases/shim.py`) closes `FreeCAD.getActiveTransaction()` without checking its name; `script_exec._close_bracket` calls it after every script.
+  blocker: AD-5 has to say whether the bracket may close a transaction it did not open (same decision as the pending-transaction entry above).
+  unblock: user decision; then close only a transaction whose name equals the script's.
+  status: closed by human decision 2026-12-09: risk accepted (epic-14-decisions.md row 18)
+
+- source_spec: `_bmad-output/implementation-artifacts/verify-14-3b.md` (UAT defect D-4, TC-16-04)
+  summary: A failed typed edit on a large document rolls back by proof (`rolled_back_verified`, `changed: []`, 3D view identical) but leaves GUI state changed: the Model tree is expanded and scrolled, the selection moves to another object (`rear_vents`), and the title shows `*` (document marked modified).
+  evidence: FreeCAD 26.3 in fcb-desktop, 178-object drawer copy, `Length 0` edit; `tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/tc-16-04-rr-before.png` vs `tc-16-04-rr-after.png`. Not proven a 26.3 regression (no 1.1.4 container baseline).
+  blocker: Story 14.9 (AD-38) builds the human-selection restore; the same GUI-state restore (selection, modified flag) should wrap rollback.
+  unblock: Story 14.9 — extend its selection restore to the rollback path and clear the modified flag when the proof shows the document unchanged; UAT TC-16-04 re-run.
+  status: open

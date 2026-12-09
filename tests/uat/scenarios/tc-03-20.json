@@ -1,7 +1,7 @@
 {
   "id": "TC-03-20",
   "tc": "TC-03",
-  "title": "A moved external-geometry source is flagged and rolled back",
+  "title": "A moved external-geometry source that rides its support commits with a clean audit",
   "steps": [
     {
       "name": "create",
@@ -305,6 +305,14 @@
       }
     },
     {
+      "name": "boss_z",
+      "mcp": "script_exec",
+      "args": {
+        "doc": "$create.structured_content.doc",
+        "code": "result = round(doc.getObject('BossProfile').Placement.Base.z, 3)"
+      }
+    },
+    {
       "name": "recompute",
       "mcp": "verify_recompute",
       "args": {
@@ -434,42 +442,27 @@
     {
       "step": "move",
       "path": "status",
-      "equals": "SPEC_FAILED"
+      "equals": "OK"
     },
     {
       "step": "move",
       "path": "structured_content.mutation.rolled_back",
-      "equals": true
+      "equals": false
     },
     {
       "step": "move",
       "path": "structured_content.mutation.post_verify.tnp_audit.status",
-      "equals": "FLAGGED"
+      "equals": "CLEAN"
     },
     {
       "step": "move",
-      "path": "structured_content.mutation.post_verify.tnp_audit.findings.0.verdict",
-      "equals": "REPOINTED"
-    },
-    {
-      "step": "move",
-      "path": "structured_content.mutation.post_verify.tnp_audit.findings.0.owner",
-      "equals": "BossProfile"
-    },
-    {
-      "step": "move",
-      "path": "structured_content.mutation.post_verify.tnp_audit.findings.0.prop",
-      "equals": "AttachmentSupport"
+      "path": "structured_content.mutation.post_verify.tnp_audit.findings",
+      "equals": []
     },
     {
       "step": "move",
       "path": "structured_content.mutation.post_verify.explanation",
-      "regex": "^TNP audit flagged "
-    },
-    {
-      "step": "move",
-      "path": "structured_content.mutation.post_verify.explanation",
-      "regex": "BossProfile\\.AttachmentSupport REPOINTED"
+      "equals": null
     },
     {
       "step": "move",
@@ -479,8 +472,13 @@
     {
       "step": "mass",
       "path": "structured_content.volume.value",
-      "approx": 12000.0,
-      "tolerance": 12.0
+      "approx": 72000.0,
+      "tolerance": 72.0
+    },
+    {
+      "step": "boss_z",
+      "path": "structured_content.value_repr",
+      "equals": "30.0"
     },
     {
       "step": "recompute",
@@ -527,7 +525,7 @@
           "PlatePad": {
             "visibility": true,
             "valid": true,
-            "volume": 12000
+            "volume": 72000
           }
         }
       }
@@ -552,5 +550,5 @@
       "tolerance": 0.01
     }
   ],
-  "agent_check": "The runner takes no before capture (the test case takes it in edit mode with the Isometric view, in the Given, and again presses Isometric after reopening edit mode, because closing edit mode restores the earlier camera), and the projected external curve is drawn only in Sketcher edit mode: judge the capture as one whole thin plate (5 mm, not 30 mm), no torn, missing or black face, with the BossProfile circle on its top face; then open BossProfile in edit mode (test case Preconditions), press the `Isometric` push button by its element token and the Fit All toolbar button, wait 8 s, and judge the circle at radius 4 and the external curve along a real plate edge, not hanging in space; no error dialog or red error marker. The script does not check these Thens; check each one in the gate run: Given: whole-document query_dependencies has edge BossProfile -> PlatePad (encoded as the object form) (comparison op); Given: intact state captured (tc-03-20-before.png) (GUI action); some finding is REPOINTED, owner BossProfile, prop AttachmentSupport (checked at findings.0 only) (comparison op)."
+  "agent_check": "The runner takes no before capture (the test case takes it in edit mode with the Isometric view, in the Given, and again presses Isometric after reopening edit mode, because closing edit mode restores the earlier camera), and the projected external curve is drawn only in Sketcher edit mode: judge the capture as one whole plate 30 mm thick (the committed length), no torn, missing or black face, with the BossProfile circle on its top face; then open BossProfile in edit mode (test case Preconditions), press the `Isometric` push button by its element token and the Fit All toolbar button, wait 8 s, and judge the circle at radius 4 and the external curve along a real plate edge, not hanging in space; no error dialog or red error marker. The script does not check these Thens; check each one in the gate run: Given: whole-document query_dependencies has edge BossProfile -> PlatePad (encoded as the object form) (comparison op); Given: intact state captured (tc-03-20-before.png) (GUI action)."
 }

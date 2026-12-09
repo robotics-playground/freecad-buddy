@@ -3,8 +3,8 @@
 Run it in an interpreter that has FreeCAD and ``mcp`` (the micromamba env, or a CI headless
 leg)::
 
-    python benchmarks/g3/fault-injection/score_g3_replay.py --leg 1.1.x
-    python benchmarks/g3/fault-injection/score_g3_replay.py --leg 1.1.x --check \
+    python benchmarks/g3/fault-injection/score_g3_replay.py --leg 26.3
+    python benchmarks/g3/fault-injection/score_g3_replay.py --leg 26.3 --check \
         --frames-check benchmarks/g3/fault-injection/frames-reference.json
 
 The scorer spawns the headless H1 host over stdio and reaches FreeCAD only through its MCP
@@ -39,6 +39,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -65,7 +66,7 @@ from score_export_verify import merge_validators_yaml  # noqa: E402
 VALIDATOR = "spec_assertions"
 SENSITIVITY_BAR = 0.95
 FALSE_ALARM_BAR = 0.05
-LEGS = ("1.1.x",)
+LEGS = ("26.3",)
 # The measurement sources behind verify_shape's §7.2 checks, and this scorer, which classifies
 # what they measure. Mirrored byte for byte by
 # runner._VALIDATOR_SOURCES["spec_assertions"], so a clean tree reads as CURRENT.
@@ -354,6 +355,14 @@ def bars_met(totals: dict) -> bool:
 # -- frames ------------------------------------------------------------------------------------
 
 
+# The ``;:H<hex>`` postfix of a mapped name is the tag of the owning object (``POSTFIX_TAG``,
+# ``App/ElementNamingUtils.h:67``; written at ``App/ElementMap.cpp:680-692``, negative tags as
+# ``H-<hex>``). It differs between two runs of the same build (measured on 26.3: ``:H366`` and
+# ``:He9a`` for the same entity), so a frame is compared without it. The ``#<hex>`` before it, the
+# element's own id, stayed equal in those runs and stays compared.
+_ENTITY_HASH = re.compile(r":H-?[0-9a-f]+")
+
+
 def comparable_frame(frame: dict | None) -> dict:
     """The frame fields a build must reproduce: kind, rounded origin and axes, named entity."""
     frame = frame or {}
@@ -369,7 +378,8 @@ def comparable_frame(frame: dict | None) -> dict:
         "axes": [rounded(axis) for axis in frame["axes"]] if frame.get("axes") else None,
     }
     if frame.get("kind") in NAMED_FRAME_KINDS:
-        fields["entity"] = frame.get("entity")
+        entity = frame.get("entity")
+        fields["entity"] = _ENTITY_HASH.sub(":H", entity) if isinstance(entity, str) else entity
     return fields
 
 

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Render path: own scene</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 1160px; padding: 40px 24px 90px;
+         font: 15.5px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         color: #1c1c1c; background: #fcfcfb; }
+  header { border-bottom: 2px solid #1c1c1c; padding-bottom: 16px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.015em; }
+  h2 { font-size: 20px; margin: 54px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #ddd; }
+  h3 { font-size: 16.5px; margin: 28px 0 6px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 6px 0 16px; padding-left: 24px; }
+  li { margin-bottom: 6px; }
+  .meta { color: #5d5d5d; font-size: 13.5px; }
+  .badge { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+           padding: 2px 8px; border-radius: 999px; border: 1px solid; margin-left: 8px; vertical-align: 3px; }
+  .badge.done { color: #0a7d32; border-color: #0a7d32; background: #eef7f0; }
+  .badge.open { color: #8a6a00; border-color: #8a6a00; background: #faf5e6; }
+  .badge.need { color: #8a2b00; border-color: #8a2b00; background: #fdf0e8; }
+  .v-ok { color: #0a7d32; font-weight: 600; }
+  .v-watch { color: #8a2b00; font-weight: 600; }
+  ol li .badge { margin-right: 6px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         font-size: 12.5px; background: #f1f1ee; padding: 1px 4px; border-radius: 4px; }
+  pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px; line-height: 1.45; background: #fff; border: 1px solid #e3e3e0;
+        border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 8px 0 14px; }
+  .del { color: #b3122b; }
+  .add { color: #0a7d32; }
+  .chg { color: #7a5800; }
+  .note { color: #6b6b6b; }
+  strong.hl { background: #fbf3cf; padding: 0 2px; }
+  .nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; margin: 18px 0 0; }
+  .nav a { color: #1a4f8a; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; margin: 14px 0 0; font-size: 13px;
+            background: #fff; border: 1px solid #e3e3e0; border-radius: 8px; padding: 10px 14px; }
+  .card { background: #fff; border: 1px solid #e3e3e0; border-radius: 10px; padding: 18px 20px;
+          margin: 16px 0; }
+  .card h3 { margin-top: 0; }
+  .card dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 14px; margin: 10px 0 0; }
+  .card dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6f6f6f;
+             padding-top: 2px; }
+  .card dd { margin: 0 0 6px; }
+  .card .diagram { margin: 14px 0 0; }
+  .card .pair pre { font-size: 11.5px; padding: 10px 12px; }
+  .review { display: flex; gap: 22px; align-items: center; flex-wrap: wrap;
+            border-top: 1px solid #ececea; margin-top: 14px; padding-top: 11px; font-size: 13px; }
+  .review label { display: flex; gap: 7px; align-items: center; }
+  .review input[type="checkbox"] { width: 15px; height: 15px; accent-color: #0a7d32; }
+  .review select { font: inherit; font-size: 13px; padding: 3px 7px; border: 1px solid #cfcfcb;
+                   border-radius: 6px; background: #fff; }
+  .progress { font-size: 13.5px; color: #4a4a4a; margin: 2px 0 0; }
+  .scroll { overflow-x: auto; border: 1px solid #e3e3e0; border-radius: 8px; background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid #ececea; }
+  th { background: #f4f4f1; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: #4a4a4a; }
+  tbody tr:last-child td { border-bottom: none; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 20px; }
+  .pair pre { margin: 0; min-width: 0; }
+  .label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: #6f6f6f;
+           margin: 0 0 5px; }
+  .term { border-bottom: 1px dotted #8a8a8a; cursor: help; position: relative; }
+  .term:hover::after, .term:focus::after {
+    content: attr(data-tip); position: absolute; left: 0; top: 1.55em; z-index: 20;
+    width: max-content; max-width: 330px; white-space: normal;
+    background: #23231f; color: #f6f6f2; font-size: 12.5px; line-height: 1.45;
+    padding: 8px 10px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .term:hover::before, .term:focus::before {
+    content: ""; position: absolute; left: 10px; top: 1.05em; z-index: 21;
+    border: 6px solid transparent; border-bottom-color: #23231f; }
+  table .term:hover::after { left: auto; right: 0; }
+  details { margin: 18px 0; border: 1px solid #e3e3e0; border-radius: 8px; background: #fff; padding: 0 16px; }
+  summary { cursor: pointer; padding: 13px 0; font-weight: 600; font-size: 14px; }
+  details[open] summary { border-bottom: 1px solid #ececea; margin-bottom: 14px; }
+  footer { margin-top: 50px; padding-top: 14px; border-top: 1px solid #ddd; font-size: 12px; color: #777; }
+  @media print { body { background: #fff; } .nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Render path: own scene</h1>
+  <p class="meta">freecad-buddy · 2026-12-09 · 7 clauses in 1 batch · branch <code>feat/gui-responsiveness-14-3b</code></p>
+  <nav class="nav"><a href="#overview">Overview</a><a href="#purpose">Purpose</a><a href="#behaviour">Behaviour changes</a><a href="#documents">Document-only changes</a><a href="#impact">Impact</a><a href="#process">Process before and after</a><a href="#enables">What it enables</a><a href="#decisions">Decisions</a></nav>
+  <div class="legend">
+    <span><b class="del">red</b> — before only, removed</span>
+    <span><b class="add">green</b> — after only, added</span>
+    <span><b class="chg">amber</b> — changed in place</span>
+    <span><strong class="hl">highlighted</strong> — the deciding fact</span>
+    <span><span class="badge need">your decision</span> — an item that needs your answer</span>
+    <span><b class="v-ok">green word</b> / <b class="v-watch">amber word</b> — no effect / effect, in the Impact table</span>
+  </div>
+</header>
+
+<h2 id="overview">1. Overview</h2>
+<table><tbody>
+<tr><td style="width:170px"><b>Scope</b></td><td><b>7 clauses</b>: 7 architecture and design clauses, 0 detail clauses. <b>7 applied</b>, <b>0 proposed</b>.</td></tr>
+<tr><td><b>Reason</b></td><td>On FreeCAD 26.3 the headless render cannot call <code>subgraphFromObject</code>. The spine and the design still say it can.</td></tr>
+<tr><td><b>Effect on the user's work</b></td><td><b class="v-ok">No change.</b> Tool names, inputs and outputs stay the same. A headless render now builds its own scene.</td></tr>
+<tr><td><b>Status</b></td><td>Render-own-scene batch <span class="badge done">applied</span> · you approved it on 2026-12-09 · not committed</td></tr>
+</tbody></table>
+
+<h2 id="purpose">2. Purpose</h2>
+<p>The design documents are read as <span class="term" data-tip="The design package is the build contract. Agents follow it as their task description.">instructions</span> by the <b><span class="term" data-tip="The Agent that writes the product's code from these documents.">builder Agent</span></b> and by the <b>tests</b>.</p>
+<table>
+<thead><tr><th style="width:220px">Fault</th><th>Consequence</th><th style="width:300px">Example in this batch</th></tr></thead>
+<tbody>
+<tr><td><b>A sentence describes work that cannot be done</b></td><td>The builder writes code that <b>fails on 26.3</b>.</td><td>Stack row: <span class="del">headless render uses <code>subgraphFromObject</code></span>. On 26.3 <b>that call does not exist without a GUI app</b>.</td></tr>
+<tr><td><b>A sentence omits a fact that is needed</b></td><td>Two builders <b>infer differently</b>.</td><td>No row said a GUI app makes non-main-thread writes block. <span class="add">The Deferred table now says it.</span></td></tr>
+</tbody></table>
+
+<h2 id="behaviour">3. Behaviour changes</h2>
+<p class="progress">Reviewed <span id="reviewed">0</span> of 1</p>
+<div class="card" id="item-31">
+  <h3>3.1 Headless render builds its own scene <span class="badge open">approved</span> <span class="badge open">clauses 1-7</span></h3>
+  <dl>
+    <dt>Current</dt><dd>Headless render: <span class="chg"><code>setupWithoutGUI()</code> + <code>SoQtOffscreenRenderer</code> + <code>subgraphFromObject</code></span>.</dd>
+    <dt>After</dt><dd>Headless render: <code>setupWithoutGUI()</code> + <code>SoQtOffscreenRenderer</code> + <span class="add">a Coin scene built from the shapes (tessellated faces as <code>SoIndexedFaceSet</code>, sketch and wire edges as lines)</span>. GUI mode keeps <code>subgraphFromObject</code>.</dd>
+    <dt>Reason</dt><dd><span class="term" data-tip="Bootstrap-only: the module loads, but starts no GUI application object.">On 26.3 a console FreeCADGui is bootstrap-only</span>, and <code>subgraphFromObject</code> needs a GUI app. <strong class="hl">A live GUI app makes a property write from a non-main thread block, so <code>script_exec</code> deadlocks and teardown crashes.</strong></dd>
+    <dt>Observed by</dt><dd><b>builder Agent</b>, <b>UAT run</b>.</dd>
+  </dl>
+  <div class="diagram"><div class="pair">
+    <div><p class="label">Before</p><pre>1 probe        setupWithoutGUI()
+2 per object   <span class="del">subgraphFromObject(obj)</span>
+3 camera, one light
+4 SoQtOffscreenRenderer.render
+5 writeToImage (PNG)
+  <span class="del">26.3 headless: step 2 unavailable,</span>
+  <span class="del">or GUI app starts and deadlocks</span></pre></div>
+    <div><p class="label">After</p><pre>1 probe        setupWithoutGUI()
+2 per object   <span class="add">tessellate shape -> SoIndexedFaceSet,</span>
+               <span class="add">edges -> lines</span>
+3 camera, one light
+4 SoQtOffscreenRenderer.render
+5 writeToImage (PNG)
+  <span class="add">200x200 box: 0.49 s, no GUI app</span></pre></div>
+  </div></div>
+  <div class="review">
+    <label><input type="checkbox" data-key="31-done"> Reviewed</label>
+    <label>Decision <select data-key="31-decision"><option value="not decided">not decided</option><option value="accept">accept</option><option value="reject">reject</option><option value="discuss">discuss</option></select></label>
+  </div>
+</div>
+
+<h2 id="documents">4. Document-only changes</h2>
+<p>7 clauses. <b>No decision is needed from you in this section.</b></p>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>Where</th><th>Stated before</th><th>Actual</th><th>Effect if unchanged</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>ARCHITECTURE-SPINE.md:540</code> — Stack row, render without a GUI document</td><td><span class="del">headless uses <code>subgraphFromObject</code></span></td><td><span class="add">headless: own scene; GUI: <code>subgraphFromObject</code>; one reason clause</span></td><td>Builder follows a call that <b>fails on 26.3</b>.</td></tr>
+<tr><td>2</td><td><code>ARCHITECTURE-SPINE.md</code> — Deferred table, new row before "Move the UAT container"</td><td><span class="del">no row</span></td><td><span class="add">known issue: GUI app inside a worker</span></td><td>A later path <b>starts a GUI app in the worker</b> and deadlocks.</td></tr>
+<tr><td>3</td><td><code>design/integration-mcp-freecad.md</code> §6 — include/exclude bullet</td><td><span class="del">objects get <code>subgraphFromObject</code></span></td><td><span class="add">GUI: <code>subgraphFromObject</code>; headless: built from the shape</span></td><td>Include/exclude text <b>names a call headless cannot make</b>.</td></tr>
+<tr><td>4</td><td><code>design/integration-mcp-freecad.md</code> §6 — before "Offscreen path"</td><td><span class="del">no paragraph</span></td><td><span class="add">"Two scene sources, one renderer"</span></td><td>The reason for two paths is <b>missing</b>.</td></tr>
+<tr><td>5</td><td><code>design/integration-mcp-freecad.md</code> §6 — code sketch</td><td><span class="del"><code>subgraphFromObject(obj)</code></span></td><td><span class="add"><code>scene_from_shape(obj.Shape)</code></span></td><td>Sketch shows the <b>wrong call</b>.</td></tr>
+<tr><td>6</td><td><code>design/integration-mcp-freecad.md</code> §6 — before "CI render leg"</td><td><span class="del">no note</span></td><td><span class="add">1.1.1 measurements stay as rig rules; baselines re-measured on 26.3</span></td><td>A reader <b>trusts old pixel baselines</b>.</td></tr>
+<tr><td>7</td><td><code>design/integration-mcp-freecad.md</code> §3.3 — blocking-semantics list</td><td><span class="del">no bullet</span></td><td><span class="add">GUI-app-in-worker rule</span></td><td>The marshal section <b>omits the thread rule</b>.</td></tr>
+</tbody></table></div>
+
+<h2 id="impact">5. Impact</h2>
+<div class="scroll"><table>
+<thead><tr><th style="width:200px">Area</th><th>Impact</th></tr></thead>
+<tbody>
+<tr><td>User's work</td><td><b class="v-ok">No change.</b> Render tools keep their inputs and outputs.</td></tr>
+<tr><td>Intent and PRD</td><td><b class="v-ok">No clause.</b></td></tr>
+<tr><td>Architecture</td><td><span class="v-watch">2 clauses.</span> One Stack row amended, one Deferred row added. AD ids unchanged.</td></tr>
+<tr><td>Agent behaviour</td><td><span class="v-watch">1 change:</span> headless render builds its scene from shapes. Invariants stay: one light, separable face tone per camera, include/exclude, multisample from config, no raw pivy renderer.</td></tr>
+<tr><td>Stored data</td><td><b class="v-ok">No change.</b></td></tr>
+<tr><td>Rollback</td><td><b class="v-ok">One commit.</b> Revert the text edits.</td></tr>
+<tr><td>If not applied</td><td><span class="v-watch">Spec and code disagree.</span> Story 14.3b builds the scene constructor; the spine would still name <code>subgraphFromObject</code>.</td></tr>
+</tbody></table></div>
+
+<h2 id="process">6. Process before and after</h2>
+<h3>6.1 Headless render</h3>
+<p>Both panels show all 5 steps. Colour marks the difference.</p>
+<div class="pair">
+<div><p class="label">Before</p><pre>1 detect       setupWithoutGUI()
+2 scene        <span class="del">subgraphFromObject per object</span>
+3 light        one SoDirectionalLight, off-axis
+4 render       SoQtOffscreenRenderer
+5 write        PNG</pre></div>
+<div><p class="label">After</p><pre>1 detect       setupWithoutGUI()
+2 scene        <span class="add">tessellated faces + edge lines</span>
+3 light        one SoDirectionalLight, off-axis
+4 render       SoQtOffscreenRenderer
+5 write        PNG</pre></div>
+</div>
+<h3>6.2 How the batch is applied</h3>
+<pre>EVIDENCE        USER APPROVAL    EDIT SOURCES          MEMLOG          RECORDS             COMMIT
+probe files ───▶ "Own scene" ───▶ spine (2 edits)  ───▶ 1 decision ───▶ proposal .md/.html ───▶ leader commits
+full2.log        2026-12-09       design (5 edits)</pre>
+
+<h2 id="enables">7. What it enables</h2>
+<div class="scroll"><table>
+<thead><tr><th>Story</th><th>Requires</th><th>Without the clause</th></tr></thead>
+<tbody><tr><td><b>14.3b</b> Move the UAT container to 26.3</td><td>Clauses 1-7</td><td>The builder follows a spine that names <b><code>subgraphFromObject</code></b>, which fails on 26.3 headless.</td></tr></tbody>
+</table></div>
+
+<h2 id="decisions">8. Decisions</h2>
+<p>No open decision. You approved "Own scene" on 2026-12-09.</p>
+
+<h2 id="appendix">Appendix — full clause list</h2>
+<details><summary>7 clauses: same rows as section 4</summary>
+<p>See section 4. Reason for every clause: <strong class="hl">26.3 headless cannot call <code>subgraphFromObject</code>, and a live GUI app blocks non-main-thread writes.</strong> Full OLD/NEW text: <code>sprint-change-proposal-2026-12-09-render-own-scene.md</code> section 4.</p>
+</details>
+
+<footer>Sources: <code>sprint-change-proposal-2026-12-09-render-own-scene.md</code>, <code>tests/uat/run/2026-12-09-s14-3b-infc/</code> (<code>probe_thread.py</code>, <code>probe_tess.py</code>, <code>full2.log</code>). Colour marks the difference; layout is unchanged.</footer>
+
+<script>
+(function () {
+  var KEY = 'review-pack-freecad-buddy-2026-12-09';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.review input[type="checkbox"]'));
+  var selects = Array.prototype.slice.call(document.querySelectorAll('.review select'));
+  var counter = document.getElementById('reviewed');
+  function refresh() { if (counter) counter.textContent = boxes.filter(function (b) { return b.checked; }).length; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} refresh(); }
+  boxes.forEach(function (b) {
+    b.checked = !!state[b.dataset.key];
+    b.addEventListener('change', function () { state[b.dataset.key] = b.checked; save(); });
+  });
+  selects.forEach(function (s) {
+    if (state[s.dataset.key]) s.value = state[s.dataset.key];
+    s.addEventListener('change', function () { state[s.dataset.key] = s.value; save(); });
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

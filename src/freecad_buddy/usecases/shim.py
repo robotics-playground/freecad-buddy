@@ -427,6 +427,37 @@ def close_pending_transaction(name: str) -> None:
         FreeCAD.closeActiveTransaction(True)
 
 
+def open_transactions_on_other_documents(document: object, name: str) -> list:
+    """Open the transaction ``name`` on every other open document and return those documents.
+
+    ``Document::openTransaction`` books a transaction for that document alone: on FreeCAD 26.3 it
+    leaves the application's active transaction unset (``Document.cpp:445-482``; measured:
+    ``getActiveTransaction()`` is ``None`` after it, and a write to a second document records no
+    undo step). ``setActiveTransaction`` reaches only the active document
+    (``App/AutoTransaction.cpp:59-66``). Booking on each document makes a script's change to
+    another document undoable whichever document is active. A document that already holds a
+    pending transaction is left alone: booking again would commit work a person has not finished.
+    """
+    import FreeCAD
+
+    opened = []
+    for other in FreeCAD.listDocuments().values():
+        if other.Name == document.Name or getattr(other, "HasPendingTransaction", False):
+            continue
+        other.openTransaction(name)
+        opened.append(other)
+    return opened
+
+
+def commit_transactions(documents: list) -> None:
+    """Commit the transaction each of ``documents`` holds; a document closed since is skipped."""
+    for document in documents:
+        try:
+            document.commitTransaction()
+        except Exception:  # noqa: BLE001 - a document the script closed has nothing to commit
+            continue
+
+
 def commit_active_transaction() -> None:
     """Commit the application-level transaction a commit left open, whatever its name.
 

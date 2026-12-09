@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { freecad: "1.1.3", python: "3.11" }
+          - { freecad: "26.3", python: "3.11" }
     steps:
       - uses: actions/checkout@v4
       - uses: mamba-org/setup-micromamba@v2
@@ -125,32 +125,32 @@ jobs:
         run: >-
           python benchmarks/g0/emit_ci_evidence.py
           --run ci-${{ github.sha }}
-          --leg 1.1.x
+          --leg 26.3
           --green true --tests 30
       - name: Upload G0.4 leg evidence
         uses: actions/upload-artifact@v4
         with:
-          name: g0-4-1.1.x
+          name: g0-4-26.3
           path: benchmarks/gate-artifacts/g0/ci-${{ github.sha }}/evidence/
       # Replays the G3 corrupted-plan suite over the H1 stdio host, checks the bars, and compares
-      # every resolved anchor frame with the committed 1.1.x reference (G3.E.3). --check: CI never
+      # every resolved anchor frame with the committed 26.3 reference (G3.E.3). --check: CI never
       # writes validators.yaml.
       - name: G3 corrupted-plan replay and frame check
         timeout-minutes: 15
         run: >-
           micromamba run -n fc python benchmarks/g3/fault-injection/score_g3_replay.py
-          --leg 1.1.x
+          --leg 26.3
           --run ci-${{ github.sha }} --check
           --frames-check benchmarks/g3/fault-injection/frames-reference.json
       - name: Upload G3.E.3 leg evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: g3-e3-1.1.x
+          name: g3-e3-26.3
           path: benchmarks/gate-artifacts/g3/ci-${{ github.sha }}/
 
   g0-verdict:
-    # Downloads the 1.1.x headless-leg G0.4 artifact into the run dir, writes the G0 reports on
+    # Downloads the 26.3 headless-leg G0.4 artifact into the run dir, writes the G0 reports on
     # the same --run ci-<sha> the evidence landed in, then blocks on `ci-check`: G0.4 passes and
     # every validator G0 cites is current. The full `verdict` also needs local G0.1/G0.3/G0.5
     # evidence and the gui_smoke token, which no CI job produces, so it is not run here.
@@ -163,7 +163,7 @@ jobs:
       - name: Download the G0.4 leg artifact into the run's evidence dir
         uses: actions/download-artifact@v4
         with:
-          name: g0-4-1.1.x
+          name: g0-4-26.3
           path: benchmarks/gate-artifacts/g0/ci-${{ github.sha }}/evidence/
       - name: Write the G0 reports
         # Exit 1 is the honest failure of the criteria CI has no evidence for; the reports are
@@ -188,7 +188,7 @@ jobs:
         with:
           environment-name: fc
           create-args: >-
-            python=3.11 freecad=1.1.3
+            python=3.11 freecad=26.3
           condarc: |
             channels:
               - conda-forge

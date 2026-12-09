@@ -383,9 +383,14 @@ class PartBooleanTest(_PartFixture):
                 # Assert
                 state = self.assert_volume(envelope, volume, places=6)
                 self.assertEqual(state["shape_summary"]["solid_count"], 1)
+                # A bare removeObject leaves FreeCAD 26.3's automatic "Delete" transaction open
+                # (measured: HasPendingTransaction stays True), and the next bracket's changes
+                # then join it; the cleanup runs in its own committed transaction.
+                self.document().openTransaction("cleanup")
                 self.document().removeObject(f"R_{operation}")
                 self.document().removeObject("A")
                 self.document().removeObject("B")
+                self.document().commitTransaction()
 
     def test_Should_build_the_two_input_types_When_one_tool_is_given(self):
         # Arrange

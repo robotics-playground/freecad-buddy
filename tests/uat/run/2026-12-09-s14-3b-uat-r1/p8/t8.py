@@ -1,0 +1,27 @@
+from lib import *
+import json
+def msg(r): return ((r.get("text") or "")[:200] + " | " + str((r.get("detail") or {}).get("message") if isinstance(r.get("detail"),dict) else r.get("detail"))[:260] + " | st=" + str(r.get("status")))
+for d in sc(call("document_list"))["documents"]: close(d["doc"])
+d=call("document_create",label="UndoProbe"); doc=sc(d)["doc"]; print(sc(d))
+r=call("view_fit_viewport",doc=doc); print("fit",r["status"],r.get("detail")); time.sleep(2); shot("21","before")
+u=call("document_undo",doc=doc); print("21 empty",msg(u), [k for k in sc(u) if k in("matches_pre_op","fingerprint_after","undone")] if isinstance(sc(u),dict) else "")
+p,r,t=apply(doc,"feature_body_create",{"name":"Body"}); print("21 create",r["status"])
+u1=call("document_undo",doc=doc); print("21 undo1",u1["status"],{k:sc(u1).get(k) for k in("undone","undo_count")}, msg(u1)[:150])
+u2=call("document_undo",doc=doc); print("21 undo2",msg(u2),[k for k in sc(u2) if k in("matches_pre_op","fingerprint_after","undone")] if isinstance(sc(u2),dict) else "")
+r=call("view_fit_viewport",doc=doc); print("fit",r["status"]); time.sleep(2); shot("21","after")
+print(tree(doc))
+d2=call("document_create",label="UndoOff"); off=sc(d2)["doc"]; print("off",sc(d2).get("name"))
+s1=call("script_exec",doc=off,code="from freecad_buddy.usecases import shim\nshim._saved_enable_undo = shim.enable_undo\nshim.enable_undo = lambda document: False\ndoc.UndoMode = 0"); print("plant",s1["status"])
+z=call("document_undo",doc=off); print("21 undomode0",msg(z))
+s2=call("script_exec",doc=off,code="from freecad_buddy.usecases import shim\nshim.enable_undo = shim._saved_enable_undo\ndel shim._saved_enable_undo\ndoc.UndoMode = 1"); print("restore",s2["status"])
+a=call("script_exec",doc=off,code="FreeCAD.closeActiveTransaction()\ndoc.addObject('Part::Box', 'Box')\ndoc.recompute()"); print("box",a["status"],"undo_steps",sc(a).get("undo_steps"))
+p,r,t=apply(off,"feature_body_create",{"name":"Probe"}); print("probe",r["status"])
+b=call("script_exec",doc=off,recompute=False,code="FreeCAD.closeActiveTransaction()\ndoc.getObject('Box').Length = 0"); print("break",b["status"],"undo_steps",sc(b).get("undo_steps"))
+bu=call("document_undo",doc=off); print("21 broken",bu["status"],json.dumps(sc(bu).get("errors"))[:300],msg(bu)[:200])
+# open transaction
+d3=call("document_create",label="UndoOpen"); o3=sc(d3)["doc"]
+p,r,t=apply(o3,"feature_body_create",{"name":"Body"})
+o=call("script_exec",doc=o3,code="doc.openTransaction('gui-left-open')"); print("open",o["status"])
+ou=call("document_undo",doc=o3); print("21 opentx",msg(ou))
+call("script_exec",doc=o3,code="doc.commitTransaction()")
+for h in (o3,off,doc): close(h)

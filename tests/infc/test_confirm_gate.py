@@ -246,6 +246,11 @@ class SpentTokenTest(_GateFixture):
         pad = self.pad({"preview_id": self.preview_pad()["preview_id"]})
         self.assertEqual(pad["status"], "OK")
         args = {"feature": "Pad", "parameters": {"Length": {"value": PAD_LENGTH, "unit": "mm"}}}
+        # Fresh digests on both sides: the pad attaches pcurves to the sketch's edges in place, so
+        # the cached entry of the sketch holds the bytes from before the pad (measured on 26.3:
+        # cached 0f55e13e... against fresh 779c183a... right after the pad, stable afterwards). A
+        # fresh read replaces the cache, so it comes before the preview whose token signs it.
+        digest_before = fingerprint(self.document, fresh=True)["digest"]
         envelope = preview.preview_dry_run(
             self.registry,
             preview_op_table(),
@@ -255,7 +260,6 @@ class SpentTokenTest(_GateFixture):
             render="off",
         )
         token = envelope["structured_content"]["preview_id"]
-        digest_before = fingerprint(self.document)["digest"]
 
         first = features.feature_set_parameters(
             self.registry, doc=self.handle, confirm={"preview_id": token}, **args
@@ -263,7 +267,7 @@ class SpentTokenTest(_GateFixture):
 
         self.assertEqual(first["status"], "OK", first.get("detail"))
         self.assertEqual(
-            fingerprint(self.document)["digest"],
+            fingerprint(self.document, fresh=True)["digest"],
             digest_before,
             "this fixture only tests replay if the mutation leaves the digest unmoved",
         )

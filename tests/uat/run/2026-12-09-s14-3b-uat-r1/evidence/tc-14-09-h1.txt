@@ -1,0 +1,10 @@
+== document_open {'path': '/repo/benchmarks/g0/golden-models/box-10-20-30.FCStd'} secs=0.1 isError=False
+{"schema": "fcb.result-envelope/1", "status": "OK", "detail": null, "structured_content": {"doc": "fcb-doc:FQlITukEAiH0OlSMB20VZw", "name": "box_10_20_30", "label": "box-10-20-30", "path": "/repo/benchmarks/g0/golden-models/box-10-20-30.FCStd"}, "text": "Opened box-10-20-30 -> fcb-doc:FQlITukEAiH0OlSMB20VZw."}
+{"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:FQlITukEAiH0OlSMB20VZw","name":"box_10_20_30","label":"box-10-20-30","path":"/repo/benchmarks/g0/golden-models/box-10-20-30.FCStd"},"text":"Opened box-10-20-30 -> fcb-doc:FQlITukEAiH0OlSMB20VZw."}
+== view_fit_viewport {'doc': 'fcb-doc:FQlITukEAiH0OlSMB20VZw'} secs=0.0 isError=True
+{"schema": "fcb.result-envelope/1", "status": "SPEC_FAILED", "detail": {"code": "view_fit.no_viewport", "message": "this host has no live viewport: no camera to fit"}, "structured_content": {"fitted": false, "reason": "this host has no live viewport: no camera to fit"}, "text": "this host has no live viewport: no camera to fit"}
+{"schema":"fcb.result-envelope/1","status":"SPEC_FAILED","detail":{"code":"view_fit.no_viewport","message":"this host has no live viewport: no camera to fit"},"structured_content":{"fitted":false,"reason":"this host has no live viewport: no camera to fit"},"text":"this host has no live viewport: no camera to fit"}
+== query_tree_summary {'doc': 'fcb-doc:FQlITukEAiH0OlSMB20VZw'} secs=0.0 isError=False
+
+OK: 1 objects, 1 shown.
+v [FEATURE] Box

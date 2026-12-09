@@ -1,0 +1,111 @@
+test_Should_claim_kept_changes_When_the_script_raised_after_a_shape_change (infc.test_script_exec_bracket.BracketFailureTest.test_Should_claim_kept_changes_When_the_script_raised_after_a_shape_change) ... ok
+test_Should_close_the_transaction_and_name_the_commit_When_the_document_commit_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_close_the_transaction_and_name_the_commit_When_the_document_commit_raises) ... ok
+test_Should_keep_undo_steps_and_skip_the_zero_note_When_a_post_script_read_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_keep_undo_steps_and_skip_the_zero_note_When_a_post_script_read_raises) ... ok
+test_Should_name_both_failures_When_the_recompute_and_the_commit_raise (infc.test_script_exec_bracket.BracketFailureTest.test_Should_name_both_failures_When_the_recompute_and_the_commit_raise) ... ok
+test_Should_name_the_bracket_exception_When_the_script_raised_and_a_phase_failed (infc.test_script_exec_bracket.BracketFailureTest.test_Should_name_the_bracket_exception_When_the_script_raised_and_a_phase_failed) ... ok
+test_Should_not_break_the_bracket_When_the_script_patches_the_fingerprint_module (infc.test_script_exec_bracket.BracketFailureTest.test_Should_not_break_the_bracket_When_the_script_patches_the_fingerprint_module) ... ok
+test_Should_not_claim_kept_changes_When_the_script_aborted_its_own_transaction_and_raised (infc.test_script_exec_bracket.BracketFailureTest.test_Should_not_claim_kept_changes_When_the_script_aborted_its_own_transaction_and_raised) ... ok
+test_Should_prefer_invalid_input_When_the_script_raised_and_the_bracket_also_failed (infc.test_script_exec_bracket.BracketFailureTest.test_Should_prefer_invalid_input_When_the_script_raised_and_the_bracket_also_failed) ... ok
+test_Should_report_null_undo_steps_and_no_zero_note_When_the_undo_list_read_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_report_null_undo_steps_and_no_zero_note_When_the_undo_list_read_raises) ... ok
+test_Should_report_ok_and_a_stale_handle_When_result_is_the_document_the_script_closed (infc.test_script_exec_bracket.BracketFailureTest.test_Should_report_ok_and_a_stale_handle_When_result_is_the_document_the_script_closed) ... ok
+test_Should_report_ok_with_fingerprints_and_one_undo_step_When_result_is_a_deleted_object (infc.test_script_exec_bracket.BracketFailureTest.test_Should_report_ok_with_fingerprints_and_one_undo_step_When_result_is_a_deleted_object) ... ok
+test_Should_report_the_script_error_and_keep_the_changes_When_a_post_script_read_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_report_the_script_error_and_keep_the_changes_When_a_post_script_read_raises) ... ok
+test_Should_return_an_envelope_When_the_script_closed_its_document_and_the_close_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_an_envelope_When_the_script_closed_its_document_and_the_close_raises) ... ok
+test_Should_return_invalid_input_When_the_script_error_has_a_str_that_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_invalid_input_When_the_script_error_has_a_str_that_raises) ... ok
+test_Should_return_ok_with_null_fingerprint_after_When_the_script_closes_its_document (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_ok_with_null_fingerprint_after_When_the_script_closes_its_document) ... ok
+test_Should_return_recompute_error_When_the_commit_phase_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_recompute_error_When_the_commit_phase_raises) ... ok
+test_Should_return_recompute_error_When_the_recompute_phase_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_recompute_error_When_the_recompute_phase_raises) ... ok
+test_Should_return_recompute_error_and_keep_changes_When_fingerprint_after_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_recompute_error_and_keep_changes_When_fingerprint_after_raises) ... ok
+test_Should_return_spec_failed_When_a_pre_script_read_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_spec_failed_When_a_pre_script_read_raises) ... ok
+test_Should_return_spec_failed_and_not_run_the_script_When_fingerprint_before_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_spec_failed_and_not_run_the_script_When_fingerprint_before_raises) ... ok
+test_Should_say_undo_is_unavailable_When_the_document_cannot_enable_undo (infc.test_script_exec_bracket.BracketFailureTest.test_Should_say_undo_is_unavailable_When_the_document_cannot_enable_undo) ... ok
+test_Should_cut_the_transaction_name_to_80_characters_When_the_line_is_long (infc.test_script_exec_bracket.BracketTest.test_Should_cut_the_transaction_name_to_80_characters_When_the_line_is_long) ... ok
+test_Should_leave_no_transaction_open_and_report_zero_steps_When_the_script_is_read_only (infc.test_script_exec_bracket.BracketTest.test_Should_leave_no_transaction_open_and_report_zero_steps_When_the_script_is_read_only) ... ok
+test_Should_name_the_transaction_after_the_first_non_blank_line_When_code_has_a_leader (infc.test_script_exec_bracket.BracketTest.test_Should_name_the_transaction_after_the_first_non_blank_line_When_code_has_a_leader) ... ok
+test_Should_not_name_a_later_change_after_the_script_When_the_script_is_read_only (infc.test_script_exec_bracket.BracketTest.test_Should_not_name_a_later_change_after_the_script_When_the_script_is_read_only) ... ok
+test_Should_not_record_the_write_When_the_script_commits_the_bridge_transaction_first (infc.test_script_exec_bracket.BracketTest.test_Should_not_record_the_write_When_the_script_commits_the_bridge_transaction_first) ... ok
+test_Should_not_run_undo_setup_after_the_script_When_the_script_sets_undo_mode_zero (infc.test_script_exec_bracket.BracketTest.test_Should_not_run_undo_setup_after_the_script_When_the_script_sets_undo_mode_zero) ... ok
+test_Should_recompute_When_the_handler_gets_a_null_recompute (infc.test_script_exec_bracket.BracketTest.test_Should_recompute_When_the_handler_gets_a_null_recompute) ... ok
+test_Should_record_one_undo_step_and_list_the_object_When_a_script_writes_one_property (infc.test_script_exec_bracket.BracketTest.test_Should_record_one_undo_step_and_list_the_object_When_a_script_writes_one_property) ... ok
+test_Should_refuse_When_the_code_is_empty (infc.test_script_exec_bracket.BracketTest.test_Should_refuse_When_the_code_is_empty) ... ok
+test_Should_report_matches_pre_op_When_document_undo_runs_after_a_script_write (infc.test_script_exec_bracket.BracketTest.test_Should_report_matches_pre_op_When_document_undo_runs_after_a_script_write) ... ok
+test_Should_report_nothing_changed_When_the_script_aborts_its_own_transaction (infc.test_script_exec_bracket.BracketTest.test_Should_report_nothing_changed_When_the_script_aborts_its_own_transaction) ... ok
+test_Should_report_two_undo_steps_When_the_script_opens_its_own_transaction (infc.test_script_exec_bracket.BracketTest.test_Should_report_two_undo_steps_When_the_script_opens_its_own_transaction) ... ok
+test_Should_revert_only_the_pending_change_When_the_script_calls_doc_undo (infc.test_script_exec_bracket.BracketTest.test_Should_revert_only_the_pending_change_When_the_script_calls_doc_undo) ... ok
+test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable (infc.test_script_exec_bracket.BracketTest.test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable) ... ok
+test_Should_use_the_bare_prefix_When_the_code_has_no_non_blank_line (infc.test_script_exec_bracket.BracketTest.test_Should_use_the_bare_prefix_When_the_code_has_no_non_blank_line) ... ok
+test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects (infc.test_script_exec_bracket.CostTest.test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects) ... script_exec on 30 objects x 406 faces took 5.33 s
+ok
+test_Should_pass_recompute_false_through_the_handler_When_the_caller_sets_it (infc.test_script_exec_bracket.DispatchTest.test_Should_pass_recompute_false_through_the_handler_When_the_caller_sets_it) ... ok
+test_Should_serve_the_next_call_When_a_script_raises_system_exit_through_the_registry (infc.test_script_exec_bracket.DispatchTest.test_Should_serve_the_next_call_When_a_script_raises_system_exit_through_the_registry) ... ok
+test_Should_cut_to_the_tail_When_distinct_frames_make_the_traceback_exceed_the_limit (infc.test_script_exec_bracket.ErrorPathTest.test_Should_cut_to_the_tail_When_distinct_frames_make_the_traceback_exceed_the_limit) ... ok
+test_Should_drop_the_bridge_frame_When_the_script_has_a_syntax_error (infc.test_script_exec_bracket.ErrorPathTest.test_Should_drop_the_bridge_frame_When_the_script_has_a_syntax_error) ... ok
+test_Should_keep_the_exception_line_and_drop_the_bridge_frame_When_the_traceback_is_long (infc.test_script_exec_bracket.ErrorPathTest.test_Should_keep_the_exception_line_and_drop_the_bridge_frame_When_the_traceback_is_long) ... ok
+test_Should_leave_the_object_touched_When_recompute_is_false (infc.test_script_exec_bracket.ErrorPathTest.test_Should_leave_the_object_touched_When_recompute_is_false) ... ok
+test_Should_not_count_an_already_invalid_object_When_the_script_leaves_it_invalid (infc.test_script_exec_bracket.ErrorPathTest.test_Should_not_count_an_already_invalid_object_When_the_script_leaves_it_invalid) ... Box: Length of box too small
+Box: Length of box too small
+ok
+test_Should_report_the_partial_change_and_no_stderr_When_a_script_raises_after_a_write (infc.test_script_exec_bracket.ErrorPathTest.test_Should_report_the_partial_change_and_no_stderr_When_a_script_raises_after_a_write) ... ok
+test_Should_return_invalid_input_and_keep_the_bridge_serving_When_a_script_exits (infc.test_script_exec_bracket.ErrorPathTest.test_Should_return_invalid_input_and_keep_the_bridge_serving_When_a_script_exits) ... ok
+test_Should_return_recompute_error_and_keep_the_change_When_a_script_breaks_a_pad (infc.test_script_exec_bracket.ErrorPathTest.test_Should_return_recompute_error_and_keep_the_change_When_a_script_breaks_a_pad) ... Pad: Cannot create a pad with a total length of zero.
+ok
+test_Should_return_recompute_error_and_keep_the_change_When_a_script_invalidates_a_box (infc.test_script_exec_bracket.ErrorPathTest.test_Should_return_recompute_error_and_keep_the_change_When_a_script_invalidates_a_box) ... Box: Length of box too small
+ok
+test_Should_return_invalid_input_When_the_script_error_str_raises_a_base_exception (infc.test_script_exec_bracket.HostileScriptObjectTest.test_Should_return_invalid_input_When_the_script_error_str_raises_a_base_exception) ... ok
+test_Should_return_ok_and_a_repr_note_When_the_result_repr_raises_a_base_exception (infc.test_script_exec_bracket.HostileScriptObjectTest.test_Should_return_ok_and_a_repr_note_When_the_result_repr_raises_a_base_exception) ... ok
+test_Should_return_the_printed_text_When_the_script_closes_stdout (infc.test_script_exec_bracket.HostileScriptObjectTest.test_Should_return_the_printed_text_When_the_script_closes_stdout) ... ok
+test_Should_serve_the_next_call_When_the_result_repr_raises_system_exit (infc.test_script_exec_bracket.ListenerTest.test_Should_serve_the_next_call_When_the_result_repr_raises_system_exit) ... ok
+test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it) ... ERROR
+test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one) ... ERROR
+test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it) ... ERROR
+test_Should_commit_the_late_body_When_the_caller_already_timed_out (infc.test_script_exec_bracket.TimeoutTest.test_Should_commit_the_late_body_When_the_caller_already_timed_out) ... ok
+test_Should_not_note_an_undo_When_the_script_adds_two_entries_to_a_stack_of_19 (infc.test_script_exec_bracket.UndoNoteTest.test_Should_not_note_an_undo_When_the_script_adds_two_entries_to_a_stack_of_19) ... ok
+test_Should_not_note_an_undo_by_the_script_When_the_script_only_writes (infc.test_script_exec_bracket.UndoNoteTest.test_Should_not_note_an_undo_by_the_script_When_the_script_only_writes) ... ok
+test_Should_note_that_document_undo_cannot_restore_When_the_script_calls_doc_undo (infc.test_script_exec_bracket.UndoNoteTest.test_Should_note_that_document_undo_cannot_restore_When_the_script_calls_doc_undo) ... ok
+test_Should_note_the_undo_When_the_script_undoes_every_earlier_entry_and_writes (infc.test_script_exec_bracket.UndoNoteTest.test_Should_note_the_undo_When_the_script_undoes_every_earlier_entry_and_writes) ... ok
+test_Should_note_the_undo_When_the_script_undoes_the_only_earlier_entry_and_writes (infc.test_script_exec_bracket.UndoNoteTest.test_Should_note_the_undo_When_the_script_undoes_the_only_earlier_entry_and_writes) ... ok
+test_Should_report_null_undo_steps_and_a_note_When_the_stack_is_full_of_one_name (infc.test_script_exec_bracket.UndoNoteTest.test_Should_report_null_undo_steps_and_a_note_When_the_stack_is_full_of_one_name) ... ok
+test_Should_say_the_script_emptied_the_undo_list_When_it_calls_clear_undos (infc.test_script_exec_bracket.UndoNoteTest.test_Should_say_the_script_emptied_the_undo_list_When_it_calls_clear_undos) ... ok
+test_Should_say_the_script_switched_undo_off_When_it_sets_undo_mode_zero (infc.test_script_exec_bracket.UndoNoteTest.test_Should_say_the_script_switched_undo_off_When_it_sets_undo_mode_zero) ... ok
+test_Should_count_added_steps_by_aligning_names_When_entries_repeat_in_order (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_added_steps_by_aligning_names_When_entries_repeat_in_order) ... ok
+test_Should_count_one_added_step_When_the_full_stack_dropped_its_oldest_entry (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_one_added_step_When_the_full_stack_dropped_its_oldest_entry) ... ok
+test_Should_count_one_added_step_When_the_head_was_replaced_and_the_tail_is_kept (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_one_added_step_When_the_head_was_replaced_and_the_tail_is_kept) ... ok
+test_Should_count_one_added_step_When_the_script_undoes_one_and_records_one (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_one_added_step_When_the_script_undoes_one_and_records_one) ... ok
+test_Should_count_one_added_step_When_the_undo_stack_is_full (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_one_added_step_When_the_undo_stack_is_full) ... ok
+test_Should_report_zero_added_When_the_newest_entries_were_removed (infc.test_script_exec_bracket.UndoStackTest.test_Should_report_zero_added_When_the_newest_entries_were_removed) ... ok
+
+======================================================================
+ERROR: test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_script_exec_bracket.py", line 292, in test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it
+    self.assertEqual(self.other.UndoNames[0], f"script_exec {code}")
+                     ~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_script_exec_bracket.py", line 308, in test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one
+    self.assertEqual(self.other.UndoNames[0], f"script_exec {code}")
+                     ~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_script_exec_bracket.py", line 317, in test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it
+    undone = self.registry.document_undo(self.other_handle)
+  File "/repo/src/freecad_buddy/usecases/documents.py", line 666, in document_undo
+    raise ValidationError(
+        f"nothing to undo on {document.Name}: the undo stack is empty"
+    )
+freecad_buddy.usecases.documents.ValidationError: nothing to undo on other: the undo stack is empty
+
+----------------------------------------------------------------------
+Ran 70 tests in 7.957s
+
+FAILED (errors=3)
+exit=1

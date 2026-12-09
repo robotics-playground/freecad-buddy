@@ -8,7 +8,7 @@ machine-readable report. No FreeCAD GUI, no manual restarts: this process owns t
 Run from the uv env (which has the ``mcp`` client):
 ``uv run python scripts/automation/run_mcp_e2e.py``.
 The H1 server runs under ``fcb-py`` in the container (``tests/close-loop/README.md``): the
-AppImage's FreeCAD 1.1.4 Python with the pinned ``mcp``, ``trimesh`` and ``lib3mf``, and the
+AppImage's FreeCAD 26.3 Python with the pinned ``mcp``, ``trimesh`` and ``lib3mf``, and the
 addon installed in the image (``import FreeCAD`` puts ``Mod/FreeCADBuddy`` ahead of any
 other ``freecad_buddy``; rebuild the image after a change under ``src/``). Start the container
 first. Paths sent to the server are container paths; its exports and renders go to
@@ -37,9 +37,6 @@ GOLDEN_DIR = REPO / "benchmarks" / "g0" / "golden-models"
 CONTAINER = "fcb-desktop"
 CONTAINER_REPO = "/repo"
 CONTAINER_OUT = "/tmp/fcb-sweeps"
-# The addon the image installs. The server cannot import ``freecad_buddy`` before ``import FreeCAD``
-# adds this folder, and the folder then wins over any other copy.
-CONTAINER_ADDON = "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy"
 
 # Analytic expected values for the golden models (independent oracle; see expected.yaml).
 GOLDEN_EXPECTED = {
@@ -54,6 +51,20 @@ GOLDEN_EXPECTED = {
 def container_path(path: Path) -> str:
     """The path a file of the repository has inside the container's read-only ``/repo`` mount."""
     return f"{CONTAINER_REPO}/{path.relative_to(REPO).as_posix()}"
+
+
+def container_addon() -> str:
+    """The addon folder the image installs, under the user data directory FreeCAD names.
+
+    The server cannot import ``freecad_buddy`` before ``import FreeCAD`` adds this folder, and the
+    folder then wins over any other copy. FreeCAD names the user data directory after its version,
+    so ``fcb-freecad userdir`` is asked instead of a name written here.
+    """
+    answer = _docker("exec", "-u", "cua", CONTAINER, "fcb-freecad", "userdir")
+    userdir = answer.stdout.strip()
+    if not userdir:
+        raise RuntimeError("'fcb-freecad userdir' printed nothing; is the container up?")
+    return f"{userdir}/Mod/FreeCADBuddy"
 
 
 def _docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -84,7 +95,7 @@ def server_parameters() -> StdioServerParameters:
             "-u",
             "cua",
             "-e",
-            f"PYTHONPATH={CONTAINER_ADDON}",
+            f"PYTHONPATH={container_addon()}",
             "-e",
             f"FREECAD_BUDDY_AUDIT_LOG={CONTAINER_OUT}/audit.jsonl",
             CONTAINER,

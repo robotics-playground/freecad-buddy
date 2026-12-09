@@ -1,0 +1,242 @@
+test_Should_close_the_transaction_of_the_bracket_name_When_it_is_left_open (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_close_the_transaction_of_the_bracket_name_When_it_is_left_open) ... ok
+test_Should_leave_a_transaction_of_another_name_open_When_closing_the_bracket_name (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_a_transaction_of_another_name_open_When_closing_the_bracket_name) ... ok
+test_Should_leave_no_transaction_open_When_the_op_raises_before_its_first_write (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_raises_before_its_first_write) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_and_commits (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_and_commits) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_and_fails (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_and_fails) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_nothing_and_commits (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_nothing_and_commits) ... ok
+test_Should_let_the_next_undo_revert_the_next_change_When_a_no_write_call_came_first (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_let_the_next_undo_revert_the_next_change_When_a_no_write_call_came_first) ... ok
+test_a_committed_mutation_writes_both_digests (infc.test_mutation_protocol.AuditRecordTest.test_a_committed_mutation_writes_both_digests) ... ok
+test_a_preview_copy_writes_no_mutation_lines_to_the_host_sink (infc.test_mutation_protocol.AuditRecordTest.test_a_preview_copy_writes_no_mutation_lines_to_the_host_sink) ... ok
+test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests (infc.test_mutation_protocol.AuditRecordTest.test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests) ... ok
+test_a_setup_failure_still_writes_both_lines (infc.test_mutation_protocol.AuditRecordTest.test_a_setup_failure_still_writes_both_lines) ... ok
+test_with_no_sink_passed_the_lines_go_to_the_host_sink (infc.test_mutation_protocol.AuditRecordTest.test_with_no_sink_passed_the_lines_go_to_the_host_sink) ... ok
+test_a_failing_commit_closes_the_transaction_and_rolls_back (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_commit_closes_the_transaction_and_rolls_back)
+R5: a commit that raises must not leave the transaction open for the next one to eat. ... ok
+test_a_failing_post_commit_fingerprint_is_reported_rather_than_raised (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_post_commit_fingerprint_is_reported_rather_than_raised)
+The commit already happened, so the envelope must report it, not claim a rollback. ... ok
+test_a_failing_pre_bracket_fingerprint_returns_an_envelope_and_opens_no_transaction (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_pre_bracket_fingerprint_returns_an_envelope_and_opens_no_transaction) ... ok
+test_a_failing_savecopy_returns_an_envelope_and_leaks_no_snapshot (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_savecopy_returns_an_envelope_and_leaks_no_snapshot) ... ok
+test_commit_deletes_the_snapshot_and_leaves_no_open_transaction (infc.test_mutation_protocol.CommitPathTest.test_commit_deletes_the_snapshot_and_leaves_no_open_transaction) ... ok
+test_commit_leaves_the_new_object_on_the_document (infc.test_mutation_protocol.CommitPathTest.test_commit_leaves_the_new_object_on_the_document) ... ok
+test_passing_op_commits_and_reports_both_fingerprints (infc.test_mutation_protocol.CommitPathTest.test_passing_op_commits_and_reports_both_fingerprints) ... ok
+test_should_list_the_new_pad_and_the_body_it_changed_when_a_pad_commits (infc.test_mutation_protocol.CommitPathTest.test_should_list_the_new_pad_and_the_body_it_changed_when_a_pad_commits) ... ok
+test_should_keep_the_centre_of_a_sketch_compound_when_a_display_mesh_is_attached (infc.test_mutation_protocol.DisplayMeshFingerprintTest.test_should_keep_the_centre_of_a_sketch_compound_when_a_display_mesh_is_attached) ... ok
+test_a_shape_failure_reports_the_sketch_grade_as_not_measured (infc.test_mutation_protocol.NotMeasuredTest.test_a_shape_failure_reports_the_sketch_grade_as_not_measured)
+The sketch loop never ran, so its verdict is unmeasured rather than inapplicable. ... ok
+test_a_sketch_grading_failure_reports_validity_as_not_measured (infc.test_mutation_protocol.NotMeasuredTest.test_a_sketch_grading_failure_reports_validity_as_not_measured) ... ok
+test_a_successful_mutation_reports_real_booleans (infc.test_mutation_protocol.NotMeasuredTest.test_a_successful_mutation_reports_real_booleans) ... ok
+test_an_object_with_a_null_shape_enters_the_digest (infc.test_mutation_protocol.NullShapeFingerprintTest.test_an_object_with_a_null_shape_enters_the_digest) ... ok
+test_an_object_failing_isvalid_fails_post_verify_and_rolls_back (infc.test_mutation_protocol.PostVerifyFailureTest.test_an_object_failing_isvalid_fails_post_verify_and_rolls_back) ... BadPad: No object linked
+ok
+test_an_unconstrained_sketch_hard_fails_post_verify_and_names_the_sketch (infc.test_mutation_protocol.PostVerifyFailureTest.test_an_unconstrained_sketch_hard_fails_post_verify_and_names_the_sketch) ... ok
+test_recompute_failure_classes_as_recompute_error (infc.test_mutation_protocol.PostVerifyFailureTest.test_recompute_failure_classes_as_recompute_error) ... BadPad: No object linked
+ok
+test_a_raising_op_reports_the_audit_it_never_ran_as_unsupported (infc.test_mutation_protocol.RollbackProofTest.test_a_raising_op_reports_the_audit_it_never_ran_as_unsupported) ... ok
+test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties (infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties) ... FAIL
+test_an_unprovable_rollback_never_claims_restoration_and_keeps_the_snapshot (infc.test_mutation_protocol.RollbackProofTest.test_an_unprovable_rollback_never_claims_restoration_and_keeps_the_snapshot)
+A snapshot that cannot reproduce the pre-state must report, not assert, restoration. ... ok
+test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path (infc.test_mutation_protocol.RollbackProofTest.test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path) ... ok
+test_raising_op_rolls_back_and_proves_it_by_rehash (infc.test_mutation_protocol.RollbackProofTest.test_raising_op_rolls_back_and_proves_it_by_rehash) ... ok
+test_rollback_deletes_the_snapshot_on_both_proof_paths (infc.test_mutation_protocol.RollbackProofTest.test_rollback_deletes_the_snapshot_on_both_proof_paths) ... ok
+test_rollback_leaves_no_open_transaction (infc.test_mutation_protocol.RollbackProofTest.test_rollback_leaves_no_open_transaction) ... ok
+test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails (infc.test_mutation_protocol.RollbackProofTest.test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails) ... ok
+test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ (infc.test_mutation_protocol.RollbackProofTest.test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ) ... ok
+test_should_restore_the_snapshot_when_the_bytes_differ_and_undo_was_unavailable (infc.test_mutation_protocol.RollbackProofTest.test_should_restore_the_snapshot_when_the_bytes_differ_and_undo_was_unavailable) ... ok
+test_snapshot_restore_preserves_the_document_label (infc.test_mutation_protocol.RollbackProofTest.test_snapshot_restore_preserves_the_document_label) ... ok
+test_the_exception_message_becomes_the_human_readable_explanation (infc.test_mutation_protocol.RollbackProofTest.test_the_exception_message_becomes_the_human_readable_explanation) ... ok
+test_cross_tag_comparison_propagates_the_contract_value_error (infc.test_mutation_protocol.SerializerTagTest.test_cross_tag_comparison_propagates_the_contract_value_error) ... ok
+test_clean_document_audits_clean (infc.test_mutation_protocol.TnpGuardTest.test_clean_document_audits_clean) ... ok
+test_layer_zero_flags_an_invalid_object (infc.test_mutation_protocol.TnpGuardTest.test_layer_zero_flags_an_invalid_object) ... BadPad: No object linked
+ok
+test_mutation_reports_unsupported_in_its_tnp_block_without_failing_on_that_alone (infc.test_mutation_protocol.TnpGuardTest.test_mutation_reports_unsupported_in_its_tnp_block_without_failing_on_that_alone) ... ok
+test_should_count_every_verdict_and_keep_only_non_pass_findings_when_flagged (infc.test_mutation_protocol.TnpGuardTest.test_should_count_every_verdict_and_keep_only_non_pass_findings_when_flagged) ... ok
+test_snapshot_records_a_sketch_external_geometry_reference (infc.test_mutation_protocol.TnpGuardTest.test_snapshot_records_a_sketch_external_geometry_reference) ... ok
+test_unsupported_reports_no_pass_when_the_element_map_is_unavailable (infc.test_mutation_protocol.TnpGuardTest.test_unsupported_reports_no_pass_when_the_element_map_is_unavailable) ... ok
+test_enable_undo_reports_the_state_the_document_actually_holds (infc.test_mutation_protocol.UndoProbeTest.test_enable_undo_reports_the_state_the_document_actually_holds) ... ok
+test_Should_accept_names_that_only_start_with_a_unit_symbol_When_defining (infc.test_feature_parameters.DefineTest.test_Should_accept_names_that_only_start_with_a_unit_symbol_When_defining) ... ok
+test_Should_accept_the_limits_When_a_length_is_zero_and_an_angle_is_plus_or_minus_360 (infc.test_feature_parameters.DefineTest.test_Should_accept_the_limits_When_a_length_is_zero_and_an_angle_is_plus_or_minus_360) ... ok
+test_Should_create_the_varset_and_every_typed_property_When_the_varset_is_missing (infc.test_feature_parameters.DefineTest.test_Should_create_the_varset_and_every_typed_property_When_the_varset_is_missing) ... ok
+test_Should_fail_to_parse_an_expression_When_a_listed_name_is_added_as_a_property (infc.test_feature_parameters.DefineTest.test_Should_fail_to_parse_an_expression_When_a_listed_name_is_added_as_a_property) ... ok
+test_Should_let_an_expression_read_the_parameter_When_it_is_a_new_name (infc.test_feature_parameters.DefineTest.test_Should_let_an_expression_read_the_parameter_When_it_is_a_new_name) ... ok
+test_Should_refuse_When_the_build_has_no_varset (infc.test_feature_parameters.DefineTest.test_Should_refuse_When_the_build_has_no_varset) ... ok
+test_Should_refuse_When_the_builtin_property_probe_read_nothing (infc.test_feature_parameters.DefineTest.test_Should_refuse_When_the_builtin_property_probe_read_nothing) ... ok
+test_Should_refuse_When_the_list_is_empty_too_long_or_not_a_list (infc.test_feature_parameters.DefineTest.test_Should_refuse_When_the_list_is_empty_too_long_or_not_a_list) ... ok
+test_Should_refuse_naming_the_parameter_When_a_field_is_malformed (infc.test_feature_parameters.DefineTest.test_Should_refuse_naming_the_parameter_When_a_field_is_malformed) ... ok
+test_Should_refuse_naming_the_property_When_an_update_targets_a_read_only_property (infc.test_feature_parameters.DefineTest.test_Should_refuse_naming_the_property_When_an_update_targets_a_read_only_property) ... ok
+test_Should_refuse_with_the_bound_code_When_an_update_targets_a_bound_property (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_bound_code_When_an_update_targets_a_bound_property) ... ok
+test_Should_refuse_with_the_duplicate_code_When_a_name_appears_twice (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_duplicate_code_When_a_name_appears_twice) ... ok
+test_Should_refuse_with_the_not_a_varset_code_When_the_name_holds_another_object (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_not_a_varset_code_When_the_name_holds_another_object) ... ok
+test_Should_refuse_with_the_reserved_code_When_a_varset_or_expression_uses_the_name (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_reserved_code_When_a_varset_or_expression_uses_the_name) ... ok
+test_Should_refuse_with_the_type_conflict_code_When_an_existing_property_has_another_type (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_type_conflict_code_When_an_existing_property_has_another_type) ... ok
+test_Should_refuse_with_the_unit_symbol_code_When_a_name_is_a_lexer_unit_or_constant (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_unit_symbol_code_When_a_name_is_a_lexer_unit_or_constant) ... ok
+test_Should_report_added_and_updated_in_request_order_When_the_request_mixes_both (infc.test_feature_parameters.DefineTest.test_Should_report_added_and_updated_in_request_order_When_the_request_mixes_both) ... ok
+test_Should_update_the_value_and_keep_the_group_When_the_parameter_exists (infc.test_feature_parameters.DefineTest.test_Should_update_the_value_and_keep_the_group_When_the_parameter_exists) ... ok
+test_Should_report_the_pad_as_changed_When_a_bound_parameter_changes_its_length (infc.test_feature_parameters.DrivenGeometryTest.test_Should_report_the_pad_as_changed_When_a_bound_parameter_changes_its_length) ... ok
+test_Should_restore_the_pad_When_a_bound_parameter_makes_it_fail (infc.test_feature_parameters.DrivenGeometryTest.test_Should_restore_the_pad_When_a_bound_parameter_makes_it_fail) ... Block: Cannot create a pad with a total length of zero.
+ok
+test_Should_accept_the_same_metadata_When_it_repeats_the_current_values (infc.test_feature_parameters.MetadataTest.test_Should_accept_the_same_metadata_When_it_repeats_the_current_values) ... ok
+test_Should_refuse_with_the_metadata_code_When_a_group_or_description_would_change (infc.test_feature_parameters.MetadataTest.test_Should_refuse_with_the_metadata_code_When_a_group_or_description_would_change) ... ok
+test_Should_remove_only_the_new_property_When_a_call_added_one_to_an_existing_varset (infc.test_feature_parameters.MetadataTest.test_Should_remove_only_the_new_property_When_a_call_added_one_to_an_existing_varset) ... ok
+test_Should_remove_the_varset_with_its_metadata_When_the_creating_call_is_undone (infc.test_feature_parameters.MetadataTest.test_Should_remove_the_varset_with_its_metadata_When_the_creating_call_is_undone) ... ok
+test_Should_never_report_a_changed_string_as_restored_When_the_snapshot_reopens_it_changed (infc.test_feature_parameters.MultiByteOffsetRollbackTest.test_Should_never_report_a_changed_string_as_restored_When_the_snapshot_reopens_it_changed) ... ok
+test_Should_issue_no_apply_token_When_a_no_change_call_is_previewed (infc.test_feature_parameters.NoChangeTest.test_Should_issue_no_apply_token_When_a_no_change_call_is_previewed) ... ok
+test_Should_need_no_confirm_When_a_call_changes_nothing_under_the_strict_posture (infc.test_feature_parameters.NoChangeTest.test_Should_need_no_confirm_When_a_call_changes_nothing_under_the_strict_posture) ... ok
+test_Should_refuse_When_an_existing_varset_is_named_like_a_unit (infc.test_feature_parameters.NoChangeTest.test_Should_refuse_When_an_existing_varset_is_named_like_a_unit) ... ok
+test_Should_report_every_type_unchanged_and_open_no_transaction_When_values_repeat (infc.test_feature_parameters.NoChangeTest.test_Should_report_every_type_unchanged_and_open_no_transaction_When_values_repeat) ... ok
+test_Should_report_zero_undo_steps_When_the_document_stays_at_undo_mode_zero (infc.test_feature_parameters.NoChangeTest.test_Should_report_zero_undo_steps_When_the_document_stays_at_undo_mode_zero) ... ok
+test_Should_not_prove_the_rollback_When_the_snapshot_restore_leaves_the_varset_changed (infc.test_feature_parameters.RollbackTest.test_Should_not_prove_the_rollback_When_the_snapshot_restore_leaves_the_varset_changed) ... ok
+test_Should_remove_the_new_varset_and_prove_it_When_a_write_fails_after_the_first (infc.test_feature_parameters.RollbackTest.test_Should_remove_the_new_varset_and_prove_it_When_a_write_fails_after_the_first) ... ok
+test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed (infc.test_feature_parameters.RollbackTest.test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed) ... FAIL
+test_Should_restore_the_old_values_When_an_update_fails_after_the_first_write (infc.test_feature_parameters.RollbackTest.test_Should_restore_the_old_values_When_an_update_fails_after_the_first_write) ... ok
+test_Should_name_the_property_state_When_the_tool_has_a_state_probe (infc.test_feature_parameters.StateProbeScopeTest.test_Should_name_the_property_state_When_the_tool_has_a_state_probe) ... ok
+test_Should_not_name_a_property_state_When_the_tool_has_no_state_probe (infc.test_feature_parameters.StateProbeScopeTest.test_Should_not_name_a_property_state_When_the_tool_has_no_state_probe) ... ok
+test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object (infc.test_feature_parameters.StateProbeScopeTest.test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object) ... FAIL
+test_Should_create_a_varset_whose_name_only_starts_with_a_unit_symbol_When_defining (infc.test_feature_parameters.StringAndNameTest.test_Should_create_a_varset_whose_name_only_starts_with_a_unit_symbol_When_defining) ... ok
+test_Should_keep_a_text_unchanged_When_it_is_saved_and_reopened (infc.test_feature_parameters.StringAndNameTest.test_Should_keep_a_text_unchanged_When_it_is_saved_and_reopened) ... ok
+test_Should_refuse_with_the_reserved_code_When_a_name_is_read_from_every_object (infc.test_feature_parameters.StringAndNameTest.test_Should_refuse_with_the_reserved_code_When_a_name_is_read_from_every_object) ... ok
+test_Should_refuse_with_the_string_code_When_a_text_holds_an_unstorable_character (infc.test_feature_parameters.StringAndNameTest.test_Should_refuse_with_the_string_code_When_a_text_holds_an_unstorable_character) ... ok
+test_Should_refuse_with_the_unit_symbol_code_When_the_varset_is_named_like_a_unit (infc.test_feature_parameters.StringAndNameTest.test_Should_refuse_with_the_unit_symbol_code_When_the_varset_is_named_like_a_unit) ... ok
+test_Should_keep_every_accepted_code_point_When_the_document_is_saved_and_reopened (infc.test_feature_parameters.StringRangeTest.test_Should_keep_every_accepted_code_point_When_the_document_is_saved_and_reopened) ... ok
+test_Should_keep_group_and_description_When_they_hold_text_that_needs_escaping (infc.test_feature_parameters.StringRangeTest.test_Should_keep_group_and_description_When_they_hold_text_that_needs_escaping) ... ok
+test_Should_name_the_code_point_and_index_When_a_string_is_refused (infc.test_feature_parameters.StringRangeTest.test_Should_name_the_code_point_and_index_When_a_string_is_refused) ... ok
+test_Should_read_a_refused_character_back_changed_When_it_is_stored_anyway (infc.test_feature_parameters.StringRangeTest.test_Should_read_a_refused_character_back_changed_When_it_is_stored_anyway) ... XML output: Validate invalid string:
+'ab'
+'a_b'
+XML output: Validate invalid string:
+'ab'
+'a_b'
+XML output: Validate invalid string:
+'ab'
+'a_b'
+XML output: Validate invalid string:
+'a﷐b'
+'a_b'
+XML output: Validate invalid string:
+'a￾b'
+'a_b'
+XML output: Validate invalid string:
+'a🿿b'
+'a_b'
+ok
+test_Should_be_reachable_through_the_preview_op_table_When_previewing (infc.test_feature_parameters.UndoAndPreviewTest.test_Should_be_reachable_through_the_preview_op_table_When_previewing) ... ok
+test_Should_remove_the_varset_When_the_creating_call_is_undone (infc.test_feature_parameters.UndoAndPreviewTest.test_Should_remove_the_varset_When_the_creating_call_is_undone) ... ok
+test_Should_restore_the_old_value_When_an_update_is_undone (infc.test_feature_parameters.UndoAndPreviewTest.test_Should_restore_the_old_value_When_an_update_is_undone) ... ok
+test_Should_open_no_transaction_and_report_zero_undo_steps_When_every_value_is_current (infc.test_feature_parameters.UndoRecordTest.test_Should_open_no_transaction_and_report_zero_undo_steps_When_every_value_is_current) ... ok
+test_Should_record_one_step_and_list_the_unchanged_When_the_call_changes_only_some (infc.test_feature_parameters.UndoRecordTest.test_Should_record_one_step_and_list_the_unchanged_When_the_call_changes_only_some) ... ok
+test_Should_report_the_step_it_recorded_When_a_value_changes (infc.test_feature_parameters.UndoRecordTest.test_Should_report_the_step_it_recorded_When_a_value_changes) ... ok
+test_Should_revert_the_earlier_step_When_undo_follows_a_call_that_changed_nothing (infc.test_feature_parameters.UndoRecordTest.test_Should_revert_the_earlier_step_When_undo_follows_a_call_that_changed_nothing) ... ok
+test_Should_refuse_before_the_bracket_When_an_integer_exceeds_the_int32_range (infc.test_set_parameters_placement.IntegerWriteTest.test_Should_refuse_before_the_bracket_When_an_integer_exceeds_the_int32_range) ... ok
+test_Should_report_the_difference_When_a_recompute_lowers_a_large_integer_by_one (infc.test_set_parameters_placement.IntegerWriteTest.test_Should_report_the_difference_When_a_recompute_lowers_a_large_integer_by_one) ... ok
+test_Should_refuse_the_number_When_it_is_beyond_the_float_range (infc.test_set_parameters_placement.NumericWriteTest.test_Should_refuse_the_number_When_it_is_beyond_the_float_range) ... ok
+test_Should_roll_back_When_a_property_clamps_the_written_angle (infc.test_set_parameters_placement.NumericWriteTest.test_Should_roll_back_When_a_property_clamps_the_written_angle) ... ok
+test_Should_store_the_angle_When_a_cylinder_angle_is_written (infc.test_set_parameters_placement.NumericWriteTest.test_Should_store_the_angle_When_a_cylinder_angle_is_written) ... ok
+test_Should_store_the_float_When_a_unitless_float_is_written (infc.test_set_parameters_placement.NumericWriteTest.test_Should_store_the_float_When_a_unitless_float_is_written) ... ok
+test_Should_move_the_attached_sketch_When_the_attachment_offset_is_written (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_move_the_attached_sketch_When_the_attachment_offset_is_written) ... ok
+test_Should_name_the_feature_and_its_state_When_the_call_rolls_back (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_name_the_feature_and_its_state_When_the_call_rolls_back) ... ok
+test_Should_refuse_before_the_bracket_When_a_feature_inside_a_body_is_placed (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_refuse_before_the_bracket_When_a_feature_inside_a_body_is_placed) ... ok
+test_Should_refuse_before_the_bracket_and_name_the_offset_When_an_attached_sketch_is_placed (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_refuse_before_the_bracket_and_name_the_offset_When_an_attached_sketch_is_placed) ... ok
+test_Should_refuse_with_a_code_When_an_unattached_object_gets_an_attachment_offset (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_refuse_with_a_code_When_an_unattached_object_gets_an_attachment_offset) ... ok
+test_Should_roll_back_When_a_python_feature_resets_a_string_property (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_roll_back_When_a_python_feature_resets_a_string_property) ... ok
+test_Should_roll_back_When_a_python_feature_resets_the_placement (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_roll_back_When_a_python_feature_resets_the_placement) ... ok
+test_Should_roll_back_When_an_expression_drives_a_numeric_property (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_roll_back_When_an_expression_drives_a_numeric_property) ... ok
+test_Should_roll_back_When_an_expression_drives_the_placement (infc.test_set_parameters_placement.OverwrittenValueTest.test_Should_roll_back_When_an_expression_drives_the_placement) ... ok
+test_Should_accept_a_rotation_angle_When_it_sits_on_the_bound (infc.test_set_parameters_placement.PlacementBoundTest.test_Should_accept_a_rotation_angle_When_it_sits_on_the_bound) ... ok
+test_Should_refuse_before_the_bracket_When_a_component_is_above_the_bound (infc.test_set_parameters_placement.PlacementBoundTest.test_Should_refuse_before_the_bracket_When_a_component_is_above_the_bound) ... ok
+test_Should_refuse_before_the_bracket_When_a_rotation_angle_is_above_the_bound (infc.test_set_parameters_placement.PlacementBoundTest.test_Should_refuse_before_the_bracket_When_a_rotation_angle_is_above_the_bound) ... ok
+test_Should_report_the_stored_placement_When_a_placement_is_written (infc.test_set_parameters_placement.PlacementBoundTest.test_Should_report_the_stored_placement_When_a_placement_is_written) ... ok
+test_Should_store_the_base_When_a_component_is_at_the_bound (infc.test_set_parameters_placement.PlacementBoundTest.test_Should_store_the_base_When_a_component_is_at_the_bound) ... ok
+test_Should_default_to_the_origin_and_no_rotation_When_there_is_no_current_placement (infc.test_set_parameters_placement.PlacementParserTest.test_Should_default_to_the_origin_and_no_rotation_When_there_is_no_current_placement) ... ok
+test_Should_keep_the_angle_When_only_the_axis_is_given (infc.test_set_parameters_placement.PlacementParserTest.test_Should_keep_the_angle_When_only_the_axis_is_given) ... ok
+test_Should_keep_the_axis_When_only_the_angle_is_given (infc.test_set_parameters_placement.PlacementParserTest.test_Should_keep_the_axis_When_only_the_angle_is_given) ... ok
+test_Should_keep_the_omitted_components_When_a_current_placement_is_given (infc.test_set_parameters_placement.PlacementParserTest.test_Should_keep_the_omitted_components_When_a_current_placement_is_given) ... ok
+test_Should_refuse_the_value_When_it_is_malformed (infc.test_set_parameters_placement.PlacementParserTest.test_Should_refuse_the_value_When_it_is_malformed) ... ok
+test_Should_store_the_rotation_exactly_When_the_axis_is_not_a_unit_vector (infc.test_set_parameters_placement.PlacementParserTest.test_Should_store_the_rotation_exactly_When_the_axis_is_not_a_unit_vector) ... ok
+test_Should_move_only_x_and_undo_it_When_a_body_placement_names_base_x (infc.test_set_parameters_placement.PlacementWriteTest.test_Should_move_only_x_and_undo_it_When_a_body_placement_names_base_x) ... ok
+test_Should_open_the_bracket_When_an_equal_label_is_mixed_with_a_numeric (infc.test_set_parameters_placement.PlacementWriteTest.test_Should_open_the_bracket_When_an_equal_label_is_mixed_with_a_numeric) ... ok
+test_Should_refuse_before_the_bracket_When_a_string_value_is_not_a_string (infc.test_set_parameters_placement.PlacementWriteTest.test_Should_refuse_before_the_bracket_When_a_string_value_is_not_a_string) ... ok
+test_Should_refuse_before_the_bracket_When_the_placement_is_malformed (infc.test_set_parameters_placement.PlacementWriteTest.test_Should_refuse_before_the_bracket_When_the_placement_is_malformed) ... ok
+test_Should_report_unchanged_When_the_label_is_already_held (infc.test_set_parameters_placement.PlacementWriteTest.test_Should_report_unchanged_When_the_label_is_already_held) ... ok
+test_Should_report_unchanged_When_the_placement_object_is_empty (infc.test_set_parameters_placement.PlacementWriteTest.test_Should_report_unchanged_When_the_placement_object_is_empty) ... ok
+test_Should_report_unchanged_without_a_transaction_When_the_placement_is_equal (infc.test_set_parameters_placement.PlacementWriteTest.test_Should_report_unchanged_without_a_transaction_When_the_placement_is_equal) ... ok
+test_Should_rotate_and_keep_the_base_When_a_rotation_is_written (infc.test_set_parameters_placement.PlacementWriteTest.test_Should_rotate_and_keep_the_base_When_a_rotation_is_written) ... ok
+test_Should_accept_the_offset_When_an_attached_object_has_a_hidden_offset_status (infc.test_set_parameters_placement.ReadBackRuleTest.test_Should_accept_the_offset_When_an_attached_object_has_a_hidden_offset_status) ... ok
+test_Should_read_a_stored_float_as_equal_When_it_differs_by_the_storage_error (infc.test_set_parameters_placement.ReadBackRuleTest.test_Should_read_a_stored_float_as_equal_When_it_differs_by_the_storage_error) ... ok
+test_Should_read_nan_as_equal_to_itself_When_the_probe_compares_two_readings (infc.test_set_parameters_placement.ReadBackRuleTest.test_Should_read_nan_as_equal_to_itself_When_the_probe_compares_two_readings) ... ok
+test_Should_refuse_the_offset_When_the_map_mode_is_deactivated (infc.test_set_parameters_placement.ReadBackRuleTest.test_Should_refuse_the_offset_When_the_map_mode_is_deactivated) ... ok
+test_Should_tell_two_small_readings_apart_When_they_differ_by_one_part_in_a_thousand (infc.test_set_parameters_placement.ReadBackRuleTest.test_Should_tell_two_small_readings_apart_When_they_differ_by_one_part_in_a_thousand) ... ok
+test_Should_prove_the_snapshot_restore_When_a_float_and_a_length_hold_17_digits (infc.test_set_parameters_placement.RollbackProofTest.test_Should_prove_the_snapshot_restore_When_a_float_and_a_length_hold_17_digits) ... FAIL
+test_Should_prove_the_snapshot_restore_When_the_stored_values_are_small (infc.test_set_parameters_placement.RollbackProofTest.test_Should_prove_the_snapshot_restore_When_the_stored_values_are_small) ... FAIL
+test_Should_restore_the_label_through_the_snapshot_When_abort_restores_nothing (infc.test_set_parameters_placement.RollbackProofTest.test_Should_restore_the_label_through_the_snapshot_When_abort_restores_nothing) ... FAIL
+test_Should_refuse_with_a_code_When_the_string_holds_a_character_freecad_cuts (infc.test_set_parameters_placement.StringWriteTest.test_Should_refuse_with_a_code_When_the_string_holds_a_character_freecad_cuts) ... ok
+test_Should_report_the_stored_label_When_freecad_makes_it_unique (infc.test_set_parameters_placement.StringWriteTest.test_Should_report_the_stored_label_When_freecad_makes_it_unique) ... ok
+test_Should_store_the_label_and_undo_it_When_it_is_unique (infc.test_set_parameters_placement.StringWriteTest.test_Should_store_the_label_and_undo_it_When_it_is_unique) ... ok
+test_Should_write_a_string_property_When_it_is_not_a_label (infc.test_set_parameters_placement.StringWriteTest.test_Should_write_a_string_property_When_it_is_not_a_label) ... ok
+
+======================================================================
+FAIL: test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties (infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 305, in test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties
+    self.assertNotEqual(fingerprint(document)["digest"], before["digest"])
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '299a0142c798aeff0958a4c1f30ef7291184cc2fc0af66b6081ac3d2f94618dd' == '299a0142c798aeff0958a4c1f30ef7291184cc2fc0af66b6081ac3d2f94618dd'
+
+======================================================================
+FAIL: test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed (infc.test_feature_parameters.RollbackTest.test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_feature_parameters.py", line 420, in test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed
+    self.assertTrue(block["rolled_back"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object (infc.test_feature_parameters.StateProbeScopeTest.test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_feature_parameters.py", line 770, in test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object
+    self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'rolled_back_via_snapshot'
+
+======================================================================
+FAIL: test_Should_prove_the_snapshot_restore_When_a_float_and_a_length_hold_17_digits (infc.test_set_parameters_placement.RollbackProofTest.test_Should_prove_the_snapshot_restore_When_a_float_and_a_length_hold_17_digits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_set_parameters_placement.py", line 769, in test_Should_prove_the_snapshot_restore_When_a_float_and_a_length_hold_17_digits
+    self.assertEqual(envelope["status"], "RECOMPUTE_ERROR", envelope)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'SPEC_FAILED' != 'RECOMPUTE_ERROR'
+- SPEC_FAILED
++ RECOMPUTE_ERROR
+ : {'schema': 'fcb.result-envelope/1', 'status': 'SPEC_FAILED', 'detail': {'code': 'parameters.value_overwritten', 'message': 'Py.Placement reads Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)] after the recompute, not the requested Placement [Pos=(7,0,0), Yaw-Pitch-Roll=(0,0,0)]: an expression, a limit of the property or the feature itself changed it; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint d0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671 or the pre-mutation property state'}, 'structured_content': {'mutation': {'schema': 'fcb.mutation/2', 'fingerprint_before': {'digest': 'd0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671', 'serializer': 'exportBinary'}, 'fingerprint_after': {'digest': 'd0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671', 'serializer': 'exportBinary'}, 'changed': [], 'post_verify': {'recompute_clean': False, 'is_valid': 'not_measured', 'fully_constrained': None, 'tnp_audit': {'status': 'UNSUPPORTED', 'element_map_version': '15.70200.5', 'counts': {}, 'findings': []}, 'passed': False, 'explanation': 'Py.Placement reads Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)] after the recompute, not the requested Placement [Pos=(7,0,0), Yaw-Pitch-Roll=(0,0,0)]: an expression, a limit of the property or the feature itself changed it; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint d0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671 or the pre-mutation property state'}, 'rolled_back': False, 'rollback_proven': None, 'touched': ['Py'], 'snapshot_path': '/tmp/fcb-infc/workdir/tmp/FCB_TMP_session_308_43ccc852/FCB_TMP_snap_dts3ds2f/feature_tools.FCStd'}, 'feature': 'Py', 'feature_state': {'schema': 'fcb.feature-state/1', 'feature': 'Py', 'readable': False}}, 'text': 'Mutation failed and its rollback could not be proven: /tmp/fcb-infc/workdir/tmp/FCB_TMP_session_308_43ccc852/FCB_TMP_snap_dts3ds2f/feature_tools.FCStd.', 'display_decimals': 2}
+
+======================================================================
+FAIL: test_Should_prove_the_snapshot_restore_When_the_stored_values_are_small (infc.test_set_parameters_placement.RollbackProofTest.test_Should_prove_the_snapshot_restore_When_the_stored_values_are_small)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_set_parameters_placement.py", line 797, in test_Should_prove_the_snapshot_restore_When_the_stored_values_are_small
+    self.assertEqual(envelope["status"], "RECOMPUTE_ERROR", envelope)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'SPEC_FAILED' != 'RECOMPUTE_ERROR'
+- SPEC_FAILED
++ RECOMPUTE_ERROR
+ : {'schema': 'fcb.result-envelope/1', 'status': 'SPEC_FAILED', 'detail': {'code': 'parameters.value_overwritten', 'message': 'Py.Tiny reads 0.0 after the recompute, not the requested 0.5: an expression, a limit of the property or the feature itself changed it; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint d0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671 or the pre-mutation property state'}, 'structured_content': {'mutation': {'schema': 'fcb.mutation/2', 'fingerprint_before': {'digest': 'd0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671', 'serializer': 'exportBinary'}, 'fingerprint_after': {'digest': 'd0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671', 'serializer': 'exportBinary'}, 'changed': [], 'post_verify': {'recompute_clean': False, 'is_valid': 'not_measured', 'fully_constrained': None, 'tnp_audit': {'status': 'UNSUPPORTED', 'element_map_version': '15.70200.5', 'counts': {}, 'findings': []}, 'passed': False, 'explanation': 'Py.Tiny reads 0.0 after the recompute, not the requested 0.5: an expression, a limit of the property or the feature itself changed it; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint d0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671 or the pre-mutation property state'}, 'rolled_back': False, 'rollback_proven': None, 'touched': ['Py'], 'snapshot_path': '/tmp/fcb-infc/workdir/tmp/FCB_TMP_session_308_43ccc852/FCB_TMP_snap_456d_xqt/feature_tools.FCStd'}, 'feature': 'Py', 'feature_state': {'schema': 'fcb.feature-state/1', 'feature': 'Py', 'readable': False}}, 'text': 'Mutation failed and its rollback could not be proven: /tmp/fcb-infc/workdir/tmp/FCB_TMP_session_308_43ccc852/FCB_TMP_snap_456d_xqt/feature_tools.FCStd.', 'display_decimals': 2}
+
+======================================================================
+FAIL: test_Should_restore_the_label_through_the_snapshot_When_abort_restores_nothing (infc.test_set_parameters_placement.RollbackProofTest.test_Should_restore_the_label_through_the_snapshot_When_abort_restores_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_set_parameters_placement.py", line 817, in test_Should_restore_the_label_through_the_snapshot_When_abort_restores_nothing
+    self.assertEqual(envelope["status"], "RECOMPUTE_ERROR", envelope)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'SPEC_FAILED' != 'RECOMPUTE_ERROR'
+- SPEC_FAILED
++ RECOMPUTE_ERROR
+ : {'schema': 'fcb.result-envelope/1', 'status': 'SPEC_FAILED', 'detail': {'code': 'parameters.value_overwritten', 'message': 'Py.Placement reads Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)] after the recompute, not the requested Placement [Pos=(7,0,0), Yaw-Pitch-Roll=(0,0,0)]: an expression, a limit of the property or the feature itself changed it; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint d0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671 or the pre-mutation property state'}, 'structured_content': {'mutation': {'schema': 'fcb.mutation/2', 'fingerprint_before': {'digest': 'd0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671', 'serializer': 'exportBinary'}, 'fingerprint_after': {'digest': 'd0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671', 'serializer': 'exportBinary'}, 'changed': [], 'post_verify': {'recompute_clean': False, 'is_valid': 'not_measured', 'fully_constrained': None, 'tnp_audit': {'status': 'UNSUPPORTED', 'element_map_version': '15.70200.5', 'counts': {}, 'findings': []}, 'passed': False, 'explanation': 'Py.Placement reads Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)] after the recompute, not the requested Placement [Pos=(7,0,0), Yaw-Pitch-Roll=(0,0,0)]: an expression, a limit of the property or the feature itself changed it; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint d0fe10b1ba0e4424343fe89750d6b7692c060c4cf208bd33474fff6c39f39671 or the pre-mutation property state'}, 'rolled_back': False, 'rollback_proven': None, 'touched': ['Py'], 'snapshot_path': '/tmp/fcb-infc/workdir/tmp/FCB_TMP_session_308_43ccc852/FCB_TMP_snap_albsjaci/feature_tools.FCStd'}, 'feature': 'Py', 'feature_state': {'schema': 'fcb.feature-state/1', 'feature': 'Py', 'readable': False}}, 'text': 'Mutation failed and its rollback could not be proven: /tmp/fcb-infc/workdir/tmp/FCB_TMP_session_308_43ccc852/FCB_TMP_snap_albsjaci/feature_tools.FCStd.', 'display_decimals': 2}
+
+----------------------------------------------------------------------
+Ran 147 tests in 3.631s
+
+FAILED (failures=6)
+exit=1

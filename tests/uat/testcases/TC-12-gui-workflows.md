@@ -1,6 +1,6 @@
 # TC-12: GUI Workflows Observed Through the Bridge
 
-Drives real user workflows through the FreeCAD 1.1.x GUI with `cua-driver`, then asserts over MCP
+Drives real user workflows through the FreeCAD 26.3 GUI with `cua-driver`, then asserts over MCP
 that the bridge observes the same state the user sees. This is the maximal-GUI file: the GUI is the
 actor and MCP is the observer, which is the opposite direction from every other TC file. It proves
 the addon's in-process listener reads the live application rather than a private copy of it, and
@@ -21,7 +21,7 @@ not the visual: a control can be present in the UIA tree and not painted on scre
 
 ## Preconditions
 
-- [ ] FreeCAD 1.1.x installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
+- [ ] FreeCAD 26.3 installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
 - [ ] FreeCAD GUI is open (verify: `docker exec -u cua fcb-desktop pgrep -af '^/opt/freecad/usr/bin/freecad'` lists one process, and `list_windows` for that pid gives a title ending `FreeCAD <live version>`). Find the process by NAME; a `*FreeCAD*` title regex also matches VS Code.
 - [ ] FreeCAD runs as the container user `cua`, so `docker exec -u cua fcb-desktop kill` can stop it (verify: `docker exec -u cua fcb-desktop ps -o user= -p <pid>` prints `cua`)
 - [ ] The MCP proxy serves `:8765` — the addon auto-spawns it on FreeCAD start (verify: `docker exec -u cua fcb-desktop ss -ltnp | grep ":8765"` returns a row)
@@ -61,9 +61,9 @@ not the visual: a control can be present in the UIA tree and not painted on scre
   (`FreeCAD.ParamGet(...)`) and restore it in Cleanup.
 - **The GUI fit is the non-MCP framing route.** Every visual assertion needs the model framed, and
   `mcp view_fit_viewport` is code under test, so it can never be the only way to frame the shot.
-  The GUI fallback on FreeCAD 1.1.x is the **`Fit All` toolbar button**, invoked by `element_token`
+  The GUI fallback on FreeCAD 26.3 is the **`Fit All` toolbar button**, invoked by `element_token`
   from a fresh `get_window_state`; it touches none of the code under test. The `View → Fit All`
-  menu path is the equivalent route on a build where it resolves, but on FreeCAD 1.1.x it is refused
+  menu path is the equivalent route on a build where it resolves, but on FreeCAD 26.3 it is refused
   per the note above — try it only if the toolbar button is absent, and record the refusal.
 - **Viewport keystrokes are unreliable.** `press_key` into the 3D view (for example `"0"`) did not
   land even at `delivery_mode:"foreground"`. A `space` on a tree item to toggle visibility landed
@@ -152,7 +152,7 @@ mcp verify_shape {doc:<handle>, object:"<Fillet>"}
 **And** the hole spacing is real — verify: the two pocket cylinders are 40 mm apart, read from `mcp query_placement {doc:<handle>}` or from the sketch datum in `mcp query_sketch_info {doc:<handle>, sketch:"<Sketch>"}`  
 **And** the recompute is clean after GUI editing — verify: `mcp verify_recompute {doc:<handle>}` returns `OK` with `subject.failing_objects` empty  
 **And** the MCP render matches the viewport — verify: `mcp query_screenshot {doc:<handle>, view:{camera:"iso"}}` produces an image whose silhouette matches a `cua-driver` viewport grab of the same isometric view. The render is the claim and the `cua-driver` grab is the evidence: on a disagreement the grab wins and the render is recorded as the defect.  
-**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the FreeCAD window shows the finished bracket — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-01-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and state what is on screen: the 3D view shows one 60 x 40 x 5 mm plate with two round through-holes and rounded outer corners, and the model tree panel lists the Body with its sketch, pad, pocket, and fillet rows. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -195,7 +195,7 @@ mcp query_tree_summary {doc:<handle>}
 **And** the handle works for reads — verify: the `query_tree_summary` call returns `OK` with an empty object list for the new document  
 **And** the label matches the GUI — verify: the entry's `label` equals the document name shown in the FreeCAD title bar and model tree  
 **And** an adopted document is not transient — verify: the entry's `transient` is `false`. `transient` marks a document the bridge created and has not saved (`documents.py:471`); a document the GUI created is adopted with `transient: false` (`documents.py:708`)  
-**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the GUI shows a new empty document — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-02-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and state what is on screen: the title bar names the new `Unnamed` document, the model tree shows one document root with no child object, and the 3D view is an empty scene. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -232,7 +232,7 @@ mcp verify_shape {doc:<handle>}
 **And** the geometry is exact — verify: `mcp query_mass_properties {doc:<handle>, object:"Box"}` returns `volume` equal to `6000.0` mm3  
 **And** the shape is valid — verify: `mcp verify_shape {doc:<handle>}` reports a valid single closed solid  
 **And** the file is identified — verify: the `document_list` entry's `label` is the file stem `box-10-20-30` (`document_list` carries `doc`, `name`, `label` and `transient`, and no path) and its `transient` flag is false  
-**And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the GUI shows the opened golden box — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-03-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and state what is on screen: no dialog is open, the model tree lists a `Box` row under a document named `box-10-20-30`, and the 3D view shows one whole rectangular block with no edge clipped. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -276,7 +276,7 @@ mcp query_screenshot {doc:<handleBox>, view:{camera:"iso"}}
 **And** the render follows the handle, not the selection — verify: the box-handle `query_screenshot` returns `scene.rendered_objects` containing the box object only  
 **And** the reverse direction holds — verify: after the box document is selected, `mcp query_mass_properties {doc:<handleSphere>, object:"Sphere"}` returns `4188.79` mm3, the analytic `4188.7902` rounded to the `Decimals` preference (`test-plan.md` §3 rule 9)  
 **And** no tool silently used the active document — verify: no response in either handle-query block names an object belonging to the other document  
-**And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handleBox>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handleBox>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the GUI tree shows the selection the scenario made — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-04-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and state what is on screen: the model tree lists both documents, the `box-10-20-30` row is the highlighted selection and is drawn bold (FreeCAD's mark for the active document), its document tab is the active tab, and the 3D view shows the box document's model rather than the sphere. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -330,7 +330,7 @@ echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc
 **And** no geometry changed — verify: `mcp query_mass_properties {doc:<handle>, object:"<ObjectA>"}` and the same call for `<ObjectB>` return the same volumes before and after the toggle; visibility is a view flag, not geometry  
 **And** restoring works both ways — verify: after the restore, the `<ObjectB>` line starts `v ` again and the tree lines (below the `OK:` line, any `Warning:` sentence with its blank line and the `framing:` line) equal the pre-toggle tree lines  
 **And** the bridge read the live flag, not a cache — verify: the `<ObjectB>` tree line differs between the pre-toggle and post-toggle results without any MCP mutation call in between  
-**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test. Use the same fit that produced `tc-12-05-before.png`, and no camera change before `tc-12-05-after.png`, so the two images share a camera.  
+**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test. Use the same fit that produced `tc-12-05-before.png`, and no camera change before `tc-12-05-after.png`, so the two images share a camera.  
 **And** *(visual)* the hidden object is gone from the window and the tree marks it hidden — verify: `Read` both PNGs and state what is on screen: the before PNG shows both `<ObjectA>` and `<ObjectB>` drawn in the 3D view, the after PNG shows `<ObjectA>` only, and the `<ObjectB>` tree row is drawn in the greyed style FreeCAD uses for a hidden object. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -355,7 +355,7 @@ Restore `<ObjectB>` visibility before leaving the scenario.
 mcp preview_dry_run {doc:<handle>, operation:{tool:"feature_fillet", args:{body:"<Body>", base:"<Pad>", name:"Fillet", edges:[{kind:"mapped_name", object:"<Pad>", mapped_name:"<edge>"}], radius:{value:3, unit:"mm"}}}}
 mcp feature_fillet {doc:<handle>, body:"<Body>", base:"<Pad>", name:"Fillet", edges:[{kind:"mapped_name", object:"<Pad>", mapped_name:"<edge>"}], radius:{value:3, unit:"mm"}, confirm:{preview_id:"<token>"}}
 ```
-**And** the toolbar `Undo` dropdown is opened in the GUI and its first entry is read. FreeCAD 1.1.x does not rename the Edit > Undo menu item: the transaction name is shown in the dropdown list of the toolbar `Undo` button. In the container the dropdown does not open (a 1 px `drag`, a press and hold, and a pixel click on the arrow all leave the main window alone, and a click on the button runs Undo; `C1-undo-dropdown.txt`), so the list is read from the document: `script_exec { doc: <handle>, code: "result = list(doc.UndoNames)" }` is the list the dropdown shows, newest first, and the `Undo` toolbar button and `Edit > Undo` leaf are listed and enabled once a transaction exists.  
+**And** the toolbar `Undo` dropdown is opened in the GUI and its first entry is read. FreeCAD 26.3 does not rename the Edit > Undo menu item: the transaction name is shown in the dropdown list of the toolbar `Undo` button. In the container the dropdown does not open (a 1 px `drag`, a press and hold, and a pixel click on the arrow all leave the main window alone, and a click on the button runs Undo; `C1-undo-dropdown.txt`), so the list is read from the document: `script_exec { doc: <handle>, code: "result = list(doc.UndoNames)" }` is the list the dropdown shows, newest first, and the `Undo` toolbar button and `Edit > Undo` leaf are listed and enabled once a transaction exists.  
 ```bash
 echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-06-pre-dropdown.png"}' | "$FCB_CUA" get_window_state
 mcp script_exec {doc:<handle>, code:"result = list(doc.UndoNames)"}
@@ -388,7 +388,7 @@ mcp document_undo {doc:<handle>}
 **And** GUI Undo removes the feature — verify: the post-undo `query_tree_summary` no longer names the fillet  
 **And** the geometry reverted — verify: the post-undo `query_mass_properties` returns the pre-fillet volume  
 **And** the bridge and the GUI share one undo history — verify: the `mcp document_undo {doc:<handle>}` run after the GUI Undo either undoes the NEXT older transaction or refuses with an empty stack; it must not undo the same fillet twice  
-**And** *(visual)* the model is framed — verify: the `view_fit_viewport` run before the after capture returned `OK`; if it did not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test, and capture `tc-12-06-after.png` again before the bridge undo  
+**And** *(visual)* the model is framed — verify: the `view_fit_viewport` run before the after capture returned `OK`; if it did not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test, and capture `tc-12-06-after.png` again before the bridge undo  
 **And** *(visual)* the window shows the `buddy:` Undo entry and then the un-filleted body — verify: `Read` both PNGs and state what is on screen: `tc-12-06-pre-dropdown.png` shows the toolbar `Undo` button enabled (the dropdown cannot be opened in the container, so the entry label is the first `UndoNames` entry, recorded as a route limitation), and `tc-12-06-after.png` (taken after the GUI Undo and before the bridge undo) shows no menu or dropdown open, the model tree without a fillet row, and the pad's corners sharp again. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -404,7 +404,7 @@ Close the document in the GUI and discard changes.
 **Priority**: High
 **Design Ref**: `integration-mcp-freecad.md` §3 (GUI mode, addon lifecycle)
 
-A GUI property-editor edit recomputes at once on FreeCAD 1.1.x, and `verify_recompute` recomputes
+A GUI property-editor edit recomputes at once on FreeCAD 26.3, and `verify_recompute` recomputes
 before it reads (`verify.py:435-437`), so neither can leave or observe a pending recompute. The
 **Touched route** does: `script_exec` with `recompute:false` sets a property and the bracket does not
 recompute it. The document is closed without saving.
@@ -440,7 +440,7 @@ mcp query_mass_properties {doc:<handle>, object:"Pad"}
 **And** a following bridge recompute is a no-op — verify: `document_recompute` returns `OK` with `touched: 0` and `errors: []`, and does not change the geometry  
 **And** the geometry reflects the new value — verify: the post-refresh `query_mass_properties` returns `volume` `1600.0` (20 x 10 x 8)  
 **And** both sides agree on the final state — verify: `mcp verify_recompute` and a `cua-driver` viewport grab both show a fully rebuilt, error-free model. The grab is the evidence; the `verify_recompute` answer is the claim being checked against it.  
-**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the window shows the rebuilt model at the new 8 mm value — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-07-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and state what is on screen: `tc-12-07-props.png` shows the touched marker on the `Pad` row, and the after PNG shows no tree row with the touched or error marker, the `Recompute` toolbar button disabled again, and a solid visibly taller than the 5 mm plate. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -507,7 +507,7 @@ argument of a query tool takes the immutable Name, never the Label (`queries.py:
 **And** the bridge identifies the saved document — verify: the post-save `document_list` entry has the same `doc` handle and the `label` `tc-12-08-bracket` (the file stem; `document_list` carries no path)  
 **And** the handle stayed valid across the save — verify: the post-save `query_tree_summary` on `<handle>` returns `OK` and names `Cube` and `Cube001`, so a GUI Save does not invalidate an existing bridge handle  
 **And** the saved file holds the GUI change — verify: the reopened `query_tree_summary` names `Cube` and `Cube001`, and `query_mass_properties` on `Box001` (the Name of `Cube001`) returns `volume` `1000.0`  
-**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handleReopened>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handleReopened>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the window shows the reopened saved document — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-08-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and state what is on screen: no dialog is open, the title bar reads `tc-12-08-bracket` with no modification marker, and the model tree lists `Cube` and `Cube001`. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -595,7 +595,7 @@ mcp document_list {}
 mcp query_mass_properties {doc:<handleA>, object:"Box"}
 mcp query_mass_properties {doc:<handleB>, object:"Sphere"}
 ```
-**And** the workbench is switched in the GUI through the workbench selector. `set_value` on the combo box does not change it on FreeCAD 1.1.x: click the combo box by `element_token`, re-snapshot, then click the `Sketcher` list item with a foreground pixel click at its centre (convert the item's `frame` as in test-plan §6, "Pixel points"). A token click on the list item, background or foreground, leaves the selector unchanged (`C1-workbench-combo.txt`).  
+**And** the workbench is switched in the GUI through the workbench selector. `set_value` on the combo box does not change it on FreeCAD 26.3: click the combo box by `element_token`, re-snapshot, then click the `Sketcher` list item with a foreground pixel click at its centre (convert the item's `frame` as in test-plan §6, "Pixel points"). A token click on the list item, background or foreground, leaves the selector unchanged (`C1-workbench-combo.txt`).  
 ```bash
 echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-10-wb.png"}' | "$FCB_CUA" get_window_state
 echo '{"pid":<PID>,"window_id":<WID>,"element_token":"<workbench ComboBox token from this snapshot>"}' | "$FCB_CUA" click
@@ -614,7 +614,7 @@ mcp query_mass_properties {doc:<handleB>, object:"Sphere"}
 **And** no handle was remapped — verify: `mcp document_list {}` after the switch returns the same two handle strings as the pre-switch list  
 **And** the switch back is equally harmless — verify: after switching to Part Design, both handles still read the same values  
 **And** the listener is unaffected — verify: `mcp query_capabilities {}` returns `OK` with the same `render` mode after both switches  
-**And** *(visual)* the model is framed — verify: with document A's tab active, run Show All, then `mcp view_fit_viewport { doc: "<handleA>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: with document A's tab active, run Show All, then `mcp view_fit_viewport { doc: "<handleA>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the window shows the switched workbench with both documents intact — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-10-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and state what is on screen: the workbench selector reads `Part Design`, its toolbars replaced the Sketcher ones, the model tree still lists both documents, and the 3D view still shows document A's model. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -660,7 +660,7 @@ echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc
 **And** `max_nodes` is not a parameter — verify: `mcp query_tree_summary {doc:<handle>, max_nodes:10}` is refused: `Input validation error: Additional properties are not allowed ('max_nodes' was unexpected)` (schema refusal) or `INVALID_INPUT`; the input is refused either way. The schema sets `additionalProperties: false` and `max_nodes` is retired  
 **And** each call stays within its budget — verify: every `query_tree_summary` call in this scenario returns within its 30 s timeout  
 **And** the GUI stays responsive — verify: a `get_window_state` taken after the queries still returns a populated tree, not `degraded`  
-**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the GUI tree really scrolled and the model is still drawn — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-11-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` `tc-12-11-tree.png` and `tc-12-11-tree2.png` and state what is on screen: the model tree panel paints a different set of feature rows in the second image, with row labels readable in each. Then `Read` the after PNG and confirm the 3D view still shows the 50-feature model whole and framed. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -707,7 +707,7 @@ mcp verify_recompute {doc:<handle>}
 **And** post-operation reads succeed — verify: `document_list` names `ArchDetail`, and the `query_tree_summary` and `verify_recompute` calls on its handle return `OK`  
 **And** the model is complete — verify: the post-operation `verify_recompute` returns `OK` with `subject.failing_objects` empty  
 **And** the GUI recovers — verify: a `get_window_state` after the operation returns a populated tree and a freshly painted viewport, not `degraded`  
-**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test. `ArchDetail.FCStd` opens a TechDraw page as the active view: activate the document's 3D view tab first, because a fit needs a 3D view. Issue this fit only after the long operation has finished; a fit during the freeze cannot land.  
+**And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test. `ArchDetail.FCStd` opens a TechDraw page as the active view: activate the document's 3D view tab first, because a fit needs a 3D view. Issue this fit only after the long operation has finished; a fit during the freeze cannot land.  
 **And** *(visual)* the frozen viewport recovered into a painted one — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-12-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and state what is on screen: the busy PNG shows a stale, blank, or white-washed 3D view during the open (or, when the grab waited, the loaded page; record which), and the after PNG shows the model freshly painted and framed in a responsive, non-greyed main window. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:
@@ -763,7 +763,7 @@ mcp query_mass_properties {doc:<handleB>, object:"Cylinder"}
 **And** the list no longer names document A — verify: the final `document_list` returns one entry, and its handle is `<handleB>`  
 **And** document B still works — verify: the final `query_mass_properties` on `<handleB>` returns `OK` with its original volume  
 **And** the listener is intact — verify: `mcp query_capabilities {}` returns `OK`  
-**And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handleB>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 1.1.x), which touches none of the code under test  
+**And** *(visual)* the model is framed — verify: run Show All, then `mcp view_fit_viewport { doc: "<handleB>" }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead by invoking the **`Fit All` toolbar button** through its `element_token` from a fresh `get_window_state` (`View → Fit All` is the menu equivalent but is refused on FreeCAD 26.3), which touches none of the code under test  
 **And** *(visual)* the GUI shows document B alone — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-12-13-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the PNG and state what is on screen: the model tree paints only document B, no row named `<document A label>` remains, no save prompt or error popup is up, and the 3D view shows document B's model whole and framed. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
 **Cleanup**:

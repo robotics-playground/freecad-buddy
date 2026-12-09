@@ -38,7 +38,7 @@ change how a scenario is executed:
 - **A fit runs immediately before every visual `Then`** — an object outside the frame produces a
   screenshot that cannot be distinguished from a real defect. Default is
   `mcp view_fit_viewport`; where that tool is itself under test, unavailable, or returns anything
-  but `OK`, fit through the GUI instead — on FreeCAD 1.1.x that is the **Fit All** toolbar button
+  but `OK`, fit through the GUI instead — on FreeCAD 26.3 that is the **Fit All** toolbar button
   clicked by `element_token`, because `invoke_menu(["View","Fit All"])` is refused
   (`menu_path_unavailable`). Golden and fault models open with every object hidden: run
   the `Show All Objects` leaf of View > Visibility (pressed by `element_token`) before their fit. See `test-plan.md` §3

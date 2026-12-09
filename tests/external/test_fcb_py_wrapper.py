@@ -19,7 +19,13 @@ pytestmark = pytest.mark.skipif(BASH is None, reason="needs bash")
 
 def _run(tmp_path: Path, args: list[str], environment: dict[str, str]):
     fake_docker = tmp_path / "docker"
-    fake_docker.write_text('#!/bin/bash\nprintf "%s\\n" "$@"\n', encoding="utf-8", newline="\n")
+    fake_docker.write_text(
+        "#!/bin/bash\n"
+        'case "$*" in *"fcb-freecad userdir") echo "/data/freecad-user";; '
+        '*) printf "%s\\n" "$@";; esac\n',
+        encoding="utf-8",
+        newline="\n",
+    )
     fake_docker.chmod(0o755)
     env = {k: v for k, v in os.environ.items() if not k.startswith("FREECAD_BUDDY_")}
     env.pop("PROJECT_ROOT", None)
@@ -102,7 +108,7 @@ def test_Should_run_docker_exec_as_cua_with_stdin_and_the_addon_path_When_it_sta
     # Assert
     lines = done.stdout.splitlines()
     assert lines[:4] == ["exec", "-i", "-u", "cua"]
-    assert "PYTHONPATH=/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy" in lines
+    assert "PYTHONPATH=/data/freecad-user/Mod/FreeCADBuddy" in lines
     assert lines[-4:] == ["fcb-desktop", "fcb-py", "-m", "freecad_buddy.hosts.main"]
 
 
@@ -176,3 +182,23 @@ def test_Should_rewrite_the_backslash_root_When_it_follows_a_flag_prefix(tmp_pat
 
     # Assert
     assert done.stdout.splitlines()[-1] == "--out=/repo/x"
+
+
+def test_Should_stop_with_an_error_When_fcb_freecad_prints_no_user_dir(tmp_path):
+    # Arrange
+    empty_docker = tmp_path / "docker"
+    empty_docker.write_text("#!/bin/bash\nexit 0\n", encoding="utf-8", newline="\n")
+    empty_docker.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("FREECAD_BUDDY_", "FCB_ADDON"))}
+    env["PROJECT_ROOT"] = "/work/freecad-buddy"
+    env["MSYS_NO_PATHCONV"] = "1"
+    env["PATH"] = f"{tmp_path}{os.pathsep}{env['PATH']}"
+
+    # Act
+    done = subprocess.run(
+        [BASH, WRAPPER.as_posix(), "-c", "pass"], capture_output=True, text=True, env=env
+    )
+
+    # Assert
+    assert done.returncode == 1
+    assert "printed nothing" in done.stderr

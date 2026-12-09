@@ -61,10 +61,11 @@ _DIMENSIONAL = _LENGTH_TYPES | _ANGLE_TYPES
 _SENSE_TYPES = frozenset({"Tangent", "Perpendicular"})
 # The radian value each named sense maps to, from the same source line.
 _SENSE_VALUES = {"autodecide": 0.0, "external": math.pi / 2, "internal": -math.pi / 2}
-# Datum sign rules verified against SketchObjectConstraints.cpp:200-204: setDatum refuses a
-# non-positive Radius/Diameter/Weight and a zero Distance, and constrains no other type.
-_POSITIVE_DATUM_TYPES = frozenset({"Radius", "Diameter", "Weight"})
-_NONZERO_DATUM_TYPES = frozenset({"Distance"})
+# Datum sign rules. SketchObjectConstraints.cpp:200-204 makes setDatum refuse a non-positive
+# Radius/Diameter/Weight and a zero Distance. A negative Distance passes setDatum but no Distance
+# form is signed in the solver (see ``_positive_datum``), so it is refused here too.
+_POSITIVE_DATUM_TYPES = frozenset({"Radius", "Diameter", "Weight", "Distance"})
+_CIRCLE_TYPE_IDS = frozenset({"Part::GeomCircle", "Part::GeomArcOfCircle"})
 
 _CONSTRAINT_TYPES = frozenset(
     {
@@ -146,21 +147,47 @@ def _datum_value(constraint_type: str, value: object) -> float:
 
 
 def _positive_datum(constraint_type: str, value: object, what: str) -> float:
-    """Convert a datum quantity and reject the values FreeCAD's ``setDatum`` refuses.
+    """Convert a datum quantity and reject the values that cannot be met.
 
-    ``SketchObjectConstraints.cpp:200-204`` returns an error for a non-positive
-    ``Radius``/``Diameter``/``Weight`` and for a zero ``Distance``; every other datum, including
-    a negative ``Angle`` or ``Distance``, is accepted. Rejecting only what the API rejects keeps
-    a sign error outside the transaction without refusing a legal value.
+    ``SketchObjectConstraints.cpp:200-204`` makes ``setDatum`` refuse a non-positive
+    ``Radius``/``Diameter``/``Weight`` and a zero ``Distance``. A negative ``Distance`` passes
+    that check, then ``solve()`` returns success on a sketch that does not meet it: the planegcs
+    error of point-to-point and line length is ``norm - distance`` (``Constraints.cpp:695-698``),
+    of arc length ``arc length - distance`` (``3208``), of point-to-circle ``radius +/- distance -
+    norm`` (``3135-3137``), and point-to-line and circle-to-line distance take ``std::abs`` of the
+    datum (``859-897``, ``3063-3066``). A norm is never negative, so the solver collapses the
+    geometry instead of failing. Only circle-to-circle (``2930``) reads a signed gap; the caller
+    skips this guard for it (``_is_circle_gap``).
+    ``DistanceX``/``DistanceY`` stay signed and ``Angle`` carries no sign rule.
     """
     datum = _datum_value(constraint_type, value)
     if constraint_type in _POSITIVE_DATUM_TYPES and datum <= 0.0:
         raise ValidationError(
             f"{what} {constraint_type} value must be positive, got {datum}"
         )
-    if constraint_type in _NONZERO_DATUM_TYPES and datum == 0.0:
-        raise ValidationError(f"{what} {constraint_type} value must be non-zero")
     return datum
+
+
+def _is_circle_gap(sketch_obj: object, constraint: object) -> bool:
+    """Whether ``constraint`` is a circle-to-circle ``Distance``, the one signed Distance form.
+
+    ``Sketch.cpp:2326-2338`` builds it when neither element carries a point position and both
+    are whole curves; its negative gap is the circles overlapping (``Constraints.cpp:2930``).
+    The constraint type alone cannot tell it from a line length, so the geometry decides.
+    """
+    if (
+        str(getattr(constraint, "Type", "")) != "Distance"
+        or constraint.FirstPos != 0
+        or constraint.SecondPos != 0
+    ):
+        return False
+    geometry = sketch_obj.Geometry
+    ids = (constraint.First, constraint.Second)
+    return all(
+        0 <= geo_id < len(geometry)
+        and str(geometry[geo_id].TypeId) in _CIRCLE_TYPE_IDS
+        for geo_id in ids
+    )
 
 
 def _point(raw: object, what: str) -> object:
@@ -1059,7 +1086,12 @@ def sketch_set_datum(
             raise ValidationError(
                 f"constraint {index + 1} is a {constraint_type}, not a dimensional constraint"
             )
-        datum = _positive_datum(constraint_type, value, f"constraint {index + 1}")
+        if _is_circle_gap(sketch_obj, target):
+            datum = _datum_value(constraint_type, value)
+            if datum == 0.0:
+                raise ValidationError(f"constraint {index + 1} Distance value must be non-zero")
+        else:
+            datum = _positive_datum(constraint_type, value, f"constraint {index + 1}")
         return sketch_obj, index, datum
 
     def precheck(document: object) -> None:

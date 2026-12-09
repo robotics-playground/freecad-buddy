@@ -1,0 +1,14 @@
+test_known_box_renders_non_empty_png (infc.test_screenshot.ScreenshotTest.test_known_box_renders_non_empty_png) ... Call to org.freedesktop.portal.Settings.ReadAll failed QDBusError("org.freedesktop.DBus.Error.Disconnected", "Not connected to D-Bus server")
+Main window restored
+Show main window
+Toolbars restored
+ok
+test_Should_flag_repointed_When_a_pattern_edit_changes_the_split_piece_count (infc.test_tnp_guard.SplitPieceCounterTest.test_Should_flag_repointed_When_a_pattern_edit_changes_the_split_piece_count) ... ok
+test_Should_flag_repointed_When_only_the_lineage_shows_the_counter (infc.test_tnp_guard.SplitPieceCounterTest.test_Should_flag_repointed_When_only_the_lineage_shows_the_counter) ... ok
+test_Should_flag_repointed_When_the_counter_is_hidden_behind_two_pass_through_features (infc.test_tnp_guard.SplitPieceCounterTest.test_Should_flag_repointed_When_the_counter_is_hidden_behind_two_pass_through_features) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.671s
+
+OK
+exit=0

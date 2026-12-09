@@ -294,7 +294,9 @@ def _run_bracket(handle: str, document: object, code: str, recompute: bool) -> R
 
     namespace = _script_namespace(document)
     buffer = _CapturedOutput()
-    document.openTransaction(_transaction_name(code))
+    transaction_name = _transaction_name(code)
+    document.openTransaction(transaction_name)
+    other_documents = shim.open_transactions_on_other_documents(document, transaction_name)
     script_error: BaseException | None = None
     try:
         with redirect_stdout(buffer):
@@ -302,6 +304,7 @@ def _run_bracket(handle: str, document: object, code: str, recompute: bool) -> R
     except BaseException as exc:  # noqa: BLE001 - SystemExit must not end the serve loop
         script_error = exc
 
+    shim.commit_transactions(other_documents)
     after = None
     changed: list = []
     new_errors: list[str] = []

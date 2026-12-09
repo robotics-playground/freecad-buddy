@@ -24,7 +24,7 @@ thing being judged. Commit `636fb8a` fixed a defect in which every one of those 
 while the part occupied about 5 % of the viewport. The evidence is the `cua-driver` pixel capture of
 the real window, `Read` and judged as a user would judge it. Where a scenario needs the model framed
 *before* it can judge something else — and the MCP fit is unavailable, refused, or itself suspect —
-frame it with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 1.1.x with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code
+frame it with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code
 under test.
 
 **Host**: GUI through the H2 proxy for every scenario except TC-14-09 and TC-14-12, which run on
@@ -33,7 +33,7 @@ document on H1. TC-14-15 is a repo-level CI check and needs no host.
 
 ## Preconditions
 
-- [ ] FreeCAD 1.1.x installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
+- [ ] FreeCAD 26.3 installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
 - [ ] FreeCAD GUI is running with a 3D view open (verify: `mcp query_capabilities {}` returns `render: "gui_constructed"`)
 - [ ] Proxy is LISTEN on `:8765` (verify: `docker exec -u cua fcb-desktop ss -ltnp | grep :8765` shows a LISTEN line)
 - [ ] `FREECAD_BUDDY_AUDIT_LOG` resolves to a writable absolute path, per APPENDIX-B step 6a (verify: a scratch `feature_body_create` returns `status: "OK"`)
@@ -469,10 +469,10 @@ the resize below keeps the whole 3D view on screen.
 ```
 mcp query_tree_summary { doc: "<handle>" }
 ```
-**And** the FreeCAD window is narrowed to about 60 % of its width, with its height unchanged, so the 3D view changes size and aspect but stays wholly visible  
+**And** the FreeCAD window is narrowed to about 40 % of its width, with its height unchanged, so the 3D view changes size and aspect but stays wholly visible. In the container window (1600 x 949) 60 % leaves the 3D view bound by its height for `box-10-20-30`, so the ratio does not move (run 2026-12-09-s14-3b-uat-r1: 0.95 before and after); 40 % makes the width the binding axis  
 ```bash
 docker exec -u cua fcb-desktop sh -c 'eval "$(fcb-session-env)"; wmctrl -ir <hex wid> -b remove,maximized_vert,maximized_horz'
-echo '{"pid":<pid>,"window_id":<wid>,"x":<orig_x>,"y":<orig_y>,"width":<0.6 × orig_w>,"height":<orig_h>}' | "$FCB_CUA" set_window_frame
+echo '{"pid":<pid>,"window_id":<wid>,"x":<orig_x>,"y":<orig_y>,"width":<0.4 × orig_w>,"height":<orig_h>}' | "$FCB_CUA" set_window_frame
 ```
 **And** the tree is read again  
 ```

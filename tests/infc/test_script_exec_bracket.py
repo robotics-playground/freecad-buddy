@@ -26,6 +26,7 @@ from freecad_buddy.usecases import script_exec as script_exec_module
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 from freecad_buddy.usecases.fingerprint import fingerprint
 from freecad_buddy.usecases.script_exec import script_exec
+from infc.undo_mode_stand_in import UndoModeDocument
 
 BOX_WIDTH = 20.0
 TIMING_OBJECTS = 30
@@ -235,6 +236,7 @@ class BracketTest(_BracketFixture):
 
     def test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable(self):
         # Arrange
+        self.registry.rebind(self.handle, UndoModeDocument(self.document, 0))
         with mock.patch.object(shim, "enable_undo", return_value=False):
             # Act
             envelope = self.run_script("doc.Box.Width = 5")
@@ -289,6 +291,38 @@ class OtherDocumentTest(_BracketFixture):
         self.assertFalse(self.other.HasPendingTransaction)
         self.assertEqual(self.other.UndoNames[0], f"script_exec {code}")
         self.assertEqual(self.other.Box.Width, 5)
+
+    def test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one(
+        self,
+    ):
+        # Arrange
+        # ``setActiveTransaction`` reaches only the active document (``AutoTransaction.cpp:59-66``),
+        # so the other document must not depend on being the active one.
+        App.setActiveDocument(self.document.Name)
+        code = f'App.getDocument("{self.other.Name}").Box.Width = 5'
+
+        # Act
+        self.run_script(code)
+
+        # Assert
+        self.assertEqual(self.other.UndoNames[0], f"script_exec {code}")
+        self.assertFalse(self.other.HasPendingTransaction)
+
+    def test_Should_not_book_a_document_that_holds_a_pending_transaction(self):
+        # Arrange
+        # A person's unfinished work on the other document: booking again would commit it
+        # (``Document.cpp:455-482``).
+        self.other.openTransaction("person edit")
+        self.other.Box.Height = 7
+        self.assertTrue(self.other.HasPendingTransaction)
+
+        # Act
+        booked = shim.open_transactions_on_other_documents(self.document, "script")
+
+        # Assert
+        self.assertEqual(booked, [])
+        self.assertTrue(self.other.HasPendingTransaction)
+        self.other.commitTransaction()
 
     def test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it(self):
         # Arrange
@@ -978,6 +1012,7 @@ class UndoNoteTest(_BracketFixture):
     def test_Should_say_the_script_switched_undo_off_When_it_sets_undo_mode_zero(self):
         # Arrange
         self.run_script("doc.Box.Length = 11")
+        self.registry.rebind(self.handle, UndoModeDocument(self.document, 1))
 
         # Act
         envelope = self.run_script("doc.UndoMode = 0")
@@ -1002,11 +1037,15 @@ class UndoStackTest(_BracketFixture):
 
     def test_Should_count_one_added_step_When_the_script_undoes_one_and_records_one(self):
         # Arrange
+        # The script opens its own transaction after the undo. FreeCAD 26.3 books a transaction
+        # lazily and ``Document::undo`` drops the booked one (``Document.cpp:204``), so a script
+        # that only calls ``doc.undo()`` and then writes records no step (measured: the undo
+        # list loses the undone step and gains none).
         self.run_script("doc.Box.Length = 11")
         self.run_script("doc.Box.Height = 12")
 
         # Act
-        envelope = self.run_script("doc.undo()")
+        envelope = self.run_script("doc.undo()\ndoc.openTransaction('own')\ndoc.Box.Width = 5")
 
         # Assert
         self.assertEqual(self.structured(envelope)["undo_steps"], 1)

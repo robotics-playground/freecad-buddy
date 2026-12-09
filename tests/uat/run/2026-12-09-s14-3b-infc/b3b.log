@@ -1,0 +1,1373 @@
+test_missing_handle_is_invalid_input (infc.test_verify_tools.BadHandleTest.test_missing_handle_is_invalid_input) ... ok
+test_a_body_survives_a_save_reload_round_trip (infc.test_verify_tools.FingerprintTest.test_a_body_survives_a_save_reload_round_trip)
+The snapshot-restore rollback path re-hashes after saveCopy + reopen. ... ok
+test_added_hole_changes_digest (infc.test_verify_tools.FingerprintTest.test_added_hole_changes_digest) ... ok
+test_cross_tag_comparison_raises (infc.test_verify_tools.FingerprintTest.test_cross_tag_comparison_raises) ... ok
+test_infinite_datum_planes_are_skipped (infc.test_verify_tools.FingerprintTest.test_infinite_datum_planes_are_skipped) ... ok
+test_mirror_changes_digest (infc.test_verify_tools.FingerprintTest.test_mirror_changes_digest) ... ok
+test_null_shape_object_is_recorded_as_empty_bytes_and_zero_massprops (infc.test_verify_tools.FingerprintTest.test_null_shape_object_is_recorded_as_empty_bytes_and_zero_massprops) ... ok
+test_one_micron_length_change_changes_digest (infc.test_verify_tools.FingerprintTest.test_one_micron_length_change_changes_digest) ... ok
+test_should_hold_four_documents_and_evict_the_least_recently_fingerprinted (infc.test_verify_tools.FingerprintTest.test_should_hold_four_documents_and_evict_the_least_recently_fingerprinted) ... ok
+test_should_recompute_the_entry_when_a_recompute_builds_a_new_shape (infc.test_verify_tools.FingerprintTest.test_should_recompute_the_entry_when_a_recompute_builds_a_new_shape) ... ok
+test_should_recompute_the_entry_when_only_the_placement_changes (infc.test_verify_tools.FingerprintTest.test_should_recompute_the_entry_when_only_the_placement_changes) ... ok
+test_should_reuse_the_entry_when_the_shape_is_unchanged (infc.test_verify_tools.FingerprintTest.test_should_reuse_the_entry_when_the_shape_is_unchanged) ... ok
+test_should_serialize_every_shape_when_fresh_is_set (infc.test_verify_tools.FingerprintTest.test_should_serialize_every_shape_when_fresh_is_set) ... ok
+test_stable_digest_across_two_hashes_of_unchanged_doc (infc.test_verify_tools.FingerprintTest.test_stable_digest_across_two_hashes_of_unchanged_doc) ... ok
+test_should_fall_back_to_its_own_centre_when_a_solid_has_zero_volume (infc.test_verify_tools.MassPropsTest.test_should_fall_back_to_its_own_centre_when_a_solid_has_zero_volume) ... ok
+test_should_keep_one_step_when_a_round_box_puts_its_scale_on_a_power_of_ten (infc.test_verify_tools.MassPropsTest.test_should_keep_one_step_when_a_round_box_puts_its_scale_on_a_power_of_ten) ... ok
+test_should_match_the_solid_matrix_when_the_tensor_is_rebuilt_from_principal_properties (infc.test_verify_tools.MassPropsTest.test_should_match_the_solid_matrix_when_the_tensor_is_rebuilt_from_principal_properties) ... ok
+test_should_not_be_massprops_equal_when_a_face_turns_about_its_centre (infc.test_verify_tools.MassPropsTest.test_should_not_be_massprops_equal_when_a_face_turns_about_its_centre) ... ok
+test_should_not_be_massprops_equal_when_a_small_part_turns_about_its_com (infc.test_verify_tools.MassPropsTest.test_should_not_be_massprops_equal_when_a_small_part_turns_about_its_com) ... ok
+test_should_not_be_massprops_equal_when_an_asymmetric_solid_turns_about_its_com (infc.test_verify_tools.MassPropsTest.test_should_not_be_massprops_equal_when_an_asymmetric_solid_turns_about_its_com) ... ok
+test_should_not_be_massprops_equal_when_an_l_shape_is_mirrored_through_its_com (infc.test_verify_tools.MassPropsTest.test_should_not_be_massprops_equal_when_an_l_shape_is_mirrored_through_its_com) ... ok
+test_should_record_occ_principal_moments_when_a_cylinder_is_tilted (infc.test_verify_tools.MassPropsTest.test_should_record_occ_principal_moments_when_a_cylinder_is_tilted) ... ok
+test_should_record_occ_principal_moments_when_a_solid_is_tilted_out_of_the_z_axis (infc.test_verify_tools.MassPropsTest.test_should_record_occ_principal_moments_when_a_solid_is_tilted_out_of_the_z_axis) ... ok
+test_should_record_the_combined_tensor_and_non_zero_moments_when_solids_form_a_compound (infc.test_verify_tools.MassPropsTest.test_should_record_the_combined_tensor_and_non_zero_moments_when_solids_form_a_compound) ... ok
+test_should_stay_massprops_equal_when_a_cube_turns_about_its_com_as_a_known_limit (infc.test_verify_tools.MassPropsTest.test_should_stay_massprops_equal_when_a_cube_turns_about_its_com_as_a_known_limit) ... ok
+test_should_stay_massprops_equal_when_an_l_shape_turns_180_degrees_as_a_known_limit (infc.test_verify_tools.MassPropsTest.test_should_stay_massprops_equal_when_an_l_shape_turns_180_degrees_as_a_known_limit) ... ok
+test_broken_object_reports_name_and_status (infc.test_verify_tools.VerifyRecomputeTest.test_broken_object_reports_name_and_status) ... Broken: Linked object is not a Part object
+ok
+test_clean_document_is_ok (infc.test_verify_tools.VerifyRecomputeTest.test_clean_document_is_ok) ... ok
+test_should_report_recompute_error_naming_the_sketch_when_it_is_redundant (infc.test_verify_tools.VerifyRecomputeTest.test_should_report_recompute_error_naming_the_sketch_when_it_is_redundant) ... Redundant: Sketch with redundant constraints
+Remove the following redundant constraint:
+4
+
+
+ok
+test_should_report_recompute_error_when_a_sketch_has_conflicting_constraints (infc.test_verify_tools.VerifyRecomputeTest.test_should_report_recompute_error_when_a_sketch_has_conflicting_constraints) ... Conflict: Over-constrained sketch
+Remove at least one of the following conflicting constraints:2
+, 4
+
+ok
+test_absent_isclosed_raises_validation_error (infc.test_verify_tools.VerifyShapeTest.test_absent_isclosed_raises_validation_error) ... ok
+test_checkless_call_reports_measured_facts (infc.test_verify_tools.VerifyShapeTest.test_checkless_call_reports_measured_facts) ... ok
+test_defect_fails_with_spec_failed (infc.test_verify_tools.VerifyShapeTest.test_defect_fails_with_spec_failed) ... ok
+test_gettolerance_raise_through_dispatch_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_gettolerance_raise_through_dispatch_is_invalid_input) ... ok
+test_golden_pass_within_band_and_banner_present (infc.test_verify_tools.VerifyShapeTest.test_golden_pass_within_band_and_banner_present) ... ok
+test_is_watertight_multi_solid_is_real_false (infc.test_verify_tools.VerifyShapeTest.test_is_watertight_multi_solid_is_real_false) ... ok
+test_is_watertight_raising_isclosed_raises_validation_error (infc.test_verify_tools.VerifyShapeTest.test_is_watertight_raising_isclosed_raises_validation_error) ... ok
+test_isclosed_raise_through_dispatch_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_isclosed_raise_through_dispatch_is_invalid_input) ... ok
+test_malformed_bbox_expect_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_malformed_bbox_expect_is_invalid_input) ... ok
+test_null_shape_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_null_shape_is_invalid_input) ... ok
+test_shape_floor_clamps_comparison_to_tolerance_floor (infc.test_verify_tools.VerifyShapeTest.test_shape_floor_clamps_comparison_to_tolerance_floor) ... ok
+test_shape_floor_missing_tolerance_attr_is_benign_zero (infc.test_verify_tools.VerifyShapeTest.test_shape_floor_missing_tolerance_attr_is_benign_zero) ... ok
+test_shape_floor_raising_tolerance_raises_validation_error (infc.test_verify_tools.VerifyShapeTest.test_shape_floor_raising_tolerance_raises_validation_error) ... ok
+test_should_compare_sorted_extents_when_expect_bbox_lists_them_in_another_order (infc.test_verify_tools.VerifyShapeTest.test_should_compare_sorted_extents_when_expect_bbox_lists_them_in_another_order) ... ok
+test_should_cut_the_candidate_list_when_object_is_omitted_on_twelve_shapes (infc.test_verify_tools.VerifyShapeTest.test_should_cut_the_candidate_list_when_object_is_omitted_on_twelve_shapes) ... ok
+test_should_keep_the_earlier_error_when_object_is_omitted_and_no_object_has_a_shape (infc.test_verify_tools.VerifyShapeTest.test_should_keep_the_earlier_error_when_object_is_omitted_and_no_object_has_a_shape) ... ok
+test_should_keep_the_earlier_error_when_object_is_omitted_on_an_empty_body (infc.test_verify_tools.VerifyShapeTest.test_should_keep_the_earlier_error_when_object_is_omitted_on_an_empty_body) ... ok
+test_should_measure_the_only_shape_object_when_object_is_omitted (infc.test_verify_tools.VerifyShapeTest.test_should_measure_the_only_shape_object_when_object_is_omitted) ... ok
+test_should_measure_the_solid_count_when_expect_is_an_integral_float (infc.test_verify_tools.VerifyShapeTest.test_should_measure_the_solid_count_when_expect_is_an_integral_float) ... ok
+test_should_refuse_a_missing_object_name_when_object_is_an_empty_string (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_a_missing_object_name_when_object_is_an_empty_string) ... ok
+test_should_refuse_a_shape_fact_check_when_it_carries_a_foreign_key_or_a_mistyped_expect (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_a_shape_fact_check_when_it_carries_a_foreign_key_or_a_mistyped_expect) ... ok
+test_should_refuse_as_unknown_fn_when_a_check_nests_an_object_in_fn (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_as_unknown_fn_when_a_check_nests_an_object_in_fn) ... ok
+test_should_refuse_when_object_is_omitted_on_a_body_with_a_sketch_and_a_pad (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_when_object_is_omitted_on_a_body_with_a_sketch_and_a_pad) ... ok
+test_should_refuse_with_a_code_and_candidates_when_object_is_omitted_on_three_shapes (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_with_a_code_and_candidates_when_object_is_omitted_on_three_shapes) ... ok
+test_unknown_object_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_unknown_object_is_invalid_input) ... ok
+test_should_fail_naming_the_redundant_constraint_when_the_order_differs (infc.test_verify_tools.VerifySketchPassRuleTest.test_should_fail_naming_the_redundant_constraint_when_the_order_differs) ... AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+Incremental: Sketch with redundant constraints
+Remove the following redundant constraint:
+9
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+Incremental: Sketch with redundant constraints
+Remove the following redundant constraint:
+9
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+Incremental: Sketch with redundant constraints
+Remove the following redundant constraint:
+9
+
+
+ok
+test_should_fail_when_the_flag_is_stale_but_the_sketch_is_under_constrained (infc.test_verify_tools.VerifySketchPassRuleTest.test_should_fail_when_the_flag_is_stale_but_the_sketch_is_under_constrained) ... Loose: Sketch with redundant constraints
+Remove the following redundant constraint:
+3
+
+
+Loose: Sketch with redundant constraints
+Remove the following redundant constraint:
+3
+
+
+ok
+test_fully_constrained_sketch_passes (infc.test_verify_tools.VerifySketchTest.test_fully_constrained_sketch_passes) ... ok
+test_non_sketch_is_invalid_input (infc.test_verify_tools.VerifySketchTest.test_non_sketch_is_invalid_input) ... ok
+test_should_change_the_geometry_signature_only_when_the_geometry_changes (infc.test_verify_tools.VerifySketchTest.test_should_change_the_geometry_signature_only_when_the_geometry_changes) ... ok
+test_should_fail_naming_the_constraint_when_a_constraint_is_fully_redundant (infc.test_verify_tools.VerifySketchTest.test_should_fail_naming_the_constraint_when_a_constraint_is_fully_redundant) ... Redundant: Sketch with redundant constraints
+Remove the following redundant constraint:
+4
+
+
+Redundant: Sketch with redundant constraints
+Remove the following redundant constraint:
+4
+
+
+ok
+test_should_keep_the_touched_flag_when_a_solve_moves_the_geometry (infc.test_verify_tools.VerifySketchTest.test_should_keep_the_touched_flag_when_a_solve_moves_the_geometry) ... ok
+test_should_leave_geometry_and_state_unchanged_when_a_solved_file_sketch_is_verified (infc.test_verify_tools.VerifySketchTest.test_should_leave_geometry_and_state_unchanged_when_a_solved_file_sketch_is_verified) ... ok
+test_should_pass_with_a_warning_when_constraints_are_only_partially_redundant (infc.test_verify_tools.VerifySketchTest.test_should_pass_with_a_warning_when_constraints_are_only_partially_redundant) ... ok
+test_should_report_the_solved_dof_when_the_sketch_is_opened_from_a_file (infc.test_verify_tools.VerifySketchTest.test_should_report_the_solved_dof_when_the_sketch_is_opened_from_a_file) ... ok
+test_under_constrained_sketch_hard_fails (infc.test_verify_tools.VerifySketchTest.test_under_constrained_sketch_hard_fails) ... ok
+test_Should_close_the_transaction_of_the_bracket_name_When_it_is_left_open (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_close_the_transaction_of_the_bracket_name_When_it_is_left_open) ... ok
+test_Should_leave_a_transaction_of_another_name_open_When_closing_the_bracket_name (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_a_transaction_of_another_name_open_When_closing_the_bracket_name) ... ok
+test_Should_leave_no_transaction_open_When_the_op_raises_before_its_first_write (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_raises_before_its_first_write) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_and_commits (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_and_commits) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_and_fails (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_and_fails) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_nothing_and_commits (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_nothing_and_commits) ... ok
+test_Should_let_the_next_undo_revert_the_next_change_When_a_no_write_call_came_first (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_let_the_next_undo_revert_the_next_change_When_a_no_write_call_came_first) ... ok
+test_a_committed_mutation_writes_both_digests (infc.test_mutation_protocol.AuditRecordTest.test_a_committed_mutation_writes_both_digests) ... ok
+test_a_preview_copy_writes_no_mutation_lines_to_the_host_sink (infc.test_mutation_protocol.AuditRecordTest.test_a_preview_copy_writes_no_mutation_lines_to_the_host_sink) ... ok
+test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests (infc.test_mutation_protocol.AuditRecordTest.test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests) ... ok
+test_a_setup_failure_still_writes_both_lines (infc.test_mutation_protocol.AuditRecordTest.test_a_setup_failure_still_writes_both_lines) ... ok
+test_with_no_sink_passed_the_lines_go_to_the_host_sink (infc.test_mutation_protocol.AuditRecordTest.test_with_no_sink_passed_the_lines_go_to_the_host_sink) ... ok
+test_a_failing_commit_closes_the_transaction_and_rolls_back (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_commit_closes_the_transaction_and_rolls_back)
+R5: a commit that raises must not leave the transaction open for the next one to eat. ... ok
+test_a_failing_post_commit_fingerprint_is_reported_rather_than_raised (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_post_commit_fingerprint_is_reported_rather_than_raised)
+The commit already happened, so the envelope must report it, not claim a rollback. ... ok
+test_a_failing_pre_bracket_fingerprint_returns_an_envelope_and_opens_no_transaction (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_pre_bracket_fingerprint_returns_an_envelope_and_opens_no_transaction) ... ok
+test_a_failing_savecopy_returns_an_envelope_and_leaks_no_snapshot (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_savecopy_returns_an_envelope_and_leaks_no_snapshot) ... ok
+test_commit_deletes_the_snapshot_and_leaves_no_open_transaction (infc.test_mutation_protocol.CommitPathTest.test_commit_deletes_the_snapshot_and_leaves_no_open_transaction) ... ok
+test_commit_leaves_the_new_object_on_the_document (infc.test_mutation_protocol.CommitPathTest.test_commit_leaves_the_new_object_on_the_document) ... ok
+test_passing_op_commits_and_reports_both_fingerprints (infc.test_mutation_protocol.CommitPathTest.test_passing_op_commits_and_reports_both_fingerprints) ... ok
+test_should_list_the_new_pad_and_the_body_it_changed_when_a_pad_commits (infc.test_mutation_protocol.CommitPathTest.test_should_list_the_new_pad_and_the_body_it_changed_when_a_pad_commits) ... ok
+test_should_keep_the_centre_of_a_sketch_compound_when_a_display_mesh_is_attached (infc.test_mutation_protocol.DisplayMeshFingerprintTest.test_should_keep_the_centre_of_a_sketch_compound_when_a_display_mesh_is_attached) ... ok
+test_a_shape_failure_reports_the_sketch_grade_as_not_measured (infc.test_mutation_protocol.NotMeasuredTest.test_a_shape_failure_reports_the_sketch_grade_as_not_measured)
+The sketch loop never ran, so its verdict is unmeasured rather than inapplicable. ... ok
+test_a_sketch_grading_failure_reports_validity_as_not_measured (infc.test_mutation_protocol.NotMeasuredTest.test_a_sketch_grading_failure_reports_validity_as_not_measured) ... ok
+test_a_successful_mutation_reports_real_booleans (infc.test_mutation_protocol.NotMeasuredTest.test_a_successful_mutation_reports_real_booleans) ... ok
+test_an_object_with_a_null_shape_enters_the_digest (infc.test_mutation_protocol.NullShapeFingerprintTest.test_an_object_with_a_null_shape_enters_the_digest) ... ok
+test_an_object_failing_isvalid_fails_post_verify_and_rolls_back (infc.test_mutation_protocol.PostVerifyFailureTest.test_an_object_failing_isvalid_fails_post_verify_and_rolls_back) ... BadPad: No object linked
+ok
+test_an_unconstrained_sketch_hard_fails_post_verify_and_names_the_sketch (infc.test_mutation_protocol.PostVerifyFailureTest.test_an_unconstrained_sketch_hard_fails_post_verify_and_names_the_sketch) ... ok
+test_recompute_failure_classes_as_recompute_error (infc.test_mutation_protocol.PostVerifyFailureTest.test_recompute_failure_classes_as_recompute_error) ... BadPad: No object linked
+ok
+test_a_raising_op_reports_the_audit_it_never_ran_as_unsupported (infc.test_mutation_protocol.RollbackProofTest.test_a_raising_op_reports_the_audit_it_never_ran_as_unsupported) ... ok
+test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties (infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties) ... ok
+test_an_unprovable_rollback_never_claims_restoration_and_keeps_the_snapshot (infc.test_mutation_protocol.RollbackProofTest.test_an_unprovable_rollback_never_claims_restoration_and_keeps_the_snapshot)
+A snapshot that cannot reproduce the pre-state must report, not assert, restoration. ... ok
+test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path (infc.test_mutation_protocol.RollbackProofTest.test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path) ... ok
+test_raising_op_rolls_back_and_proves_it_by_rehash (infc.test_mutation_protocol.RollbackProofTest.test_raising_op_rolls_back_and_proves_it_by_rehash) ... ok
+test_rollback_deletes_the_snapshot_on_both_proof_paths (infc.test_mutation_protocol.RollbackProofTest.test_rollback_deletes_the_snapshot_on_both_proof_paths) ... ok
+test_rollback_leaves_no_open_transaction (infc.test_mutation_protocol.RollbackProofTest.test_rollback_leaves_no_open_transaction) ... ok
+test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails (infc.test_mutation_protocol.RollbackProofTest.test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails) ... ok
+test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ (infc.test_mutation_protocol.RollbackProofTest.test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ) ... ok
+test_should_restore_the_snapshot_when_the_bytes_differ_and_undo_was_unavailable (infc.test_mutation_protocol.RollbackProofTest.test_should_restore_the_snapshot_when_the_bytes_differ_and_undo_was_unavailable) ... ok
+test_snapshot_restore_preserves_the_document_label (infc.test_mutation_protocol.RollbackProofTest.test_snapshot_restore_preserves_the_document_label) ... ok
+test_the_exception_message_becomes_the_human_readable_explanation (infc.test_mutation_protocol.RollbackProofTest.test_the_exception_message_becomes_the_human_readable_explanation) ... ok
+test_cross_tag_comparison_propagates_the_contract_value_error (infc.test_mutation_protocol.SerializerTagTest.test_cross_tag_comparison_propagates_the_contract_value_error) ... ok
+test_clean_document_audits_clean (infc.test_mutation_protocol.TnpGuardTest.test_clean_document_audits_clean) ... ok
+test_layer_zero_flags_an_invalid_object (infc.test_mutation_protocol.TnpGuardTest.test_layer_zero_flags_an_invalid_object) ... BadPad: No object linked
+ok
+test_mutation_reports_unsupported_in_its_tnp_block_without_failing_on_that_alone (infc.test_mutation_protocol.TnpGuardTest.test_mutation_reports_unsupported_in_its_tnp_block_without_failing_on_that_alone) ... ok
+test_should_count_every_verdict_and_keep_only_non_pass_findings_when_flagged (infc.test_mutation_protocol.TnpGuardTest.test_should_count_every_verdict_and_keep_only_non_pass_findings_when_flagged) ... ok
+test_snapshot_records_a_sketch_external_geometry_reference (infc.test_mutation_protocol.TnpGuardTest.test_snapshot_records_a_sketch_external_geometry_reference) ... ok
+test_unsupported_reports_no_pass_when_the_element_map_is_unavailable (infc.test_mutation_protocol.TnpGuardTest.test_unsupported_reports_no_pass_when_the_element_map_is_unavailable) ... ok
+test_enable_undo_reports_the_state_the_document_actually_holds (infc.test_mutation_protocol.UndoProbeTest.test_enable_undo_reports_the_state_the_document_actually_holds) ... ok
+test_a_body_adopts_an_existing_solid_as_its_base_feature (infc.test_feature_tools.BodyCreateTest.test_a_body_adopts_an_existing_solid_as_its_base_feature) ... ok
+test_a_created_body_is_an_empty_partdesign_body (infc.test_feature_tools.BodyCreateTest.test_a_created_body_is_an_empty_partdesign_body) ... ok
+test_a_name_already_in_use_is_rejected_before_the_bracket (infc.test_feature_tools.BodyCreateTest.test_a_name_already_in_use_is_rejected_before_the_bracket) ... ok
+test_a_name_freecad_would_rewrite_is_rejected_before_the_bracket (infc.test_feature_tools.BodyCreateTest.test_a_name_freecad_would_rewrite_is_rejected_before_the_bracket) ... ok
+test_a_pad_on_an_adopted_body_adds_to_the_adopted_solid (infc.test_feature_tools.BodyCreateTest.test_a_pad_on_an_adopted_body_adds_to_the_adopted_solid) ... ok
+test_a_pad_succeeds_against_a_body_this_tool_created (infc.test_feature_tools.BodyCreateTest.test_a_pad_succeeds_against_a_body_this_tool_created) ... ok
+test_a_shapeless_object_as_base_feature_is_rejected_before_the_bracket (infc.test_feature_tools.BodyCreateTest.test_a_shapeless_object_as_base_feature_is_rejected_before_the_bracket) ... ok
+test_a_sketch_as_base_feature_is_rejected_before_the_bracket (infc.test_feature_tools.BodyCreateTest.test_a_sketch_as_base_feature_is_rejected_before_the_bracket) ... ok
+test_a_solid_another_body_already_adopted_is_rejected (infc.test_feature_tools.BodyCreateTest.test_a_solid_another_body_already_adopted_is_rejected) ... ok
+test_an_unknown_base_feature_is_rejected_before_the_bracket (infc.test_feature_tools.BodyCreateTest.test_an_unknown_base_feature_is_rejected_before_the_bracket) ... ok
+test_omitting_base_feature_still_creates_an_empty_body (infc.test_feature_tools.BodyCreateTest.test_omitting_base_feature_still_creates_an_empty_body) ... ok
+test_the_bodys_origin_children_stay_out_of_the_fingerprint (infc.test_feature_tools.BodyCreateTest.test_the_bodys_origin_children_stay_out_of_the_fingerprint) ... ok
+test_every_feature_tool_refuses_when_partdesign_is_unavailable (infc.test_feature_tools.CapabilityTest.test_every_feature_tool_refuses_when_partdesign_is_unavailable) ... ok
+test_the_capability_banner_reports_partdesign_on_this_build (infc.test_feature_tools.CapabilityTest.test_the_capability_banner_reports_partdesign_on_this_build) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_datum_plane_is_attached_and_offset_along_its_local_z (infc.test_feature_tools.DatumTest.test_a_datum_plane_is_attached_and_offset_along_its_local_z) ... PositionBySupport: AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+<Exception> AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+Probe: AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+<Exception> AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+<Exception> AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+Probe: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+<Exception> AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+Probe: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes (need 4 lines: edgeA, axisA, axisB, edgeB).
+<Exception> AttachEngine3D::calculateAttachedPlacement: not enough shapes (need 4 lines: edgeA, axisA, axisB, edgeB).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes (need 4 lines: edgeA, axisA, axisB, edgeB).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes (need 4 lines: edgeA, axisA, axisB, edgeB).
+PositionBySupport: Attachment mode ObjectX is not implemented.
+<Exception> Attachment mode ObjectX is not implemented.
+Probe: Attachment mode ObjectX is not implemented.
+PositionBySupport: Attachment mode ObjectX is not implemented.
+PositionBySupport: Attachment mode ObjectY is not implemented.
+<Exception> Attachment mode ObjectY is not implemented.
+Probe: Attachment mode ObjectY is not implemented.
+PositionBySupport: Attachment mode ObjectY is not implemented.
+PositionBySupport: Attachment mode ObjectZ is not implemented.
+<Exception> Attachment mode ObjectZ is not implemented.
+Probe: Attachment mode ObjectZ is not implemented.
+PositionBySupport: Attachment mode ObjectZ is not implemented.
+PositionBySupport: Attachment mode AxisOfCurvature is not implemented.
+<Exception> Attachment mode AxisOfCurvature is not implemented.
+Probe: Attachment mode AxisOfCurvature is not implemented.
+PositionBySupport: Attachment mode AxisOfCurvature is not implemented.
+PositionBySupport: Attachment mode Directrix1 is not implemented.
+<Exception> Attachment mode Directrix1 is not implemented.
+Probe: Attachment mode Directrix1 is not implemented.
+PositionBySupport: Attachment mode Directrix1 is not implemented.
+PositionBySupport: Attachment mode Directrix2 is not implemented.
+<Exception> Attachment mode Directrix2 is not implemented.
+Probe: Attachment mode Directrix2 is not implemented.
+PositionBySupport: Attachment mode Directrix2 is not implemented.
+PositionBySupport: Attachment mode Asymptote1 is not implemented.
+<Exception> Attachment mode Asymptote1 is not implemented.
+Probe: Attachment mode Asymptote1 is not implemented.
+PositionBySupport: Attachment mode Asymptote1 is not implemented.
+PositionBySupport: Attachment mode Asymptote2 is not implemented.
+<Exception> Attachment mode Asymptote2 is not implemented.
+Probe: Attachment mode Asymptote2 is not implemented.
+PositionBySupport: Attachment mode Asymptote2 is not implemented.
+PositionBySupport: Attachment mode Tangent is not implemented.
+<Exception> Attachment mode Tangent is not implemented.
+Probe: Attachment mode Tangent is not implemented.
+PositionBySupport: Attachment mode Tangent is not implemented.
+PositionBySupport: Attachment mode Normal is not implemented.
+<Exception> Attachment mode Normal is not implemented.
+Probe: Attachment mode Normal is not implemented.
+PositionBySupport: Attachment mode Normal is not implemented.
+PositionBySupport: Attachment mode Binormal is not implemented.
+<Exception> Attachment mode Binormal is not implemented.
+Probe: Attachment mode Binormal is not implemented.
+PositionBySupport: Attachment mode Binormal is not implemented.
+PositionBySupport: Attachment mode TangentU is not implemented.
+<Exception> Attachment mode TangentU is not implemented.
+Probe: Attachment mode TangentU is not implemented.
+PositionBySupport: Attachment mode TangentU is not implemented.
+PositionBySupport: Attachment mode TangentV is not implemented.
+<Exception> Attachment mode TangentV is not implemented.
+Probe: Attachment mode TangentV is not implemented.
+PositionBySupport: Attachment mode TangentV is not implemented.
+PositionBySupport: Attachment mode TwoPointLine is not implemented.
+<Exception> Attachment mode TwoPointLine is not implemented.
+Probe: Attachment mode TwoPointLine is not implemented.
+PositionBySupport: Attachment mode TwoPointLine is not implemented.
+PositionBySupport: Attachment mode IntersectionLine is not implemented.
+<Exception> Attachment mode IntersectionLine is not implemented.
+Probe: Attachment mode IntersectionLine is not implemented.
+PositionBySupport: Attachment mode IntersectionLine is not implemented.
+PositionBySupport: Attachment mode ProximityLine is not implemented.
+<Exception> Attachment mode ProximityLine is not implemented.
+Probe: Attachment mode ProximityLine is not implemented.
+PositionBySupport: Attachment mode ProximityLine is not implemented.
+PositionBySupport: Attachment mode ObjectOrigin is not implemented.
+<Exception> Attachment mode ObjectOrigin is not implemented.
+Probe: Attachment mode ObjectOrigin is not implemented.
+PositionBySupport: Attachment mode ObjectOrigin is not implemented.
+PositionBySupport: Attachment mode Focus1 is not implemented.
+<Exception> Attachment mode Focus1 is not implemented.
+Probe: Attachment mode Focus1 is not implemented.
+PositionBySupport: Attachment mode Focus1 is not implemented.
+PositionBySupport: Attachment mode Focus2 is not implemented.
+<Exception> Attachment mode Focus2 is not implemented.
+Probe: Attachment mode Focus2 is not implemented.
+PositionBySupport: Attachment mode Focus2 is not implemented.
+PositionBySupport: Attachment mode OnEdge is not implemented.
+<Exception> Attachment mode OnEdge is not implemented.
+Probe: Attachment mode OnEdge is not implemented.
+PositionBySupport: Attachment mode OnEdge is not implemented.
+PositionBySupport: Attachment mode CenterOfCurvature is not implemented.
+<Exception> Attachment mode CenterOfCurvature is not implemented.
+Probe: Attachment mode CenterOfCurvature is not implemented.
+PositionBySupport: Attachment mode CenterOfCurvature is not implemented.
+PositionBySupport: Attachment mode CenterOfMass is not implemented.
+<Exception> Attachment mode CenterOfMass is not implemented.
+Probe: Attachment mode CenterOfMass is not implemented.
+PositionBySupport: Attachment mode CenterOfMass is not implemented.
+PositionBySupport: Attachment mode IntersectionPoint is not implemented.
+<Exception> Attachment mode IntersectionPoint is not implemented.
+Probe: Attachment mode IntersectionPoint is not implemented.
+PositionBySupport: Attachment mode IntersectionPoint is not implemented.
+PositionBySupport: Attachment mode Vertex is not implemented.
+<Exception> Attachment mode Vertex is not implemented.
+Probe: Attachment mode Vertex is not implemented.
+PositionBySupport: Attachment mode Vertex is not implemented.
+PositionBySupport: Attachment mode ProximityPoint1 is not implemented.
+<Exception> Attachment mode ProximityPoint1 is not implemented.
+Probe: Attachment mode ProximityPoint1 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint1 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint2 is not implemented.
+<Exception> Attachment mode ProximityPoint2 is not implemented.
+Probe: Attachment mode ProximityPoint2 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint2 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia1 is not implemented.
+<Exception> Attachment mode AxisOfInertia1 is not implemented.
+Probe: Attachment mode AxisOfInertia1 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia1 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia2 is not implemented.
+<Exception> Attachment mode AxisOfInertia2 is not implemented.
+Probe: Attachment mode AxisOfInertia2 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia2 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia3 is not implemented.
+<Exception> Attachment mode AxisOfInertia3 is not implemented.
+Probe: Attachment mode AxisOfInertia3 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia3 is not implemented.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+PositionBySupport: Attachment mode FaceNormal is not implemented.
+<Exception> Attachment mode FaceNormal is not implemented.
+Probe: Attachment mode FaceNormal is not implemented.
+PositionBySupport: Attachment mode FaceNormal is not implemented.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need exactly two planar faces.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need exactly two planar faces.
+Probe: AttachEngine3D::calculateAttachedPlacement: need exactly two planar faces.
+ok
+test_a_mode_rejected_only_by_its_references_still_reaches_the_bracket (infc.test_feature_tools.DatumTest.test_a_mode_rejected_only_by_its_references_still_reaches_the_bracket) ... PositionBySupport: AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+<Exception> AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+RefFault: AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+ok
+test_a_mode_the_kinds_engine_does_not_implement_is_rejected_before_the_bracket (infc.test_feature_tools.DatumTest.test_a_mode_the_kinds_engine_does_not_implement_is_rejected_before_the_bracket) ... PositionBySupport: Attachment mode Translate is not implemented.
+<Exception> Attachment mode Translate is not implemented.
+Probe: Attachment mode Translate is not implemented.
+PositionBySupport: Attachment mode Translate is not implemented.
+PositionBySupport: Attachment mode ObjectXY is not implemented.
+<Exception> Attachment mode ObjectXY is not implemented.
+Probe: Attachment mode ObjectXY is not implemented.
+PositionBySupport: Attachment mode ObjectXY is not implemented.
+PositionBySupport: Attachment mode ObjectXZ is not implemented.
+<Exception> Attachment mode ObjectXZ is not implemented.
+Probe: Attachment mode ObjectXZ is not implemented.
+PositionBySupport: Attachment mode ObjectXZ is not implemented.
+PositionBySupport: Attachment mode ObjectYZ is not implemented.
+<Exception> Attachment mode ObjectYZ is not implemented.
+Probe: Attachment mode ObjectYZ is not implemented.
+PositionBySupport: Attachment mode ObjectYZ is not implemented.
+PositionBySupport: Attachment mode FlatFace is not implemented.
+<Exception> Attachment mode FlatFace is not implemented.
+Probe: Attachment mode FlatFace is not implemented.
+PositionBySupport: Attachment mode FlatFace is not implemented.
+PositionBySupport: Attachment mode TangentPlane is not implemented.
+<Exception> Attachment mode TangentPlane is not implemented.
+Probe: Attachment mode TangentPlane is not implemented.
+PositionBySupport: Attachment mode TangentPlane is not implemented.
+PositionBySupport: Attachment mode NormalToEdge is not implemented.
+<Exception> Attachment mode NormalToEdge is not implemented.
+Probe: Attachment mode NormalToEdge is not implemented.
+PositionBySupport: Attachment mode NormalToEdge is not implemented.
+PositionBySupport: Attachment mode FrenetNB is not implemented.
+<Exception> Attachment mode FrenetNB is not implemented.
+Probe: Attachment mode FrenetNB is not implemented.
+PositionBySupport: Attachment mode FrenetNB is not implemented.
+PositionBySupport: Attachment mode FrenetTN is not implemented.
+<Exception> Attachment mode FrenetTN is not implemented.
+Probe: Attachment mode FrenetTN is not implemented.
+PositionBySupport: Attachment mode FrenetTN is not implemented.
+PositionBySupport: Attachment mode FrenetTB is not implemented.
+<Exception> Attachment mode FrenetTB is not implemented.
+Probe: Attachment mode FrenetTB is not implemented.
+PositionBySupport: Attachment mode FrenetTB is not implemented.
+PositionBySupport: Attachment mode Concentric is not implemented.
+<Exception> Attachment mode Concentric is not implemented.
+Probe: Attachment mode Concentric is not implemented.
+PositionBySupport: Attachment mode Concentric is not implemented.
+PositionBySupport: Attachment mode SectionOfRevolution is not implemented.
+<Exception> Attachment mode SectionOfRevolution is not implemented.
+Probe: Attachment mode SectionOfRevolution is not implemented.
+PositionBySupport: Attachment mode SectionOfRevolution is not implemented.
+PositionBySupport: Attachment mode ThreePointsPlane is not implemented.
+<Exception> Attachment mode ThreePointsPlane is not implemented.
+Probe: Attachment mode ThreePointsPlane is not implemented.
+PositionBySupport: Attachment mode ThreePointsPlane is not implemented.
+PositionBySupport: Attachment mode ThreePointsNormal is not implemented.
+<Exception> Attachment mode ThreePointsNormal is not implemented.
+Probe: Attachment mode ThreePointsNormal is not implemented.
+PositionBySupport: Attachment mode ThreePointsNormal is not implemented.
+PositionBySupport: Attachment mode Folding is not implemented.
+<Exception> Attachment mode Folding is not implemented.
+Probe: Attachment mode Folding is not implemented.
+PositionBySupport: Attachment mode Folding is not implemented.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+<Exception> Null edge in AttachEngineLine::calculateAttachedPlacement()!
+Probe: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+<Exception> Null edge in AttachEngineLine::calculateAttachedPlacement()!
+Probe: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+<Exception> Null edge in AttachEngineLine::calculateAttachedPlacement()!
+Probe: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+<Exception> Null edge in AttachEngineLine::calculateAttachedPlacement()!
+Probe: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEngineLine::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Attachment mode TangentU is not implemented.
+<Exception> Attachment mode TangentU is not implemented.
+Probe: Attachment mode TangentU is not implemented.
+PositionBySupport: Attachment mode TangentU is not implemented.
+PositionBySupport: Attachment mode TangentV is not implemented.
+<Exception> Attachment mode TangentV is not implemented.
+Probe: Attachment mode TangentV is not implemented.
+PositionBySupport: Attachment mode TangentV is not implemented.
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement: less than 2 points are specified, cannot derive the line.
+<Exception> AttachEngineLine::calculateAttachedPlacement: less than 2 points are specified, cannot derive the line.
+Probe: AttachEngineLine::calculateAttachedPlacement: less than 2 points are specified, cannot derive the line.
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement: less than 2 points are specified, cannot derive the line.
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement: Intersection mode requires two shapes; only one is supplied
+<Exception> AttachEngineLine::calculateAttachedPlacement: Intersection mode requires two shapes; only one is supplied
+Probe: AttachEngineLine::calculateAttachedPlacement: Intersection mode requires two shapes; only one is supplied
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement: Intersection mode requires two shapes; only one is supplied
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+<Exception> AttachEngineLine::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+Probe: AttachEngineLine::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+PositionBySupport: Attachment mode ObjectOrigin is not implemented.
+<Exception> Attachment mode ObjectOrigin is not implemented.
+Probe: Attachment mode ObjectOrigin is not implemented.
+PositionBySupport: Attachment mode ObjectOrigin is not implemented.
+PositionBySupport: Attachment mode Focus1 is not implemented.
+<Exception> Attachment mode Focus1 is not implemented.
+Probe: Attachment mode Focus1 is not implemented.
+PositionBySupport: Attachment mode Focus1 is not implemented.
+PositionBySupport: Attachment mode Focus2 is not implemented.
+<Exception> Attachment mode Focus2 is not implemented.
+Probe: Attachment mode Focus2 is not implemented.
+PositionBySupport: Attachment mode Focus2 is not implemented.
+PositionBySupport: Attachment mode OnEdge is not implemented.
+<Exception> Attachment mode OnEdge is not implemented.
+Probe: Attachment mode OnEdge is not implemented.
+PositionBySupport: Attachment mode OnEdge is not implemented.
+PositionBySupport: Attachment mode CenterOfCurvature is not implemented.
+<Exception> Attachment mode CenterOfCurvature is not implemented.
+Probe: Attachment mode CenterOfCurvature is not implemented.
+PositionBySupport: Attachment mode CenterOfCurvature is not implemented.
+PositionBySupport: Attachment mode CenterOfMass is not implemented.
+<Exception> Attachment mode CenterOfMass is not implemented.
+Probe: Attachment mode CenterOfMass is not implemented.
+PositionBySupport: Attachment mode CenterOfMass is not implemented.
+PositionBySupport: Attachment mode IntersectionPoint is not implemented.
+<Exception> Attachment mode IntersectionPoint is not implemented.
+Probe: Attachment mode IntersectionPoint is not implemented.
+PositionBySupport: Attachment mode IntersectionPoint is not implemented.
+PositionBySupport: Attachment mode Vertex is not implemented.
+<Exception> Attachment mode Vertex is not implemented.
+Probe: Attachment mode Vertex is not implemented.
+PositionBySupport: Attachment mode Vertex is not implemented.
+PositionBySupport: Attachment mode ProximityPoint1 is not implemented.
+<Exception> Attachment mode ProximityPoint1 is not implemented.
+Probe: Attachment mode ProximityPoint1 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint1 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint2 is not implemented.
+<Exception> Attachment mode ProximityPoint2 is not implemented.
+Probe: Attachment mode ProximityPoint2 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint2 is not implemented.
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement:AxisOfInertia: inertia tensor has axis of symmetry; second axis of inertia is undefined.
+<Exception> AttachEngineLine::calculateAttachedPlacement:AxisOfInertia: inertia tensor has axis of symmetry; second axis of inertia is undefined.
+Probe: AttachEngineLine::calculateAttachedPlacement:AxisOfInertia: inertia tensor has axis of symmetry; second axis of inertia is undefined.
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement:AxisOfInertia: inertia tensor has axis of symmetry; second axis of inertia is undefined.
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement:AxisOfInertia: inertia tensor has axis of symmetry; third axis of inertia is undefined.
+<Exception> AttachEngineLine::calculateAttachedPlacement:AxisOfInertia: inertia tensor has axis of symmetry; third axis of inertia is undefined.
+Probe: AttachEngineLine::calculateAttachedPlacement:AxisOfInertia: inertia tensor has axis of symmetry; third axis of inertia is undefined.
+PositionBySupport: AttachEngineLine::calculateAttachedPlacement:AxisOfInertia: inertia tensor has axis of symmetry; third axis of inertia is undefined.
+PositionBySupport: Attachment mode InertialCS is not implemented.
+<Exception> Attachment mode InertialCS is not implemented.
+Probe: Attachment mode InertialCS is not implemented.
+PositionBySupport: Attachment mode InertialCS is not implemented.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+<Exception> AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+PositionBySupport: Attachment mode OZX is not implemented.
+<Exception> Attachment mode OZX is not implemented.
+Probe: Attachment mode OZX is not implemented.
+PositionBySupport: Attachment mode OZX is not implemented.
+PositionBySupport: Attachment mode OZY is not implemented.
+<Exception> Attachment mode OZY is not implemented.
+Probe: Attachment mode OZY is not implemented.
+PositionBySupport: Attachment mode OZY is not implemented.
+PositionBySupport: Attachment mode OXY is not implemented.
+<Exception> Attachment mode OXY is not implemented.
+Probe: Attachment mode OXY is not implemented.
+PositionBySupport: Attachment mode OXY is not implemented.
+PositionBySupport: Attachment mode OXZ is not implemented.
+<Exception> Attachment mode OXZ is not implemented.
+Probe: Attachment mode OXZ is not implemented.
+PositionBySupport: Attachment mode OXZ is not implemented.
+PositionBySupport: Attachment mode OYZ is not implemented.
+<Exception> Attachment mode OYZ is not implemented.
+Probe: Attachment mode OYZ is not implemented.
+PositionBySupport: Attachment mode OYZ is not implemented.
+PositionBySupport: Attachment mode OYX is not implemented.
+<Exception> Attachment mode OYX is not implemented.
+Probe: Attachment mode OYX is not implemented.
+PositionBySupport: Attachment mode OYX is not implemented.
+PositionBySupport: Attachment mode ParallelPlane is not implemented.
+<Exception> Attachment mode ParallelPlane is not implemented.
+Probe: Attachment mode ParallelPlane is not implemented.
+PositionBySupport: Attachment mode ParallelPlane is not implemented.
+PositionBySupport: Attachment mode MidPoint is not implemented.
+<Exception> Attachment mode MidPoint is not implemented.
+Probe: Attachment mode MidPoint is not implemented.
+PositionBySupport: Attachment mode MidPoint is not implemented.
+PositionBySupport: Attachment mode MidPlane is not implemented.
+<Exception> Attachment mode MidPlane is not implemented.
+Probe: Attachment mode MidPlane is not implemented.
+ok
+test_an_unknown_attachment_target_is_rejected_before_the_bracket (infc.test_feature_tools.DatumTest.test_an_unknown_attachment_target_is_rejected_before_the_bracket) ... ok
+test_an_unknown_datum_kind_is_rejected_before_the_bracket (infc.test_feature_tools.DatumTest.test_an_unknown_datum_kind_is_rejected_before_the_bracket) ... ok
+test_each_datum_kind_creates_its_own_partdesign_type (infc.test_feature_tools.DatumTest.test_each_datum_kind_creates_its_own_partdesign_type) ... PositionBySupport: Attachment mode Translate is not implemented.
+<Exception> Attachment mode Translate is not implemented.
+Probe: Attachment mode Translate is not implemented.
+PositionBySupport: Attachment mode Translate is not implemented.
+PositionBySupport: Attachment mode ObjectXY is not implemented.
+<Exception> Attachment mode ObjectXY is not implemented.
+Probe: Attachment mode ObjectXY is not implemented.
+PositionBySupport: Attachment mode ObjectXY is not implemented.
+PositionBySupport: Attachment mode ObjectXZ is not implemented.
+<Exception> Attachment mode ObjectXZ is not implemented.
+Probe: Attachment mode ObjectXZ is not implemented.
+PositionBySupport: Attachment mode ObjectXZ is not implemented.
+PositionBySupport: Attachment mode ObjectYZ is not implemented.
+<Exception> Attachment mode ObjectYZ is not implemented.
+Probe: Attachment mode ObjectYZ is not implemented.
+PositionBySupport: Attachment mode ObjectYZ is not implemented.
+PositionBySupport: Attachment mode FlatFace is not implemented.
+<Exception> Attachment mode FlatFace is not implemented.
+Probe: Attachment mode FlatFace is not implemented.
+PositionBySupport: Attachment mode FlatFace is not implemented.
+PositionBySupport: Attachment mode TangentPlane is not implemented.
+<Exception> Attachment mode TangentPlane is not implemented.
+Probe: Attachment mode TangentPlane is not implemented.
+PositionBySupport: Attachment mode TangentPlane is not implemented.
+PositionBySupport: Attachment mode NormalToEdge is not implemented.
+<Exception> Attachment mode NormalToEdge is not implemented.
+Probe: Attachment mode NormalToEdge is not implemented.
+PositionBySupport: Attachment mode NormalToEdge is not implemented.
+PositionBySupport: Attachment mode FrenetNB is not implemented.
+<Exception> Attachment mode FrenetNB is not implemented.
+Probe: Attachment mode FrenetNB is not implemented.
+PositionBySupport: Attachment mode FrenetNB is not implemented.
+PositionBySupport: Attachment mode FrenetTN is not implemented.
+<Exception> Attachment mode FrenetTN is not implemented.
+Probe: Attachment mode FrenetTN is not implemented.
+PositionBySupport: Attachment mode FrenetTN is not implemented.
+PositionBySupport: Attachment mode FrenetTB is not implemented.
+<Exception> Attachment mode FrenetTB is not implemented.
+Probe: Attachment mode FrenetTB is not implemented.
+PositionBySupport: Attachment mode FrenetTB is not implemented.
+PositionBySupport: Attachment mode Concentric is not implemented.
+<Exception> Attachment mode Concentric is not implemented.
+Probe: Attachment mode Concentric is not implemented.
+PositionBySupport: Attachment mode Concentric is not implemented.
+PositionBySupport: Attachment mode SectionOfRevolution is not implemented.
+<Exception> Attachment mode SectionOfRevolution is not implemented.
+Probe: Attachment mode SectionOfRevolution is not implemented.
+PositionBySupport: Attachment mode SectionOfRevolution is not implemented.
+PositionBySupport: Attachment mode ThreePointsPlane is not implemented.
+<Exception> Attachment mode ThreePointsPlane is not implemented.
+Probe: Attachment mode ThreePointsPlane is not implemented.
+PositionBySupport: Attachment mode ThreePointsPlane is not implemented.
+PositionBySupport: Attachment mode ThreePointsNormal is not implemented.
+<Exception> Attachment mode ThreePointsNormal is not implemented.
+Probe: Attachment mode ThreePointsNormal is not implemented.
+PositionBySupport: Attachment mode ThreePointsNormal is not implemented.
+PositionBySupport: Attachment mode Folding is not implemented.
+<Exception> Attachment mode Folding is not implemented.
+Probe: Attachment mode Folding is not implemented.
+PositionBySupport: Attachment mode Folding is not implemented.
+PositionBySupport: Attachment mode ObjectX is not implemented.
+<Exception> Attachment mode ObjectX is not implemented.
+Probe: Attachment mode ObjectX is not implemented.
+PositionBySupport: Attachment mode ObjectX is not implemented.
+PositionBySupport: Attachment mode ObjectY is not implemented.
+<Exception> Attachment mode ObjectY is not implemented.
+Probe: Attachment mode ObjectY is not implemented.
+PositionBySupport: Attachment mode ObjectY is not implemented.
+PositionBySupport: Attachment mode ObjectZ is not implemented.
+<Exception> Attachment mode ObjectZ is not implemented.
+Probe: Attachment mode ObjectZ is not implemented.
+PositionBySupport: Attachment mode ObjectZ is not implemented.
+PositionBySupport: Attachment mode AxisOfCurvature is not implemented.
+<Exception> Attachment mode AxisOfCurvature is not implemented.
+Probe: Attachment mode AxisOfCurvature is not implemented.
+PositionBySupport: Attachment mode AxisOfCurvature is not implemented.
+PositionBySupport: Attachment mode Directrix1 is not implemented.
+<Exception> Attachment mode Directrix1 is not implemented.
+Probe: Attachment mode Directrix1 is not implemented.
+PositionBySupport: Attachment mode Directrix1 is not implemented.
+PositionBySupport: Attachment mode Directrix2 is not implemented.
+<Exception> Attachment mode Directrix2 is not implemented.
+Probe: Attachment mode Directrix2 is not implemented.
+PositionBySupport: Attachment mode Directrix2 is not implemented.
+PositionBySupport: Attachment mode Asymptote1 is not implemented.
+<Exception> Attachment mode Asymptote1 is not implemented.
+Probe: Attachment mode Asymptote1 is not implemented.
+PositionBySupport: Attachment mode Asymptote1 is not implemented.
+PositionBySupport: Attachment mode Asymptote2 is not implemented.
+<Exception> Attachment mode Asymptote2 is not implemented.
+Probe: Attachment mode Asymptote2 is not implemented.
+PositionBySupport: Attachment mode Asymptote2 is not implemented.
+PositionBySupport: Attachment mode Tangent is not implemented.
+<Exception> Attachment mode Tangent is not implemented.
+Probe: Attachment mode Tangent is not implemented.
+PositionBySupport: Attachment mode Tangent is not implemented.
+PositionBySupport: Attachment mode Normal is not implemented.
+<Exception> Attachment mode Normal is not implemented.
+Probe: Attachment mode Normal is not implemented.
+PositionBySupport: Attachment mode Normal is not implemented.
+PositionBySupport: Attachment mode Binormal is not implemented.
+<Exception> Attachment mode Binormal is not implemented.
+Probe: Attachment mode Binormal is not implemented.
+PositionBySupport: Attachment mode Binormal is not implemented.
+PositionBySupport: Attachment mode TangentU is not implemented.
+<Exception> Attachment mode TangentU is not implemented.
+Probe: Attachment mode TangentU is not implemented.
+PositionBySupport: Attachment mode TangentU is not implemented.
+PositionBySupport: Attachment mode TangentV is not implemented.
+<Exception> Attachment mode TangentV is not implemented.
+Probe: Attachment mode TangentV is not implemented.
+PositionBySupport: Attachment mode TangentV is not implemented.
+PositionBySupport: Attachment mode TwoPointLine is not implemented.
+<Exception> Attachment mode TwoPointLine is not implemented.
+Probe: Attachment mode TwoPointLine is not implemented.
+PositionBySupport: Attachment mode TwoPointLine is not implemented.
+PositionBySupport: Attachment mode IntersectionLine is not implemented.
+<Exception> Attachment mode IntersectionLine is not implemented.
+Probe: Attachment mode IntersectionLine is not implemented.
+PositionBySupport: Attachment mode IntersectionLine is not implemented.
+PositionBySupport: Attachment mode ProximityLine is not implemented.
+<Exception> Attachment mode ProximityLine is not implemented.
+Probe: Attachment mode ProximityLine is not implemented.
+PositionBySupport: Attachment mode ProximityLine is not implemented.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: Null edge in AttachEnginePoint::calculateAttachedPlacement()!
+<Exception> Null edge in AttachEnginePoint::calculateAttachedPlacement()!
+Probe: Null edge in AttachEnginePoint::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEnginePoint::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEnginePoint::calculateAttachedPlacement()!
+<Exception> Null edge in AttachEnginePoint::calculateAttachedPlacement()!
+Probe: Null edge in AttachEnginePoint::calculateAttachedPlacement()!
+PositionBySupport: Null edge in AttachEnginePoint::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Attachment mode IntersectionPoint is not implemented.
+<Exception> Attachment mode IntersectionPoint is not implemented.
+Probe: Attachment mode IntersectionPoint is not implemented.
+PositionBySupport: Attachment mode IntersectionPoint is not implemented.
+PositionBySupport: AttachEnginePoint::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+<Exception> AttachEnginePoint::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+Probe: AttachEnginePoint::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+PositionBySupport: AttachEnginePoint::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+PositionBySupport: AttachEnginePoint::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+<Exception> AttachEnginePoint::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+Probe: AttachEnginePoint::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+PositionBySupport: AttachEnginePoint::calculateAttachedPlacement: Proximity mode requires two shapes; only one is supplied
+PositionBySupport: Attachment mode AxisOfInertia1 is not implemented.
+<Exception> Attachment mode AxisOfInertia1 is not implemented.
+Probe: Attachment mode AxisOfInertia1 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia1 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia2 is not implemented.
+<Exception> Attachment mode AxisOfInertia2 is not implemented.
+Probe: Attachment mode AxisOfInertia2 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia2 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia3 is not implemented.
+<Exception> Attachment mode AxisOfInertia3 is not implemented.
+Probe: Attachment mode AxisOfInertia3 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia3 is not implemented.
+PositionBySupport: Attachment mode InertialCS is not implemented.
+<Exception> Attachment mode InertialCS is not implemented.
+Probe: Attachment mode InertialCS is not implemented.
+PositionBySupport: Attachment mode InertialCS is not implemented.
+PositionBySupport: Attachment mode FaceNormal is not implemented.
+<Exception> Attachment mode FaceNormal is not implemented.
+Probe: Attachment mode FaceNormal is not implemented.
+PositionBySupport: Attachment mode FaceNormal is not implemented.
+PositionBySupport: Attachment mode OZX is not implemented.
+<Exception> Attachment mode OZX is not implemented.
+Probe: Attachment mode OZX is not implemented.
+PositionBySupport: Attachment mode OZX is not implemented.
+PositionBySupport: Attachment mode OZY is not implemented.
+<Exception> Attachment mode OZY is not implemented.
+Probe: Attachment mode OZY is not implemented.
+PositionBySupport: Attachment mode OZY is not implemented.
+PositionBySupport: Attachment mode OXY is not implemented.
+<Exception> Attachment mode OXY is not implemented.
+Probe: Attachment mode OXY is not implemented.
+PositionBySupport: Attachment mode OXY is not implemented.
+PositionBySupport: Attachment mode OXZ is not implemented.
+<Exception> Attachment mode OXZ is not implemented.
+Probe: Attachment mode OXZ is not implemented.
+PositionBySupport: Attachment mode OXZ is not implemented.
+PositionBySupport: Attachment mode OYZ is not implemented.
+<Exception> Attachment mode OYZ is not implemented.
+Probe: Attachment mode OYZ is not implemented.
+PositionBySupport: Attachment mode OYZ is not implemented.
+PositionBySupport: Attachment mode OYX is not implemented.
+<Exception> Attachment mode OYX is not implemented.
+Probe: Attachment mode OYX is not implemented.
+PositionBySupport: Attachment mode OYX is not implemented.
+PositionBySupport: Attachment mode ParallelPlane is not implemented.
+<Exception> Attachment mode ParallelPlane is not implemented.
+Probe: Attachment mode ParallelPlane is not implemented.
+PositionBySupport: Attachment mode ParallelPlane is not implemented.
+PositionBySupport: Attachment mode MidPoint is not implemented.
+<Exception> Attachment mode MidPoint is not implemented.
+Probe: Attachment mode MidPoint is not implemented.
+PositionBySupport: Attachment mode MidPoint is not implemented.
+PositionBySupport: Attachment mode MidPlane is not implemented.
+<Exception> Attachment mode MidPlane is not implemented.
+Probe: Attachment mode MidPlane is not implemented.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+<Exception> AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+Probe: AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: no subobjects specified (need one vertex).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+<Exception> AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough subshapes (need one face and one vertex).
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+<Exception> Null path in AttachEngine3D::calculateAttachedPlacement()!
+Probe: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: Null path in AttachEngine3D::calculateAttachedPlacement()!
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+<Exception> AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+Probe: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+<Exception> AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+Probe: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: less than 3 points are specified, cannot derive the plane.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes (need 4 lines: edgeA, axisA, axisB, edgeB).
+<Exception> AttachEngine3D::calculateAttachedPlacement: not enough shapes (need 4 lines: edgeA, axisA, axisB, edgeB).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes (need 4 lines: edgeA, axisA, axisB, edgeB).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes (need 4 lines: edgeA, axisA, axisB, edgeB).
+PositionBySupport: Attachment mode ObjectX is not implemented.
+<Exception> Attachment mode ObjectX is not implemented.
+Probe: Attachment mode ObjectX is not implemented.
+PositionBySupport: Attachment mode ObjectX is not implemented.
+PositionBySupport: Attachment mode ObjectY is not implemented.
+<Exception> Attachment mode ObjectY is not implemented.
+Probe: Attachment mode ObjectY is not implemented.
+PositionBySupport: Attachment mode ObjectY is not implemented.
+PositionBySupport: Attachment mode ObjectZ is not implemented.
+<Exception> Attachment mode ObjectZ is not implemented.
+Probe: Attachment mode ObjectZ is not implemented.
+PositionBySupport: Attachment mode ObjectZ is not implemented.
+PositionBySupport: Attachment mode AxisOfCurvature is not implemented.
+<Exception> Attachment mode AxisOfCurvature is not implemented.
+Probe: Attachment mode AxisOfCurvature is not implemented.
+PositionBySupport: Attachment mode AxisOfCurvature is not implemented.
+PositionBySupport: Attachment mode Directrix1 is not implemented.
+<Exception> Attachment mode Directrix1 is not implemented.
+Probe: Attachment mode Directrix1 is not implemented.
+PositionBySupport: Attachment mode Directrix1 is not implemented.
+PositionBySupport: Attachment mode Directrix2 is not implemented.
+<Exception> Attachment mode Directrix2 is not implemented.
+Probe: Attachment mode Directrix2 is not implemented.
+PositionBySupport: Attachment mode Directrix2 is not implemented.
+PositionBySupport: Attachment mode Asymptote1 is not implemented.
+<Exception> Attachment mode Asymptote1 is not implemented.
+Probe: Attachment mode Asymptote1 is not implemented.
+PositionBySupport: Attachment mode Asymptote1 is not implemented.
+PositionBySupport: Attachment mode Asymptote2 is not implemented.
+<Exception> Attachment mode Asymptote2 is not implemented.
+Probe: Attachment mode Asymptote2 is not implemented.
+PositionBySupport: Attachment mode Asymptote2 is not implemented.
+PositionBySupport: Attachment mode Tangent is not implemented.
+<Exception> Attachment mode Tangent is not implemented.
+Probe: Attachment mode Tangent is not implemented.
+PositionBySupport: Attachment mode Tangent is not implemented.
+PositionBySupport: Attachment mode Normal is not implemented.
+<Exception> Attachment mode Normal is not implemented.
+Probe: Attachment mode Normal is not implemented.
+PositionBySupport: Attachment mode Normal is not implemented.
+PositionBySupport: Attachment mode Binormal is not implemented.
+<Exception> Attachment mode Binormal is not implemented.
+Probe: Attachment mode Binormal is not implemented.
+PositionBySupport: Attachment mode Binormal is not implemented.
+PositionBySupport: Attachment mode TangentU is not implemented.
+<Exception> Attachment mode TangentU is not implemented.
+Probe: Attachment mode TangentU is not implemented.
+PositionBySupport: Attachment mode TangentU is not implemented.
+PositionBySupport: Attachment mode TangentV is not implemented.
+<Exception> Attachment mode TangentV is not implemented.
+Probe: Attachment mode TangentV is not implemented.
+PositionBySupport: Attachment mode TangentV is not implemented.
+PositionBySupport: Attachment mode TwoPointLine is not implemented.
+<Exception> Attachment mode TwoPointLine is not implemented.
+Probe: Attachment mode TwoPointLine is not implemented.
+PositionBySupport: Attachment mode TwoPointLine is not implemented.
+PositionBySupport: Attachment mode IntersectionLine is not implemented.
+<Exception> Attachment mode IntersectionLine is not implemented.
+Probe: Attachment mode IntersectionLine is not implemented.
+PositionBySupport: Attachment mode IntersectionLine is not implemented.
+PositionBySupport: Attachment mode ProximityLine is not implemented.
+<Exception> Attachment mode ProximityLine is not implemented.
+Probe: Attachment mode ProximityLine is not implemented.
+PositionBySupport: Attachment mode ProximityLine is not implemented.
+PositionBySupport: Attachment mode ObjectOrigin is not implemented.
+<Exception> Attachment mode ObjectOrigin is not implemented.
+Probe: Attachment mode ObjectOrigin is not implemented.
+PositionBySupport: Attachment mode ObjectOrigin is not implemented.
+PositionBySupport: Attachment mode Focus1 is not implemented.
+<Exception> Attachment mode Focus1 is not implemented.
+Probe: Attachment mode Focus1 is not implemented.
+PositionBySupport: Attachment mode Focus1 is not implemented.
+PositionBySupport: Attachment mode Focus2 is not implemented.
+<Exception> Attachment mode Focus2 is not implemented.
+Probe: Attachment mode Focus2 is not implemented.
+PositionBySupport: Attachment mode Focus2 is not implemented.
+PositionBySupport: Attachment mode OnEdge is not implemented.
+<Exception> Attachment mode OnEdge is not implemented.
+Probe: Attachment mode OnEdge is not implemented.
+PositionBySupport: Attachment mode OnEdge is not implemented.
+PositionBySupport: Attachment mode CenterOfCurvature is not implemented.
+<Exception> Attachment mode CenterOfCurvature is not implemented.
+Probe: Attachment mode CenterOfCurvature is not implemented.
+PositionBySupport: Attachment mode CenterOfCurvature is not implemented.
+PositionBySupport: Attachment mode CenterOfMass is not implemented.
+<Exception> Attachment mode CenterOfMass is not implemented.
+Probe: Attachment mode CenterOfMass is not implemented.
+PositionBySupport: Attachment mode CenterOfMass is not implemented.
+PositionBySupport: Attachment mode IntersectionPoint is not implemented.
+<Exception> Attachment mode IntersectionPoint is not implemented.
+Probe: Attachment mode IntersectionPoint is not implemented.
+PositionBySupport: Attachment mode IntersectionPoint is not implemented.
+PositionBySupport: Attachment mode Vertex is not implemented.
+<Exception> Attachment mode Vertex is not implemented.
+Probe: Attachment mode Vertex is not implemented.
+PositionBySupport: Attachment mode Vertex is not implemented.
+PositionBySupport: Attachment mode ProximityPoint1 is not implemented.
+<Exception> Attachment mode ProximityPoint1 is not implemented.
+Probe: Attachment mode ProximityPoint1 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint1 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint2 is not implemented.
+<Exception> Attachment mode ProximityPoint2 is not implemented.
+Probe: Attachment mode ProximityPoint2 is not implemented.
+PositionBySupport: Attachment mode ProximityPoint2 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia1 is not implemented.
+<Exception> Attachment mode AxisOfInertia1 is not implemented.
+Probe: Attachment mode AxisOfInertia1 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia1 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia2 is not implemented.
+<Exception> Attachment mode AxisOfInertia2 is not implemented.
+Probe: Attachment mode AxisOfInertia2 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia2 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia3 is not implemented.
+<Exception> Attachment mode AxisOfInertia3 is not implemented.
+Probe: Attachment mode AxisOfInertia3 is not implemented.
+PositionBySupport: Attachment mode AxisOfInertia3 is not implemented.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+AttachEngine3D::calculateAttachedPlacement:InertialCS: inertia tensor has axis of symmetry. Second and third axes of inertia are undefined.
+PositionBySupport: Attachment mode FaceNormal is not implemented.
+<Exception> Attachment mode FaceNormal is not implemented.
+Probe: Attachment mode FaceNormal is not implemented.
+PositionBySupport: Attachment mode FaceNormal is not implemented.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+<Exception> Attacher.cpp(2183): AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+Probe: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: not enough shapes linked (at least two are required).
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+Probe: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need either a conic section edge, or a whole object for ObjectXY-like modes.
+PositionBySupport: AttachEngine3D::calculateAttachedPlacement: need exactly two planar faces.
+<Exception> AttachEngine3D::calculateAttachedPlacement: need exactly two planar faces.
+Probe: AttachEngine3D::calculateAttachedPlacement: need exactly two planar faces.
+ok
+test_a_chamfer_naming_a_droppable_edge_is_rejected_before_the_bracket (infc.test_feature_tools.DressUpDropTest.test_a_chamfer_naming_a_droppable_edge_is_rejected_before_the_bracket) ... ok
+test_a_request_whose_every_edge_would_be_dropped_is_rejected_before_the_bracket (infc.test_feature_tools.DressUpDropTest.test_a_request_whose_every_edge_would_be_dropped_is_rejected_before_the_bracket) ... ok
+test_the_dropped_edge_would_otherwise_commit_a_silently_smaller_chamfer (infc.test_feature_tools.DressUpDropTest.test_the_dropped_edge_would_otherwise_commit_a_silently_smaller_chamfer)
+Without the guard the two-edge request builds the same solid as a one-edge request. ... <PartDesign> FeatureDressUp.cpp(282): feature_tools#SeamPlusKeeper: skip edge ;Edge1;:H10d0,E.Edge1 that is not C0 continuous
+ok
+test_the_in_bracket_face_count_catches_a_drop_the_pre_bracket_guard_missed (infc.test_feature_tools.DressUpDropTest.test_the_in_bracket_face_count_catches_a_drop_the_pre_bracket_guard_missed)
+The pre-bracket guard predicts the drop; this one counts what FreeCAD actually did. ... <PartDesign> FeatureDressUp.cpp(282): feature_tools#Backstop: skip edge ;Edge1;:H72,E.Edge1 that is not C0 continuous
+ok
+test_the_rejection_names_the_dropped_edge (infc.test_feature_tools.DressUpDropTest.test_the_rejection_names_the_dropped_edge) ... ok
+test_a_chamfer_on_both_cylinder_rims_removes_two_frustum_rings (infc.test_feature_tools.DressUpTest.test_a_chamfer_on_both_cylinder_rims_removes_two_frustum_rings) ... ok
+test_a_dress_up_base_outside_the_body_is_rejected_before_the_bracket (infc.test_feature_tools.DressUpTest.test_a_dress_up_base_outside_the_body_is_rejected_before_the_bracket) ... ok
+test_a_fillet_on_the_vertical_block_edges_removes_the_corner_material (infc.test_feature_tools.DressUpTest.test_a_fillet_on_the_vertical_block_edges_removes_the_corner_material) ... ok
+test_a_repeated_edge_is_rejected (infc.test_feature_tools.DressUpTest.test_a_repeated_edge_is_rejected) ... ok
+test_a_selector_naming_a_face_rather_than_an_edge_is_rejected (infc.test_feature_tools.DressUpTest.test_a_selector_naming_a_face_rather_than_an_edge_is_rejected) ... ok
+test_an_edge_selector_naming_another_object_is_rejected (infc.test_feature_tools.DressUpTest.test_an_edge_selector_naming_another_object_is_rejected) ... ok
+test_an_unknown_chamfer_type_is_rejected_before_the_bracket (infc.test_feature_tools.DressUpTest.test_an_unknown_chamfer_type_is_rejected_before_the_bracket) ... ok
+test_an_unresolvable_edge_selector_is_rejected (infc.test_feature_tools.DressUpTest.test_an_unresolvable_edge_selector_is_rejected) ... ok
+test_the_chamfer_type_is_the_verbatim_enum_member (infc.test_feature_tools.DressUpTest.test_the_chamfer_type_is_the_verbatim_enum_member) ... ok
+test_a_dress_up_on_a_feature_below_the_tip_is_rejected_naming_the_tip (infc.test_feature_tools.DressUpTipTest.test_a_dress_up_on_a_feature_below_the_tip_is_rejected_naming_the_tip) ... ok
+test_a_fillet_that_cannot_build_when_the_abort_restores_nothing_is_restored_from_snapshot (infc.test_feature_tools.DressUpTipTest.test_a_fillet_that_cannot_build_when_the_abort_restores_nothing_is_restored_from_snapshot) ... Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+ok
+test_a_chamfer_with_no_size_takes_freecads_own (infc.test_feature_tools.FreeCADDefaultTest.test_a_chamfer_with_no_size_takes_freecads_own) ... ok
+test_a_fillet_still_honours_an_explicit_radius (infc.test_feature_tools.FreeCADDefaultTest.test_a_fillet_still_honours_an_explicit_radius) ... ok
+test_a_fillet_with_no_radius_takes_freecads_own (infc.test_feature_tools.FreeCADDefaultTest.test_a_fillet_with_no_radius_takes_freecads_own) ... ok
+test_a_linear_pattern_with_no_occurrences_takes_freecads_two (infc.test_feature_tools.FreeCADDefaultTest.test_a_linear_pattern_with_no_occurrences_takes_freecads_two) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_polar_pattern_with_no_occurrences_takes_freecads_three (infc.test_feature_tools.FreeCADDefaultTest.test_a_polar_pattern_with_no_occurrences_takes_freecads_three)
+FreeCAD defaults polar patterns to 3, not to the linear default of 2. ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_blind_hole_stops_at_its_dimensioned_depth_plus_the_drill_point (infc.test_feature_tools.HoleTest.test_a_blind_hole_stops_at_its_dimensioned_depth_plus_the_drill_point) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_cut_type_outside_the_unthreaded_enum_is_rejected_before_the_bracket (infc.test_feature_tools.HoleTest.test_a_cut_type_outside_the_unthreaded_enum_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_dimensioned_hole_without_a_depth_is_rejected_before_the_bracket (infc.test_feature_tools.HoleTest.test_a_dimensioned_hole_without_a_depth_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_thread_type_outside_the_build_enum_is_rejected_before_the_bracket (infc.test_feature_tools.HoleTest.test_a_thread_type_outside_the_build_enum_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_through_hole_removes_its_bore_from_the_body (infc.test_feature_tools.HoleTest.test_a_through_hole_removes_its_bore_from_the_body) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_depth_type_up_to_first_is_rejected_because_the_source_comments_it_out (infc.test_feature_tools.HoleTest.test_depth_type_up_to_first_is_rejected_because_the_source_comments_it_out) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_diameter_is_rejected_for_a_threaded_hole (infc.test_feature_tools.HoleTest.test_diameter_is_rejected_for_a_threaded_hole) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_the_same_cut_type_becomes_legal_once_its_thread_type_is_set (infc.test_feature_tools.HoleTest.test_the_same_cut_type_becomes_legal_once_its_thread_type_is_set) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_Should_accept_a_request_exactly_at_the_cost_limit_When_the_limit_is_tight (infc.test_feature_tools.LoftTest.test_Should_accept_a_request_exactly_at_the_cost_limit_When_the_limit_is_tight) ... ok
+test_Should_build_the_frustum_volume_When_two_squares_are_lofted_ruled (infc.test_feature_tools.LoftTest.test_Should_build_the_frustum_volume_When_two_squares_are_lofted_ruled) ... ok
+test_Should_carry_the_documented_code_When_a_loft_refusal_names_one (infc.test_feature_tools.LoftTest.test_Should_carry_the_documented_code_When_a_loft_refusal_names_one) ... ok
+test_Should_cost_the_larger_section_of_each_pair_squared_When_sections_differ (infc.test_feature_tools.LoftTest.test_Should_cost_the_larger_section_of_each_pair_squared_When_sections_differ) ... ok
+test_Should_count_the_poles_When_a_section_edge_is_a_bspline (infc.test_feature_tools.LoftTest.test_Should_count_the_poles_When_a_section_edge_is_a_bspline) ... ok
+test_Should_hide_the_consumed_sketches_When_a_loft_commits_and_show_them_on_undo (infc.test_feature_tools.LoftTest.test_Should_hide_the_consumed_sketches_When_a_loft_commits_and_show_them_on_undo) ... ok
+test_Should_reach_the_loft_When_preview_dry_run_names_it (infc.test_feature_tools.LoftTest.test_Should_reach_the_loft_When_preview_dry_run_names_it) ... ok
+test_Should_refuse_a_loft_that_the_edge_sum_would_accept_When_sections_are_large (infc.test_feature_tools.LoftTest.test_Should_refuse_a_loft_that_the_edge_sum_would_accept_When_sections_are_large) ... ok
+test_Should_refuse_before_the_bracket_When_a_section_sketch_is_empty (infc.test_feature_tools.LoftTest.test_Should_refuse_before_the_bracket_When_a_section_sketch_is_empty) ... ok
+test_Should_refuse_before_the_bracket_When_a_subtractive_loft_has_no_solid_to_cut (infc.test_feature_tools.LoftTest.test_Should_refuse_before_the_bracket_When_a_subtractive_loft_has_no_solid_to_cut) ... ok
+test_Should_refuse_before_the_bracket_When_the_input_is_not_acceptable (infc.test_feature_tools.LoftTest.test_Should_refuse_before_the_bracket_When_the_input_is_not_acceptable) ... ok
+test_Should_refuse_before_the_bracket_When_the_profile_is_not_a_sketch (infc.test_feature_tools.LoftTest.test_Should_refuse_before_the_bracket_When_the_profile_is_not_a_sketch) ... ok
+test_Should_refuse_the_result_When_a_closed_loft_folds_back_through_itself (infc.test_feature_tools.LoftTest.test_Should_refuse_the_result_When_a_closed_loft_folds_back_through_itself) ... ok
+test_Should_refuse_the_result_When_a_subtractive_loft_misses_the_solid (infc.test_feature_tools.LoftTest.test_Should_refuse_the_result_When_a_subtractive_loft_misses_the_solid) ... ok
+test_Should_refuse_with_a_code_When_the_sections_cost_more_than_the_limit (infc.test_feature_tools.LoftTest.test_Should_refuse_with_a_code_When_the_sections_cost_more_than_the_limit) ... ok
+test_Should_refuse_with_a_code_When_there_are_more_sections_than_the_limit (infc.test_feature_tools.LoftTest.test_Should_refuse_with_a_code_When_there_are_more_sections_than_the_limit) ... ok
+test_Should_remove_the_frustum_volume_When_the_loft_is_subtractive (infc.test_feature_tools.LoftTest.test_Should_remove_the_frustum_volume_When_the_loft_is_subtractive) ... ok
+test_Should_report_a_clean_tnp_audit_When_a_loft_commits (infc.test_feature_tools.LoftTest.test_Should_report_a_clean_tnp_audit_When_a_loft_commits) ... ok
+test_Should_restore_the_pre_op_state_When_a_loft_is_undone (infc.test_feature_tools.LoftTest.test_Should_restore_the_pre_op_state_When_a_loft_is_undone) ... ok
+test_Should_roll_back_and_leave_undo_usable_When_the_sections_bound_no_solid (infc.test_feature_tools.LoftTest.test_Should_roll_back_and_leave_undo_usable_When_the_sections_bound_no_solid) ... Lofted: Wire is not closed.
+ok
+test_Should_roll_back_with_spec_failed_When_a_section_sketch_is_not_fully_constrained (infc.test_feature_tools.LoftTest.test_Should_roll_back_with_spec_failed_When_a_section_sketch_is_not_fully_constrained) ... ok
+test_Should_write_closed_to_the_feature_When_the_result_check_is_off (infc.test_feature_tools.LoftTest.test_Should_write_closed_to_the_feature_When_the_result_check_is_off) ... ok
+test_Should_write_the_sections_in_order_When_three_sections_are_lofted_smooth (infc.test_feature_tools.LoftTest.test_Should_write_the_sections_in_order_When_three_sections_are_lofted_smooth) ... ok
+test_a_mirror_across_a_bisecting_plane_doubles_the_hole (infc.test_feature_tools.MirrorTest.test_a_mirror_across_a_bisecting_plane_doubles_the_hole) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_an_unresolvable_mirror_plane_is_rejected_before_the_bracket (infc.test_feature_tools.MirrorTest.test_an_unresolvable_mirror_plane_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_body_name_that_is_not_a_body_is_rejected_before_the_bracket (infc.test_feature_tools.PadTest.test_a_body_name_that_is_not_a_body_is_rejected_before_the_bracket) ... ok
+test_a_length_driven_pad_without_a_length_is_rejected_before_the_bracket (infc.test_feature_tools.PadTest.test_a_length_driven_pad_without_a_length_is_rejected_before_the_bracket) ... ok
+test_a_length_in_degrees_is_rejected_before_the_bracket (infc.test_feature_tools.PadTest.test_a_length_in_degrees_is_rejected_before_the_bracket) ... ok
+test_a_loose_sketch_elsewhere_in_the_body_does_not_fail_the_pad (infc.test_feature_tools.PadTest.test_a_loose_sketch_elsewhere_in_the_body_does_not_fail_the_pad) ... ok
+test_a_name_already_in_use_is_rejected_before_the_bracket (infc.test_feature_tools.PadTest.test_a_name_already_in_use_is_rejected_before_the_bracket) ... ok
+test_a_one_sided_pad_starts_at_the_profile_plane (infc.test_feature_tools.PadTest.test_a_one_sided_pad_starts_at_the_profile_plane) ... ok
+test_a_pad_adds_its_prism_and_advances_the_body_tip (infc.test_feature_tools.PadTest.test_a_pad_adds_its_prism_and_advances_the_body_tip) ... ok
+test_a_pad_on_an_under_constrained_profile_fails_and_rolls_back (infc.test_feature_tools.PadTest.test_a_pad_on_an_under_constrained_profile_fails_and_rolls_back) ... ok
+test_a_pad_with_no_length_field_at_all_is_rejected_before_the_bracket (infc.test_feature_tools.PadTest.test_a_pad_with_no_length_field_at_all_is_rejected_before_the_bracket) ... ok
+test_a_pocket_only_extrude_type_is_rejected_for_a_pad (infc.test_feature_tools.PadTest.test_a_pocket_only_extrude_type_is_rejected_for_a_pad) ... ok
+test_a_second_length_runs_a_second_side_opposite_the_first (infc.test_feature_tools.PadTest.test_a_second_length_runs_a_second_side_opposite_the_first) ... ok
+test_a_second_length_with_midplane_is_rejected_before_the_bracket (infc.test_feature_tools.PadTest.test_a_second_length_with_midplane_is_rejected_before_the_bracket) ... ok
+test_a_symmetric_pad_straddles_the_profile_plane_without_changing_its_volume (infc.test_feature_tools.PadTest.test_a_symmetric_pad_straddles_the_profile_plane_without_changing_its_volume) ... The 'Midplane' property being set for the extrusion of Profile is deprecated and has been replaced by the 'SideType' property in FeatureExtrude; assuming SideType='Symmetric'. Please update your script, this property will be removed in a future version.
+ok
+test_an_unknown_body_is_rejected_before_the_bracket (infc.test_feature_tools.PadTest.test_an_unknown_body_is_rejected_before_the_bracket) ... ok
+test_the_retired_two_lengths_type_is_refused_naming_second_length (infc.test_feature_tools.PadTest.test_the_retired_two_lengths_type_is_refused_naming_second_length) ... ok
+test_the_tombstone_spelling_of_two_lengths_is_refused_naming_second_length (infc.test_feature_tools.PadTest.test_the_tombstone_spelling_of_two_lengths_is_refused_naming_second_length) ... ok
+test_a_fractional_count_for_an_integer_property_is_rejected_before_the_bracket (infc.test_feature_tools.PatternTest.test_a_fractional_count_for_an_integer_property_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_linear_pattern_repeats_the_hole_including_the_original (infc.test_feature_tools.PatternTest.test_a_linear_pattern_repeats_the_hole_including_the_original) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_linear_pattern_spaces_its_occurrences_over_the_whole_length (infc.test_feature_tools.PatternTest.test_a_linear_pattern_spaces_its_occurrences_over_the_whole_length) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_mode_outside_the_build_enum_is_rejected_before_the_bracket (infc.test_feature_tools.PatternTest.test_a_mode_outside_the_build_enum_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_polar_pattern_over_a_full_turn_steps_by_angle_over_occurrences (infc.test_feature_tools.PatternTest.test_a_polar_pattern_over_a_full_turn_steps_by_angle_over_occurrences) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_quantity_for_an_integer_property_is_rejected_before_the_bracket (infc.test_feature_tools.PatternTest.test_a_quantity_for_an_integer_property_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_an_integer_count_for_an_integer_property_is_applied (infc.test_feature_tools.PatternTest.test_an_integer_count_for_an_integer_property_is_applied) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_an_unknown_original_is_rejected_before_the_bracket (infc.test_feature_tools.PatternTest.test_an_unknown_original_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_an_unknown_pattern_kind_is_rejected_before_the_bracket (infc.test_feature_tools.PatternTest.test_an_unknown_pattern_kind_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_fewer_than_two_occurrences_is_rejected_before_the_bracket (infc.test_feature_tools.PatternTest.test_fewer_than_two_occurrences_is_rejected_before_the_bracket) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_should_refuse_the_retired_length_spelling_when_mode_is_given (infc.test_feature_tools.PatternTest.test_should_refuse_the_retired_length_spelling_when_mode_is_given) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_should_step_occurrences_by_the_offset_when_a_linear_pattern_uses_spacing (infc.test_feature_tools.PatternTest.test_should_step_occurrences_by_the_offset_when_a_linear_pattern_uses_spacing) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_should_step_occurrences_by_the_offset_when_a_polar_pattern_uses_spacing (infc.test_feature_tools.PatternTest.test_should_step_occurrences_by_the_offset_when_a_polar_pattern_uses_spacing) ... Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+Looking for thread definitions in: /opt/freecad/usr/share/Mod/PartDesign/Resources/Hole /home/cua/.local/share/FreeCAD/v26-3/PartDesign/Hole 
+ok
+test_a_pad_only_extrude_type_is_rejected_for_a_pocket (infc.test_feature_tools.PocketTest.test_a_pad_only_extrude_type_is_rejected_for_a_pocket) ... ok
+test_a_pocket_removes_its_prism_from_the_body (infc.test_feature_tools.PocketTest.test_a_pocket_removes_its_prism_from_the_body) ... ok
+test_a_through_all_pocket_cuts_the_whole_body (infc.test_feature_tools.PocketTest.test_a_through_all_pocket_cuts_the_whole_body) ... ok
+test_a_forced_snapshot_restore_rebinds_the_registry_to_the_live_document (infc.test_feature_tools.RegistryRebindTest.test_a_forced_snapshot_restore_rebinds_the_registry_to_the_live_document) ... ok
+test_a_raise_after_the_snapshot_restore_still_rebinds_the_handle (infc.test_feature_tools.RegistryRebindTest.test_a_raise_after_the_snapshot_restore_still_rebinds_the_handle)
+The rebind runs in a ``finally``, so it survives a raise on the way out of the bracket. ... ok
+test_the_next_feature_call_on_the_rebound_handle_succeeds (infc.test_feature_tools.RegistryRebindTest.test_the_next_feature_call_on_the_rebound_handle_succeeds) ... ok
+test_a_full_revolve_about_a_sketch_axis_sweeps_the_pappus_volume (infc.test_feature_tools.RevolveTest.test_a_full_revolve_about_a_sketch_axis_sweeps_the_pappus_volume) ... ok
+test_a_half_revolve_sweeps_half_the_full_turn_volume (infc.test_feature_tools.RevolveTest.test_a_half_revolve_sweeps_half_the_full_turn_volume) ... ok
+test_an_angle_in_millimetres_is_rejected_before_the_bracket (infc.test_feature_tools.RevolveTest.test_an_angle_in_millimetres_is_rejected_before_the_bracket) ... ok
+test_an_axis_subelement_outside_the_sketch_axes_is_rejected_before_the_bracket (infc.test_feature_tools.RevolveTest.test_an_axis_subelement_outside_the_sketch_axes_is_rejected_before_the_bracket) ... ok
+test_the_revolution_axis_is_driven_only_by_reference_axis (infc.test_feature_tools.RevolveTest.test_the_revolution_axis_is_driven_only_by_reference_axis) ... ok
+test_a_feature_leaving_an_invalid_solid_rolls_back_with_the_document_restored (infc.test_feature_tools.RollbackTest.test_a_feature_leaving_an_invalid_solid_rolls_back_with_the_document_restored) ... Broken: Cannot create a pad with a total length of zero.
+ok
+test_Should_commit_with_a_clean_tnp_audit_When_the_length_edit_moves_an_attached_datum (infc.test_feature_tools.SetParametersTest.test_Should_commit_with_a_clean_tnp_audit_When_the_length_edit_moves_an_attached_datum) ... ok
+test_a_boolean_for_a_length_property_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_a_boolean_for_a_length_property_is_rejected_before_the_bracket) ... ok
+test_a_length_given_in_degrees_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_a_length_given_in_degrees_is_rejected_before_the_bracket) ... ok
+test_a_number_for_a_boolean_property_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_a_number_for_a_boolean_property_is_rejected_before_the_bracket) ... ok
+test_a_quantity_for_a_unitless_float_property_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_a_quantity_for_a_unitless_float_property_is_rejected_before_the_bracket) ... ok
+test_a_recompute_that_breaks_a_later_feature_reports_it_in_the_tnp_audit (infc.test_feature_tools.SetParametersTest.test_a_recompute_that_breaks_a_later_feature_reports_it_in_the_tnp_audit) ... Fillet: BRep_API: command not done
+ok
+test_a_value_for_a_property_it_cannot_write_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_a_value_for_a_property_it_cannot_write_is_rejected_before_the_bracket) ... ok
+test_an_empty_parameter_map_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_an_empty_parameter_map_is_rejected_before_the_bracket) ... ok
+test_an_enum_member_outside_the_live_enum_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_an_enum_member_outside_the_live_enum_is_rejected_before_the_bracket) ... ok
+test_an_unknown_feature_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_an_unknown_feature_is_rejected_before_the_bracket) ... ok
+test_an_unknown_property_is_rejected_before_the_bracket (infc.test_feature_tools.SetParametersTest.test_an_unknown_property_is_rejected_before_the_bracket) ... ok
+test_editing_a_driving_length_rebuilds_the_solid_inside_the_bracket (infc.test_feature_tools.SetParametersTest.test_editing_a_driving_length_rebuilds_the_solid_inside_the_bracket) ... ok
+test_editing_an_enumerated_property_checks_the_live_enum (infc.test_feature_tools.SetParametersTest.test_editing_an_enumerated_property_checks_the_live_enum) ... ok
+test_Should_accept_a_long_helix_When_it_has_more_than_a_hundred_turns (infc.test_feature_tools.SweepTest.test_Should_accept_a_long_helix_When_it_has_more_than_a_hundred_turns) ... PartDesign::AdditivePipe: Swept links are out of scope. Out of scope links to: Helix
+ok
+test_Should_accept_a_sweep_at_the_cost_limit_and_refuse_one_below_it (infc.test_feature_tools.SweepTest.test_Should_accept_a_sweep_at_the_cost_limit_and_refuse_one_below_it) ... ok
+test_Should_carry_the_documented_code_When_a_sweep_refusal_names_one (infc.test_feature_tools.SweepTest.test_Should_carry_the_documented_code_When_a_sweep_refusal_names_one) ... ok
+test_Should_cost_3000_units_within_the_real_limit_When_a_circle_runs_along_3000_lines (infc.test_feature_tools.SweepTest.test_Should_cost_3000_units_within_the_real_limit_When_a_circle_runs_along_3000_lines) ... ok
+test_Should_count_curved_spine_units_When_the_spine_is_a_bspline (infc.test_feature_tools.SweepTest.test_Should_count_curved_spine_units_When_the_spine_is_a_bspline) ... ok
+test_Should_count_profile_poles_When_the_profile_edge_is_a_bspline (infc.test_feature_tools.SweepTest.test_Should_count_profile_poles_When_the_profile_edge_is_a_bspline) ... ok
+test_Should_cut_subtractive_frenet_When_the_spine_is_a_sketch_name (infc.test_feature_tools.SweepTest.test_Should_cut_subtractive_frenet_When_the_spine_is_a_sketch_name) ... ok
+test_Should_cut_subtractive_frenet_When_the_spine_is_an_edge_selector (infc.test_feature_tools.SweepTest.test_Should_cut_subtractive_frenet_When_the_spine_is_an_edge_selector) ... ok
+test_Should_cut_subtractive_standard_When_the_spine_is_a_sketch_name (infc.test_feature_tools.SweepTest.test_Should_cut_subtractive_standard_When_the_spine_is_a_sketch_name) ... ok
+test_Should_cut_subtractive_standard_When_the_spine_is_an_edge_selector (infc.test_feature_tools.SweepTest.test_Should_cut_subtractive_standard_When_the_spine_is_an_edge_selector) ... ok
+test_Should_fail_a_check_that_reports_a_real_defect_among_continuity_notes (infc.test_feature_tools.SweepTest.test_Should_fail_a_check_that_reports_a_real_defect_among_continuity_notes) ... ok
+test_Should_fail_the_result_When_the_shape_holds_more_than_one_solid (infc.test_feature_tools.SweepTest.test_Should_fail_the_result_When_the_shape_holds_more_than_one_solid) ... ok
+test_Should_fail_the_result_When_the_shape_is_not_valid (infc.test_feature_tools.SweepTest.test_Should_fail_the_result_When_the_shape_is_not_valid) ... ok
+test_Should_hide_the_consumed_sketches_When_a_sweep_commits_and_show_them_on_undo (infc.test_feature_tools.SweepTest.test_Should_hide_the_consumed_sketches_When_a_sweep_commits_and_show_them_on_undo) ... ok
+test_Should_leave_a_part_object_spine_visible_When_a_sweep_commits (infc.test_feature_tools.SweepTest.test_Should_leave_a_part_object_spine_visible_When_a_sweep_commits) ... PartDesign::AdditivePipe: Swept links are out of scope. Out of scope links to: Helix
+ok
+test_Should_leave_the_sketches_visible_and_undo_usable_When_a_sweep_result_is_refused (infc.test_feature_tools.SweepTest.test_Should_leave_the_sketches_visible_and_undo_usable_When_a_sweep_result_is_refused) ... ok
+test_Should_leave_undo_usable_When_a_sweep_rolls_back (infc.test_feature_tools.SweepTest.test_Should_leave_undo_usable_When_a_sweep_rolls_back) ... Swept: A fatal error occurred when making the pipe
+ok
+test_Should_name_only_live_enumeration_members_When_the_mode_map_is_read (infc.test_feature_tools.SweepTest.test_Should_name_only_live_enumeration_members_When_the_mode_map_is_read) ... ok
+test_Should_pass_a_check_that_reports_only_continuity_notes_When_the_result_is_clean (infc.test_feature_tools.SweepTest.test_Should_pass_a_check_that_reports_only_continuity_notes_When_the_result_is_clean) ... ok
+test_Should_reach_the_sweep_When_preview_dry_run_names_it (infc.test_feature_tools.SweepTest.test_Should_reach_the_sweep_When_preview_dry_run_names_it) ... ok
+test_Should_refuse_a_sweep_costing_one_unit_above_3000_When_the_real_limit_is_used (infc.test_feature_tools.SweepTest.test_Should_refuse_a_sweep_costing_one_unit_above_3000_When_the_real_limit_is_used) ... ok
+test_Should_refuse_before_the_bracket_When_a_subtractive_sweep_has_no_solid_to_cut (infc.test_feature_tools.SweepTest.test_Should_refuse_before_the_bracket_When_a_subtractive_sweep_has_no_solid_to_cut) ... ok
+test_Should_refuse_before_the_bracket_When_the_edge_selector_does_not_resolve (infc.test_feature_tools.SweepTest.test_Should_refuse_before_the_bracket_When_the_edge_selector_does_not_resolve) ... ok
+test_Should_refuse_before_the_bracket_When_the_input_is_not_acceptable (infc.test_feature_tools.SweepTest.test_Should_refuse_before_the_bracket_When_the_input_is_not_acceptable) ... ok
+test_Should_refuse_before_the_bracket_When_the_profile_is_not_a_sketch (infc.test_feature_tools.SweepTest.test_Should_refuse_before_the_bracket_When_the_profile_is_not_a_sketch) ... ok
+test_Should_refuse_before_the_bracket_When_the_selector_names_a_profile_edge (infc.test_feature_tools.SweepTest.test_Should_refuse_before_the_bracket_When_the_selector_names_a_profile_edge) ... ok
+test_Should_refuse_the_result_When_a_subtractive_spine_lies_in_the_profile_plane (infc.test_feature_tools.SweepTest.test_Should_refuse_the_result_When_a_subtractive_spine_lies_in_the_profile_plane) ... ok
+test_Should_refuse_the_result_When_a_subtractive_sweep_misses_the_solid (infc.test_feature_tools.SweepTest.test_Should_refuse_the_result_When_a_subtractive_sweep_misses_the_solid) ... ok
+test_Should_refuse_the_result_When_the_profile_is_wider_than_the_bend_of_the_spine (infc.test_feature_tools.SweepTest.test_Should_refuse_the_result_When_the_profile_is_wider_than_the_bend_of_the_spine) ... ok
+test_Should_refuse_the_result_When_the_spine_climbs_and_falls_back_the_same_way (infc.test_feature_tools.SweepTest.test_Should_refuse_the_result_When_the_spine_climbs_and_falls_back_the_same_way) ... ok
+test_Should_refuse_the_result_When_the_spine_lies_in_the_profile_plane (infc.test_feature_tools.SweepTest.test_Should_refuse_the_result_When_the_spine_lies_in_the_profile_plane) ... ok
+test_Should_refuse_with_a_code_When_the_spine_has_more_curved_edges_than_are_sampled (infc.test_feature_tools.SweepTest.test_Should_refuse_with_a_code_When_the_spine_has_more_curved_edges_than_are_sampled) ... ok
+test_Should_refuse_with_a_code_When_the_spine_needs_more_samples_than_the_limit (infc.test_feature_tools.SweepTest.test_Should_refuse_with_a_code_When_the_spine_needs_more_samples_than_the_limit) ... ok
+test_Should_refuse_with_a_code_When_the_sweep_costs_more_than_the_limit (infc.test_feature_tools.SweepTest.test_Should_refuse_with_a_code_When_the_sweep_costs_more_than_the_limit) ... ok
+test_Should_refuse_without_hanging_When_the_spine_doubles_back_on_itself (infc.test_feature_tools.SweepTest.test_Should_refuse_without_hanging_When_the_spine_doubles_back_on_itself) ... ok
+test_Should_report_a_clean_tnp_audit_When_a_sweep_commits (infc.test_feature_tools.SweepTest.test_Should_report_a_clean_tnp_audit_When_a_sweep_commits) ... ok
+test_Should_restore_the_pre_op_state_When_a_sweep_is_undone (infc.test_feature_tools.SweepTest.test_Should_restore_the_pre_op_state_When_a_sweep_is_undone) ... ok
+test_Should_roll_back_When_the_profile_is_open_and_the_sweep_builds_no_solid (infc.test_feature_tools.SweepTest.test_Should_roll_back_When_the_profile_is_open_and_the_sweep_builds_no_solid) ... Swept: A fatal error occurred when making the pipe
+ok
+test_Should_skip_the_boolean_check_When_the_result_has_more_faces_than_the_limit (infc.test_feature_tools.SweepTest.test_Should_skip_the_boolean_check_When_the_result_has_more_faces_than_the_limit) ... ok
+test_Should_sweep_additive_frenet_When_the_spine_is_a_sketch_name (infc.test_feature_tools.SweepTest.test_Should_sweep_additive_frenet_When_the_spine_is_a_sketch_name) ... ok
+test_Should_sweep_additive_frenet_When_the_spine_is_an_edge_selector (infc.test_feature_tools.SweepTest.test_Should_sweep_additive_frenet_When_the_spine_is_an_edge_selector) ... ok
+test_Should_sweep_additive_standard_When_the_spine_is_a_sketch_name (infc.test_feature_tools.SweepTest.test_Should_sweep_additive_standard_When_the_spine_is_a_sketch_name) ... ok
+test_Should_sweep_additive_standard_When_the_spine_is_an_edge_selector (infc.test_feature_tools.SweepTest.test_Should_sweep_additive_standard_When_the_spine_is_an_edge_selector) ... ok
+test_Should_sweep_along_a_helix_When_the_spine_is_a_whole_part_object (infc.test_feature_tools.SweepTest.test_Should_sweep_along_a_helix_When_the_spine_is_a_whole_part_object) ... PartDesign::AdditivePipe: Swept links are out of scope. Out of scope links to: Helix
+ok
+test_Should_sweep_only_that_edge_When_the_selector_names_one_edge_of_a_wire (infc.test_feature_tools.SweepTest.test_Should_sweep_only_that_edge_When_the_selector_names_one_edge_of_a_wire) ... ok
+test_Should_sweep_the_whole_object_When_the_selector_omits_the_mapped_name (infc.test_feature_tools.SweepTest.test_Should_sweep_the_whole_object_When_the_selector_omits_the_mapped_name) ... ok
+test_Should_sweep_the_whole_wire_When_the_spine_has_a_line_and_an_arc (infc.test_feature_tools.SweepTest.test_Should_sweep_the_whole_wire_When_the_spine_has_a_line_and_an_arc) ... ok
+test_Should_claim_kept_changes_When_the_script_raised_after_a_shape_change (infc.test_script_exec_bracket.BracketFailureTest.test_Should_claim_kept_changes_When_the_script_raised_after_a_shape_change) ... ok
+test_Should_close_the_transaction_and_name_the_commit_When_the_document_commit_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_close_the_transaction_and_name_the_commit_When_the_document_commit_raises) ... ok
+test_Should_keep_undo_steps_and_skip_the_zero_note_When_a_post_script_read_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_keep_undo_steps_and_skip_the_zero_note_When_a_post_script_read_raises) ... ok
+test_Should_name_both_failures_When_the_recompute_and_the_commit_raise (infc.test_script_exec_bracket.BracketFailureTest.test_Should_name_both_failures_When_the_recompute_and_the_commit_raise) ... ok
+test_Should_name_the_bracket_exception_When_the_script_raised_and_a_phase_failed (infc.test_script_exec_bracket.BracketFailureTest.test_Should_name_the_bracket_exception_When_the_script_raised_and_a_phase_failed) ... ok
+test_Should_not_break_the_bracket_When_the_script_patches_the_fingerprint_module (infc.test_script_exec_bracket.BracketFailureTest.test_Should_not_break_the_bracket_When_the_script_patches_the_fingerprint_module) ... ok
+test_Should_not_claim_kept_changes_When_the_script_aborted_its_own_transaction_and_raised (infc.test_script_exec_bracket.BracketFailureTest.test_Should_not_claim_kept_changes_When_the_script_aborted_its_own_transaction_and_raised) ... ok
+test_Should_prefer_invalid_input_When_the_script_raised_and_the_bracket_also_failed (infc.test_script_exec_bracket.BracketFailureTest.test_Should_prefer_invalid_input_When_the_script_raised_and_the_bracket_also_failed) ... ok
+test_Should_report_null_undo_steps_and_no_zero_note_When_the_undo_list_read_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_report_null_undo_steps_and_no_zero_note_When_the_undo_list_read_raises) ... ok
+test_Should_report_ok_and_a_stale_handle_When_result_is_the_document_the_script_closed (infc.test_script_exec_bracket.BracketFailureTest.test_Should_report_ok_and_a_stale_handle_When_result_is_the_document_the_script_closed) ... ok
+test_Should_report_ok_with_fingerprints_and_one_undo_step_When_result_is_a_deleted_object (infc.test_script_exec_bracket.BracketFailureTest.test_Should_report_ok_with_fingerprints_and_one_undo_step_When_result_is_a_deleted_object) ... ok
+test_Should_report_the_script_error_and_keep_the_changes_When_a_post_script_read_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_report_the_script_error_and_keep_the_changes_When_a_post_script_read_raises) ... ok
+test_Should_return_an_envelope_When_the_script_closed_its_document_and_the_close_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_an_envelope_When_the_script_closed_its_document_and_the_close_raises) ... ok
+test_Should_return_invalid_input_When_the_script_error_has_a_str_that_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_invalid_input_When_the_script_error_has_a_str_that_raises) ... ok
+test_Should_return_ok_with_null_fingerprint_after_When_the_script_closes_its_document (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_ok_with_null_fingerprint_after_When_the_script_closes_its_document) ... ok
+test_Should_return_recompute_error_When_the_commit_phase_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_recompute_error_When_the_commit_phase_raises) ... ok
+test_Should_return_recompute_error_When_the_recompute_phase_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_recompute_error_When_the_recompute_phase_raises) ... ok
+test_Should_return_recompute_error_and_keep_changes_When_fingerprint_after_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_recompute_error_and_keep_changes_When_fingerprint_after_raises) ... ok
+test_Should_return_spec_failed_When_a_pre_script_read_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_spec_failed_When_a_pre_script_read_raises) ... ok
+test_Should_return_spec_failed_and_not_run_the_script_When_fingerprint_before_raises (infc.test_script_exec_bracket.BracketFailureTest.test_Should_return_spec_failed_and_not_run_the_script_When_fingerprint_before_raises) ... ok
+test_Should_say_undo_is_unavailable_When_the_document_cannot_enable_undo (infc.test_script_exec_bracket.BracketFailureTest.test_Should_say_undo_is_unavailable_When_the_document_cannot_enable_undo) ... ok
+test_Should_cut_the_transaction_name_to_80_characters_When_the_line_is_long (infc.test_script_exec_bracket.BracketTest.test_Should_cut_the_transaction_name_to_80_characters_When_the_line_is_long) ... ok
+test_Should_leave_no_transaction_open_and_report_zero_steps_When_the_script_is_read_only (infc.test_script_exec_bracket.BracketTest.test_Should_leave_no_transaction_open_and_report_zero_steps_When_the_script_is_read_only) ... ok
+test_Should_name_the_transaction_after_the_first_non_blank_line_When_code_has_a_leader (infc.test_script_exec_bracket.BracketTest.test_Should_name_the_transaction_after_the_first_non_blank_line_When_code_has_a_leader) ... ok
+test_Should_not_name_a_later_change_after_the_script_When_the_script_is_read_only (infc.test_script_exec_bracket.BracketTest.test_Should_not_name_a_later_change_after_the_script_When_the_script_is_read_only) ... ok
+test_Should_not_record_the_write_When_the_script_commits_the_bridge_transaction_first (infc.test_script_exec_bracket.BracketTest.test_Should_not_record_the_write_When_the_script_commits_the_bridge_transaction_first) ... ok
+test_Should_not_run_undo_setup_after_the_script_When_the_script_sets_undo_mode_zero (infc.test_script_exec_bracket.BracketTest.test_Should_not_run_undo_setup_after_the_script_When_the_script_sets_undo_mode_zero) ... ok
+test_Should_recompute_When_the_handler_gets_a_null_recompute (infc.test_script_exec_bracket.BracketTest.test_Should_recompute_When_the_handler_gets_a_null_recompute) ... ok
+test_Should_record_one_undo_step_and_list_the_object_When_a_script_writes_one_property (infc.test_script_exec_bracket.BracketTest.test_Should_record_one_undo_step_and_list_the_object_When_a_script_writes_one_property) ... ok
+test_Should_refuse_When_the_code_is_empty (infc.test_script_exec_bracket.BracketTest.test_Should_refuse_When_the_code_is_empty) ... ok
+test_Should_report_matches_pre_op_When_document_undo_runs_after_a_script_write (infc.test_script_exec_bracket.BracketTest.test_Should_report_matches_pre_op_When_document_undo_runs_after_a_script_write) ... ok
+test_Should_report_nothing_changed_When_the_script_aborts_its_own_transaction (infc.test_script_exec_bracket.BracketTest.test_Should_report_nothing_changed_When_the_script_aborts_its_own_transaction) ... ok
+test_Should_report_two_undo_steps_When_the_script_opens_its_own_transaction (infc.test_script_exec_bracket.BracketTest.test_Should_report_two_undo_steps_When_the_script_opens_its_own_transaction) ... ok
+test_Should_revert_only_the_pending_change_When_the_script_calls_doc_undo (infc.test_script_exec_bracket.BracketTest.test_Should_revert_only_the_pending_change_When_the_script_calls_doc_undo) ... ok
+test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable (infc.test_script_exec_bracket.BracketTest.test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable) ... ok
+test_Should_use_the_bare_prefix_When_the_code_has_no_non_blank_line (infc.test_script_exec_bracket.BracketTest.test_Should_use_the_bare_prefix_When_the_code_has_no_non_blank_line) ... ok
+test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects (infc.test_script_exec_bracket.CostTest.test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects) ... script_exec on 30 objects x 406 faces took 7.12 s
+ok
+test_Should_pass_recompute_false_through_the_handler_When_the_caller_sets_it (infc.test_script_exec_bracket.DispatchTest.test_Should_pass_recompute_false_through_the_handler_When_the_caller_sets_it) ... ok
+test_Should_serve_the_next_call_When_a_script_raises_system_exit_through_the_registry (infc.test_script_exec_bracket.DispatchTest.test_Should_serve_the_next_call_When_a_script_raises_system_exit_through_the_registry) ... ok
+test_Should_cut_to_the_tail_When_distinct_frames_make_the_traceback_exceed_the_limit (infc.test_script_exec_bracket.ErrorPathTest.test_Should_cut_to_the_tail_When_distinct_frames_make_the_traceback_exceed_the_limit) ... ok
+test_Should_drop_the_bridge_frame_When_the_script_has_a_syntax_error (infc.test_script_exec_bracket.ErrorPathTest.test_Should_drop_the_bridge_frame_When_the_script_has_a_syntax_error) ... ok
+test_Should_keep_the_exception_line_and_drop_the_bridge_frame_When_the_traceback_is_long (infc.test_script_exec_bracket.ErrorPathTest.test_Should_keep_the_exception_line_and_drop_the_bridge_frame_When_the_traceback_is_long) ... ok
+test_Should_leave_the_object_touched_When_recompute_is_false (infc.test_script_exec_bracket.ErrorPathTest.test_Should_leave_the_object_touched_When_recompute_is_false) ... ok
+test_Should_not_count_an_already_invalid_object_When_the_script_leaves_it_invalid (infc.test_script_exec_bracket.ErrorPathTest.test_Should_not_count_an_already_invalid_object_When_the_script_leaves_it_invalid) ... Box: Length of box too small
+Box: Length of box too small
+ok
+test_Should_report_the_partial_change_and_no_stderr_When_a_script_raises_after_a_write (infc.test_script_exec_bracket.ErrorPathTest.test_Should_report_the_partial_change_and_no_stderr_When_a_script_raises_after_a_write) ... ok
+test_Should_return_invalid_input_and_keep_the_bridge_serving_When_a_script_exits (infc.test_script_exec_bracket.ErrorPathTest.test_Should_return_invalid_input_and_keep_the_bridge_serving_When_a_script_exits) ... ok
+test_Should_return_recompute_error_and_keep_the_change_When_a_script_breaks_a_pad (infc.test_script_exec_bracket.ErrorPathTest.test_Should_return_recompute_error_and_keep_the_change_When_a_script_breaks_a_pad) ... Pad: Cannot create a pad with a total length of zero.
+ok
+test_Should_return_recompute_error_and_keep_the_change_When_a_script_invalidates_a_box (infc.test_script_exec_bracket.ErrorPathTest.test_Should_return_recompute_error_and_keep_the_change_When_a_script_invalidates_a_box) ... Box: Length of box too small
+ok
+test_Should_return_invalid_input_When_the_script_error_str_raises_a_base_exception (infc.test_script_exec_bracket.HostileScriptObjectTest.test_Should_return_invalid_input_When_the_script_error_str_raises_a_base_exception) ... ok
+test_Should_return_ok_and_a_repr_note_When_the_result_repr_raises_a_base_exception (infc.test_script_exec_bracket.HostileScriptObjectTest.test_Should_return_ok_and_a_repr_note_When_the_result_repr_raises_a_base_exception) ... ok
+test_Should_return_the_printed_text_When_the_script_closes_stdout (infc.test_script_exec_bracket.HostileScriptObjectTest.test_Should_return_the_printed_text_When_the_script_closes_stdout) ... ok
+test_Should_serve_the_next_call_When_the_result_repr_raises_system_exit (infc.test_script_exec_bracket.ListenerTest.test_Should_serve_the_next_call_When_the_result_repr_raises_system_exit) ... ok
+test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_script_changes_only_it) ... ok
+test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_keep_the_other_documents_change_undoable_When_the_target_is_the_active_one) ... ok
+test_Should_not_book_a_document_that_holds_a_pending_transaction (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_not_book_a_document_that_holds_a_pending_transaction) ... ok
+test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it (infc.test_script_exec_bracket.OtherDocumentTest.test_Should_revert_the_other_documents_change_When_document_undo_runs_on_it) ... ok
+test_Should_commit_the_late_body_When_the_caller_already_timed_out (infc.test_script_exec_bracket.TimeoutTest.test_Should_commit_the_late_body_When_the_caller_already_timed_out) ... ok
+test_Should_not_note_an_undo_When_the_script_adds_two_entries_to_a_stack_of_19 (infc.test_script_exec_bracket.UndoNoteTest.test_Should_not_note_an_undo_When_the_script_adds_two_entries_to_a_stack_of_19) ... ok
+test_Should_not_note_an_undo_by_the_script_When_the_script_only_writes (infc.test_script_exec_bracket.UndoNoteTest.test_Should_not_note_an_undo_by_the_script_When_the_script_only_writes) ... ok
+test_Should_note_that_document_undo_cannot_restore_When_the_script_calls_doc_undo (infc.test_script_exec_bracket.UndoNoteTest.test_Should_note_that_document_undo_cannot_restore_When_the_script_calls_doc_undo) ... ok
+test_Should_note_the_undo_When_the_script_undoes_every_earlier_entry_and_writes (infc.test_script_exec_bracket.UndoNoteTest.test_Should_note_the_undo_When_the_script_undoes_every_earlier_entry_and_writes) ... ok
+test_Should_note_the_undo_When_the_script_undoes_the_only_earlier_entry_and_writes (infc.test_script_exec_bracket.UndoNoteTest.test_Should_note_the_undo_When_the_script_undoes_the_only_earlier_entry_and_writes) ... ok
+test_Should_report_null_undo_steps_and_a_note_When_the_stack_is_full_of_one_name (infc.test_script_exec_bracket.UndoNoteTest.test_Should_report_null_undo_steps_and_a_note_When_the_stack_is_full_of_one_name) ... ok
+test_Should_say_the_script_emptied_the_undo_list_When_it_calls_clear_undos (infc.test_script_exec_bracket.UndoNoteTest.test_Should_say_the_script_emptied_the_undo_list_When_it_calls_clear_undos) ... ok
+test_Should_say_the_script_switched_undo_off_When_it_sets_undo_mode_zero (infc.test_script_exec_bracket.UndoNoteTest.test_Should_say_the_script_switched_undo_off_When_it_sets_undo_mode_zero) ... ok
+test_Should_count_added_steps_by_aligning_names_When_entries_repeat_in_order (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_added_steps_by_aligning_names_When_entries_repeat_in_order) ... ok
+test_Should_count_one_added_step_When_the_full_stack_dropped_its_oldest_entry (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_one_added_step_When_the_full_stack_dropped_its_oldest_entry) ... ok
+test_Should_count_one_added_step_When_the_head_was_replaced_and_the_tail_is_kept (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_one_added_step_When_the_head_was_replaced_and_the_tail_is_kept) ... ok
+test_Should_count_one_added_step_When_the_script_undoes_one_and_records_one (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_one_added_step_When_the_script_undoes_one_and_records_one) ... ok
+test_Should_count_one_added_step_When_the_undo_stack_is_full (infc.test_script_exec_bracket.UndoStackTest.test_Should_count_one_added_step_When_the_undo_stack_is_full) ... ok
+test_Should_report_zero_added_When_the_newest_entries_were_removed (infc.test_script_exec_bracket.UndoStackTest.test_Should_report_zero_added_When_the_newest_entries_were_removed) ... ok
+
+----------------------------------------------------------------------
+Ran 360 tests in 30.418s
+
+OK
+exit=0

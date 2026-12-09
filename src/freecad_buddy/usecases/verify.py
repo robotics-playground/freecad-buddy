@@ -425,6 +425,20 @@ def verify_sketch(
     return registry.with_document(doc, lambda _h, document: read_sketch(document, sketch))
 
 
+def _geometry_signature(obj: object) -> tuple | None:
+    """The bounding box of each geometry of ``obj``, rounded; ``None`` when it cannot be read."""
+    try:
+        return tuple(
+            tuple(
+                round(value, 9)
+                for value in (box.XMin, box.YMin, box.ZMin, box.XMax, box.YMax, box.ZMax)
+            )
+            for box in (geometry.toShape().BoundBox for geometry in obj.Geometry)
+        )
+    except Exception:  # noqa: BLE001 - a sketch without readable geometry has no signature
+        return None
+
+
 def read_sketch(document: object, sketch: str | None = None) -> ResultEnvelope:
     """Grade ``sketch`` on an already-resolved ``document``, holding no registry lock.
 
@@ -444,7 +458,22 @@ def read_sketch(document: object, sketch: str | None = None) -> ResultEnvelope:
     # re-execute an untouched sketch opened from a file, so it would read 0. FreeCAD itself
     # solves when no recompute runs (SketchObject.cpp:922).
     solve = getattr(obj, "solve", None)
+    was_touched = "Touched" in getattr(obj, "State", ())
+    signature_before = _geometry_signature(obj)
     solve_code = int(solve()) if callable(solve) else 0
+    purge_touched = getattr(obj, "purgeTouched", None)
+    if (
+        not was_touched
+        and "Touched" in getattr(obj, "State", ())
+        and callable(purge_touched)
+        and signature_before is not None
+        and _geometry_signature(obj) == signature_before
+    ):
+        # A successful solve() writes the solved geometry back
+        # (SketchObjectConstraints.cpp:164-170), which marks the sketch Touched although its
+        # geometry is unchanged. Grading is read-only. A solve that moved the geometry keeps the
+        # flag, so the next recompute rebuilds what depends on the sketch.
+        purge_touched()
 
     dof = int(getattr(obj, "DoF", getattr(obj, "DoFs", 0)) or 0)
     # solve() writes FullyConstrained only when it returns 0 (SketchObject.cpp:611-623); after

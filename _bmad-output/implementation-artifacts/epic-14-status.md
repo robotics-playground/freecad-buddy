@@ -2,14 +2,14 @@
 
 Goal: GUI responsiveness and MCP call latency, per `_bmad-output/specs/spec-gui-responsiveness/SPEC.md` (CAP-1..CAP-8), 10 stories from its `stories.yaml`.
 Done: 14.3 — merged into feat/gui-responsiveness (story head ffe3b8a6)
-In progress: 14.3b — next (infc port to green, reference re-capture, CI/canary/package.xml pins, full UAT, then feature-branch push per decision 3)
+In progress: 14.3b — rounds 1-2 done (code head 4495be7b). verifier-14-3b (gates + full UAT) and redteam-14-3b running in parallel. Then merge, push feature branch (decision 3), CI watch.
 Pre-existing failures (do not chase): host `pytest tests/external` 18 failed / 2108 passed / 4 skipped, all host-environment (plan Appendix A). Host 26.3 infc numbers in plan Appendix B were taken before the no-host rule; treat as 14.3 hints only.
 Remaining: 14.1 snapshot, 14.2 link cache, 14.4 queue and budgets, 14.5 progress, 14.6 readOnlyHint, 14.7 recompute:false and auto-close, 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
-Branch / head: feat/gui-responsiveness @ e8aac7ea (integration branch)
+Branch / head: feat/gui-responsiveness @ 3f57b741 (integration); story branch feat/gui-responsiveness-14-3b @ 3e2edf08
 Blockers: none
 Open decisions: none (decisions 1-10 in epic-14-decisions.md)
-Open for the user to confirm: decision 9 (14.3 first)
-Agents alive: none
+Open for the user to confirm: decision 9 (14.3 first); every leader decision made after decision 19 (autonomous mode)
+Agents alive: verifier-14-3b (UAT phases, then rebuild at f9f0ec30, TC-03-15 rerun, gates)
 Next: commit records on feat/gui-responsiveness, approve 14.3 plan, builder branches feat/gui-responsiveness-14-3
 Updated: 2026-12-09 at e8aac7ea
 
