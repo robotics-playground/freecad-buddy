@@ -190,7 +190,7 @@ Base 36079e14. Fix: `_POSITIVE_DATUM_TYPES` in `src/freecad_buddy/usecases/sketc
 | circle-to-circle | signed gap | 2930 |
 | `DistanceX`, `DistanceY` | signed, stay legal | n/a |
 
-Circle-to-circle is refused too: a negative gap is met only while the circles overlap, and no sketch-state check here can tell. This is the one conservative choice beyond the triage.
+Circle-to-circle stays legal: `_is_circle_gap` (both elements whole circles or arcs, no point positions, `Sketch.cpp:2326-2338`) skips the guard in `sketch_set_datum`. `test_a_circle_to_circle_gap_accepts_a_negative_value_and_is_met` (-4 mm, centre distance 6) is red on 03208e46 (refused) and green after. `sketch_add_constraint` cannot build that form, so it still refuses a negative Distance.
 
 | Row | Test | Red on 36079e14 / green |
 |-----|------|-------------------------|

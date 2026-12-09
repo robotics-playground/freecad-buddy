@@ -15,6 +15,8 @@ import os
 import unittest
 
 import FreeCAD as App
+import Part
+import Sketcher
 
 from freecad_buddy.hosts.tool_catalog import preview_op_table
 from freecad_buddy.usecases import confirm, preview, sketches, transaction
@@ -2120,6 +2122,29 @@ class DatumSignRuleTest(_SketchFixture):
         self.assert_non_positive_distance_rejected(
             {"type": "Distance", "first": 0, "value": mm(16.0)}
         )
+
+    def test_a_circle_to_circle_gap_accepts_a_negative_value_and_is_met(self):
+        # Circle-to-circle reads a signed gap (planegcs Constraints.cpp:2930): a negative one is
+        # the circles overlapping, a legal state the solver meets.
+        self.create("Rect", plane="XY")
+        sketch = self.document().getObject("Rect")
+        for centre in (App.Vector(0, 0, 0), App.Vector(20, 0, 0)):
+            sketch.addGeometry(Part.Circle(centre, App.Vector(0, 0, 1), 5.0))
+        sketch.addConstraint(Sketcher.Constraint("Coincident", 0, 3, -1, 1))
+        sketch.addConstraint(Sketcher.Constraint("Radius", 0, 5.0))
+        sketch.addConstraint(Sketcher.Constraint("Radius", 1, 5.0))
+        sketch.addConstraint(Sketcher.Constraint("PointOnObject", 1, 3, -1))
+        sketch.addConstraint(Sketcher.Constraint("Distance", 0, 1, 10.0))
+        gap_id = sketch.ConstraintCount
+
+        envelope = sketches.sketch_set_datum(
+            self.registry, doc=self.handle, sketch="Rect", constraint=gap_id, value=mm(-4.0)
+        )
+
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertAlmostEqual(sketch.Constraints[gap_id - 1].Value, -4.0, places=9)
+        centre_distance = sketch.getPoint(0, 3).distanceToPoint(sketch.getPoint(1, 3))
+        self.assertAlmostEqual(centre_distance, 6.0, places=6)
 
     def test_a_positive_distance_change_still_applies(self):
         self._segment_with_distance({"type": "Distance", "first": 0, "value": mm(16.0)})
