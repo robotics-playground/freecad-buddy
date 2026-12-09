@@ -1,14 +1,15 @@
 """``canary.yml`` keeps its contract (external / pytest, no FreeCAD).
 
 The weekly canary tracks the next FreeCAD development line and may fail without blocking a pull
-request (AD-11). The tests pin the triggers, the solve inputs, the install line, the two suite
-commands, the suite conditions, and the keys allowed at workflow, job and step level. A `run` may
-not contain `||`, `set +e` or a write to `$GITHUB_ENV`. Other changes to what a step does are not
-checked here.
+request (AD-11). It runs the newest weekly AppImage. The tests pin the triggers, the AppImage
+download, the install line, the two suite commands, the suite conditions, and the keys allowed at
+workflow, job and step level. A `run` may not contain `||`, `set +e` or a write to `$GITHUB_ENV`.
+Other changes to what a step does are not checked here.
 """
 
 from __future__ import annotations
 
+import shlex
 from pathlib import Path
 
 import yaml
@@ -17,8 +18,11 @@ WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 CANARY_WORKFLOW = WORKFLOWS / "canary.yml"
 CI_WORKFLOW = WORKFLOWS / "ci.yml"
 
-_INSTALL_MARKER = "--no-deps -e ."
-_SETUP_INPUTS = {"environment-name", "create-args", "condarc", "cache-environment"}
+_INSTALL_MARKER = "pip install"
+_CI_SUITE_TARGETS = {
+    "In-FreeCAD suite": "freecadcmd tests/run_tests.py",
+    "External suite": "pytest tests/external",
+}
 _STEP_CONDITIONS = {
     "In-FreeCAD suite": "${{ !cancelled() && steps.install.outcome == 'success' }}",
     "External suite": "${{ !cancelled() && steps.install.outcome == 'success' }}",
@@ -58,15 +62,25 @@ def _step_starting(steps: list[dict], name_prefix: str) -> dict:
     return matches[0]
 
 
-def _install_line(steps: list[dict]) -> str:
-    lines = [s["run"] for s in steps if _INSTALL_MARKER in s.get("run", "")]
-    assert len(lines) == 1, f"expected one install step, found {len(lines)}"
-    return lines[0]
+def _install_lines(steps: list[dict]) -> list[str]:
+    return [s["run"] for s in steps if _INSTALL_MARKER in s.get("run", "")]
 
 
-def _setup_inputs() -> dict:
-    steps = _canary_job()["steps"]
-    return next(s for s in steps if "setup-micromamba" in s.get("uses", ""))["with"]
+def _installed_packages(line: str) -> list[str]:
+    """The names the last ``pip install`` of ``line`` installs, without options or their values."""
+    tokens = shlex.split(line)
+    last_install = len(tokens) - 1 - tokens[::-1].index("install")
+    packages, skip_value = [], False
+    for token in tokens[last_install + 1 :]:
+        if token == "&&":
+            break
+        if skip_value:
+            skip_value = False
+        elif token == "--target":
+            skip_value = True
+        elif not token.startswith("--"):
+            packages.append(token)
+    return packages
 
 
 def test_should_have_unique_keys_when_canary_yml_is_parsed():
@@ -91,35 +105,39 @@ def test_should_run_only_on_schedule_and_dispatch_when_canary_yml_is_read():
     assert sorted(triggers) == ["schedule", "workflow_dispatch"]
 
 
-def test_should_ask_a_dev_freecad_from_conda_forge_only_when_the_environment_is_solved():
+def test_should_extract_the_newest_weekly_appimage_when_the_job_is_set_up():
     # Arrange
-    setup = _setup_inputs()
+    steps = _canary_job()["steps"]
 
     # Act
-    specs = setup["create-args"].split()
-    channels = yaml.safe_load(setup["condarc"])["channels"]
+    setup = _step_starting(steps, "Extract the latest weekly AppImage")["run"]
 
     # Assert
-    assert specs == ["freecad>=2026"]
-    assert channels == ["conda-forge"]
-    assert set(setup) <= _SETUP_INPUTS, f"unexpected setup inputs: {set(setup) - _SETUP_INPUTS}"
+    assert 'startswith("weekly-")' in setup
+    assert "--repo FreeCAD/FreeCAD" in setup
+    assert "*-Linux-x86_64.AppImage" in setup
+    assert "--appimage-extract" in setup
+    assert not any("micromamba" in step.get("uses", "") for step in steps)
 
 
-def test_should_install_the_ci_headless_dependency_line_when_the_package_is_installed():
-    # Arrange
-    ci_steps = _load(CI_WORKFLOW)["jobs"]["headless"]["steps"]
-
-    # Act
-    canary_line = _install_line(_canary_job()["steps"])
-
-    # Assert
-    assert canary_line == _install_line(ci_steps)
-
-
-def test_should_run_the_ci_suite_commands_when_the_canary_steps_are_read():
+def test_should_install_the_ci_headless_dependency_line_when_the_packages_are_installed():
     # Arrange
     ci_steps = _load(CI_WORKFLOW)["jobs"]["headless"]["steps"]
     canary_steps = _canary_job()["steps"]
+
+    # Act
+    ci_lines = _install_lines(ci_steps)
+    canary_lines = _install_lines(canary_steps)
+
+    # Assert
+    assert len(canary_lines) == 1, f"expected one install step, found {len(canary_lines)}"
+    assert _installed_packages(canary_lines[0]) == _installed_packages(ci_lines[-1])
+
+
+def test_should_run_the_ci_suites_when_the_canary_steps_are_read():
+    # Arrange
+    canary_steps = _canary_job()["steps"]
+    ci_steps = _load(CI_WORKFLOW)["jobs"]["headless"]["steps"]
 
     # Act
     canary_commands = {
@@ -128,7 +146,10 @@ def test_should_run_the_ci_suite_commands_when_the_canary_steps_are_read():
     ci_commands = {name: _step_starting(ci_steps, name)["run"].strip() for name in _STEP_CONDITIONS}
 
     # Assert
-    assert canary_commands == ci_commands
+    for name, target in _CI_SUITE_TARGETS.items():
+        assert ci_commands[name].endswith(target), ci_commands[name]
+        assert canary_commands[name].endswith(target), canary_commands[name]
+        assert "freecad-app/AppRun" in canary_commands[name]
 
 
 def test_should_not_hide_a_failure_when_canary_yml_is_read():

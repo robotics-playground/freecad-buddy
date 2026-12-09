@@ -1,0 +1,97 @@
+test_default_camera_is_isometric (infc.test_screenshot.CameraPresetTest.test_default_camera_is_isometric) ... ok
+test_every_preset_component_matches_camera_cpp (infc.test_screenshot.CameraPresetTest.test_every_preset_component_matches_camera_cpp)
+Catch digit-level transcription drift that is too small to move the rotation. ... ok
+test_every_preset_is_a_unit_quaternion (infc.test_screenshot.CameraPresetTest.test_every_preset_is_a_unit_quaternion) ... ok
+test_every_preset_matches_camera_cpp (infc.test_screenshot.CameraPresetTest.test_every_preset_matches_camera_cpp) ... ok
+test_front_and_right_resolve_to_different_orientations (infc.test_screenshot.CameraPresetTest.test_front_and_right_resolve_to_different_orientations) ... ok
+test_presets_are_pairwise_distinct_rotations (infc.test_screenshot.CameraPresetTest.test_presets_are_pairwise_distinct_rotations) ... ok
+test_unknown_preset_rejected (infc.test_screenshot.CameraPresetTest.test_unknown_preset_rejected) ... ok
+test_every_camera_renders_a_face_inside_the_tone_band (infc.test_screenshot.CameraToneTest.test_every_camera_renders_a_face_inside_the_tone_band) ... Call to org.freedesktop.portal.Settings.ReadAll failed QDBusError("org.freedesktop.DBus.Error.Disconnected", "Not connected to D-Bus server")
+Main window restored
+Show main window
+Toolbars restored
+ok
+test_front_camera_is_no_longer_a_white_rectangle (infc.test_screenshot.CameraToneTest.test_front_camera_is_no_longer_a_white_rectangle)
+The reproducer: `front` rendered rgb(255,255,255), identical to the background. ... ok
+test_iso_tone_is_pinned (infc.test_screenshot.CameraToneTest.test_iso_tone_is_pinned)
+`iso` holds its measured tone -- a lighting change must not drift it unnoticed. ... ok
+test_no_face_renders_black (infc.test_screenshot.CameraToneTest.test_no_face_renders_black)
+A "not black" assertion must still pass -- closing the white end opened no black end. ... ok
+test_should_draw_a_mesh_when_it_is_the_only_object (infc.test_screenshot.DefaultSetTest.test_should_draw_a_mesh_when_it_is_the_only_object) ... ok
+test_should_draw_a_visible_sketch_when_it_is_the_only_object (infc.test_screenshot.DefaultSetTest.test_should_draw_a_visible_sketch_when_it_is_the_only_object) ... FAIL
+test_should_draw_the_style_color_when_a_style_colors_the_sketch (infc.test_screenshot.DefaultSetTest.test_should_draw_the_style_color_when_a_style_colors_the_sketch) ... ok
+test_should_leave_out_a_hidden_sketch_when_the_default_set_is_built (infc.test_screenshot.DefaultSetTest.test_should_leave_out_a_hidden_sketch_when_the_default_set_is_built) ... ok
+test_should_leave_out_every_datum_flavour_when_it_derives_from_a_datum_base (infc.test_screenshot.DefaultSetTest.test_should_leave_out_every_datum_flavour_when_it_derives_from_a_datum_base) ... ok
+test_should_measure_and_draw_only_the_pad_when_a_datum_plane_shares_the_body (infc.test_screenshot.DefaultSetTest.test_should_measure_and_draw_only_the_pad_when_a_datum_plane_shares_the_body) ... ok
+test_empty_document_reports_empty_scene_without_an_image (infc.test_screenshot.EmptySceneTest.test_empty_document_reports_empty_scene_without_an_image) ... ok
+test_populated_document_is_not_an_empty_scene (infc.test_screenshot.EmptySceneTest.test_populated_document_is_not_an_empty_scene) ... ok
+test_bbox_fills_the_requested_fraction_of_the_frame (infc.test_screenshot.FocusFramingTest.test_bbox_fills_the_requested_fraction_of_the_frame) ... ok
+test_degenerate_bbox_keeps_a_positive_finite_height (infc.test_screenshot.FocusFramingTest.test_degenerate_bbox_keeps_a_positive_finite_height)
+An edge seen end-on projects to nothing; the clamp must keep the camera valid. ... ok
+test_flat_bbox_frames_its_two_real_axes (infc.test_screenshot.FocusFramingTest.test_flat_bbox_frames_its_two_real_axes)
+A zero-thickness face still frames tightly, with no NaN from the degenerate axis. ... ok
+test_framing_is_translation_invariant (infc.test_screenshot.FocusFramingTest.test_framing_is_translation_invariant)
+An off-origin bbox frames exactly as the same box at the origin. ... ok
+test_framing_never_clips_the_bbox (infc.test_screenshot.FocusFramingTest.test_framing_never_clips_the_bbox)
+No corner may fall outside the frame -- the proxy-cube framing clipped on iso views. ... ok
+test_framing_varies_with_orientation (infc.test_screenshot.FocusFramingTest.test_framing_varies_with_orientation)
+A sphere-based framing is orientation-invariant; a projected one is not. ... ok
+test_top_view_height_is_the_grown_in_plane_extent (infc.test_screenshot.FocusFramingTest.test_top_view_height_is_the_grown_in_plane_extent)
+Looking down -Z at a 10x20x30 box, the binding extent is the 20 mm Y span. ... ok
+test_clean_document_reports_not_dirty (infc.test_screenshot.ScreenshotTest.test_clean_document_reports_not_dirty) ... ok
+test_default_set_honors_visibility (infc.test_screenshot.ScreenshotTest.test_default_set_honors_visibility) ... ok
+test_dirty_document_renders_with_note_not_error (infc.test_screenshot.ScreenshotTest.test_dirty_document_renders_with_note_not_error) ... ok
+test_focus_frames_a_face (infc.test_screenshot.ScreenshotTest.test_focus_frames_a_face) ... ok
+test_include_exclude_honored (infc.test_screenshot.ScreenshotTest.test_include_exclude_honored) ... ok
+test_known_box_renders_non_empty_png (infc.test_screenshot.ScreenshotTest.test_known_box_renders_non_empty_png) ... ok
+test_multi_document_renders_passed_handle_not_active_document (infc.test_screenshot.ScreenshotTest.test_multi_document_renders_passed_handle_not_active_document) ... ok
+test_partdesign_default_render_skips_body_and_datum (infc.test_screenshot.ScreenshotTest.test_partdesign_default_render_skips_body_and_datum) ... ok
+test_render_is_read_only_fingerprint_unchanged (infc.test_screenshot.ScreenshotTest.test_render_is_read_only_fingerprint_unchanged) ... ok
+test_render_unavailable_reports_available_false_with_reason (infc.test_screenshot.ScreenshotTest.test_render_unavailable_reports_available_false_with_reason) ... skipped 'render context present; unavailable path not exercised'
+test_should_draw_the_tip_under_the_body_name_when_include_names_a_body (infc.test_screenshot.ScreenshotTest.test_should_draw_the_tip_under_the_body_name_when_include_names_a_body) ... ok
+test_should_leave_a_hidden_object_hidden_when_an_include_renders_it (infc.test_screenshot.ScreenshotTest.test_should_leave_a_hidden_object_hidden_when_an_include_renders_it) ... ok
+test_should_paint_the_tip_with_the_accent_when_the_highlight_names_the_included_body (infc.test_screenshot.ScreenshotTest.test_should_paint_the_tip_with_the_accent_when_the_highlight_names_the_included_body) ... ok
+test_should_report_an_empty_scene_when_every_included_subgraph_is_empty (infc.test_screenshot.ScreenshotTest.test_should_report_an_empty_scene_when_every_included_subgraph_is_empty) ... ok
+test_should_report_an_empty_scene_when_the_included_body_has_no_tip (infc.test_screenshot.ScreenshotTest.test_should_report_an_empty_scene_when_the_included_body_has_no_tip) ... ok
+test_should_restore_visibility_when_the_render_raises_after_building_a_subgraph (infc.test_screenshot.ScreenshotTest.test_should_restore_visibility_when_the_render_raises_after_building_a_subgraph) ... ok
+test_should_change_the_pixels_and_keep_the_hue_when_a_style_sets_only_transparency (infc.test_screenshot.StyleReachesThePixelsTest.test_should_change_the_pixels_and_keep_the_hue_when_a_style_sets_only_transparency) ... ok
+test_style_and_highlight_change_the_rendered_pixels (infc.test_screenshot.StyleReachesThePixelsTest.test_style_and_highlight_change_the_rendered_pixels) ... ok
+test_should_add_the_solid_unwrapped_when_it_has_no_style (infc.test_screenshot.SubgraphLineColorTest.test_should_add_the_solid_unwrapped_when_it_has_no_style) ... ok
+test_should_override_the_sketch_with_the_fixed_line_color_when_it_has_no_style (infc.test_screenshot.SubgraphLineColorTest.test_should_override_the_sketch_with_the_fixed_line_color_when_it_has_no_style) ... ok
+test_color_only_style_leaves_transparency_at_the_coin_default (infc.test_screenshot.WrapStyleTest.test_color_only_style_leaves_transparency_at_the_coin_default) ... ok
+test_empty_style_on_a_plain_object_returns_the_subgraph_unwrapped (infc.test_screenshot.WrapStyleTest.test_empty_style_on_a_plain_object_returns_the_subgraph_unwrapped) ... ok
+test_highlighted_with_transparency_only_style (infc.test_screenshot.WrapStyleTest.test_highlighted_with_transparency_only_style) ... ok
+test_highlighted_without_style_uses_accent_and_default_transparency (infc.test_screenshot.WrapStyleTest.test_highlighted_without_style_uses_accent_and_default_transparency) ... ok
+test_no_style_and_no_highlight_returns_the_subgraph_unwrapped (infc.test_screenshot.WrapStyleTest.test_no_style_and_no_highlight_returns_the_subgraph_unwrapped) ... ok
+test_should_ignore_every_field_but_the_accent_when_only_highlighted (infc.test_screenshot.WrapStyleTest.test_should_ignore_every_field_but_the_accent_when_only_highlighted) ... ok
+test_should_ignore_transparency_when_the_style_sets_only_a_color (infc.test_screenshot.WrapStyleTest.test_should_ignore_transparency_when_the_style_sets_only_a_color) ... ok
+test_should_keep_the_base_color_when_the_style_sets_only_transparency (infc.test_screenshot.WrapStyleTest.test_should_keep_the_base_color_when_the_style_sets_only_transparency) ... ok
+test_should_override_only_transparency_when_the_style_has_no_color (infc.test_screenshot.WrapStyleTest.test_should_override_only_transparency_when_the_style_has_no_color) ... ok
+test_should_override_with_the_base_color_when_there_is_no_style_or_highlight (infc.test_screenshot.WrapStyleTest.test_should_override_with_the_base_color_when_there_is_no_style_or_highlight) ... ok
+test_should_use_the_accent_when_a_highlight_meets_a_base_color (infc.test_screenshot.WrapStyleTest.test_should_use_the_accent_when_a_highlight_meets_a_base_color) ... ok
+test_should_use_the_style_color_when_a_style_color_meets_a_base_color (infc.test_screenshot.WrapStyleTest.test_should_use_the_style_color_when_a_style_color_meets_a_base_color) ... ok
+test_styled_and_highlighted_keeps_accent_hue_and_style_transparency (infc.test_screenshot.WrapStyleTest.test_styled_and_highlighted_keeps_accent_hue_and_style_transparency) ... ok
+test_styled_only_uses_the_style_color_and_transparency (infc.test_screenshot.WrapStyleTest.test_styled_only_uses_the_style_color_and_transparency) ... ok
+
+======================================================================
+FAIL: test_should_draw_a_visible_sketch_when_it_is_the_only_object (infc.test_screenshot.DefaultSetTest.test_should_draw_a_visible_sketch_when_it_is_the_only_object)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_screenshot.py", line 438, in test_should_draw_a_visible_sketch_when_it_is_the_only_object
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        _pixel(render["resource_link"], 100, 100),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _pixel(render["resource_link"], 0, 0),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "the closed sketch's inside is filled",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: 4291414730 != 4294967295 : the closed sketch's inside is filled
+
+----------------------------------------------------------------------
+Ran 60 tests in 7.705s
+
+FAILED (failures=1, skipped=1)
+Segmentation fault

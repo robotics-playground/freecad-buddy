@@ -103,7 +103,7 @@ def render_capability() -> tuple[str, str | None]:
 
     Ladder (detection-mcp-freecad §6): a live GUI is ``gui_constructed``; else a lazy
     ``FreeCADGui`` import, a display check (no display on Linux is ``none``, since Qt would abort
-    the process), then ``setupWithoutGUI()``, a ``QGuiApplication``, and a successful 8x8 probe
+    the process), then the offscreen GUI application, a ``QGuiApplication``, and a successful 8x8 probe
     render is ``offscreen``; any import/GL/probe failure is ``none``
     with the reason. ``reason`` is set only for ``none``.
     """
@@ -125,7 +125,7 @@ def render_capability() -> tuple[str, str | None]:
         return "none", no_display
 
     try:
-        FreeCADGui.setupWithoutGUI()
+        _enter_offscreen_gui(FreeCADGui)
         from pivy import coin
 
         _ensure_qgui_application()
@@ -186,6 +186,25 @@ def _apply_configured_msaa(renderer: object) -> None:
         setter(samples)
 
 
+def _enter_offscreen_gui(gui) -> None:
+    """Build the GUI application with no visible window, so ``subgraphFromObject`` exists.
+
+    FreeCAD 26.3 gives a console process only a bootstrap ``FreeCADGui`` (``showMainWindow``,
+    ``setupWithoutGUI``, ``embedToWindow``, ``exec_loop``; ``Main/FreeCADGuiPy.cpp:70-76``). The
+    full surface, ``subgraphFromObject`` and ``SoQtOffscreenRenderer`` included, appears only
+    after ``Gui::Application(true)`` exists, which ``showMainWindow`` creates
+    (``Gui/ApplicationPy.cpp:460-465``); ``setupWithoutGUI`` builds ``Application(false)`` and
+    refuses ``showMainWindow`` afterwards (``ApplicationPy.cpp:293-299``). The ``offscreen`` Qt
+    platform keeps the main window off every screen, so it is set before Qt starts unless the
+    operator chose a platform. A second ``showMainWindow`` call shows the window
+    (``ApplicationPy.cpp:501-503``), so a module that already has the full surface is left alone.
+    """
+    if hasattr(gui, "subgraphFromObject"):
+        return
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    gui.showMainWindow()
+
+
 def _ensure_qgui_application() -> None:
     """Ensure a ``QGuiApplication`` exists so the offscreen renderer has a GL context."""
     from PySide import QtGui
@@ -211,8 +230,8 @@ class OffscreenRenderPort:
         """Render ``scene`` for ``document`` to ``out_path``; return the rendered set + focus flag.
 
         Renders the passed ``document``'s objects only — never ``FreeCAD.ActiveDocument`` (AD-20).
-        Gates ``setupWithoutGUI()`` on ``offscreen`` mode so a live GUI process is never torn into
-        no-GUI mode to take a screenshot.
+        Builds the offscreen GUI application only in ``offscreen`` mode, so a live GUI process is
+        never touched to take a screenshot.
         """
         import FreeCADGui
         from pivy import coin
@@ -222,7 +241,7 @@ class OffscreenRenderPort:
             raise RenderError(reason or "render unavailable")
         os.environ[_SEPARATE_OVERRIDE_ENV] = "1"
         if mode == "offscreen":
-            FreeCADGui.setupWithoutGUI()
+            _enter_offscreen_gui(FreeCADGui)
             _ensure_qgui_application()
 
         root = coin.SoSeparator()

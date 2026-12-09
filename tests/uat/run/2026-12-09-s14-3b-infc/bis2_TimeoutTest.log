@@ -1,0 +1,24 @@
+test_known_box_renders_non_empty_png (infc.test_screenshot.ScreenshotTest.test_known_box_renders_non_empty_png) ... Call to org.freedesktop.portal.Settings.ReadAll failed QDBusError("org.freedesktop.DBus.Error.Disconnected", "Not connected to D-Bus server")
+Main window restored
+Show main window
+Toolbars restored
+ok
+test_Should_commit_the_late_body_When_the_caller_already_timed_out (infc.test_script_exec_bracket.TimeoutTest.test_Should_commit_the_late_body_When_the_caller_already_timed_out) ... FAIL
+test_Should_flag_repointed_When_a_pattern_edit_changes_the_split_piece_count (infc.test_tnp_guard.SplitPieceCounterTest.test_Should_flag_repointed_When_a_pattern_edit_changes_the_split_piece_count) ... ok
+test_Should_flag_repointed_When_only_the_lineage_shows_the_counter (infc.test_tnp_guard.SplitPieceCounterTest.test_Should_flag_repointed_When_only_the_lineage_shows_the_counter) ... ok
+test_Should_flag_repointed_When_the_counter_is_hidden_behind_two_pass_through_features (infc.test_tnp_guard.SplitPieceCounterTest.test_Should_flag_repointed_When_the_counter_is_hidden_behind_two_pass_through_features) ... ok
+
+======================================================================
+FAIL: test_Should_commit_the_late_body_When_the_caller_already_timed_out (infc.test_script_exec_bracket.TimeoutTest.test_Should_commit_the_late_body_When_the_caller_already_timed_out)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_script_exec_bracket.py", line 1079, in test_Should_commit_the_late_body_When_the_caller_already_timed_out
+    self.assertEqual(self.document.Box.Length, 12)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 10.0 mm != 12
+
+----------------------------------------------------------------------
+Ran 5 tests in 14.077s
+
+FAILED (failures=1)
+exit=1

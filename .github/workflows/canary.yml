@@ -14,40 +14,39 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      # conda-forge label `main` has published dev builds with calendar versions (2026.MM.DD), so
-      # `freecad>=2026` lets the solver pick the newest solvable build. The `freecad_dev` label is
-      # empty.
-      # AppImage fallback: if conda-forge stops publishing weekly builds, download the
-      # latest weekly AppImage and `--appimage-extract` instead (wired at first use).
+      # The weekly development builds are GitHub releases tagged `weekly-YYYY.MM.DD`. They are
+      # flagged as pre-releases, so `releases/latest` never returns one: the newest `weekly-*` tag
+      # is picked from the release list. `--appimage-extract` needs no FUSE.
       - id: setup
-        uses: mamba-org/setup-micromamba@v2
-        with:
-          environment-name: fc
-          # The action splits `create-args` on spaces with no shell and no quote handling, so the
-          # spec is written unquoted: a quote would reach micromamba as part of the package name.
-          create-args: >-
-            freecad>=2026
-          condarc: |
-            channels:
-              - conda-forge
-          cache-environment: false
-      # Same dependency line as the ci.yml headless leg: the External suite imports mcp, trimesh,
-      # lib3mf, jsonschema and yaml.
+        name: Extract the latest weekly AppImage
+        run: |
+          tag=$(GH_TOKEN=${{ github.token }} gh api "repos/FreeCAD/FreeCAD/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("weekly-"))][0].tag_name')
+          test -n "$tag"
+          echo "weekly build: $tag"
+          GH_TOKEN=${{ github.token }} gh release download "$tag" --repo FreeCAD/FreeCAD --pattern '*-Linux-x86_64.AppImage' --dir freecad-download
+          chmod +x freecad-download/*.AppImage
+          (cd freecad-download && ./*.AppImage --appimage-extract >/dev/null)
+          mv freecad-download/squashfs-root freecad-app
+      # The package comes from `src/` through PYTHONPATH. The packages go to their own directory,
+      # run by the AppImage's Python, and the numpy they pull in is removed again: FreeCAD's
+      # compiled modules are built against the AppImage's numpy, and a second numpy earlier on
+      # PYTHONPATH would shadow it. The External suite imports mcp, trimesh, lib3mf, jsonschema and
+      # yaml.
       - id: install
-        run: micromamba run -n fc python -m pip install --no-deps -e . && micromamba run -n fc python -m pip install "mcp>=1.28,<2" "trimesh==4.*" "lib3mf==2.*" pytest jsonschema pyyaml
+        run: freecad-app/AppRun python -m pip install --target freecad-site "mcp>=1.28,<2" "trimesh==4.*" "lib3mf==2.*" pytest jsonschema pyyaml && rm -rf freecad-site/numpy freecad-site/numpy.libs freecad-site/numpy-*
       # The steps below run after an earlier step failed (the default `success()` would skip the
       # External suite on every run where an In-FreeCAD test fails). The build-name step needs only
-      # the environment; the two suites also need the install, because a missing environment would
-      # add red steps that hide the real cause.
-      # Names the build under test: `freecad>=2026` floats, so a red run must be tied to a build.
+      # the extraction; the two suites also need the install, because a missing install would add
+      # red steps that hide the real cause.
+      # Names the build under test: the weekly build floats, so a red run must be tied to a build.
       - name: Build under test
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: micromamba list -n fc "^(freecad|occt|python)$"
+        run: freecad-app/AppRun freecadcmd --version
       - name: In-FreeCAD suite
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 15
-        run: micromamba run -n fc freecadcmd tests/run_tests.py
+        run: PYTHONPATH="$PWD/freecad-site" freecad-app/AppRun freecadcmd tests/run_tests.py
       - name: External suite
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 15
-        run: micromamba run -n fc pytest tests/external
+        run: PYTHONPATH="$PWD/freecad-site:$PWD/src" freecad-app/AppRun python -m pytest tests/external

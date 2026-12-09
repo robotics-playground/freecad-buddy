@@ -110,9 +110,13 @@ def _raise_after_add(document):
     raise RuntimeError("planted op failure")
 
 
-def _add_with_undo_disabled(document):
-    """The #6031 pattern: undo is switched off mid-transaction, so abort restores nothing."""
-    document.UndoMode = 0
+def _add_then_fail(document):
+    """The op of the #6031 pattern, where the abort leaves the document unlike its pre-state.
+
+    FreeCAD 26.3 cannot switch undo off (``Document.UndoMode`` always reads 1 and a write is a
+    no-op, ``DocumentPyImp.cpp:975-983``), so the abort always restores this op. The tests that
+    need the abort to fail run it under ``abort_proof_mismatch``.
+    """
     document.addObject("Part::Sphere", "Sph6031")
     raise RuntimeError("planted #6031 rollback-boundary failure")
 
@@ -192,7 +196,8 @@ class RollbackProofTest(_MutationFixture):
 
     def test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path(self):
         before = fingerprint(self.document)
-        document, envelope = self._run("6031 pattern", _add_with_undo_disabled)
+        with abort_proof_mismatch():
+            document, envelope = self._run("6031 pattern", _add_then_fail)
 
         block = envelope["structured_content"]["mutation"]
         self.assertTrue(block["rolled_back"])
@@ -313,13 +318,15 @@ class RollbackProofTest(_MutationFixture):
 
     def test_snapshot_restore_preserves_the_document_label(self):
         label = self.document.Label
-        document, _ = self._run("6031 pattern", _add_with_undo_disabled)
+        with abort_proof_mismatch():
+            document, _ = self._run("6031 pattern", _add_then_fail)
         self.assertEqual(document.Label, label)
 
     def test_rollback_deletes_the_snapshot_on_both_proof_paths(self):
         document, _ = self._run("raising op", _raise_after_add)
         self.assertEqual(_snapshot_leftovers(), [])
-        self._run("6031 pattern", _add_with_undo_disabled, document=document)
+        with abort_proof_mismatch():
+            self._run("6031 pattern", _add_then_fail, document=document)
         self.assertEqual(_snapshot_leftovers(), [])
 
     def test_rollback_leaves_no_open_transaction(self):
@@ -339,7 +346,8 @@ class RollbackProofTest(_MutationFixture):
 
         transaction._restore_from_snapshot = _restore_to_a_divergent_state
         try:
-            document, envelope = self._run("6031 pattern", _add_with_undo_disabled)
+            with abort_proof_mismatch():
+                document, envelope = self._run("6031 pattern", _add_then_fail)
         finally:
             transaction._restore_from_snapshot = restore
 

@@ -136,16 +136,18 @@ class RefusalTest(_UndoFixture):
 
         self.assertIn("undo is unavailable", str(excinfo.exception))
 
-    def test_switching_undo_off_discards_the_stack_so_the_undo_is_refused_not_faked(self):
-        """Writing ``UndoMode = 0`` clears the recorded transactions; turning it back on does
-        not bring them back, so the call must refuse rather than report an undo of nothing."""
+    def test_an_emptied_undo_stack_is_refused_not_faked(self):
+        """An emptied stack must make the call refuse rather than report an undo of nothing.
+
+        ``clearUndos`` empties the stack (``Document.cpp:755-767``). Writing ``UndoMode = 0`` no
+        longer does: FreeCAD 26.3 keeps undo on and ignores the write (``DocumentPyImp.cpp:975-983``).
+        """
         self.add_box()
         self.run_mutation("add cylinder", _add_cylinder)
         self.assertEqual(self.document.UndoCount, 1)
 
-        self.document.UndoMode = 0
-        self.assertEqual(self.document.UndoMode, 0, "the build ignored the UndoMode write")
-        self.assertEqual(self.document.UndoCount, 0, "the stack survived the mode write")
+        self.document.clearUndos()
+        self.assertEqual(self.document.UndoCount, 0, "the stack survived clearUndos")
 
         with self.assertRaises(ValidationError) as excinfo:
             self.registry.document_undo(doc=self.handle)
@@ -167,10 +169,9 @@ class RefusalTest(_UndoFixture):
         before = fingerprint(self.document)["digest"]
         names_before = self.object_names()
 
-        self.document.UndoMode = 0
+        self.document.clearUndos()
         with self.assertRaises(ValidationError):
             self.registry.document_undo(doc=self.handle)
-        self.document.UndoMode = 1
 
         self.assertEqual(fingerprint(self.document)["digest"], before)
         self.assertEqual(self.object_names(), names_before)

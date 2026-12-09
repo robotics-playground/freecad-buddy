@@ -10,7 +10,8 @@
 # a host path afterwards is passed on with a warning on stderr.
 # Standard input and output are the container process's, so an MCP client on the host can talk to it.
 # `PYTHONPATH` names the addon the image installs: `freecad_buddy` cannot be imported before
-# `import FreeCAD` adds that folder.
+# `import FreeCAD` adds that folder. The folder is `Mod/FreeCADBuddy` under the user data directory
+# that `fcb-freecad userdir` prints, because FreeCAD names that directory after its version.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 # shellcheck source=fcb_paths.sh
@@ -21,7 +22,10 @@ for argument in "$@"; do
     fcb_rewrite "$argument"
     args+=("$REPLY")
 done
-envs=(-e "PYTHONPATH=${FCB_ADDON:-/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy}")
+if [ -z "${FCB_ADDON:-}" ]; then
+    FCB_ADDON="$(docker exec -u cua fcb-desktop fcb-freecad userdir)/Mod/FreeCADBuddy"
+fi
+envs=(-e "PYTHONPATH=$FCB_ADDON")
 while IFS= read -r line; do
     name="${line%%=*}"
     case "$name" in
