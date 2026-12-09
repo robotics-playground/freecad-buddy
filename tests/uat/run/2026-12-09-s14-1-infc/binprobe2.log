@@ -1,0 +1,13 @@
+ORIG {'Body': (False, 6000.0), 'Origin': None, 'X_Axis': (False, 0.0), 'Y_Axis': (False, 0.0), 'Z_Axis': (False, 0.0), 'XY_Plane': (False, 0.0), 'XZ_Plane': (False, 0.0), 'YZ_Plane': (False, 0.0), 'Origin001': (False, 0.0), 'Profile': (False, 0.0), 'Pad': (False, 6000.0)}
+OPEN False
+OPENED False {'Body': (False, 6000.0), 'Origin': None, 'X_Axis': (False, 0.0), 'Y_Axis': (False, 0.0), 'Z_Axis': (False, 0.0), 'XY_Plane': (False, 0.0), 'XZ_Plane': (False, 0.0), 'YZ_Plane': (False, 0.0), 'Origin001': (False, 0.0), 'Profile': (False, 0.0), 'Pad': (False, 6000.0)}
+[('Document.xml', 40978), ('StringHasher.Table.txt', 369), ('Body.Shape.brp', 7070), ('Body.Shape.Map.txt', 825), ('Profile.InternalShape.brp', 2258), ('Profile.InternalShape.Map.txt', 453), ('Profile.Shape.brp', 2432), ('Profile.Shape.Map.txt', 267), ('Pad.AddSubShape.brp', 5741), ('Pad.AddSubShape.Map.txt', 622), ('Pad.Shape.brp', 5964), ('Pad.Shape.Map.txt', 622), ('Pad.SuppressedShape.brp', 0)]
+OPEN True
+OPENED True {'Body': (False, 6000.0), 'Origin': None, 'X_Axis': (False, 0.0), 'Y_Axis': (False, 0.0), 'Z_Axis': (False, 0.0), 'XY_Plane': (False, 0.0), 'XZ_Plane': (False, 0.0), 'YZ_Plane': (False, 0.0), 'Origin001': (False, 0.0), 'Profile': (False, 0.0), 'Pad': (False, 6000.0)}
+[('Document.xml', 40978), ('StringHasher.Table.txt', 369), ('Body.Shape.bin', 3793), ('Body.Shape.Map.txt', 825), ('Profile.InternalShape.bin', 1326), ('Profile.InternalShape.Map.txt', 453), ('Profile.Shape.bin', 1386), ('Profile.Shape.Map.txt', 267), ('Pad.AddSubShape.bin', 3177), ('Pad.AddSubShape.Map.txt', 622), ('Pad.Shape.bin', 3275), ('Pad.Shape.Map.txt', 622), ('Pad.SuppressedShape.bin', 0)]
+END
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+BinTools_ShapeSet::Read: File was not written with this version of the topology
