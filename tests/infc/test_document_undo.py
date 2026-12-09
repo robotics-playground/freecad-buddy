@@ -11,7 +11,9 @@ Python is guarded by ``getAvailableUndos()`` so an empty stack raises nothing an
 transaction (``App/Document.cpp:792-795``) so ``UndoCount`` is only meaningful outside a bracket.
 """
 
+import contextlib
 import unittest
+from unittest import mock
 
 import FreeCAD as App
 import Part
@@ -28,6 +30,25 @@ BOX_H = 30.0
 BOX_VOLUME = BOX_L * BOX_W * BOX_H
 RESIZED_L = 50.0
 RESIZED_VOLUME = RESIZED_L * BOX_W * BOX_H
+
+
+@contextlib.contextmanager
+def _profile_serialized_differently():
+    """Make every non-solid shape serialize to other bytes while its geometry stays the same.
+
+    Undoing a pad on FreeCAD 26.3 restores the sketch's bytes exactly (the digest equals the
+    pre-pad digest), so the byte divergence the geometry fallback exists for does not occur by
+    itself. The divergence is planted in the serializer the fingerprint hashes.
+    """
+    real = fingerprint_module._serialize
+    fingerprint_module._ENTRY_CACHE.clear()
+
+    def serialize(shape):
+        data = real(shape)
+        return data if shape.Solids else data + b"|extra pcurves"
+
+    with mock.patch.object(fingerprint_module, "_serialize", serialize):
+        yield
 
 
 class _UndoFixture(unittest.TestCase):
@@ -140,7 +161,8 @@ class RefusalTest(_UndoFixture):
         """An emptied stack must make the call refuse rather than report an undo of nothing.
 
         ``clearUndos`` empties the stack (``Document.cpp:755-767``). Writing ``UndoMode = 0`` no
-        longer does: FreeCAD 26.3 keeps undo on and ignores the write (``DocumentPyImp.cpp:975-983``).
+        longer does: FreeCAD 26.3 keeps undo on and ignores the write
+        (``DocumentPyImp.cpp:975-983``).
         """
         self.add_box()
         self.run_mutation("add cylinder", _add_cylinder)
@@ -429,6 +451,20 @@ class ExpectFingerprintRecordTest(_UndoFixture):
         self.assertTrue(envelope["structured_content"]["matches_pre_op"], envelope)
         self.assertIn("restored the pre-op state", envelope["text"])
 
+    def test_should_match_on_the_digest_when_undoing_a_pad_restores_the_sketch_bytes(self):
+        """FreeCAD 26.3 restores the sketch's bytes exactly, so the digest alone matches."""
+        # Arrange
+        pre_op = self._pad_a_sketch()
+
+        # Act
+        structured = self.registry.document_undo(doc=self.handle, expect_fingerprint=pre_op)[
+            "structured_content"
+        ]
+
+        # Assert
+        self.assertEqual(structured["fingerprint_after"], pre_op["digest"])
+        self.assertIs(structured["matches_pre_op"], True, structured)
+
     def test_a_record_expectation_matches_on_geometry_when_the_bytes_differ(self):
         """Consuming a sketch as a profile makes OCCT store the edge several ways.
 
@@ -439,9 +475,10 @@ class ExpectFingerprintRecordTest(_UndoFixture):
         pre_op = self._pad_a_sketch()
         self.assertNotEqual(fingerprint(self.document)["digest"], pre_op["digest"])
 
-        structured = self.registry.document_undo(doc=self.handle, expect_fingerprint=pre_op)[
-            "structured_content"
-        ]
+        with _profile_serialized_differently():
+            structured = self.registry.document_undo(doc=self.handle, expect_fingerprint=pre_op)[
+                "structured_content"
+            ]
 
         self.assertNotEqual(
             structured["fingerprint_after"],
@@ -459,7 +496,8 @@ class ExpectFingerprintRecordTest(_UndoFixture):
         published = self._pad_a_sketch(published=True)["digest"]
 
         # Act
-        envelope = self.registry.document_undo(doc=self.handle, expect_fingerprint=published)
+        with _profile_serialized_differently():
+            envelope = self.registry.document_undo(doc=self.handle, expect_fingerprint=published)
 
         # Assert
         self.assertNotEqual(envelope["structured_content"]["fingerprint_after"], published)
@@ -523,7 +561,10 @@ class ExpectFingerprintRecordTest(_UndoFixture):
         result_projection._records.clear()
 
         # Act
-        envelope = self.registry.document_undo(doc=self.handle, expect_fingerprint=pre_op["digest"])
+        with _profile_serialized_differently():
+            envelope = self.registry.document_undo(
+                doc=self.handle, expect_fingerprint=pre_op["digest"]
+            )
 
         # Assert
         self.assertIs(envelope["structured_content"]["matches_pre_op"], False)

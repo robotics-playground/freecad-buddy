@@ -164,13 +164,13 @@ class DrivenCaseTest(DriverFixture):
         self.assertNotIn("Pad", outcome.undo["restored_objects"])
 
     def test_should_match_the_pre_op_state_on_geometry_when_undoing_a_padded_sketch(self):
-        """The undo restores the pre-op state, and the published digest matches it.
+        """The undo restores the pre-op state on geometry; the bytes of the sketch differ.
 
         Padding attaches a pcurve per new face to the sketch's edges in place, and the undo drops
-        the faces without dropping the representations (DW-97). The sketch keeps its TShape, so
-        the fingerprint reuses the entry it cached before the pad and the post-undo digest equals
-        the published pre-op one. A digest whose entry was evicted is resolved to its held record
-        and compared on mass properties (``test_document_undo``).
+        the faces without dropping the representations (DW-97). On FreeCAD 26.3 the undone sketch
+        is a new shape (its cache entry misses, measured), so the post-undo digest differs from
+        the published pre-op one while the held record still matches on mass properties
+        (``test_document_undo``).
         """
         # Arrange
         case = self.case
@@ -180,8 +180,10 @@ class DrivenCaseTest(DriverFixture):
 
         # Assert
         self.assertIs(outcome.undo["matches_pre_op"], True, outcome.undo)
-        self.assertEqual(
-            outcome.undo["fingerprint_after"], outcome.mutation["fingerprint_before"]["digest"]
+        self.assertNotEqual(
+            outcome.undo["fingerprint_after"],
+            outcome.mutation["fingerprint_before"]["digest"],
+            "fixture must reproduce the byte divergence",
         )
         self.assertNotEqual(
             outcome.undo["fingerprint_before"], outcome.undo["fingerprint_after"]

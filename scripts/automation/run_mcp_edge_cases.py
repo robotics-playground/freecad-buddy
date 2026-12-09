@@ -111,13 +111,13 @@ async def _edge_sweep(session: ClientSession, rep: Report) -> None:
             "SCHEMA_ERROR",
         )
 
-        # --- P1 error: export with an ambiguous no-selection on a single-object doc is fine, but
-        # a selection of MULTIPLE objects to a single-shape export -> INVALID_INPUT envelope -----
+        # --- P1: export_step takes several objects and writes one product per object; naming the
+        # same object twice is not refused (usecases/exports.py ``_selected_shapes``) -----------
         r = await session.call_tool(
             "export_step",
             {"doc": handle, "path": f"{CONTAINER_OUT}/edge_multi.step", "objects": [obj, obj]},
         )
-        rep.record("export_multi_object", _status(r) == "INVALID_INPUT", "", _status(r))
+        rep.record("export_multi_object", _status(r) == "OK", "", _status(r))
 
         # --- P0 error: verify with a stale/unknown export_id ----------------------------------
         r = await session.call_tool(

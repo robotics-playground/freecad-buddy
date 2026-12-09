@@ -224,7 +224,9 @@ class ExportStepSchemaTest(_ExportFixture):
         # Arrange
         self._add_box()
         self.step_preferences.RemString("Scheme")
-        with self.assertRaisesRegex(Exception, "Writing of STEP failed"):
+        # A failed write raises Base::FileWriteException, "Error writing to file: <path>"
+        # (Part/App/TopoShape.cpp:926-928, Base/Exception.cpp:328).
+        with self.assertRaisesRegex(Exception, "Error writing to file"):
             self._export("missing-folder/bridge.step", ap="AP242")
         plain_path = str(self.tmp / "plain.step")
 
@@ -294,7 +296,9 @@ class ExportStepSchemaTest(_ExportFixture):
         Part.setStaticValue("write.step.unit", "INCH")
 
         # Act
-        with self.assertRaisesRegex(Exception, "Writing of STEP failed"):
+        # A failed write raises Base::FileWriteException, "Error writing to file: <path>"
+        # (Part/App/TopoShape.cpp:926-928, Base/Exception.cpp:328).
+        with self.assertRaisesRegex(Exception, "Error writing to file"):
             self._export("missing-folder/bridge.step", ap="AP242")
 
         # Assert

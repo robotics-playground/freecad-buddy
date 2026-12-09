@@ -5,13 +5,13 @@ analytic coordinates, read back from the live objects, never from the tool under
 """
 
 import math
-from unittest import mock
 
 import FreeCAD as App
 
 from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod
-from freecad_buddy.usecases import features, shim
+from freecad_buddy.usecases import features
 from freecad_buddy.usecases.documents import ValidationError
+from infc.rollback_plant import abort_restores_nothing
 from infc.test_feature_tools import _FeatureFixture, _snapshot_leftovers, deg, mm
 
 
@@ -758,10 +758,9 @@ class RollbackProofTest(_PlacementFixture):
         feature.Ratio = 0.1 + 0.2
         feature.Size = 0.1 + 0.2
         self.document().recompute()
-        self.document().UndoMode = 0
 
         # Act
-        with mock.patch.object(shim, "enable_undo", return_value=False):
+        with abort_restores_nothing(self.registry, self.handle):
             envelope = self.dispatch(
                 "Py", {"Ratio": 0.5, "Size": mm(0.5), "Big": 1.5, "Placement": base(x=7.0)}
             )
@@ -789,10 +788,9 @@ class RollbackProofTest(_PlacementFixture):
         feature.Tiny = small
         feature.Placement = placement(small, 0.0, 0.0, angle=0.5)
         self.document().recompute()
-        self.document().UndoMode = 0
 
         # Act
-        with mock.patch.object(shim, "enable_undo", return_value=False):
+        with abort_restores_nothing(self.registry, self.handle):
             envelope = self.dispatch("Py", {"Tiny": 0.5, "Placement": base(x=7.0)})
 
         # Assert
@@ -805,15 +803,14 @@ class RollbackProofTest(_PlacementFixture):
 
     def test_Should_restore_the_label_through_the_snapshot_When_abort_restores_nothing(self):
         # Arrange
-        # A label change leaves the shape fingerprint equal, so with the undo stack off only the
-        # property read-back can tell that the abort restored nothing.
+        # A label change leaves the shape fingerprint equal, so when the abort restores nothing
+        # only the property read-back can tell.
         feature = self.document().addObject("Part::FeaturePython", "Py")
         _ResetsPlacement(feature)
         self.document().recompute()
-        self.document().UndoMode = 0
 
         # Act
-        with mock.patch.object(shim, "enable_undo", return_value=False):
+        with abort_restores_nothing(self.registry, self.handle):
             envelope = self.dispatch("Py", {"Label": "Renamed", "Placement": base(x=7.0)})
 
         # Assert

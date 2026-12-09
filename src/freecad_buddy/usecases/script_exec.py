@@ -294,7 +294,9 @@ def _run_bracket(handle: str, document: object, code: str, recompute: bool) -> R
 
     namespace = _script_namespace(document)
     buffer = _CapturedOutput()
-    document.openTransaction(_transaction_name(code))
+    transaction_name = _transaction_name(code)
+    document.openTransaction(transaction_name)
+    shim.open_application_transaction(transaction_name)
     script_error: BaseException | None = None
     try:
         with redirect_stdout(buffer):

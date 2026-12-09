@@ -427,6 +427,20 @@ def close_pending_transaction(name: str) -> None:
         FreeCAD.closeActiveTransaction(True)
 
 
+def open_application_transaction(name: str) -> None:
+    """Open the application-level transaction ``name``, so a change to any document joins it.
+
+    ``Document::openTransaction`` books a transaction for that document alone: on FreeCAD 26.3 it
+    leaves the application's active transaction unset (``Document.cpp:445-482``; measured:
+    ``getActiveTransaction()`` is ``None`` after it, and a write to a second document records no
+    undo step). ``setActiveTransaction`` names one that both documents join, so a script that
+    changes another document leaves that change undoable. ``commit_active_transaction`` closes it.
+    """
+    import FreeCAD
+
+    FreeCAD.setActiveTransaction(name)
+
+
 def commit_active_transaction() -> None:
     """Commit the application-level transaction a commit left open, whatever its name.
 

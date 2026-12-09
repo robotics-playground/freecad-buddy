@@ -80,7 +80,7 @@ Rules:
      pinned site folder `/opt/fcb-site` omits numpy. A pip numpy 2.x makes `import trimesh` hang
      in the H1 stdio front while its reader thread blocks on stdin, so `verify_export_stl` never
      returns.
-6. **Record the developer profile hash** (`%APPDATA%\FreeCAD\v1-1\user.cfg`, SHA-256). It guards the host-side FreeCADCmd calls only; nothing in a container run writes it.
+6. **Record the developer profile hash** (`%APPDATA%\FreeCAD\v26-3\user.cfg`, SHA-256). It guards the host-side FreeCADCmd calls only; nothing in a container run writes it.
 
 ## 3. Phase plan
 

@@ -444,7 +444,14 @@ def read_sketch(document: object, sketch: str | None = None) -> ResultEnvelope:
     # re-execute an untouched sketch opened from a file, so it would read 0. FreeCAD itself
     # solves when no recompute runs (SketchObject.cpp:922).
     solve = getattr(obj, "solve", None)
+    was_touched = "Touched" in getattr(obj, "State", ())
     solve_code = int(solve()) if callable(solve) else 0
+    purge_touched = getattr(obj, "purgeTouched", None)
+    if not was_touched and "Touched" in getattr(obj, "State", ()) and callable(purge_touched):
+        # A successful solve() writes the solved geometry back
+        # (SketchObjectConstraints.cpp:164-170), which marks the sketch Touched although its
+        # geometry is unchanged. Grading is read-only.
+        purge_touched()
 
     dof = int(getattr(obj, "DoF", getattr(obj, "DoFs", 0)) or 0)
     # solve() writes FullyConstrained only when it returns 0 (SketchObject.cpp:611-623); after

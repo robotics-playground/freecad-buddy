@@ -1518,7 +1518,11 @@ class TangencySenseTest(_SketchFixture):
 
                 self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
                 self.assertTrue(self.document().getObject("Circles").isValid())
+                # A bare removeObject leaves FreeCAD 26.3's automatic "Delete" transaction open
+                # (measured: HasPendingTransaction stays True) and the next call joins it.
+                self.document().openTransaction("cleanup")
                 self.document().removeObject("Circles")
+                self.document().commitTransaction()
                 self.document().recompute()
 
     def test_a_value_on_a_tangent_is_rejected_before_the_bracket(self):
