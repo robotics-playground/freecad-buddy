@@ -3,14 +3,15 @@ title: 'Verification Subsystem Design — FreeCAD Buddy'
 status: final
 date: '2026-11-24'
 ad-refs:
-  primary: [AD-5, AD-6, AD-7, AD-8, AD-9, AD-13]
-  secondary: [AD-1, AD-11, AD-12, AD-17, AD-19, AD-20]
+  primary: [AD-5, AD-6, AD-7, AD-8, AD-9, AD-13, AD-36, AD-38]
+  secondary: [AD-1, AD-11, AD-12, AD-17, AD-19, AD-20, AD-27]
 sources:
   - _bmad-output/planning-artifacts/research/technical-undo-transaction-geometry-hashing-research-2026-07-20.md
   - _bmad-output/planning-artifacts/research/technical-tnp-post-mutation-reference-audit-research-2026-07-20.md
   - _bmad-output/planning-artifacts/research/technical-sketch-dof-programmatic-query-research-2026-07-20.md
   - _bmad-output/planning-artifacts/research/technical-geometry-to-spec-assertions-research-2026-07-20.md
   - _bmad-output/planning-artifacts/research/technical-freecad-3mf-export-fidelity-research-2026-07-20.md
+  - _bmad-output/planning-artifacts/research/technical-freecad-gui-freeze-mcp-performance-research-2026-12-09.md
 ---
 
 # Verification Subsystem Design
@@ -21,7 +22,7 @@ Design for the verify-first core: the mutation protocol wrapper, `fingerprint()`
 
 ## 1. Mutation Protocol (AD-5)
 
-One wrapper — `run_mutation()` — is the only path any `sketch_*` / `feature_*` / `document_*` mutation tool executes through. No mutation happens outside a bridge transaction; undo history is bridge-owned (AD-5, AD-20).
+One wrapper — `run_mutation()` — is the only path any `sketch_*` / `feature_*` / `document_*` mutation tool executes through. A batch (§1.5) runs all its steps through one `run_mutation()` call. No mutation happens outside a bridge transaction; undo history is bridge-owned (AD-5, AD-20).
 
 ### 1.1 Design rules
 
@@ -32,11 +33,11 @@ One wrapper — `run_mutation()` — is the only path any `sketch_*` / `feature_
 | R3 | `openTransaction` uses transaction id 0 (fresh id, single-document). Cross-document grouping is not used unless a future assembly feature deliberately requires it. | Non-zero ids group transactions across documents (undo together) — an unwanted side channel. |
 | R4 | Rollback success is measured by re-hash, never assumed. | Bug #6031: undo can fail to restore the pre-`openTransaction` boundary; property restore is best-effort and swallows exceptions. |
 | R5 | Never nest or leave transactions open. One transaction per tool call, opened and closed inside `run_mutation()`. | Opening a new transaction silently auto-commits a stray open one and wipes the redo stack; nesting is a #6031 trigger. |
-| R6 | A `saveCopy` snapshot is taken before every mutation and deleted only after commit or verified rollback. | Undo history is in-memory only, capped at 20 steps, and not trustworthy alone — the snapshot is the guaranteed restore path. |
+| R6 | A `saveCopy` snapshot is taken before every mutation and deleted only after commit or verified rollback. It is written with the snapshot settings of §1.2.1. | Undo history is in-memory only, capped at 20 steps, and not trustworthy alone — the snapshot is the guaranteed restore path. |
 
 ### 1.1.1 Observe-only bracket (`script_exec`) — AD-5 exception
 
-`script_exec` does not run through `run_mutation()`; it runs the observe-only bracket of AD-5 (mcp-tools-design.md §5 rule 4). R1 applies: the bridge opens the transaction itself, before the script runs. One transaction per call and a commit at the end also apply. The bracket recomputes after the script (unless the call sets `recompute: false`); this is the AD-5 step, not R2. R3 does not apply as written: FreeCAD's `openTransaction` sets an application-wide transaction, which also reaches other documents a script changes. After `commitTransaction` the bracket commits the application-level transaction when one is still open (a read-only script, or one that changed only another document, leaves it open), so the next change by any caller does not join it and take its name; the other document keeps one entry named after the script. R4 and R6 do not apply: for a call that finishes inside its time budget the bracket aborts nothing, proves no rollback and takes no `saveCopy` snapshot; a `TIMEOUT` follows AD-27. No post-verify and no TNP audit run. R5 holds only for the bridge transaction (a phase of the bracket that raises after the script leaves the changes in place and is reported as `exec.bracket_failed`): a script that opens its own transaction is tolerated, not nested, and it splits the undo history (FreeCAD commits the active transaction when a new one opens).
+`script_exec` does not run through `run_mutation()`; it runs the observe-only bracket of AD-5 (mcp-tools-design.md §5 rule 4). R1 applies: the bridge opens the transaction itself, before the script runs. One transaction per call and a commit at the end also apply. The bracket recomputes after the script (unless the call sets `recompute: false`); this is the AD-5 step, not R2. When it will recompute, the bracket first runs the close of the unverified set (§1.4); a failed close returns `RECOMPUTE_ERROR`, `detail.code` `unverified.close_failed`, `detail.data.started: false`, and the script does not run. The result carries `unverified` and `frozen` (§1.4). R3 does not apply as written: FreeCAD's `openTransaction` sets an application-wide transaction, which also reaches other documents a script changes. After `commitTransaction` the bracket commits the application-level transaction when one is still open (a read-only script, or one that changed only another document, leaves it open), so the next change by any caller does not join it and take its name; the other document keeps one entry named after the script. R4 and R6 do not apply: for a call that finishes inside its time budget the bracket aborts nothing, proves no rollback and takes no `saveCopy` snapshot; a `TIMEOUT` follows AD-27. No post-verify and no TNP audit run. R5 holds only for the bridge transaction (a phase of the bracket that raises after the script leaves the changes in place and is reported as `exec.bracket_failed`): a script that opens its own transaction is tolerated, not nested, and it splits the undo history (FreeCAD commits the active transaction when a new one opens).
 
 ### 1.2 Wrapper pseudocode
 
@@ -44,12 +45,14 @@ One wrapper — `run_mutation()` — is the only path any `sketch_*` / `feature_
 def run_mutation(doc, op, fp_before=None) -> ResultEnvelope:
     # --- pre-state capture (outside the transaction) ---
     # fp_before is the record the confirm gate took under the same lock; a preview's copy is
-    # exempt from the gate and passes none, so the wrapper takes its own
+    # exempt from the gate and passes none, so the wrapper takes its own.
+    # The caller ran close_unverified (§1.4) before the gate took fp_before.
     if fp_before is None:
         fp_before = fingerprint(doc)                  # AD-6, §2
     refs_before = snapshot_references(doc)            # AD-7, §3
     snap_path   = temp_snapshot_path(doc)             # reserved-prefix temp file
-    doc.saveCopy(snap_path)                           # R6: guaranteed fallback
+    with snapshot_save_settings():                    # §1.2.1: binary B-rep, low compression
+        doc.saveCopy(snap_path)                       # R6: guaranteed fallback
 
     doc.openTransaction(f"buddy: {op.label}")         # R1, R3 (id 0 implicit), R5
     try:
@@ -86,6 +89,12 @@ def run_mutation(doc, op, fp_before=None) -> ResultEnvelope:
                            fp_after=fp_rolled)       # the proof's record, not a third hash
 ```
 
+### 1.2.1 Snapshot write settings
+
+`saveCopy` reads two parameters from `User parameter:BaseApp/Preferences/Document` (`Document::saveToFile`, `Document.cpp:1971,2041`): `CompressionLevel` (default 7) and `SaveBinaryBrep` (default false). `snapshot_save_settings()` sets `SaveBinaryBrep=true` and a low `CompressionLevel` only around the snapshot's `saveCopy` call. Before the call it reads the previous values. In a `finally` it writes them back, and it removes a key that was absent before. `document_save` therefore keeps the operator's own settings.
+
+Measured on a copy of `sherpa-pico-sensor.FCStd`, FreeCAD 26.3 (performance research E4 and experiment 2): `saveCopy` took 4.7 s at level 7 and 1.9 s with `SaveBinaryBrep=true`. Level 1 with `SaveBinaryBrep=true` cut one `sketch_create` from 13.2 s to 9.3 s. In 293 real mutations no rollback used the snapshot, so the write speed matters more than the file size. Measure again before a change to these values.
+
 ### 1.3 `post_verify` composition
 
 `post_verify` is the AD-5 checklist, in order (cheap → expensive), short-circuiting on first hard failure:
@@ -96,6 +105,94 @@ def run_mutation(doc, op, fp_before=None) -> ResultEnvelope:
 4. **TNP audit** — `audit_references(doc, refs_before)` (§3); any BROKEN/REPOINTED/DROPPED verdict fails.
 
 The TNP audit runs on every path where the op returned, including a short-circuit at steps 1-3: its Layer-0 sweep reports each object a recompute broke as `BROKEN`. A path where the audit did not run (setup failure, op raised) reports the audit `UNSUPPORTED`, never `CLEAN` (AD-7).
+
+"The op touched" means the objects the op reports. For a batch (§1.5) it is every object any step touched. For the close of the unverified set (§1.4) it is the members of the set that are not frozen (§1.6).
+
+### 1.4 `recompute: false` and the unverified set (AD-5)
+
+A typed mutation called with `recompute: false` runs a short bracket: gate fingerprint, snapshot, `openTransaction`, op, `commitTransaction`. It runs no `recompute()` and no `post_verify`. Its result keeps the required `post_verify` block, marked with the additive field `deferred: true` (AD-28; data-contracts-design §9.3): `recompute_clean: true`, `is_valid` and `fully_constrained` `"not_measured"`, `tnp_audit` the unrun audit block (`UNSUPPORTED`, §1.3), and `passed: true`. A reader checks `deferred` before it trusts `passed`. The objects the op touched join the document's **unverified set**; a frozen object never joins (§1.6). Accepted risk: these edits commit before any check passes. The mitigation is visibility, not prevention.
+
+When the op fails on this path, the bridge aborts **without** the R2 recompute. Nothing was rebuilt, so the rollback proof is digest equality between `fp_before` and a fingerprint of the unrecomputed document. A recompute there would rebuild the other unverified objects inside the bracket and break the proof. A digest mismatch goes to the snapshot restore of §1.2.
+
+The unverified set:
+
+- The `documents` use case owns it. It is keyed by document handle: one set per open document.
+- On open, the set is seeded with every object that FreeCAD saved as `Touched`.
+- `document_undo` re-seeds the set from the objects left `Touched` after its own undo and recompute. It runs no close.
+- Every mutation result, and the `script_exec`, `document_recompute` and `document_undo` results, carry the set as `unverified` and the frozen objects as `frozen`. Both are lists of object `Name`s, additive under AD-28.
+- A member leaves the set only when a close passes for it. A frozen member stays (§1.6).
+
+**The close.** `close_unverified(handle, doc)` runs when the set is not empty, at these points:
+
+1. Before any recomputing mutation takes its gate fingerprint. A batch (§1.5) is a recomputing mutation.
+2. Before a `recompute: false` mutation that reads the geometry of another object (a face or edge selector, a reference). The test is the same per-tool "reads geometry" flag that the batch uses, never a guess.
+3. On demand, as `document_recompute`.
+4. Before every other bridge path that calls `recompute()` outside `run_mutation`: `verify_sketch` (§4), and the `script_exec` bracket when the call does not set `recompute: false` (§1.1.1). A failed close there returns the same `unverified.close_failed` refusal, and the check or the script does not run. `document_undo` is the one exception (above).
+
+```python
+def close_unverified(handle, doc) -> ValidationReport:
+    members = unverified[handle] - frozen_objects(doc)   # §1.6: FreeCAD never rebuilds these
+    if not members:
+        return passed_report()
+    refs_before = snapshot_references(doc)               # AD-7, §3
+    doc.openTransaction("close unverified")              # own transaction, own undo entry
+    doc.recompute()
+    report = post_verify(doc, members, refs_before)      # the full §1.3 checklist
+    doc.commitTransaction()                              # pass or fail: nothing rolls back
+    if report.passed:
+        unverified[handle] -= members
+    return report
+```
+
+The close takes no `saveCopy` snapshot and proves no rollback. It commits its transaction whether the checks pass or fail. The close and `document_recompute` skip frozen members: a frozen object left `Touched` is not an error. Implementation obligation: `_RECOMPUTE_ERROR_STATES` (`usecases/documents.py:206`) counts `Touched` as an error and must exclude frozen objects. When the close fails, the members stay in the set and the requested mutation is refused: `RECOMPUTE_ERROR`, `detail.code` `unverified.close_failed`, `detail.data.started: false`, with the failing objects listed. Nothing is rolled back. The agent fixes the objects or calls `document_undo`. The close runs inside the run budget of the call that triggered it; a `TIMEOUT` follows AD-27.
+
+Why the close runs first: a recomputing mutation then never rebuilds unverified objects inside its own bracket. Without the close, the recompute after an abort (R2) would rebuild those objects too. Their shapes would differ from `fp_before`, and the rollback proof of §1.2 would fail on a document that rolled back correctly. A `recompute: false` op that reads geometry gets the close for a different reason: it must not read stale geometry.
+
+### 1.5 Batch (AD-36)
+
+The batch tool takes an ordered list of steps. Each step is `{tool, params}`: it names a typed mutating tool and carries exactly that tool's input schema. The whole batch is **one AD-5 mutation**: one gate, one snapshot, one transaction, one `post_verify` over every object the steps touched, and one fingerprint pair. `run_mutation()` applies the batch as its op:
+
+```python
+def batch_op(doc, steps) -> list[str]:                    # the op run_mutation applies
+    touched, stale = [], False
+    for index, step in enumerate(steps):
+        if stale and reads_geometry(step.tool):           # per-tool flag, never a guess
+            doc.recompute()
+            stale = False
+        try:
+            names = apply_typed_op(doc, step, recompute=False)
+        except Exception as error:
+            raise StepFailed(index, error)                # whole batch aborts and rolls back
+        read_written_references(doc, names)               # §3.2: before any recompute
+        touched += names
+        stale = True
+    return touched                                        # run_mutation recomputes once at the end
+```
+
+- Steps skip their own `recompute()`. The batch recomputes before a step that reads geometry an earlier step produced or touched, and once at the end (the `recompute()` of §1.2).
+- A batch with `recompute: false` skips only that final recompute and its `post_verify`. A geometry-reading step still gets its recompute first. The objects the steps touched join the unverified set (§1.4).
+- The batch run budget is the sum of its steps' catalog budgets.
+- Any step failure aborts and rolls back the whole batch through §1.2. The result names the failing step index and its error.
+- The result lists one entry per step, in order, as `{tool, result}`: `result` is that tool's result payload without its mutation block.
+- The TNP guard reads each step's written references right after that step returns, before any recompute the batch runs. A recompute in between would otherwise hide a silent edge drop (§3.2).
+- `script_exec`, `preview_dry_run`, the `document_*` lifecycle tools, `feature_freeze` / `feature_unfreeze` and the batch tool itself are never steps.
+- `doc`, `confirm` and `recompute` are batch-level fields. A step that carries one is `INVALID_INPUT`.
+- Every name a step creates must be unique within the batch and unused in the document. The check runs before the batch starts, because FreeCAD silently renames a colliding name and a later step would then address the wrong object.
+
+### 1.6 Frozen objects (AD-38)
+
+`feature_freeze` and `feature_unfreeze` drive FreeCAD's `Std_ToggleFreeze`. Each call is its own audited step in FreeCAD's `Toggle freeze` transaction, outside the AD-5 bracket: no snapshot and no `post_verify`. It is never a batch step.
+
+- **Detection.** One shim probe, `frozen_objects(doc)`: an object is frozen when `getStatusString()` returns `"Freezed"` (verified on FreeCAD 26.3). An object in error returns its error text first. The bridge reports that object as in error, not as frozen.
+- **No rebuild.** FreeCAD never recomputes a frozen object (`DocumentObject::mustRecompute` is false under `ObjectStatus::Freeze`), so its shape can be out of date. The file saves the freeze (`Freeze="1"` in `Document.xml`).
+- **Unverified set.** A frozen object never joins the set through a mutation, because its properties are read-only. An object already in the set when it is frozen stays there. The close and `document_recompute` skip it, because FreeCAD does not rebuild it, and a frozen object left `Touched` is not an error. It leaves the set at the first passing close after `feature_unfreeze`.
+- **Rollback and undo.** Freeze state is a status bit, not a property. `abortTransaction` and `document_undo` do not revert it; only `feature_unfreeze` does. The recompute after an abort does not rebuild a frozen object either, so the rollback proof of §1.2 still compares like with like.
+- **Fingerprint.** The fingerprint (§2) does not see freeze state. A freeze or unfreeze call alone does not change the digest. The rebuild that `feature_unfreeze` triggers can change it.
+- **Reporting.** Every mutation result lists the frozen objects of its document in `frozen` (§1.4).
+
+### 1.7 Stale-geometry warnings in `verify_*` and `export_*`
+
+`verify_*` and `export_*` add a warning when an object in scope is in the unverified set (§1.4) or frozen (§1.6), because its shape can be out of date. The scope is the objects the call measures or writes, plus every object in their `OutListRecursive`. The warning names each such object and says whether it is unverified or frozen. The warning does not change the verdict.
 
 ---
 
@@ -151,28 +248,47 @@ def _massprops(shape):
     return (tuple(round(v / Q) * Q for v in t)
             + tuple(round(v / step) * step for v in (*moments, *tensor)))
 
-def fingerprint(doc, fresh=False) -> Fingerprint:
+def link_key(link, by_name):                                # §2.3
+    target = link.LinkedObject
+    if target is None or target.Document is not link.Document:
+        return None                                          # other document: computed anew
+    if target.Name not in by_name:
+        return None                                          # no entry from this pass
+    inputs = tuple((p, repr(link.getPropertyByName(p)))
+                   for p in sorted(link.PropertiesList)
+                   if not is_output(link, p))                # outputs such as Shape stay out
+    return (by_name[target.Name], inputs)
+
+def fingerprint(doc, fresh=False, link_cache=True) -> Fingerprint:
     previous = {} if fresh else CACHE.get(doc.Name, {})     # §2.3
-    current, entries = {}, []
-    for obj in sorted(doc.Objects, key=lambda o: o.Name):   # immutable Name order
+    current, by_name = {}, {}
+    for obj in links_after_targets(doc.Objects):             # a link after the object it points to
         shape = getattr(obj, "Shape", None)
         if shape is None:                                    # no Shape attribute: not hashed
             continue
         if shape.isNull():                                   # a null shape still enters the digest
-            entries.append((obj.Name, hashlib.sha256(b"").hexdigest(), ZERO_MASSPROPS))
+            by_name[obj.Name] = (obj.Name, hashlib.sha256(b"").hexdigest(), ZERO_MASSPROPS)
             continue                                         # never cached
         cached = previous.get(obj.Name)
-        if cached is not None and cached.shape.isEqual(shape):
-            entry = cached.entry                             # same TShape, location, orientation
+        if is_link(obj):                                     # Shape getter: a new shape per read
+            key = link_key(obj, by_name)
+            hit = (link_cache and key is not None
+                   and cached is not None and cached.key == key)
+        else:
+            key = None
+            hit = cached is not None and cached.shape.isEqual(shape)   # same TShape, location,
+        if hit:                                                        #   orientation
+            entry = cached.entry
         else:
             buf = io.BytesIO()
             serialize(shape, buf)                            # probed: exportBinary | exportBrep
             entry = (obj.Name,
                      hashlib.sha256(buf.getvalue()).hexdigest(),
-                     _massprops(shape))
-        current[obj.Name] = (shape, entry)                   # holds the TShape alive
-        entries.append(entry)
+                     _massprops(shape))                      # on every entry, cached or not
+        current[obj.Name] = CacheItem(shape, key, entry)     # holds the TShape alive
+        by_name[obj.Name] = entry
     CACHE[doc.Name] = current                                # replaced: removed objects drop out
+    entries = [by_name[name] for name in sorted(by_name)]    # immutable Name order
     digest = hashlib.sha256(repr(entries).encode()).hexdigest()
     return Fingerprint(digest=digest, serializer=SERIALIZER_ID,
                        per_object=entries)                   # per-object detail = diff aid
@@ -190,12 +306,24 @@ The mass-property tuple is part of the digest material. Adding `inertia` and the
 
 Equality semantics: primary = digest equality (same serializer tag). The mass-property tuple is a cross-oracle: BRep-hash equality with mass-prop inequality (or vice versa) on a benchmark run is a validator bug and is investigated, not averaged away. The scope is *representation identity* (undo/rollback proof) — two independently rebuilt but geometrically equal shapes may hash differently, which is correct for this use.
 
+Freeze state (AD-38) is not in the record. A frozen object enters it with the shape it holds, which can be out of date (§1.6).
+
 A non-datum object whose `Shape` is null enters the record as `{name, brep_sha256: sha256(b""), massprops: <every field 0.0, quantum Q>}`, so a feature whose shape went null (a broken Tip) never hashes equal to its pre-mutation state. A real serialization is never empty, so that hash cannot match a real shape, and the field types stay `str` and `MassProps` under `fcb.fingerprint/1`. An object with no `Shape` attribute stays out. The abort path of §1.2 proves rollback by digest equality, else `massprops_equal` over the same object-name set, because the recompute after an abort writes new B-rep bytes for the shapes it rebuilds (33 objects on a copy of `kiwibox-drawer.FCStd`) while their geometry is unchanged. The snapshot-restore path proves it with `massprops_equal` only, because a reopened file re-serializes every shape and its B-rep bytes never match the in-memory shape they were saved from.
 
 ### 2.3 Entry cache
 
 `fingerprint` keeps, per document `Name`, the last entry of each object together with the `TopoShape` it was computed from. An object reuses its cached entry when the cached shape `isEqual` the current one: same TShape, location and orientation. Any rebuild makes a new TShape and a `Placement` change makes a new location, so both compute the entry again. FreeCAD exposes no per-object recompute counter, and `hashCode` alone can collide when a freed TShape address is reused; the cache holds the shape, so its TShape stays alive and equality means identity.
 
+**`App::Link` entries.** An `App::Link`'s `Shape` getter returns a new transformed shape on every read, so `isEqual` against the cached shape is always false. On the research document three links missed the cache on every call, and a cached fingerprint with nothing changed took 3.8 s instead of 0.00 s (performance research E4, experiment 1a). A link entry is therefore keyed by `link_key`:
+
+- the linked object's entry **from the same pass**. Links are processed after the objects they point to (`links_after_targets`); the digest order stays the immutable `Name` order;
+- the value of every one of the link's own input properties: placement, scale, `LinkTransform`, `ElementCount`, sub-element links and the rest. Every property except outputs such as `Shape` is in the key.
+
+A link whose target lives in another document is computed anew on every pass. A link whose linked object has no entry from this pass (no linked object, an object with no `Shape`) also gets no key, and its entry is computed anew. A rebuild of the linked object changes its entry, and a change of any link input changes the key, so both compute the link entry again.
+
+- Rollback proofs and the `document_undo` fingerprint check bypass the link cache: the proofs pass `fresh=True`, and the `document_undo` check passes `link_cache=False` for its before and after records. A proof is measured, never inferred from a key.
+- Mass properties stay on every entry, link or not, because `changed` (AD-6) needs them to tell a real change from a rebuilt-but-equal shape.
+- The link cache lives inside the one `fingerprint()` implementation. No caller keeps its own.
 - The map for a document is replaced on every call, so a removed object drops out. A null shape is never cached.
 - At most four documents are held, least recently used first out. Each held shape keeps its B-rep in memory.
 - `fresh=True` computes every entry anew. The abort-path proof and the snapshot-restore proof of §1.2 use it.
@@ -268,7 +396,7 @@ If an owner's `ElementMapVersion` differs from its snapshot value, all mapped na
 
 ## 4. `verify_sketch` (AD-8)
 
-Read-only tool: it opens no transaction. Contract: `doc.recompute()` first (properties are only guaranteed fresh post-recompute; `SketchObject.execute()` runs `solve(true)` on every recompute), then `sk.solve()`, then read properties. The extra solve is necessary because `sk.DoF` returns the count of the last solve (`SketchObjectPyImp.cpp:2644`), and `recompute()` does not execute an untouched sketch opened from a file, so `DoF` reads 0 until a solve runs. FreeCAD itself solves when no recompute runs (`SketchObject.cpp:922`). `sk.solve()` writes the solved geometry and `FullyConstrained` only when it returns 0, and writes the geometry only when it differs from the stored geometry (`SketchObject.cpp:611-623`). On an already solved sketch it writes no geometry, and because no transaction is open the undo stack does not change. The `solve()` return code is never used as the DoF signal (a `0` return means "solved", not "fully constrained").
+Read-only tool: it opens no transaction of its own. When the document's unverified set is not empty, it runs the close of §1.4 first, because its recompute would otherwise rebuild unverified objects with no check. A failed close returns `RECOMPUTE_ERROR`, `detail.code` `unverified.close_failed`, `detail.data.started: false`, and the sketch check does not run. Contract: `doc.recompute()` first (properties are only guaranteed fresh post-recompute; `SketchObject.execute()` runs `solve(true)` on every recompute), then `sk.solve()`, then read properties. The extra solve is necessary because `sk.DoF` returns the count of the last solve (`SketchObjectPyImp.cpp:2644`), and `recompute()` does not execute an untouched sketch opened from a file, so `DoF` reads 0 until a solve runs. FreeCAD itself solves when no recompute runs (`SketchObject.cpp:922`). `sk.solve()` writes the solved geometry and `FullyConstrained` only when it returns 0, and writes the geometry only when it differs from the stored geometry (`SketchObject.cpp:611-623`). On an already solved sketch it writes no geometry, and because no transaction is open the undo stack does not change. The `solve()` return code is never used as the DoF signal (a `0` return means "solved", not "fully constrained").
 
 ### 4.1 Report fields
 

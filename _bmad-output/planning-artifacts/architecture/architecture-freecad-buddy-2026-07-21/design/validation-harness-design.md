@@ -2,7 +2,7 @@
 title: 'Validation & Benchmark Harness Design'
 status: final
 date: '2026-07-21'
-ad-refs: [AD-13, AD-14, AD-16, AD-19, AD-17, AD-15, AD-12, AD-20, AD-8, AD-6]
+ad-refs: [AD-13, AD-14, AD-16, AD-19, AD-17, AD-15, AD-12, AD-20, AD-8, AD-6, AD-24, AD-5]
 spec-refs: ['_bmad-output/specs/spec-freecad-buddy/phase-gates.md']
 ---
 
@@ -30,11 +30,14 @@ benchmarks/
   gs/
     ablation-sets/          #   design-decomposition n>=40 dedicated set (AD-14)
     dummy-skill/            #   GS.E clean-A/B fixture
+  overhead/                 # AD-24 bridge overhead budget leg (§3.3)
+    reference.FCStd         #   fixed reference document: >=1 App::Link, >=1 PartDesign Body
+    budget.yaml             #   budget, fixture hash, host, op, n (fixed together)
   _registry/
     validators.yaml         #   per-validator fault-suite binding + last sensitivity run (§6)
     provenance/             #   one manifest per benchmark artifact (§1.2)
   gate-artifacts/
-    <gate-id>/<run-id>/     #   ValidationReports, stats blocks, human tokens (§7)
+    <gate-id>/<run-id>/     #   ValidationReports, stats blocks, overhead samples (§3.3), human tokens (§7)
 ```
 
 Fault-injection suites live **beside** the dev/heldout split, not inside it — they validate validators, they never count toward pass rates (AD-13, AD-19).
@@ -135,7 +138,8 @@ uv run gate seal g2                         # human ceremony: encrypt heldout, w
 **CI scope of G0.** CI cannot produce the full G0 verdict. G0.1, G0.3 and G0.5 need local evidence, and leg-d needs the `gui_smoke` token. So the blocking `g0-verdict` CI job runs `run G0` to write the reports, then `ci-check G0`. `ci-check` passes (exit 0) only when two conditions hold:
 
 - the stored G0.4 report re-derives to `OK`;
-- every validator that G0 cites is current (leg-b, the same `check_validator_currency` rule as `verdict`).
+- every validator that G0 cites is current (leg-b, the same `check_validator_currency` rule as `verdict`);
+- the stored bridge overhead samples are within budget (§3.3). While the budget is not fixed, this condition reports and passes.
 
 It prints each failure and exits 1 otherwise. A missing report is exit 2. `ci-check` is a subset of `verdict`, not a replacement: a gate exit still runs the full `verdict`.
 
@@ -145,18 +149,50 @@ It prints each failure and exits 1 otherwise. A missing report is exit 2. `ci-ch
 
 1. **Preflight** — load gate definition (declarative mirror of the phase-gates tables, one YAML per gate); check `_registry/validators.yaml`: every validator cited by this gate must have a *current* fault-suite run (same validator version) at sensitivity ≥95 % / FA ≤5 %, else abort with `INVALID_INPUT` (protocol step 3b).
 2. **Spin bridge** — start headless FreeCADCmd bridge (or connect to the GUI listener for G0.1's HTTP leg); handshake records FreeCAD version + `ElementMapVersion` for the report banner.
-3. **Run cases ×R** — for each case, R independent repeats (fresh document per repeat via `document_*`; single-writer serialization per AD-20). Actor runs (Phases 1–3) drive the agent through the same MCP tool surface as production. **Timing capture (AD-24):** every case×repeat records one wall-clock measurement on the single AD-24 basis — tool-call entry to envelope return, model time included — carried on the `ValidationReport`. Phase 3 per-part timing spans all repair iterations including judge and TechDraw generation (AD-21 cadence).
+3. **Run cases ×R** — for each case, R independent repeats (fresh document per repeat via `document_*`; single-writer serialization per AD-20). Actor runs (Phases 1–3) drive the agent through the same MCP tool surface as production. **Timing capture (AD-24):** every case×repeat records one wall-clock measurement on the single AD-24 basis — tool-call entry to envelope return, model time included — carried on the `ValidationReport`. Phase 3 per-part timing spans all repair iterations including judge and TechDraw generation (AD-21 cadence). A run on the headless bridge also runs the bridge overhead measurement once, before the cases (§3.3).
 
    **G1 tiered screen (decision 008, AD-14).** The G1 error-diagnosis gate does not run flat over the fixture set. Grade the first **n=10**; the base gate (G1.2) passes at **≥8/10** and the skill-loaded leg (GS.4, `freecad-troubleshooting`) at **≥9/10**. Escalate to the sealed **n=30** run only on a **10/10** first stage; below 10/10 the gate concludes at n=10 and the result is stamped **low-confidence**. Wilson CI is reported at whichever n concluded, and the concluding n travels with any citation. The AD-14 `R≥10` repeat rules govern ablation and pp-threshold claims, not this screen; the Phase 1 answer eval runs at R=3.
-4. **Re-verify** — the runner re-executes every assertion via deterministic `verify_*` calls against the produced artifact (AD-13/AD-17) and emits one contracts-owned `ValidationReport` per case×repeat, banner included (FreeCAD version, `ElementMapVersion`, validator sensitivity, Wilson CI where a rate is claimed, and **the AD-24 budget measured for this gate with its n**).
-5. **Aggregate** — stats module (§4): majority-of-R per case, Wilson CI on the rate, per-repeat distribution attached, plus the median of the captured wall-clock times for the gate's AD-24 budget.
+4. **Re-verify** — the runner re-executes every assertion via deterministic `verify_*` calls against the produced artifact (AD-13/AD-17) and emits one contracts-owned `ValidationReport` per case×repeat, banner included (FreeCAD version, `ElementMapVersion`, validator sensitivity, Wilson CI where a rate is claimed, and **the AD-24 budget measured for this gate with its n**, which includes the bridge overhead line of §3.3).
+5. **Aggregate** — stats module (§4): majority-of-R per case, Wilson CI on the rate, per-repeat distribution attached, plus the median of the captured wall-clock times for the gate's AD-24 budget and the per-phase medians of the bridge overhead samples.
 6. **Verdict** — gate = PASS iff all five legs of the global protocol hold:
    - (a) every non-human criterion passes its stated pass rule *evaluated on report fields* (never exit-code-0 or log absence);
    - (b) every cited validator's current fault run: sensitivity ≥95 % ∧ FA ≤5 %;
    - (c) exit legs ran on the sealed held-out set, R≥10, majority-of-R, and dev/held-out gap ≤15pp (AD-14 — gap >15pp = overfitting, no exit);
    - (d) each required human token is present and bound to this run (§7);
-   - (e) the gate's **AD-24 budget** is met at the stated n — G1 answer latency ≤15 s median, per-part wall-clock ≤10 min median on the spec benchmark. Budgets are pass/fail here, never advisory: a run that satisfies every assertion and blows its budget **fails the gate**.
+   - (e) the gate's **AD-24 budget** is met at the stated n — G1 answer latency ≤15 s median, per-part wall-clock ≤10 min median on the spec benchmark, and the bridge overhead per mutation within its fixed budget (§3.3). Budgets are pass/fail here, never advisory: a run that satisfies every assertion and blows its budget **fails the gate**.
    `gate verdict` is a pure function over stored `ValidationReport`s + token artifacts — re-runnable by anyone, including an auditing agent, without re-executing cases.
+
+### 3.3 Bridge overhead budget leg (AD-24)
+
+The leg measures the bridge's own cost per mutation. That cost is the sum of four `run_mutation` phases (AD-5): gate fingerprint, snapshot, fingerprint after, and post-verify. FreeCAD's `recompute()` and the typed op body are not counted. The leg isolates the cost that AD-5 and AD-6 add, which grows with document size and does not come from FreeCAD.
+
+**Fixed inputs.** `benchmarks/overhead/budget.yaml` holds the inputs that are fixed together:
+
+```yaml
+budget_ms: null              # median per-mutation overhead; null until fixed
+fixture: overhead/reference.FCStd
+fixture_sha256: "…"
+host: ci.yml/headless        # headless FreeCADCmd worker on the CI leg
+op: sketch_create            # one fixed mutation op, same op every run
+n: 20                        # measured mutations after one discarded warm-up; fixed with budget_ms
+```
+
+- The reference document is a committed fixture with at least one `App::Link` and one PartDesign Body, and with an AD-16 provenance manifest. The Link is there because a Link's `Shape` getter returns a new shape on every read, so the fingerprint cache misses on it every call (research E4).
+- The number, the fixture and the host are fixed together from the first measurement after the AD-5/AD-6 overhead changes ship. Until then `budget_ms` is `null`, and the leg reports and does not fail.
+- A change to the fixture or the host changes the basis. Fix all three again in one change.
+
+**Phase separation.** `run_mutation` reads a monotonic clock (`time.perf_counter`) at the entry and exit of each of the four phases and of `recompute()`. It returns the durations to the caller only when the caller asks for them, so production results stay unchanged. The hooks give the same split that the research profile got from `cProfile` around `sketches.sketch_create` (research E3). The hooks are exact per phase and add almost no cost; `cProfile` adds its own cost to every function call. The clock is stdlib, so the hooks stay AD-12-legal in `usecases/`.
+
+**Procedure.** After **Spin bridge**, the runner opens a fresh copy of the fixture through `document_*` (AD-20) and checks `fixture_sha256`. It runs one warm-up mutation and discards it, because a cold first run fills the fingerprint cache. It then runs `n` mutations of `op` and stores the per-phase samples under `gate-artifacts/<gate-id>/<run-id>/`. The aggregate is the median per phase and the median of the four-phase sum.
+
+**Verdict.** In verdict leg (e), a median sum above `budget_ms` fails the budget leg, and with it the gate. The leg reports and does not fail when `budget_ms` is `null`, or when the stored samples come from a host or a fixture hash other than the fixed ones: the budget holds only for its own basis. `recompute()` time is reported beside the sum and never counts against the budget.
+
+**Report.** The number goes into the standard banner (§3.2 step 4) with its n:
+
+```text
+Bridge overhead: median 2.4 s/mutation, n=20 (budget 3.0 s; host ci.yml/headless; fixture reference.FCStd)
+  gate fingerprint 0.9 s | snapshot 0.8 s | fingerprint after 0.6 s | post-verify 0.1 s | recompute (not counted) 1.2 s
+```
 
 ## 4. Stats Module (`usecases/stats.py`)
 

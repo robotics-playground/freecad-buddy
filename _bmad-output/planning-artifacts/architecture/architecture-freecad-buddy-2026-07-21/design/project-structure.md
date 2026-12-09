@@ -2,7 +2,7 @@
 title: 'FreeCAD Buddy — Project Structure Design'
 status: final
 date: '2026-11-24'
-ad-refs: [AD-1, AD-2, AD-3, AD-4, AD-5, AD-6, AD-9, AD-11, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20]
+ad-refs: [AD-1, AD-2, AD-3, AD-4, AD-5, AD-6, AD-9, AD-11, AD-12, AD-13, AD-15, AD-16, AD-17, AD-19, AD-20, AD-27]
 binds-to: ../ARCHITECTURE-SPINE.md
 ---
 
@@ -232,32 +232,37 @@ Import discipline making this safe: `adapters/__init__.py` and `hosts/__init__.p
 
 | Leg | FreeCAD | Python (matches bundled interpreter) | Source | Blocking |
 | --- | --- | --- | --- | --- |
-| headless | 1.1.x latest patch on conda-forge (1.1.3) | 3.11 | micromamba conda-forge | yes |
-| canary | next FreeCAD development line (weekly builds) | as shipped (do not pin) | conda-forge if published, else weekly AppImage | no (allowed-to-fail) |
-| render | 1.1.x (same build as headless) | 3.11 | micromamba + xvfb + Mesa sw GL | yes (separate job) |
+| headless | 26.3.x, pinned `freecad=26.3` on conda-forge | 3.11 | micromamba conda-forge | yes |
+| canary | next FreeCAD development line (weekly builds) | as shipped (do not pin) | weekly GitHub AppImage | no (allowed-to-fail) |
+| render | 26.3.x (same build as headless) | 3.11 | micromamba + xvfb + Mesa sw GL | yes (separate job) |
 | arch/fast | none | 3.12 | uv only | yes |
 
-`requires-python = ">=3.11"`; no 3.10-or-lower syntax; 3.12-only syntax banned while the CI 1.1.x leg runs Python 3.11.
+`requires-python = ">=3.11"`; no 3.10-or-lower syntax; 3.12-only syntax banned while the CI 26.3 leg runs Python 3.11.
+
+FreeCAD 26.3.x is the only supported version. FreeCAD 1.1.x and older are unsupported. conda-forge has `freecad` 26.3 builds for Python 3.11–3.14 on every platform, so the Python floor stays 3.11. CI pins `freecad=26.3` exactly: the conda-forge dev build `2026.09.16` sorts above 26.3, and a loose spec installs it. The canary uses the weekly GitHub AppImage builds, because conda-forge dev uploads stopped on 2026-09-23.
+
+The UAT container (`tests/close-loop/docker/Dockerfile`) runs the same 26.3.x line as the blocking CI leg. Target, not yet done (spine Deferred "Move the UAT container and CI pins to 26.3"): the Dockerfile still pins `FREECAD_VERSION=1.1.4`, and CI and `canary.yml` move with it. The same change re-captures every committed reference on 26.3 (AD-13 anchor frames, golden models, render baselines) and records the old and new values.
 
 ## 4. Environments
 
 ### 4.1 Dev (Windows/Linux desktop) — GUI + external server
 
-1. Install FreeCAD 1.1.x GUI (official installer).
+1. Install FreeCAD 26.3.x GUI (official installer).
 2. `uv sync --all-extras` in repo root.
 3. `python scripts/build_addon.py "<FreeCAD user dir>/Mod/FreeCADBuddy"` — assembles the addon (package copy + `package.xml` + generated `InitGui.py` shim) at that path. With no argument it writes to `dist/addon/` instead. The generated shim resolves the package from its own install location, so a junction from `Mod/FreeCADBuddy` to the built dir gives edit-in-place development without a re-copy per change.
-4. Start FreeCAD → the addon starts the RPC listener on localhost with a per-session token AND **auto-spawns the external MCP HTTP proxy** on `http://127.0.0.1:8765/mcp`. The proxy interpreter is the project `.venv`/`venv` python, **auto-discovered from the addon's install path** — no env var to set (the addon never imports `mcp`; AD-2/3, AD-12). So the whole setup is: install the addon, `uv sync`, open FreeCAD; the MCP client connects straight to `:8765`. Operator settings live on Edit > Preferences > FreeCAD Buddy; a `FREECAD_BUDDY_*` env var overrides the matching field.
+4. Start FreeCAD → the addon starts the RPC listener on localhost with a per-session token AND **auto-spawns the external MCP HTTP proxy** on `http://127.0.0.1:8765/mcp`. The proxy interpreter is the project `.venv`/`venv` python, **auto-discovered from the addon's install path** — no env var to set (the addon never imports `mcp`; AD-2/3, AD-12). So the whole setup is: install the addon, `uv sync`, open FreeCAD; the MCP client connects straight to `:8765`. Operator settings live on Edit > Preferences > FreeCAD Buddy; a `FREECAD_BUDDY_*` env var overrides the matching field. Two settings bound call time: `QueueLimit` (`FREECAD_BUDDY_QUEUE_LIMIT_S`, default 60 s) is the longest time a call waits in the proxy queue before `TIMEOUT` `bridge.busy` (AD-27); `ScriptExecMaxTimeout` (`FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT`, default 600 s) is the cap on a `script_exec` `timeout_s` (AD-4).
 5. **(debug/troubleshoot only)** If the auto-spawned proxy is unavailable, start it by hand: `uv run freecad-buddy serve --mode rpc --transport http`. The `--mode rpc` CLI is a fallback for when auto-start is disabled (`FREECAD_BUDDY_NO_AUTO_MCP`) or no venv is discoverable — never the normal path.
 
 ### 4.1a Release install (operator)
 
-1. Install FreeCAD 1.1.x and `uv`.
+1. Install FreeCAD 26.3.x and `uv`.
 2. Download `FreeCADBuddy-<ver>.zip` from the GitHub release (needs access to the private repo) and extract it into `<FreeCAD user dir>/Mod/`, which gives `Mod/FreeCADBuddy/`.
 3. Start FreeCAD. The first start provisions the managed venv on a background thread (`freecad-buddy/provision.log`), then spawns the proxy on `:8765`. Later starts reuse the venv until the bundled wheel changes.
 
 ### 4.2 CI (ubuntu-latest, micromamba conda-forge)
 
 - FreeCAD from conda-forge per leg (headless-research recommendation); env cached by micromamba keyed on the pin.
+- Every blocking leg pins `freecad=26.3`. A loose spec (`freecad>=26.3` or no version) installs the dev build `2026.09.16`, because it sorts above 26.3.
 - External deps layered into the *same* conda env: `micromamba run -n fc python -m pip install -e ".[dev]"` — pyproject exact pins keep this deterministic; uv stays the dev-machine manager (spine Stack: uv external-process only).
 - In-FreeCAD suite: `micromamba run -n fc FreeCADCmd tests/run_tests.py` — one process, whole suite, stdlib unittest (Tier A: no Qt platform at all).
 - External suite + G0 checks: `micromamba run -n fc pytest tests/external` and `micromamba run -n fc python benchmarks/runner.py --gate G0`.
@@ -280,9 +285,9 @@ Import discipline making this safe: `adapters/__init__.py` and `hosts/__init__.p
 | Job | Matrix | Steps | Blocking |
 | --- | --- | --- | --- |
 | `arch-checks` | — (uv, py3.12) | `uv sync` → `check_imports.py` → `check_status_vocab.py` → `gen_schemas.py --check` → `check_provenance.py` → `check_skill_shape.py` → `ruff check` (T201 print ban) → `pytest tests/external` | yes |
-| `headless` | `{freecad: 1.1.x/py3.11}` | micromamba (cached) → pip layer-in → `FreeCADCmd tests/run_tests.py` → `pytest tests/external` → `benchmarks/runner.py --gate G0` | yes (G0.4) |
-| `render` | 1.1.x only | same env + `xvfb-run -a -s "-screen 0 1024x768x24"` + `LIBGL_ALWAYS_SOFTWARE=1`, render-tagged tests only | yes |
-| `g0-verdict` | — (uv), after `headless` | download the G0.4 leg artifact → `runner.py run G0` (exit 0 or 1 accepted, the `run G0: wrote` summary line required) → `runner.py ci-check G0` (G0.4 passes, every validator G0 cites is current) | yes |
+| `headless` | `{freecad: 26.3/py3.11}` | micromamba (cached) → pip layer-in → `FreeCADCmd tests/run_tests.py` → `pytest tests/external` → `benchmarks/runner.py --gate G0` | yes (G0.4) |
+| `render` | 26.3 only | same env + `xvfb-run -a -s "-screen 0 1024x768x24"` + `LIBGL_ALWAYS_SOFTWARE=1`, render-tagged tests only | yes |
+| `g0-verdict` | — (uv), after `headless` | download the G0.4 leg artifact and the bridge overhead samples the `headless` job measured (validation-harness-design §3.3) → `runner.py run G0` (exit 0 or 1 accepted, the `run G0: wrote` summary line required) → `runner.py ci-check G0` (G0.4 passes, every validator G0 cites is current, the overhead samples are within budget — report-only until the AD-24 budget is fixed) | yes |
 
 ```yaml
 # .github/workflows/ci.yml — load-bearing fragment (headless job)
@@ -293,7 +298,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { freecad: "1.1.*", python: "3.11" }
+          - { freecad: "26.3", python: "3.11" }   # exact: dev build 2026.09.16 sorts above 26.3
     steps:
       - uses: actions/checkout@v4
       - uses: mamba-org/setup-micromamba@v2
@@ -319,7 +324,7 @@ Isolation rules: the render tests run in their own job, because the GUI/xvfb pat
 
 ### 5.2 `canary.yml` — weekly schedule
 
-Single job, no `continue-on-error`: resolve the next FreeCAD development line, weekly builds (conda-forge label `main` if published, else download latest weekly AppImage + `--appimage-extract`), run the same two suites. The workflow runs only on schedule and manual dispatch, never on push or PR. A failure shows red in Actions but never blocks a PR (AD-11). No step opens an issue.
+Single job, no `continue-on-error`: download the latest weekly AppImage of the next FreeCAD development line from the FreeCAD GitHub releases, run `--appimage-extract`, and run the same two suites. conda-forge dev uploads stopped on 2026-09-23, so the canary does not use conda-forge. The workflow runs only on schedule and manual dispatch, never on push or PR. A failure shows red in Actions but never blocks a PR (AD-11). No step opens an issue.
 
 ### 5.3 Caching
 

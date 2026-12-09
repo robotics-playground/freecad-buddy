@@ -2,7 +2,7 @@
 title: 'Data Contracts Design — contracts/ package'
 status: final
 date: '2026-11-24'
-ad-refs: [AD-1, AD-2, AD-3, AD-4, AD-5, AD-6, AD-7, AD-8, AD-10, AD-12, AD-13, AD-14, AD-17, AD-20]
+ad-refs: [AD-1, AD-2, AD-3, AD-4, AD-5, AD-6, AD-7, AD-8, AD-10, AD-12, AD-13, AD-14, AD-17, AD-20, AD-27, AD-28, AD-36, AD-38]
 sources:
   - ARCHITECTURE-SPINE.md
   - _bmad-output/specs/spec-freecad-buddy/phase-gates.md
@@ -46,6 +46,7 @@ Rules:
 - **The terminal status set is frozen** (§3). Adding a member is a major bump on every schema that embeds it — that is deliberate friction (AD-17 exists to prevent status-set drift).
 - The RPC channel negotiates by `protocol_version` at handshake (§10); schema majors ride inside it and are not independently negotiated.
 - Audit logs are append-only history: records are **never rewritten** to a new major; readers keep old-major decoders.
+- An additive field lands with its regenerated `jsonschema/` files in the same change, and the CI drift check proves it (AD-28). This applies to every planned field below (§3.1, §4.1, §5.2, §9.2); none of them bumps a major or adds a status member (AD-17).
 
 ## 3. Status vocabulary (`status.py`)
 
@@ -68,7 +69,22 @@ class ErrorDetail(TypedDict, total=False):
     data: dict           # code-specific machine payload
 ```
 
-Semantics fixed here: `TIMEOUT` originates only from the transport layer (marshal timeout, RPC listener unreachable — from Phase 0; see integration-mcp-freecad.md §7); `WORKER_CRASHED` and `OOM_KILLED` are reserved vocabulary with no producer (AD-17, AD-28); use-case code maps its own failures to `SPEC_FAILED | RECOMPUTE_ERROR | INVALID_INPUT`. A crashed or timed-out producer can never be reported `OK` (AD-17). `INVALID_INPUT` means the call made no change, except for `script_exec`: it returns `INVALID_INPUT` with `code` `"exec.python_error"` when the agent script raised after it started. `data` then holds `exception` and `traceback`, and the partial changes stay in the document. `changed` lists the objects whose geometric invariants differ (AD-6); a property-only change is not listed (AD-5).
+Semantics fixed here: `TIMEOUT` originates only from the transport layer (marshal timeout, RPC listener unreachable — from Phase 0; see integration-mcp-freecad.md §7; queue limit, §3.1); `WORKER_CRASHED` and `OOM_KILLED` are reserved vocabulary with no producer (AD-17, AD-28); use-case code maps its own failures to `SPEC_FAILED | RECOMPUTE_ERROR | INVALID_INPUT`. A crashed or timed-out producer can never be reported `OK` (AD-17). `INVALID_INPUT` means the call made no change, except for `script_exec`: it returns `INVALID_INPUT` with `code` `"exec.python_error"` when the agent script raised after it started. `data` then holds `exception` and `traceback`, and the partial changes stay in the document. `changed` lists the objects whose geometric invariants differ (AD-6); a property-only change is not listed (AD-5).
+
+### 3.1 Refusals that start nothing (AD-5, AD-27, AD-36) — planned
+
+These codes use the existing `ErrorDetail` fields. `data` is code-specific, so no field is added.
+
+| `status` | `detail.code` | `detail.data` | Producer |
+| --- | --- | --- | --- |
+| `RECOMPUTE_ERROR` | `unverified.close_failed` | `started: false`; `objects: [{name: str, status: str}]` | the close of the unverified set, before the gate fingerprint of a recomputing mutation, before a `recompute: false` mutation that reads geometry, before `verify_sketch`, or before a `script_exec` call that recomputes (AD-5) |
+| `TIMEOUT` | `bridge.busy` | `started: false` | the process that owns the `RpcClient` (MCP proxy or headless front), when a call still waits in its queue at the queue limit (AD-27) |
+| `INVALID_INPUT` | `batch.invalid_step` | `step: int` (0-based) | `document_batch`, before the batch starts: unknown step tool, a tool that is not a step tool, step `params` that fail that tool's input schema or carry `doc`, `confirm` or `recompute` (AD-36) |
+| `INVALID_INPUT` | `batch.name_collision` | `step: int` (0-based) | `document_batch`, before the batch starts: a name a step creates repeats in the batch or is already an object `Name` in the document (AD-36) |
+
+- `data.started: false` means the requested operation never began: no transaction, no snapshot, nothing to roll back. An absent `started` states nothing.
+- `unverified.close_failed`: `detail.objects` lists the failing `Name`s (the `ErrorDetail` convention), and `data.objects` adds the status text of each. The close commits its own `close unverified` transaction whether it passes or fails, so that undo entry stays. The objects stay in the unverified set.
+- `bridge.busy`: the call was never sent to FreeCAD. The session is not quarantined, no document is marked suspect, and the caller may send the call again. Only a sent call that passes its run limit is quarantined (AD-27).
 
 ## 4. `ResultEnvelope` (`envelope.py`)
 
@@ -98,6 +114,64 @@ class ResultEnvelope(TypedDict, total=False):
 - MCP mapping (adapter concern, defined here so both sides agree): envelope → `structuredContent`; `text` → first `content[]` text item; each `text_blocks` entry → one more raw `text` content item after the JSON one, with `text_blocks` removed from both the JSON item and `structuredContent`; a tool registered with `structured_output=False` (the `text_blocks` tool) instead gets one plain text item — status line, framing line, then the text blocks — and no JSON item or `structuredContent` (mcp-tools-design §1.3); `images` → `image`/`resource_link` content items with `annotations.audience:["user"]`; `status != "OK"` additionally sets MCP `isError: true`.
 - `display_decimals` is stamped by `MethodRegistry.dispatch` (an existing value is kept, so the GUI proxy keeps the value FreeCAD stamped). The adapter removes it and rounds every float in the JSON item and `structuredContent` to that many places (`numbers.round_floats`; a `tolerance`/`tol` subtree stays raw). A `text` generated by `summary_text` is regenerated from the rounded content. The value is `None` when the addon preference `BaseApp/Preferences/Mod/FreeCADBuddy` `RoundToDisplay` (default on, set on the FreeCAD Buddy page in Edit > Preferences) is off; then every float stays raw.
 - Verify tools put their `ValidationReport` (§5) inside `structured_content.report` — the envelope wraps, never duplicates, report fields.
+
+### 4.1 Additive tool payloads (AD-4, AD-5, AD-36, AD-38) — planned
+
+These shapes sit inside `structured_content` (or the tool input). The tool catalog (mcp-tools-design §3.10, §3.11, §5 rules 7 and 8) owns their behavior; this section fixes the field names and types.
+
+```python
+# export_* result — additive field
+warnings: list[Check]           # stale-shape entries, same shape as §5.2; absent ⇔ []
+
+# script_exec input — additive field (AD-4)
+timeout_s: float                # run budget in seconds; default 120. Must be > 0 and
+                                #   <= the operator cap (ScriptExecMaxTimeout /
+                                #   FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT, default 600);
+                                #   else INVALID_INPUT before execution, never clamped
+
+# script_exec result — additive fields (AD-5, AD-38)
+unverified: list[str]           # same meaning and default as MutationBlock.unverified (§9.2)
+frozen: list[str]               # same meaning and default as MutationBlock.frozen (§9.2)
+
+# document_batch (AD-36) — one AD-5 mutation
+class BatchStep(TypedDict):
+    tool: str                   # a step tool (mcp-tools-design §3.10)
+    params: dict                # exactly that tool's input, minus doc, confirm and recompute
+
+class BatchInput(TypedDict, total=False):
+    doc: str                    # required (AD-20)
+    steps: list[BatchStep]      # required; at least 1
+    recompute: bool             # default True; False skips the final recompute and post-verify
+    confirm: Confirm            # the preview_id of a preview of this batch (AD-10)
+
+class BatchStepResult(TypedDict):
+    tool: str                   # the step's tool
+    result: dict                # that tool's result payload without its mutation block
+
+class BatchResult(TypedDict, total=False):
+    doc: str                    # required
+    steps: list[BatchStepResult]  # one entry per step, in order
+    failed_step: int | None     # 0-based index of the failing step; None when the batch
+                                #   passed or when the final post-verify failed
+    mutation: MutationBlock     # required; the one block for the whole batch (§9.2)
+
+# feature_freeze / feature_unfreeze (AD-38) — GUI host only; own audited step, no mutation block
+FreezeState = Literal["frozen", "unfrozen", "error"]
+
+class FreezeObjectState(TypedDict, total=False):
+    name: str                   # required; immutable Name
+    state: FreezeState          # required; "error" ⇔ the object is in error, not toggled
+    status: str | None          # the object's error text when state == "error"
+    toggled: bool               # required; True when this call changed the state
+
+class FreezeResult(TypedDict, total=False):
+    doc: str                    # required
+    objects: list[FreezeObjectState]  # required; one entry per requested Name
+    frozen: list[str]           # required; every frozen object of the document after the call
+```
+
+- On a failed batch, the envelope `status` and `detail` are those of the failing step. Refusals before the batch starts use the §3.1 codes.
+- Freeze state is a status bit, not a property. The fingerprint (§9) does not see it, and the freeze tools return no `mutation` block.
 
 ## 5. `ValidationReport` (`report.py`)
 
@@ -168,6 +242,20 @@ class AnchorFrame(TypedDict, total=False):           # resolved; carried in Repo
 An unresolved frame fails only the frame-dependent checks, each `passed: false` with
 `detail.code="invalid_input.unsupported_assertion"` (verdict `INVALID_INPUT`); a malformed check or
 frame declaration is refused before measuring (`INVALID_INPUT` envelope).
+
+### 5.2 Stale-shape warnings (AD-5, AD-38) — planned
+
+`verify_*` adds one `warnings` entry per object in scope that is in the unverified set or frozen. Scope is the objects the call measures, plus their `OutListRecursive`. `export_*` puts the same entries in its own `warnings` list (§4.1), with scope the objects it writes plus their `OutListRecursive`.
+
+```python
+# one Check per stale object
+{"id": "stale.unverified" | "stale.frozen",
+ "passed": False,
+ "detail": {"message": str,      # names the object and why its shape can be out of date
+            "objects": [str]}}   # the one object Name
+```
+
+A stale-shape warning never changes the status or the verdict.
 
 ## 6. Audit record (`audit.py`) — append-only JSON-lines
 
@@ -321,6 +409,34 @@ Comparison rule (normative, AD-6): two records are comparable **iff `serializer`
 
 The full `FingerprintRecord` never travels in a tool result. A `MutationBlock` (`fcb.mutation/2`) carries `fingerprint_before` / `fingerprint_after` as `{"digest": str, "serializer": str}`, and `changed: [{name, volume, area, com}]` for each object whose invariants (`volume`, `area`, `com`, `principal_moments`, `inertia`) differ. On a failed or rolled-back mutation each `changed` entry adds `before` and `after` `MassProps`. The server keeps full records in a digest-keyed in-process cache; `document_undo` resolves `expect_fingerprint` digests through it. `/1` stays for audit replay (AD-28).
 
+### 9.2 Unverified and frozen objects (AD-5, AD-38) — planned
+
+Two additive fields on `MutationBlock`, within `fcb.mutation/2`:
+
+```python
+class MutationBlock(_MutationRequired, total=False):
+    ...                         # existing fields unchanged
+    unverified: list[str]       # Names in the document's unverified set after the call (AD-5);
+                                #   absent ⇔ []
+    frozen: list[str]           # Names of every frozen object of the document (AD-38);
+                                #   absent ⇔ []
+```
+
+The flat `document_recompute`, `document_undo` and `script_exec` results carry the same two fields at the top level of `structured_content`, with the same meaning and default. A `document_batch` result carries them once, in its one `mutation` block (§4.1). The fingerprint does not see freeze state, so `frozen` is the only wire signal for it.
+
+### 9.3 Deferred post-verify (AD-5) — planned
+
+One additive field on `PostVerifyBlock`, within `fcb.mutation/2`:
+
+```python
+class PostVerifyBlock(_PostVerifyRequired, total=False):
+    ...                         # existing fields unchanged
+    deferred: bool              # True ⇔ the mutation ran with recompute: false and no check
+                                #   ran; absent ⇔ False
+```
+
+A `recompute: false` mutation keeps the required `post_verify` block; it is never null. The block holds `deferred: true`, `recompute_clean: true`, `is_valid: "not_measured"`, `fully_constrained: "not_measured"`, `tnp_audit` as the unrun audit block (`status` `UNSUPPORTED`, empty `findings`), and `passed: true`. So `passed: true` there does not mean that a check passed: a reader checks `deferred` before it trusts `passed`. The field is additive under AD-28, so no `fcb.mutation/3` exists.
+
 ## 10. RPC wire contract (`rpc.py`) — AD-2/AD-3
 
 Frames between the external MCP process and the in-FreeCAD RPC listener. Both sides import this module; neither invents framing. Transport: newline-delimited JSON-RPC 2.0 frames over localhost TCP; stdlib-encodable only (both ends must run without third-party deps — AD-12 on the listener side).
@@ -358,6 +474,7 @@ Frame layout, method registry, error codes, timeouts, and the discovery file are
 - `contract_version` mismatch → `-32004` with supported versions in `error.data`; connection closed. Capability flags are runtime probes (AD-11 — never version-string comparisons); the server gates render/TNP behavior on them.
 - **Error mapping (normative):** tool-level failures always arrive as a `result` `ResultEnvelope` with non-OK status — JSON-RPC `error` is reserved for the channel itself (codes: integration doc §2.3). Channel errors map to the closed set: listener/marshal crash or dropped connection → `WORKER_CRASHED`; marshal deadline exceeded → `TIMEOUT`; malformed frame, bad token, unknown method, version mismatch → `INVALID_INPUT`. `error.data` always embeds `{status, detail}` so callers run one decoder for both paths.
 - Localhost bind + per-session `token` (discovery file, mode 0600) per AD-3; token travels in `params`, never in a URL.
+- **Queue limit (AD-27) — planned.** A call refused at its queue limit never becomes a frame. The `RpcClient` owner builds the `TIMEOUT` envelope itself, with `detail.code` `bridge.busy` and `detail.data.started: false` (§3.1). The client read timeout for a sent call is that call's run budget plus a fixed margin in GUI mode, and exactly the run budget in headless mode — never a global constant.
 
 ## 11. Cross-contract invariants (checked by contract tests)
 
@@ -379,4 +496,4 @@ Frame layout, method registry, error codes, timeouts, and the discovery file are
 | Fingerprint serializer | Tagged union `exportBinary`/`exportBrep` (§9) | Which tag a given build uses → Phase 0 `exportBinary` exposure spike |
 | Approval modes | Closed list (§6) | Elicitation-unsupported client UX detail → Phase 2 UX design |
 
-**Conflicts with the spine:** none found. One deliberate refinement: the spine's AD-10 deferred row leaves the diff `outputSchema` field list to "Phase 2 UX design"; this document fixes the field *names and shapes* now (they are fully determined by the research and the AD-17 audit vocabulary) and leaves only tolerances/thresholds to Phase 2 — locking names early is what the AD-17 reuse rule requires.
+**Conflicts with the spine:** none open. One deliberate refinement: the spine's AD-10 deferred row leaves the diff `outputSchema` field list to "Phase 2 UX design"; this document fixes the field *names and shapes* now (they are fully determined by the research and the AD-17 audit vocabulary) and leaves only tolerances/thresholds to Phase 2 — locking names early is what the AD-17 reuse rule requires.
