@@ -81,7 +81,7 @@
 #   description); 6..11 -> 12; 9 -> 10; 15 -> 16 -> 17; 16..18 -> 19. Tool stories share
 #   hosts/tool_catalog.py and mcp-tools-design.md: one at a time. Opens no gate, reopens no epic.
 # - Epic 14 (SPEC-gui-responsiveness) cuts bridge overhead and lost calls. Order (decision 9 in
-#   epic-14-decisions.md): 14.3 first, then 14.1, 14.2, 14.4..14.10 (plan: plan-epic-14.md).
+#   epic-14-decisions.md): 14.3 first, then 14.3b (decision 11), then 14.1, 14.2, 14.4..14.10 (plan: plan-epic-14.md).
 #   3 before every other Story (UAT, fixtures and timing on 26.3); 1 -> 2 (timing); 4 -> 5;
 #   4 -> 8; 7 -> 8; 7 -> 9; 1, 2 -> 10. 5 and 6 both edit adapters/mcp_server.py: one at a time.
 #   Opens no gate, reopens no epic.
@@ -218,7 +218,8 @@ development_status:
   epic-14: in-progress
   14-1-rollback-snapshot-binary-brep-low-compression: backlog
   14-2-fingerprint-cache-reuses-app-link-entries: backlog
-  14-3-move-ci-canary-uat-container-and-addon-to-freecad-26-3: backlog
+  14-3-move-uat-container-to-freecad-26-3: done
+  14-3b-infc-port-references-and-ci-pins-on-freecad-26-3: backlog
   14-4-queue-limit-bridge-busy-and-per-call-run-budgets: backlog
   14-5-progress-notifications-while-queued-or-running: backlog
   14-6-readonlyhint-from-catalog-mutating-flag: backlog
