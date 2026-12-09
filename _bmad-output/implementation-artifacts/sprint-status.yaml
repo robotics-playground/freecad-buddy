@@ -216,7 +216,7 @@ development_status:
   13-20-usage-report-and-bridge-hygiene: done
   epic-13-retrospective: done
   epic-14: in-progress
-  14-1-rollback-snapshot-binary-brep-low-compression: backlog
+  14-1-rollback-snapshot-binary-brep-low-compression: done
   14-2-fingerprint-cache-reuses-app-link-entries: backlog
   14-3-move-uat-container-to-freecad-26-3: done
   14-3b-infc-port-references-and-ci-pins-on-freecad-26-3: done
