@@ -44,3 +44,15 @@ Not patched, decisions for the leader:
 4. Restore (read) cost of the binary snapshot not timed.
 5. `validators.yaml` `run_mutation.last_run` not re-scored (no driveable planted case).
 6. The `tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd` (52 MB) is untracked and not git-ignored; stage by name only.
+
+## Fix round (leader items 1-4)
+Commits a77a28d2 (thumbnail), 5629ec40 (preview), eac80fb1 (bench restore phase, `.gitignore`). Product change: `shim.py` +35/-32, `preview.py` +2/-1, so no new lens round.
+1. `preview_dry_run` writes its TempDoc copy inside `snapshot_save_settings()`. infc `PreviewCopySettingsTest`: inside `saveCopy` the settings are (binary true, level 1, thumbnail false), operator values (false, 9, true) restored after, diff counts unchanged. Red: with the helper no-op'd the test fails (`infc/mutants_preview.log`); green otherwise.
+2. `snapshot_save_settings` also sets `SaveThumbnail=false` and restores it like the other keys (each key through an `ExitStack` callback, so a failing step still undoes the keys already set). External fake-store tests (7 pass) and the infc read-back (spy sees `(True, 1, False)`). GUI cost of the thumbnail: measured in UAT (the verifier times a GUI mutation); not measured here.
+3. Snapshot restore (`FreeCAD.openDocument` of the snapshot) on the copy, n=3, `restore/restore.json`: stock ASCII level 7 mean 2.77 s (2.92/2.72/2.67), binary level 1 mean 1.68 s (1.79/1.55/1.70). File 52.7 MB -> 43.7 MB. Restore is faster, not slower.
+4. `tests/uat/run/2026-12-09-s14-1-baseline/.gitignore` holds `*.FCStd`.
+Gates: ruff clean; infc container 1566 OK (infc4.log); external helper 7 pass. Smoke on rebuilt image a27ce220 (FreeCAD pid 394): box, sketch, `document_save`, `preview_dry_run` all OK; Document keys absent afterwards; saved file keeps `thumbnails/Thumbnail.png` and `.brp` (operator settings); `verify_state` satisfied; `after/smoke2.png` inspected. Document closed.
+
+## Unstaged formatter changes (user to revert)
+My mistake: `ruff format tests src` ran over the whole tree and reformatted files I do not own. They are unstaged (` M`), uncommitted, and parsed AST-equal to HEAD (formatting only, no logic change; checked with `ast.dump` per file). Revert with `git checkout -- <file>`:
+src/freecad_buddy/contracts/fingerprint.py, src/freecad_buddy/hosts/gui_addon/bootstrap.py, src/freecad_buddy/usecases/sketches.py, tests/external/{test_check_imports,test_contracts,test_feature_contract,test_g2_benchmark,test_gate_g2_exit,test_harness_g0,test_harness_g1,test_managed_venv,test_scaffold,test_sketch_contract,test_version_consistency,test_view_fit,test_viewport_port}.py, tests/infc/{test_bootstrap_settings,test_confirm_gate,test_g2_driver,test_golden_models,test_screenshot,test_sketch_tools,test_tnp_guard}.py. (`tests/close-loop/check_harness.py` and the `_bmad-output` records were already modified before my work; not mine.)
