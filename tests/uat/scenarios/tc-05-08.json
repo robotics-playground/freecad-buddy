@@ -547,7 +547,7 @@
     {
       "step": "undo_off",
       "path": "structured_content.value_repr",
-      "equals": "0"
+      "equals": "1"
     },
     {
       "step": "undo_refused",

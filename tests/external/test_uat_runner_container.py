@@ -750,3 +750,20 @@ def test_Should_record_a_failed_check_When_the_edge_sweep_golden_file_does_not_o
     assert report.checks[0]["tool"] == "open:box-10-20-30"
     assert report.checks[0]["ok"] is False
     assert report.checks[0]["status"] == "INVALID_INPUT"
+
+
+def test_Should_refuse_the_addon_path_When_fcb_freecad_prints_no_user_dir(monkeypatch):
+    # Arrange
+    monkeypatch.setattr(
+        run_mcp_e2e,
+        "_docker",
+        lambda *args, **_options: subprocess.CompletedProcess(args, 0, stdout="\n"),
+    )
+
+    # Act
+    def act():
+        return run_mcp_e2e.container_addon()
+
+    # Assert
+    with pytest.raises(RuntimeError):
+        act()

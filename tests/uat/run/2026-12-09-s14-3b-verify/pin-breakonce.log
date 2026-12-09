@@ -1,0 +1,31 @@
+== clean
+...                                                                      [100%]
+3 passed in 0.03s
+== ci
+diff --color -r /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/clean/.github/workflows/ci.yml /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/ci/.github/workflows/ci.yml
+86c86
+<           - { freecad: "26.3", python: "3.11" }
+---
+>           - { freecad: "1.1.4", python: "3.11" }
+Only in /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/clean/tests/external: __pycache__
+=========================== short test summary info ============================
+FAILED ../../../../../../../private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/ci/tests/external/test_freecad_pins.py::test_should_pin_the_supported_freecad_when_the_headless_leg_is_read
+1 failed, 2 passed in 0.03s
+== xml
+diff --color -r /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/clean/addon/package.xml /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/xml/addon/package.xml
+6c6
+<   <freecadmin>26.3</freecadmin>
+---
+>   <freecadmin>1.1</freecadmin>
+Only in /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/clean/tests/external: __pycache__
+=========================== short test summary info ============================
+FAILED ../../../../../../../private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/xml/tests/external/test_freecad_pins.py::test_should_require_the_supported_freecad_when_the_addon_metadata_is_read
+1 failed, 2 passed in 0.04s
+== canary clean
+9 passed in 0.05s
+== canary weekly->1.1. mutant
+-          tag=$(GH_TOKEN=${{ github.token }} gh api "repos/FreeCAD/FreeCAD/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("weekly-"))][0].tag_name // empty')
++          tag=$(GH_TOKEN=${{ github.token }} gh api "repos/FreeCAD/FreeCAD/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("1.1."))][0].tag_name // empty')
+=========================== short test summary info ============================
+FAILED ../../../../../../../private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/8fa026b8-5f47-44fe-9d63-64193e51d3f4/scratchpad/pin/canary/tests/external/test_canary_workflow.py::test_should_extract_the_newest_weekly_appimage_when_the_job_is_set_up
+1 failed, 8 passed in 0.06s

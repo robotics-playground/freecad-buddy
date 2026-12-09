@@ -182,3 +182,23 @@ def test_Should_rewrite_the_backslash_root_When_it_follows_a_flag_prefix(tmp_pat
 
     # Assert
     assert done.stdout.splitlines()[-1] == "--out=/repo/x"
+
+
+def test_Should_stop_with_an_error_When_fcb_freecad_prints_no_user_dir(tmp_path):
+    # Arrange
+    empty_docker = tmp_path / "docker"
+    empty_docker.write_text("#!/bin/bash\nexit 0\n", encoding="utf-8", newline="\n")
+    empty_docker.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("FREECAD_BUDDY_", "FCB_ADDON"))}
+    env["PROJECT_ROOT"] = "/work/freecad-buddy"
+    env["MSYS_NO_PATHCONV"] = "1"
+    env["PATH"] = f"{tmp_path}{os.pathsep}{env['PATH']}"
+
+    # Act
+    done = subprocess.run(
+        [BASH, WRAPPER.as_posix(), "-c", "pass"], capture_output=True, text=True, env=env
+    )
+
+    # Assert
+    assert done.returncode == 1
+    assert "printed nothing" in done.stderr

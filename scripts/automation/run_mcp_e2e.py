@@ -61,7 +61,10 @@ def container_addon() -> str:
     so ``fcb-freecad userdir`` is asked instead of a name written here.
     """
     answer = _docker("exec", "-u", "cua", CONTAINER, "fcb-freecad", "userdir")
-    return f"{answer.stdout.strip()}/Mod/FreeCADBuddy"
+    userdir = answer.stdout.strip()
+    if not userdir:
+        raise RuntimeError("'fcb-freecad userdir' printed nothing; is the container up?")
+    return f"{userdir}/Mod/FreeCADBuddy"
 
 
 def _docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:

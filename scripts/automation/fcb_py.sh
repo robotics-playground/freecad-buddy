@@ -23,7 +23,12 @@ for argument in "$@"; do
     args+=("$REPLY")
 done
 if [ -z "${FCB_ADDON:-}" ]; then
-    FCB_ADDON="$(docker exec -u cua fcb-desktop fcb-freecad userdir)/Mod/FreeCADBuddy"
+    userdir="$(docker exec -u cua fcb-desktop fcb-freecad userdir)" || userdir=""
+    if [ -z "$userdir" ]; then
+        echo "fcb_py.sh: 'fcb-freecad userdir' printed nothing; is the container up?" >&2
+        exit 1
+    fi
+    FCB_ADDON="$userdir/Mod/FreeCADBuddy"
 fi
 envs=(-e "PYTHONPATH=$FCB_ADDON")
 while IFS= read -r line; do

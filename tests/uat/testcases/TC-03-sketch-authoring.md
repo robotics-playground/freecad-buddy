@@ -861,12 +861,12 @@ mcp document_close { doc: <handle> }
 
 ---
 
-### TC-03-20: A moved external-geometry source is flagged and rolled back
+### TC-03-20: A moved external-geometry source that rides its support commits with a clean audit
 
 **Priority**: Critical
-**Design Ref**: `verification-design.md` §3.2 (TNP audit layers, AD-7), `verification-design.md` §3.3 (verdict shape)
+**Design Ref**: `verification-design.md` §3.2 (TNP audit layers, AD-7), `verification-design.md` §3.3 (verdict shape), `docs/decisions/017-tnp-witness-move-excused-when-support-moved.md` (epic decision 40)
 
-Changing the Pad length moves the top face that `BossProfile` is attached to and the edge it projects. The TNP audit grades that reference `REPOINTED`, which fails the mutation. A deleted source (`BROKEN`) has no MCP route: no typed tool deletes an object. The layer-0 `BROKEN` finding is covered by TC-05-17.
+Changing the Pad length moves the top face that `BossProfile` is attached to. FreeCAD keeps the same element, and the face moves no farther than its support, so decision 017 excuses the move: the TNP audit stays `CLEAN` and the edit commits. A real re-point, a witness tamper and a move the support does not explain still grade `REPOINTED` (TC-18-03). A deleted source (`BROKEN`) has no MCP route: no typed tool deletes an object. The layer-0 `BROKEN` finding is covered by TC-05-17.
 
 **Given** a Body holds the 60 x 40 x 5 mm plate `PlatePad` (volume `12000.0`) and a sketch `BossProfile` attached to its top face, as in TC-03-13  
 **And** `BossProfile` holds its own geometry: a circle at `[30, 20]` pinned by a centre `DistanceX` 30 mm, a centre `DistanceY` 20 mm and a driving `Radius` named `BossRadius` at 5 mm — verify: `mcp verify_sketch { doc: <handle>, sketch: "BossProfile" }` returns `status=OK` with `subject.dof=0`  
@@ -886,16 +886,16 @@ mcp sketch_set_datum { doc: <handle>, sketch: "BossProfile",
 ```
 
 **Then** the TNP audit runs on every mutation — verify: each mutation envelope carries a `mutation.post_verify.tnp_audit` block with a `status` and a `findings` list  
-**And** the moved reference is graded `REPOINTED` — verify: the `feature_set_parameters` audit has `status=FLAGGED` and a finding with `verdict=REPOINTED`, `owner=BossProfile` and `prop=AttachmentSupport`  
-**And** a `REPOINTED` finding fails the mutation — verify: that call returns `status=SPEC_FAILED` with `mutation.rolled_back=true`, because only `PASS` and `RE_BASELINED` are allowed to pass  
-**And** the explanation names the reference — verify: `mutation.post_verify.explanation` starts `TNP audit flagged` and names `BossProfile.AttachmentSupport REPOINTED`  
-**And** the rollback restored the plate — verify: `mcp query_mass_properties { doc: <handle>, object: "PlatePad" }` returns `volume` near `12000.0`  
+**And** the reference that rides its moved support is not flagged — verify: the `feature_set_parameters` audit has `status=CLEAN` with `findings=[]` (decision 017: same element, support changed, element moved no farther than the support)  
+**And** the edit commits — verify: that call returns `status=OK` with `mutation.rolled_back=false` and `mutation.post_verify.explanation` null  
+**And** the plate took the new length — verify: `mcp query_mass_properties { doc: <handle>, object: "PlatePad" }` returns `volume` near `72000.0` (60 x 40 x 30)  
+**And** the sketch rode the top face — verify: `mcp script_exec { doc: <handle>, code: "result = round(doc.getObject('BossProfile').Placement.Base.z, 3)" }` returns `value_repr` `30.0`  
 **And** the harmless mutation passes a clean audit — verify: the `sketch_set_datum` call returns `status=OK`, its `tnp_audit.status` is `CLEAN` with `findings=[]` (the result lists only non-PASS findings)  
-**And** the audit reports the build's element map version — verify: `tnp_audit.element_map_version` is non-empty on both the clean and the flagged reading  
-**And** the document survives the rollback — verify: `mcp verify_recompute { doc: <handle> }` returns `status=OK` after the failed mutation  
+**And** the audit reports the build's element map version — verify: `tnp_audit.element_map_version` is non-empty on both readings  
+**And** the document recomputes clean — verify: `mcp verify_recompute { doc: <handle> }` returns `status=OK` after the edit  
 **And** *(visual)* the model is framed — verify: `mcp view_fit_viewport { doc: <handle> }` returns `OK`; if it does not, or if this scenario is testing the fit itself, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test  
 **And** *(visual)* the sketch is open in edit mode and the view is Isometric again — verify: opening edit mode turns the camera to the sketch plane whatever it was before (measured `[0.0, 0.0, 0.0, 1.0]`), so open `BossProfile` in edit mode again, re-snapshot, press the `Isometric` push button by its `element_token`, re-snapshot, press the **Fit All** toolbar button, and wait 8 s; the before and after captures then share one camera  
-**And** *(visual)* the plate kept its thickness and the sketch still sits on it — verify: with the sketch open in edit mode and the view Isometric, `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-03-20-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and describe what is on screen: the shaded solid is still one whole thin plate, as thin as in the before image (the rejected 30 mm length did not land), with no torn, missing, or black-shaded face. `BossProfile` is still drawn on its top face; its circle is a little smaller than before (radius 4, not 5). The projected external curve runs along a real edge of the plate and is not left hanging in space. No error dialog or red error marker blocking the view. The judgement is on the pixels alone — no MCP status, TNP verdict, or recompute result may stand in for looking at the image.  
+**And** *(visual)* the plate is 30 mm thick and the sketch sits on its top face — verify: with the sketch open in edit mode and the view Isometric, `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-03-20-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and describe what is on screen: the shaded solid is one whole plate, now clearly thicker than in the before image (the committed 30 mm length), with no torn, missing, or black-shaded face. `BossProfile` is drawn on its new top face; its circle is a little smaller than before (radius 4, not 5). The projected external curve runs along a real edge of the plate and is not left hanging in space. No error dialog or red error marker blocking the view. The judgement is on the pixels alone — no MCP status, TNP verdict, or recompute result may stand in for looking at the image.  
 
 **Cleanup**:
 ```bash

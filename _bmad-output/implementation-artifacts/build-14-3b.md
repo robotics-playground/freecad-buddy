@@ -162,3 +162,15 @@ Lenses (no `name` for a teammate, identified by prompt): Blind Hunter (opus, hig
 | E-11 | Edge, low | A face that fails to mesh is not reported | Accepted |
 
 Mutants after round 2: m4 3 errors, m5 1, m8 1, m9 1, m10 1 (all red); logs `mut_*.log`. Final numbers: full `run_tests.py` 1548 run OK exit 0 (`full5.log`); e2e 29/29; edge 14/14; host `pytest tests/external` 17 failed = Appendix A, 2130 passed.
+
+## Round 3 (triage `triage-14-3b-r3.md`)
+
+| Row | Fix | Red / green |
+|-----|-----|-------------|
+| R3-1 | `test_should_keep_the_touched_flag_when_a_solve_moves_the_geometry` (real sketch, a `solve` that writes a line back) | mutant m11 (delete the signature compare) red: 1 failure; green on the code |
+| R3-2 | the three `abort_proof_mismatch` tests in `test_mutation_protocol` assert the document after the restore is not the original | mutant m2b (no-op snapshot restore) now red: `test_hash_mismatch_escalates…`, `test_snapshot_restore_preserves_the_document_label`, `test_rollback_deletes_the_snapshot_on_both_proof_paths`, plus `test_a_snapshot_restore_of_a_body_document…`, the two rebind tests and the fillet test (7 failures) |
+| R3-3 | `test_feature_tools` fillet test ported from the `enable_undo` patch + `UndoMode = 0` to `abort_restores_nothing`; renamed | killed by m2b (`…restored_from_snapshot`); green on the code |
+| R3-4 | `fcb_py.sh`, `run_mcp_e2e.container_addon()` and `uat_watchdog.default_workdir` fail closed on empty `fcb-freecad userdir` output | three new tests, each red on the old code by construction (they assert the error) and green now |
+
+RT-4 (diagonal flip passes the bbox guard) and RT-6 (GUI render path has no automated test) accepted. RT-5: an owner-tag change is hidden by the `:H<hex>` strip in the frame comparison (the `#<hex>` and the other frame fields stay compared); not verified beyond that.
+Round 3 evidence: targeted infc modules in the container through a private path (`/tmp/fcb-infc-b3`, `infc_b3.sh`): `b3b.log` verify_tools + mutation_protocol + feature_tools + script_exec_bracket OK. Host: ruff clean, 5 scripts OK, `pytest tests/external` 17 failed (Appendix A) / 2133 passed. The first m11 run read stale bytecode and passed; the re-run is red.

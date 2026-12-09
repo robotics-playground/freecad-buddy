@@ -168,6 +168,8 @@ def default_workdir() -> Path:
     user_dir = subprocess.run(
         ["fcb-freecad", "userdir"], capture_output=True, text=True, check=True, timeout=30
     ).stdout.strip()
+    if not user_dir:
+        raise CheckFailed("'fcb-freecad userdir' printed nothing; no workdir to watch")
     return Path(user_dir) / "freecad-buddy/workdir"
 
 

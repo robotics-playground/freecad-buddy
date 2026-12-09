@@ -81,7 +81,7 @@ and `mcp` together: `fcb-py` (the AppImage's Python 3.11 with the pinned `mcp`, 
       ```bash
       docker exec -u cua fcb-desktop fcb-py -c "import FreeCAD, mcp; print('H1 ok', '.'.join(FreeCAD.Version()[:3]))"
       ```
-      Expect `H1 ok 1.1.4`. Record that version as the H1 version. The H1 leg and the GUI run the
+      Expect `H1 ok 26.3.0`. Record that version as the H1 version. The H1 leg and the GUI run the
       same FreeCAD build.
 - [ ] Both sweeps pass against the container (verify: `uv run python scripts/automation/run_mcp_e2e.py`
       and `uv run python scripts/automation/run_mcp_edge_cases.py` exit 0). Each prints

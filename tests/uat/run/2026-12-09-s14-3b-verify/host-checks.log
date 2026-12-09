@@ -1,0 +1,17 @@
+== ruff
+All checks passed!
+exit=0
+== check_imports
+check_imports OK
+exit=0
+== check_status_vocab
+check_status_vocab OK
+exit=0
+== check_provenance
+check_provenance OK
+exit=0
+== check_skill_shape
+exit=0
+== gen_schemas --check
+gen_schemas --check OK
+exit=0

@@ -310,7 +310,7 @@ mcp document_close { doc: <handle> }
 ```
 mcp script_exec { doc: <handle>, code: "from freecad_buddy.usecases import shim\nshim._fcb_enable_undo = shim.enable_undo\nshim.enable_undo = lambda d: False\ndoc.UndoMode = 0\nresult = doc.UndoMode" }
 ```
-— verify: `value_repr` is `0`, and `mcp document_undo { doc: <handle> }` is refused with `undo is unavailable on <Name>: the document reports UndoMode 0`
+— verify: `value_repr` is `1` (FreeCAD 26.3 ignores the `UndoMode` write and always reads 1, `App/DocumentPyImp.cpp` `getUndoMode`/`setUndoMode`; the patched `shim.enable_undo` is what turns undo off for the bridge), and `mcp document_undo { doc: <handle> }` is refused with `undo is unavailable on <Name>: the document reports UndoMode 0`
 **And** the pre-mutation window is framed and captured — verify: `mcp view_fit_viewport { doc: <handle> }` returns `OK`, or failing that the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view); then `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-05-08-before.png"}' | "$FCB_CUA" get_window_state`  
 
 **When** a mutation that will fail post_verify is run on that document  

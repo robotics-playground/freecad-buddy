@@ -276,3 +276,22 @@ def test_should_use_the_workdir_variable_When_it_is_set(monkeypatch, tmp_path):
 
     # Assert
     assert workdir == tmp_path
+
+
+def test_should_fail_closed_when_fcb_freecad_prints_no_user_dir(monkeypatch, tmp_path):
+    # Arrange
+    monkeypatch.delenv("FREECAD_BUDDY_WORKDIR", raising=False)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+
+    def printed_nothing(command, **_options):
+        return subprocess.CompletedProcess(command, 0, stdout="\n")
+
+    monkeypatch.setattr(uat_watchdog.subprocess, "run", printed_nothing)
+
+    # Act
+    def act():
+        return uat_watchdog.default_workdir()
+
+    # Assert
+    with pytest.raises(uat_watchdog.CheckFailed):
+        act()

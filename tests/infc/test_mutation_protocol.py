@@ -203,6 +203,7 @@ class RollbackProofTest(_MutationFixture):
         self.assertTrue(block["rolled_back"])
         self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
         self.assertIsNotNone(block["snapshot_path"])
+        self.assertIsNot(document, self.document, "no snapshot restore ran")
         self.assertTrue(fingerprints_equal(fingerprint(document), before))
         self.assertNotIn("Sph6031", [obj.Name for obj in document.Objects])
 
@@ -320,13 +321,15 @@ class RollbackProofTest(_MutationFixture):
         label = self.document.Label
         with abort_proof_mismatch():
             document, _ = self._run("6031 pattern", _add_then_fail)
+        self.assertIsNot(document, self.document, "no snapshot restore ran")
         self.assertEqual(document.Label, label)
 
     def test_rollback_deletes_the_snapshot_on_both_proof_paths(self):
         document, _ = self._run("raising op", _raise_after_add)
         self.assertEqual(_snapshot_leftovers(), [])
         with abort_proof_mismatch():
-            self._run("6031 pattern", _add_then_fail, document=document)
+            restored, _ = self._run("6031 pattern", _add_then_fail, document=document)
+        self.assertIsNot(restored, document, "no snapshot restore ran")
         self.assertEqual(_snapshot_leftovers(), [])
 
     def test_rollback_leaves_no_open_transaction(self):

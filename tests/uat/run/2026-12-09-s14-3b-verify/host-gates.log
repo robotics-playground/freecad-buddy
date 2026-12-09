@@ -1,0 +1,55 @@
+== uv run ruff check .
+error: Failed to spawn: `ruff check .`
+  Caused by: No such file or directory (os error 2)
+exit=0
+== uv run python scripts/check_imports.py
+error: Failed to spawn: `python scripts/check_imports.py`
+  Caused by: No such file or directory (os error 2)
+exit=0
+== uv run python scripts/check_status_vocab.py
+error: Failed to spawn: `python scripts/check_status_vocab.py`
+  Caused by: No such file or directory (os error 2)
+exit=0
+== uv run python scripts/gen_schemas.py --check
+error: Failed to spawn: `python scripts/gen_schemas.py --check`
+  Caused by: No such file or directory (os error 2)
+exit=0
+== uv run python scripts/check_provenance.py
+error: Failed to spawn: `python scripts/check_provenance.py`
+  Caused by: No such file or directory (os error 2)
+exit=0
+== uv run python scripts/check_skill_shape.py
+error: Failed to spawn: `python scripts/check_skill_shape.py`
+  Caused by: No such file or directory (os error 2)
+exit=0
+== pytest
+    from starlette.testclient import TestClient
+
+tests/external/test_export_fault_score.py::test_oracle_verifiers_are_scored
+tests/external/test_export_fault_score.py::test_each_oracle_verifier_meets_bars
+tests/external/test_export_fault_score.py::test_every_planted_defect_detected_and_control_passes
+tests/external/test_export_fault_score.py::test_committed_suites_clear_the_planted_floor
+tests/external/test_export_oracle.py::test_mesh3mf_oracle_passes_clean_and_catches_lies
+  /Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/.venv/lib/python3.13/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+    center_mass = integrated[1:4] / volume
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_run_the_tool_as_cua_in_the_session_When_a_tool_name_is_given
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_root_When_a_json_string_holds_it
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_leave_a_sibling_folder_alone_When_its_name_starts_with_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_backslash_root_When_json_escapes_the_backslashes
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_leave_a_backslash_sibling_alone_When_its_name_starts_with_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_other_double_backslashes_When_the_string_is_not_below_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_root_When_it_follows_a_flag_prefix_inside_json
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_line_breaks_When_the_json_spans_lines
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_expand_the_literal_tokens_When_a_single_quoted_line_keeps_them
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_map_run_dir_c_to_its_container_path_When_the_token_is_a_longer_name
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_the_closing_quote_When_the_text_ends_with_one
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_not_expand_an_ampersand_When_the_root_holds_one
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_return_the_exit_code_of_docker_When_it_fails[arguments0]
+FAILED tests/external/test_fcb_py_wrapper.py::test_Should_rewrite_the_repository_prefix_When_arguments_and_variables_hold_it
+FAILED tests/external/test_fcb_py_wrapper.py::test_Should_rewrite_a_path_below_the_root_When_project_root_has_a_trailing_slash
+FAILED tests/external/test_parameters_contract.py::test_Should_list_every_ascii_unit_and_constant_of_the_lexer_When_checking_reserved_names
+FAILED tests/external/test_uat_runner_container.py::test_Should_find_the_server_by_its_executable_When_the_late_session_script_polls_the_process
+17 failed, 2130 passed, 4 skipped, 6 warnings in 103.66s (0:01:43)

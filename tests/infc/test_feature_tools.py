@@ -20,7 +20,7 @@ import Sketcher
 
 from freecad_buddy.usecases import confirm, features, fingerprint, shim, tnp_guard, transaction
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
-from infc.rollback_plant import abort_proof_mismatch
+from infc.rollback_plant import abort_proof_mismatch, abort_restores_nothing
 
 # Snapshots live in the session workdir, not the OS temp directory (AD-25). Globbing the OS temp
 # directory here would now match nothing and this leak check would pass without measuring.
@@ -2286,10 +2286,12 @@ class DressUpTipTest(_FeatureFixture):
         self.assertIn("Fillet", message)
         self.assertIn("Tip", message)
 
-    def test_a_fillet_that_cannot_build_with_undo_off_is_restored_from_the_snapshot(self):
-        # With undo off the abort restores nothing, so only the snapshot can bring the document
-        # back; the restore is proven on mass properties because reopening re-serializes every
-        # shape and changes its B-rep bytes.
+    def test_a_fillet_that_cannot_build_when_the_abort_restores_nothing_is_restored_from_snapshot(
+        self,
+    ):
+        # When the abort restores nothing, only the snapshot can bring the document back; the
+        # restore is proven on mass properties because reopening re-serializes every shape and
+        # changes its B-rep bytes.
         body = self.empty_body()
         self.rect_sketch(body, "Profile", 0.0, 0.0, 20.0, 30.0)
         self.assert_ok(
@@ -2309,13 +2311,7 @@ class DressUpTipTest(_FeatureFixture):
             if all(abs(v.Point.z - 10.0) < 1e-9 and abs(v.Point.y) < 1e-9 for v in e.Vertexes)
         )
 
-        def undo_off(document):
-            document.UndoMode = 0
-            return False
-
-        real_enable_undo = shim.enable_undo
-        shim.enable_undo = undo_off
-        try:
+        with abort_restores_nothing(self.registry, self.handle):
             envelope = features.feature_fillet(
                 self.registry,
                 doc=self.handle,
@@ -2325,8 +2321,6 @@ class DressUpTipTest(_FeatureFixture):
                 edges=[sub("Pad", edge)],
                 radius=mm(500.0),
             )
-        finally:
-            shim.enable_undo = real_enable_undo
 
         block = envelope["structured_content"]["mutation"]
         self.assertTrue(block["rolled_back"], block["post_verify"]["explanation"])
