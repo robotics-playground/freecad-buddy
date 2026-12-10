@@ -18,6 +18,7 @@ from pathlib import Path
 
 import jsonschema
 import pytest
+from mcp import types
 
 from freecad_buddy.adapters.audit_log import AuditSink
 from freecad_buddy.adapters.marshal import (
@@ -1741,3 +1742,83 @@ def test_Should_accept_recompute_false_When_script_exec_is_called_through_the_se
     # Assert
     assert result.isError is False
     assert seen["recompute"] is False
+
+
+_MUTATING_BY_NAME = {
+    "export_step",
+    "export_stl",
+    "export_3mf",
+    "view_fit_viewport",
+    "document_create",
+    "feature_pad",
+}
+_READ_ONLY_BY_NAME = {
+    "preview_dry_run",
+    "verify_sketch",
+    "verify_recompute",
+    "verify_shape",
+    "verify_export_step",
+    "query_tree_summary",
+    "query_screenshot",
+    "query_capabilities",
+}
+
+
+def _listed_hints(server) -> dict[str, bool | None]:
+    request = types.ListToolsRequest(method="tools/list")
+    result = asyncio.run(server.request_handlers[types.ListToolsRequest](request)).root
+    return {
+        tool.name: None if tool.annotations is None else tool.annotations.readOnlyHint
+        for tool in result.tools
+    }
+
+
+def test_Should_publish_read_only_hint_as_not_mutating_When_the_headless_server_lists_tools(
+    tmp_path,
+):
+    # Arrange
+    caps = Capabilities(script_exec=True)
+    registry = _registry(caps)
+    server = build_server(registry, caps, AuditSink(tmp_path / "audit.jsonl"))
+    expected = {
+        method.name: not method.mutating for method in registry.methods() if not method.internal
+    }
+
+    # Act
+    listed = _listed_hints(server)
+
+    # Assert
+    assert listed == expected
+    assert {name for name, read_only in listed.items() if read_only} >= _READ_ONLY_BY_NAME
+    assert {name for name, read_only in listed.items() if not read_only} >= _MUTATING_BY_NAME
+    assert listed["script_exec"] is False
+
+
+def test_Should_derive_the_hint_from_the_catalog_flag_When_the_headless_server_lists_tools(
+    tmp_path,
+):
+    # Arrange
+    caps = Capabilities(script_exec=True)
+    server = build_server(_registry(caps), caps, AuditSink(tmp_path / "audit.jsonl"))
+    catalog = {spec.name: spec.mutating for spec in [*tool_specs(), SCRIPT_EXEC_SPEC]}
+
+    # Act
+    listed = _listed_hints(server)
+
+    # Assert
+    assert listed == {name: not mutating for name, mutating in catalog.items()}
+
+
+@pytest.mark.parametrize("mutating", [True, False])
+def test_Should_hint_a_new_tool_by_its_mutating_flag_When_no_other_code_knows_the_tool(mutating):
+    # Arrange
+    registry = MethodRegistry()
+    registry.register(
+        RpcMethod(name="brand_new_tool", handler=lambda **_params: {}, mutating=mutating)
+    )
+
+    # Act
+    tools = registered_tools(registry, Capabilities(script_exec=False))
+
+    # Assert
+    assert [tool.annotations.readOnlyHint for tool in tools] == [not mutating]

@@ -147,3 +147,31 @@ def test_Should_carry_the_shared_instructions_When_the_gui_proxy_server_initiali
 
     # Assert
     assert options.instructions == SERVER_INSTRUCTIONS
+
+
+def test_Should_publish_read_only_hint_as_not_mutating_When_the_gui_proxy_lists_tools():
+    # Arrange
+    import asyncio
+
+    from mcp import types
+
+    from freecad_buddy.hosts.gui_external.entry import build_proxy_server
+    from freecad_buddy.hosts.tool_catalog import SCRIPT_EXEC_SPEC, tool_specs
+
+    caps = Capabilities(script_exec=True)
+    server = build_proxy_server(
+        build_proxy_registry(_FakeClient(_self_read_envelope(4)), caps), caps
+    )
+    catalog = {spec.name: spec.mutating for spec in [*tool_specs(), SCRIPT_EXEC_SPEC]}
+    request = types.ListToolsRequest(method="tools/list")
+
+    # Act
+    result = asyncio.run(server.request_handlers[types.ListToolsRequest](request)).root
+
+    # Assert
+    listed = {tool.name: tool.annotations.readOnlyHint for tool in result.tools}
+    assert listed == {name: not mutating for name, mutating in catalog.items()}
+    assert listed["export_step"] is False
+    assert listed["view_fit_viewport"] is False
+    assert listed["verify_sketch"] is True
+    assert listed["verify_recompute"] is True
