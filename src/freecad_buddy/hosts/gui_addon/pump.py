@@ -8,6 +8,7 @@ lives only in the host per the ring rules.
 
 from __future__ import annotations
 
+from collections import deque
 from typing import Callable
 
 from PySide import QtCore
@@ -26,9 +27,27 @@ class _CallEvent(QtCore.QEvent):
 class QtMainThreadExecutor(QtCore.QObject):
     """``Executor`` that runs submitted callables on the Qt main thread via ``postEvent``."""
 
+    def __init__(self) -> None:
+        super().__init__()
+        self._running = False
+        self._deferred: deque[Callable[[], None]] = deque()
+
     def submit(self, fn: Callable[[], None]) -> None:
         QtCore.QCoreApplication.postEvent(self, _CallEvent(fn))
 
     def customEvent(self, event: QtCore.QEvent) -> None:
-        if isinstance(event, _CallEvent):
+        if not isinstance(event, _CallEvent):
+            return
+        # FreeCAD pumps Qt events inside long calls (openDocument), which delivers a posted
+        # call here while another still runs. Running it nested would mutate the document
+        # inside the outer call's transaction and block on the registry lock the outer call holds.
+        if self._running:
+            self._deferred.append(event.fn)
+            return
+        self._running = True
+        try:
             event.fn()
+            while self._deferred:
+                self._deferred.popleft()()
+        finally:
+            self._running = False

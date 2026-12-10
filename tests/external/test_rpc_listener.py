@@ -348,27 +348,37 @@ def test_marshal_timeout_returns_timeout_and_marks_suspect(tmp_path):
 
 
 class TimeoutThenRunExecutor:
-    """First submit blocks (timeout); afterwards runs callables on a dedicated thread."""
+    """First submit is held (timeout) until ``finish_first``; later ones run on a worker thread."""
 
     def __init__(self):
         self._live = SingleThreadExecutor()
+        self._held = None
         self._first = True
 
     def submit(self, fn):
         if self._first:
             self._first = False
+            self._held = fn
             return
         self._live.submit(fn)
 
+    def finish_first(self):
+        finished = threading.Event()
+        held = self._held
+        self._live.submit(lambda: (held(), finished.set()))
+        assert finished.wait(2)
+
 
 def test_suspect_clears_only_on_read_of_same_handle(tmp_path):
-    listener, host, port = _start_listener(_fake_registry(), TimeoutThenRunExecutor(), tmp_path)
+    executor = TimeoutThenRunExecutor()
+    listener, host, port = _start_listener(_fake_registry(), executor, tmp_path)
     try:
         conn = Conn(host, port)
         conn.hello()
         # Timeout doc A (mutating) -> A suspect.
         resp = conn.call("document_create", {"label": "x", "doc": "fcb-doc:A"})
         assert resp["result"]["status"] == "TIMEOUT"
+        executor.finish_first()
         # A successful read on doc B does NOT clear A.
         conn.call("query_object", {"doc": "fcb-doc:B", "object": "Box"})
         resp_a = conn.call("document_recompute", {"doc": "fcb-doc:A"})
@@ -1233,6 +1243,79 @@ def test_Should_refuse_without_marshaling_and_write_the_audit_pair_When_the_budg
         assert ran == []
         assert audit.before_calls == [("exec", "script_exec", "fcb-doc:a")]
         assert audit.after_calls == [("exec", "script_exec", "fcb-doc:a", "INVALID_INPUT")]
+        conn.close()
+    finally:
+        listener.stop()
+
+
+# -- a timed-out call still runs: refuse, never submit (story 14.4b) -------------------------
+
+
+def test_Should_refuse_with_bridge_busy_and_write_audit_When_a_timed_out_call_still_runs(tmp_path):
+    # Arrange
+    audit = RecordingAudit()
+    executor = TimeoutThenRunExecutor()
+    listener, host, port = _start_listener(_fake_registry(), executor, tmp_path, audit=audit)
+    try:
+        conn = Conn(host, port)
+        conn.hello()
+        timed_out = conn.call("document_create", {"label": "x", "doc": "fcb-doc:A"})
+        assert timed_out["result"]["status"] == "TIMEOUT"
+
+        # Act
+        refused = conn.call("document_recompute", {"doc": "fcb-doc:B"})
+
+        # Assert
+        result = refused["result"]
+        assert result["status"] == "TIMEOUT"
+        assert result["detail"]["code"] == "bridge.busy"
+        assert result["detail"]["data"] == {"started": False}
+        assert "still running in FreeCAD" in result["detail"]["message"]
+        assert executor._live._q.empty(), "the refused call must never reach the executor"
+        assert audit.before_calls[-1][1] == "document_recompute"
+        assert audit.after_calls[-1][3] == "TIMEOUT"
+        conn.close()
+    finally:
+        listener.stop()
+
+
+def test_Should_not_mark_the_document_suspect_When_a_mutation_is_refused_as_busy(tmp_path):
+    # Arrange
+    executor = TimeoutThenRunExecutor()
+    listener, host, port = _start_listener(_fake_registry(), executor, tmp_path)
+    try:
+        conn = Conn(host, port)
+        conn.hello()
+        conn.call("document_create", {"label": "x", "doc": "fcb-doc:A"})
+        refused = conn.call("document_recompute", {"doc": "fcb-doc:B"})
+        executor.finish_first()
+
+        # Act
+        accepted = conn.call("document_recompute", {"doc": "fcb-doc:B"})
+
+        # Assert
+        assert refused["result"]["detail"]["code"] == "bridge.busy"
+        assert accepted["result"]["status"] == "OK"
+        conn.close()
+    finally:
+        listener.stop()
+
+
+def test_Should_accept_calls_again_When_the_timed_out_call_has_finished(tmp_path):
+    # Arrange
+    executor = TimeoutThenRunExecutor()
+    listener, host, port = _start_listener(_fake_registry(), executor, tmp_path)
+    try:
+        conn = Conn(host, port)
+        conn.hello()
+        conn.call("document_create", {"label": "x", "doc": "fcb-doc:A"})
+        executor.finish_first()
+
+        # Act
+        reply = conn.call("document_list", {})
+
+        # Assert
+        assert reply["result"]["status"] == "OK"
         conn.close()
     finally:
         listener.stop()

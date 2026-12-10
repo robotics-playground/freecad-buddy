@@ -55,6 +55,16 @@ class MarshalTimeout(Exception):
     """
 
 
+class MarshalBusy(Exception):
+    """Raised when a call is refused because an earlier, timed-out call still runs.
+
+    The refused callable was never submitted, so it is safe to send again once the earlier call
+    ends. Submitting it would post a second event to the main thread; FreeCAD pumps Qt events
+    inside long operations such as ``openDocument``, which would run the new call nested inside
+    the earlier one.
+    """
+
+
 class Marshal:
     """Runs a callable on the FreeCAD execution thread and waits (bounded) for its result.
 
@@ -65,8 +75,15 @@ class Marshal:
 
     def __init__(self, executor: Executor) -> None:
         self._executor = executor
+        self._state_lock = threading.Lock()
+        self._abandoned: threading.Event | None = None
 
     def call(self, fn: Callable[[], T], timeout_s: float) -> T:
+        with self._state_lock:
+            if self._abandoned is not None:
+                if not self._abandoned.is_set():
+                    raise MarshalBusy("an earlier call is still running in FreeCAD")
+                self._abandoned = None
         result: list[T] = []
         error: list[BaseException] = []
         done = threading.Event()
@@ -81,6 +98,8 @@ class Marshal:
 
         self._executor.submit(_run)
         if not done.wait(timeout_s):
+            with self._state_lock:
+                self._abandoned = done
             raise MarshalTimeout(f"marshaled call exceeded {timeout_s}s")
         if error:
             raise error[0]

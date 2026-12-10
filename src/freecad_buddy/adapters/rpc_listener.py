@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from freecad_buddy.adapters.marshal import Marshal, MarshalTimeout
+from freecad_buddy.adapters.marshal import Marshal, MarshalBusy, MarshalTimeout
 from freecad_buddy.adapters.rpc_dispatch import (
     MethodRegistry,
     exec_digests,
@@ -124,6 +124,18 @@ def _envelope(status: str, message: str) -> ResultEnvelope:
         "structured_content": structured,
         "text": mirror_text(structured),
     }
+
+
+def _busy_envelope() -> ResultEnvelope:
+    """A ``TIMEOUT`` for a call that never ran (AD-27): safe to send again, no suspect mark."""
+    env = _envelope(
+        "TIMEOUT",
+        "An earlier call is still running in FreeCAD. This call was not started. "
+        "Send it again after the earlier call ends.",
+    )
+    env["detail"]["code"] = "bridge.busy"  # type: ignore[index,typeddict-item]
+    env["detail"]["data"]["started"] = False  # type: ignore[index]
+    return env
 
 
 def _invalid_input(message: str) -> ResultEnvelope:
@@ -489,6 +501,8 @@ class RpcListener:
             env = self._marshal.call(lambda: self._registry.dispatch(name, params), timeout_s)
         except ValidationError as exc:
             env = _invalid_input(str(exc))
+        except MarshalBusy:
+            env = _busy_envelope()
         except MarshalTimeout:
             env = self._timeout_envelope()
             if mutating:

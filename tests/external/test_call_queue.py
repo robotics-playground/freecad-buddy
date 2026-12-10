@@ -275,3 +275,23 @@ def test_Should_not_mark_the_document_suspect_When_a_mutating_call_is_refused_as
     assert refused.structuredContent["detail"]["code"] == "bridge.busy"
     assert resent.structuredContent["status"] == "OK"
     assert [params["code"] for _method, params, _timeout in client.calls] == ["pass", "again"]
+
+
+def test_Should_name_a_hung_freecad_When_the_listener_refuses_three_calls_as_busy():
+    # Arrange
+    from freecad_buddy.adapters.rpc_listener import _busy_envelope
+
+    class _BusyClient:
+        def call(self, method, params=None, *, read_timeout_s=None):
+            return _busy_envelope()
+
+    target = _registry(_BusyClient())
+
+    # Act
+    replies = [target.dispatch("query_object", {"doc": "d", "name": "A"}) for _ in range(3)]
+
+    # Assert
+    assert [reply["detail"]["code"] for reply in replies] == ["bridge.busy"] * 3
+    assert all(reply["detail"]["data"]["started"] is False for reply in replies)
+    assert "still running in FreeCAD" in replies[0]["detail"]["message"]
+    assert "FreeCAD may be hung, or busy with an earlier call" in replies[2]["detail"]["message"]
