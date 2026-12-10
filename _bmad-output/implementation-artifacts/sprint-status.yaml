@@ -222,7 +222,7 @@ development_status:
   14-3b-infc-port-references-and-ci-pins-on-freecad-26-3: done
   14-4-queue-limit-bridge-busy-and-per-call-run-budgets: done
   14-5-progress-notifications-while-queued-or-running: done
-  14-6-readonlyhint-from-catalog-mutating-flag: backlog
+  14-6-readonlyhint-from-catalog-mutating-flag: done
   14-7-recompute-false-unverified-set-and-automatic-close: backlog
   14-8-document-batch-tool: backlog
   14-9-feature-freeze-and-feature-unfreeze: backlog
