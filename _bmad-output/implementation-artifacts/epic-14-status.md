@@ -2,10 +2,10 @@
 
 Goal: GUI responsiveness and MCP call latency, per `_bmad-output/specs/spec-gui-responsiveness/SPEC.md` (CAP-1..CAP-8), 10 stories from its `stories.yaml`.
 Done: 14.3, 14.3b, 14.1, 14.2, 14.4, 14.5, 14.6, 14.7a — merged into feat/gui-responsiveness (14.7a story head 60192b92)
-In progress: H1 freeze investigation (decision 40), then 14.7b
+In progress: 14.4b (H1 deadlock fix, decision 41), then 14.7b
 Pre-existing failures (do not chase): host `pytest tests/external` 18 failed / 2108 passed / 4 skipped, all host-environment (plan Appendix A). Host 26.3 infc numbers in plan Appendix B were taken before the no-host rule; treat as 14.3 hints only.
-Remaining: 14.7b stale warnings, 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
-Branch / head: feat/gui-responsiveness @ f57cd343 (local; origin at 464549a8, CI green)
+Remaining: 14.4b H1 deadlock fix, 14.7b stale warnings, 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
+Branch / head: feat/gui-responsiveness @ 797f700f (local; origin at 464549a8, CI green)
 Blockers: none
 Open decisions: none (decisions 1-10 in epic-14-decisions.md)
 Open for the user to confirm: decision 9; every leader decision after decision 19; formatter files reverted (decision 36)

@@ -1,0 +1,146 @@
+Timeout (0:01:00)!
+Thread 0x00007fff07b926c0 (most recent call first):
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 363 in wait
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 660 in wait
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/marshal.py", line 83 in call
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 489 in _handle_request
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 373 in _serve_conn
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 357 in _serve_loop
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 995 in run
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fff083936c0 (most recent call first):
+  File "/opt/freecad/usr/lib/python3.13/socket.py", line 295 in accept
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 327 in _accept_loop
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 995 in run
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007ffff6394400 (most recent call first):
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 779 in _bracket
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 704 in run_mutation
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 435 in call
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/documents.py", line 456 in with_document
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 471 in _feature_mutation
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 2856 in feature_set_parameters
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 646 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 2128 in handler
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 178 in _invoke
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 169 in dispatch
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 489 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/marshal.py", line 76 in _run
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/gui_addon/pump.py", line 34 in customEvent
+Timeout (0:01:00)!
+Thread 0x00007fff07b926c0 (most recent call first):
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 363 in wait
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 660 in wait
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/marshal.py", line 83 in call
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 489 in _handle_request
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 373 in _serve_conn
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 357 in _serve_loop
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 995 in run
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fff083936c0 (most recent call first):
+  File "/opt/freecad/usr/lib/python3.13/socket.py", line 295 in accept
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 327 in _accept_loop
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 995 in run
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007ffff6394400 (most recent call first):
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 833 in _bracket
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 704 in run_mutation
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 435 in call
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/documents.py", line 456 in with_document
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 471 in _feature_mutation
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 2856 in feature_set_parameters
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 646 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 2128 in handler
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 178 in _invoke
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 169 in dispatch
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 489 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/marshal.py", line 76 in _run
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/gui_addon/pump.py", line 34 in customEvent
+Timeout (0:01:00)!
+Thread 0x00007fff07b926c0 (most recent call first):
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 110 in read_line
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 383 in _read_line
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 369 in _serve_conn
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 357 in _serve_loop
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 995 in run
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fff083936c0 (most recent call first):
+  File "/opt/freecad/usr/lib/python3.13/socket.py", line 295 in accept
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 327 in _accept_loop
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 995 in run
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007ffff6394400 (most recent call first):
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/documents.py", line 813 in document_list
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 2128 in handler
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 178 in _invoke
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 169 in dispatch
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 489 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/marshal.py", line 76 in _run
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/gui_addon/pump.py", line 34 in customEvent
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 387 in _restore_from_snapshot
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 451 in _prove_rollback
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 846 in _bracket
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 704 in run_mutation
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 435 in call
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/documents.py", line 456 in with_document
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 471 in _feature_mutation
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 2856 in feature_set_parameters
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 646 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 2128 in handler
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 178 in _invoke
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 169 in dispatch
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 489 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/marshal.py", line 76 in _run
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/gui_addon/pump.py", line 34 in customEvent
+Timeout (0:01:00)!
+Thread 0x00007fff07b926c0 (most recent call first):
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 110 in read_line
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 383 in _read_line
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 369 in _serve_conn
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 357 in _serve_loop
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 995 in run
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007fff083936c0 (most recent call first):
+  File "/opt/freecad/usr/lib/python3.13/socket.py", line 295 in accept
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 327 in _accept_loop
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 995 in run
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/opt/freecad/usr/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007ffff6394400 (most recent call first):
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/documents.py", line 813 in document_list
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 2128 in handler
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 178 in _invoke
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 169 in dispatch
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 489 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/marshal.py", line 76 in _run
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/gui_addon/pump.py", line 34 in customEvent
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 387 in _restore_from_snapshot
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 451 in _prove_rollback
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 846 in _bracket
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/transaction.py", line 704 in run_mutation
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 435 in call
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/documents.py", line 456 in with_document
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 471 in _feature_mutation
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py", line 2856 in feature_set_parameters
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 646 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py", line 2128 in handler
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 178 in _invoke
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py", line 169 in dispatch
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_listener.py", line 489 in <lambda>
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/marshal.py", line 76 in _run
+  File "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/gui_addon/pump.py", line 34 in customEvent
