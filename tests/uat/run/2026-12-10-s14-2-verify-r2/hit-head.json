@@ -1,0 +1,12 @@
+{
+  "objects": 123,
+  "keyed_links": [
+    "print_core_with_deck",
+    "print_sensor_option1",
+    "print_sensor_option2"
+  ],
+  "link_ext_not_keyed": [],
+  "rebuilt_second_pass": [],
+  "links_rebuilt": [],
+  "link_entries_equal_fresh": true
+}

@@ -1,0 +1,48 @@
+F..FLink: Link broken!
+.........................F............BadFillet: No object linked
+BadFillet: No object linked
+......................
+======================================================================
+FAIL: test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off (infc.test_fingerprint_link_cache.BypassTest.test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m6-flag-ignored/tests/infc/test_fingerprint_link_cache.py", line 422, in test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off
+    self.assertEqual(no_link_cache["digest"], expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '2ba1afc125fe38c06dd2b74ebd5dfdb5a8e15c52da78a282ee6d4c9764a7d0cb' != '0bc33d7c6aaf832aad1697eb048fc8f1350e098d525f2a54ee2add2d943e1847'
+- 2ba1afc125fe38c06dd2b74ebd5dfdb5a8e15c52da78a282ee6d4c9764a7d0cb
++ 0bc33d7c6aaf832aad1697eb048fc8f1350e098d525f2a54ee2add2d943e1847
+
+
+======================================================================
+FAIL: test_Should_still_reuse_plain_entries_When_link_cache_is_off (infc.test_fingerprint_link_cache.BypassTest.test_Should_still_reuse_plain_entries_When_link_cache_is_off)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m6-flag-ignored/tests/infc/test_fingerprint_link_cache.py", line 432, in test_Should_still_reuse_plain_entries_When_link_cache_is_off
+    self.assertEqual(rebuilt, ["Link"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['Link']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'Link'
+
+- []
++ ['Link']
+
+======================================================================
+FAIL: test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m6-flag-ignored/tests/infc/test_fingerprint_link_cache.py", line 488, in test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned
+    self.assertEqual(structured["fingerprint_before"], true_digest)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'd69a0d87e5f7a298a95412da2893c541c40a6709c39b33c61cc75f42e1e55e48' != '2c4f0267c38cf2ea33e14775a701fc79e86667380668d841f1621a844e6d5662'
+- d69a0d87e5f7a298a95412da2893c541c40a6709c39b33c61cc75f42e1e55e48
++ 2c4f0267c38cf2ea33e14775a701fc79e86667380668d841f1621a844e6d5662
+
+
+----------------------------------------------------------------------
+Ran 64 tests in 0.855s
+
+FAILED (failures=3)

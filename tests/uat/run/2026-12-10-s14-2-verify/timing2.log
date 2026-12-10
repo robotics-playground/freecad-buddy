@@ -1,0 +1,98 @@
+Thu 10 Dec 2026 08:06:53 +07
+{
+  "document": "/repo/tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd",
+  "freecad": "26.3.0",
+  "commit": "3e2142b0",
+  "image_id": "",
+  "mode": "headless",
+  "objects": 123,
+  "phases": {
+    "sketch_create": {
+      "cold": {
+        "tool": 56.97636928999418,
+        "snapshot": 13.829712195998582
+      },
+      "tool": {
+        "n": 5,
+        "mean": 28.923505884801852,
+        "median": 28.11394972000562,
+        "min": 26.973227900001802,
+        "max": 31.549975997004367,
+        "samples": [
+          31.549975997004367,
+          30.911190863997035,
+          28.11394972000562,
+          27.069184943000437,
+          26.973227900001802
+        ]
+      },
+      "snapshot": {
+        "n": 5,
+        "mean": 11.614597011399747,
+        "median": 11.548684280001908,
+        "min": 10.812079937000817,
+        "max": 12.667555225001706,
+        "samples": [
+          12.667555225001706,
+          11.548684280001908,
+          11.993276459994377,
+          11.051389154999924,
+          10.812079937000817
+        ]
+      }
+    }
+  }
+}
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+{
+  "document": "/repo/tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd",
+  "freecad": "26.3.0",
+  "commit": "1f21c248",
+  "image_id": "",
+  "mode": "headless",
+  "objects": 123,
+  "phases": {
+    "sketch_create": {
+      "cold": {
+        "tool": 26.279744927000138,
+        "snapshot": 2.227021225997305
+      },
+      "tool": {
+        "n": 5,
+        "mean": 2.280883951600117,
+        "median": 2.155882152997947,
+        "min": 2.05009051199886,
+        "max": 2.794131706999906,
+        "samples": [
+          2.794131706999906,
+          2.05009051199886,
+          2.125398246003897,
+          2.155882152997947,
+          2.278917139999976
+        ]
+      },
+      "snapshot": {
+        "n": 5,
+        "mean": 2.069720732398855,
+        "median": 1.955058833998919,
+        "min": 1.8533658129963442,
+        "max": 2.556125556999177,
+        "samples": [
+          2.556125556999177,
+          1.8533658129963442,
+          1.9257897880015662,
+          1.955058833998919,
+          2.0582636699982686
+        ]
+      }
+    }
+  }
+}
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+Thu 10 Dec 2026 08:17:38 +07

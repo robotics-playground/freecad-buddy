@@ -1,0 +1,40 @@
+.....Link: Link broken!
+.......F..........F...................BadFillet: No object linked
+BadFillet: No object linked
+...............................................BadPad: No object linked
+..BadPad: No object linked
+........................BadPad: No object linked
+......
+======================================================================
+FAIL: test_Should_rebuild_both_links_When_the_target_of_the_chain_changes (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_both_links_When_the_target_of_the_chain_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142b/mut/f3-no-target/tests/infc/test_fingerprint_link_cache.py", line 221, in test_Should_rebuild_both_links_When_the_target_of_the_chain_changes
+    self.assertEqual(sorted(rebuilt), ["AChain", "Box", "Link"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Box'] != ['AChain', 'Box', 'Link']
+
+First differing element 0:
+'Box'
+'AChain'
+
+Second list contains 2 additional elements.
+First extra element 1:
+'Box'
+
+- ['Box']
++ ['AChain', 'Box', 'Link']
+
+======================================================================
+FAIL: test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142b/mut/f3-no-target/tests/infc/test_fingerprint_link_cache.py", line 196, in test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes
+    self.assertIn("Link", rebuilt)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'Link' not found in ['Box']
+
+----------------------------------------------------------------------
+Ran 122 tests in 0.964s
+
+FAILED (failures=2)

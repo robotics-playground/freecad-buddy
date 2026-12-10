@@ -1,0 +1,18 @@
+....Link: Link broken!
+.................F........
+======================================================================
+FAIL: test_Should_rebuild_the_link_and_keep_the_digest_When_LinkTransform_changes_alone (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_and_keep_the_digest_When_LinkTransform_changes_alone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m2-no-linktransform/tests/infc/test_fingerprint_link_cache.py", line 159, in test_Should_rebuild_the_link_and_keep_the_digest_When_LinkTransform_changes_alone
+    before, after = self._rebuild_after(lambda: setattr(self.link, "LinkTransform", True))
+                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/fcb-verify-142/mut/m2-no-linktransform/tests/infc/test_fingerprint_link_cache.py", line 142, in _rebuild_after
+    self.assertIn("Link", rebuilt)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'Link' not found in []
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.761s
+
+FAILED (failures=1)

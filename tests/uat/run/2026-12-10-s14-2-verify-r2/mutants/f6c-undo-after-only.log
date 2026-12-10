@@ -1,0 +1,27 @@
+.....Link: Link broken!
+........................F.............BadFillet: No object linked
+BadFillet: No object linked
+...............................................BadPad: No object linked
+..BadPad: No object linked
+........................BadPad: No object linked
+......
+======================================================================
+FAIL: test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142b/mut/f6c-undo-after-only/tests/infc/test_fingerprint_link_cache.py", line 531, in test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone
+    self.assertEqual(link_cache_flags, [False, False])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [False, True] != [False, False]
+
+First differing element 1:
+True
+False
+
+- [False, True]
++ [False, False]
+
+----------------------------------------------------------------------
+Ran 122 tests in 1.002s
+
+FAILED (failures=1)

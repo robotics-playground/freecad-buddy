@@ -1,0 +1,46 @@
+....FLink: Link broken!
+......F...............................BadFillet: No object linked
+BadFillet: No object linked
+...............................................BadPad: No object linked
+..BadPad: No object linked
+........................BadPad: No object linked
+......
+======================================================================
+FAIL: test_Should_class_only_App_Link_and_its_element_as_a_link (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_class_only_App_Link_and_its_element_as_a_link)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142b/mut/f12-linkarray-and-output/tests/infc/test_fingerprint_link_cache.py", line 371, in test_Should_class_only_App_Link_and_its_element_as_a_link
+    self.assertEqual(classes, [True, True, False, False, False])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [True, True, True, False, False] != [True, True, False, False, False]
+
+First differing element 2:
+True
+False
+
+- [True, True, True, False, False]
+?             ------
+
++ [True, True, False, False, False]
+?                     +++++++
+
+
+======================================================================
+FAIL: test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves (infc.test_fingerprint_link_cache.LinkArrayTest.test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142b/mut/f12-linkarray-and-output/tests/infc/test_fingerprint_link_cache.py", line 406, in test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves
+    self.assertEqual(after["objects"], fingerprint(self.document, fresh=True)["objects"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'na[384 chars]6': '9e041829b991f14a9cd9c6a257508d73563098e8d[732 chars]06}}] != [{'na[384 chars]6': '82a9175e4df8da1722ce20e2f2f12e41bd3440929[732 chars]06}}]
+
+First differing element 1:
+{'nam[22 chars]6': '9e041829b991f14a9cd9c6a257508d73563098e8d[326 chars]-06}}
+{'nam[22 chars]6': '82a9175e4df8da1722ce20e2f2f12e41bd3440929[326 chars]-06}}
+
+Diff is 2076 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 122 tests in 0.975s
+
+FAILED (failures=2)
