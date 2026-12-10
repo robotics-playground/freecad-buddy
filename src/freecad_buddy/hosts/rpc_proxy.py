@@ -90,6 +90,10 @@ class CallQueue:
         if not (isinstance(detail, dict) and detail.get("code") == "bridge.busy"):
             self._handshake_refusals = 0
             return envelope
+        if detail.get("data", {}).get("earlier_call_running"):
+            # The listener answered, so FreeCAD is not hung: an earlier call still runs there.
+            self._handshake_refusals = 0
+            return envelope
         self._handshake_refusals += 1
         if self._handshake_refusals < _HUNG_AFTER_REFUSALS:
             return envelope

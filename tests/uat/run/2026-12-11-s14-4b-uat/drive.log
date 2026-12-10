@@ -1,0 +1,13 @@
+[   9.21] 18:50:25Z document_open: 9.09s status=OK code=None data=null msg=None
+[ 134.38] 18:52:30Z feature_set_parameters: 125.18s status=TIMEOUT code=TIMEOUT data={"marshal_timeout": false, "maybe_still_running": true} msg=listener read timed out. The call may still be running in FreeCAD. Do not re-send a mutation until a query_* read shows the document state.
+[ 136.32] 18:52:32Z document_list: 1.94s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 136.37] 18:52:32Z document_list: 0.05s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 147.49] 18:52:44Z document_list: 1.11s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 160.04] 18:52:56Z document_list: 2.55s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 174.36] 18:53:10Z document_list: 4.31s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 186.37] 18:53:22Z document_list: 2.01s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 199.19] 18:53:35Z document_list: 2.82s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 209.29] 18:53:45Z document_list: 0.09s status=OK code=None data=null msg=None
+[ 209.29] 18:53:45Z RESULT recovered
+[ 209.84] 18:53:46Z query_tree_summary: 0.55s status=None code=None data=null msg=None
+[ 210.14] 18:53:46Z document_close: 0.30s status=OK code=None data=null msg=None

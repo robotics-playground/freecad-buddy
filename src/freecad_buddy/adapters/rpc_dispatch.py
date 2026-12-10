@@ -15,7 +15,8 @@ import traceback
 from dataclasses import dataclass, field
 from typing import Callable
 
-from freecad_buddy.adapters.marshal import MarshalTimeout
+from freecad_buddy.adapters.marshal import MarshalBusy, MarshalTimeout
+from freecad_buddy.adapters.rpc_client import bridge_busy_envelope
 from freecad_buddy.contracts import ResultEnvelope, mirror_text
 from freecad_buddy.usecases import shim
 from freecad_buddy.usecases.documents import CodedValidationError, ValidationError
@@ -115,6 +116,33 @@ def _refusal_code(exc: BaseException) -> str | None:
     return None
 
 
+def busy_envelope(running_s: float | None = None, budget_s: float | None = None) -> ResultEnvelope:
+    """A ``TIMEOUT`` for a call that never ran because an earlier call still runs (AD-27).
+
+    ``earlier_call_running`` tells the proxy that FreeCAD answered, so this is not a handshake
+    refusal and does not count toward the hung-FreeCAD hint. ``running_s`` and ``budget_s`` say how
+    long the earlier call has run and what its budget was. Past twice its budget the message names
+    a possibly hung FreeCAD, the same threshold as the headless worker quarantine.
+    """
+    message = (
+        "An earlier call is still running in FreeCAD. This call was not started. "
+        "Send it again after the earlier call ends."
+    )
+    hung = running_s is not None and budget_s is not None and running_s > 2 * budget_s
+    if hung:
+        message += (
+            f" The earlier call has run {running_s:.0f} s, past twice its {budget_s:g} s budget: "
+            "FreeCAD may be hung. Restart it if this continues."
+        )
+    envelope = bridge_busy_envelope(message)
+    data = envelope["detail"]["data"]  # type: ignore[index]
+    data["earlier_call_running"] = True
+    if running_s is not None and budget_s is not None:
+        data["running_s"] = round(running_s, 1)
+        data["budget_s"] = budget_s
+    return envelope
+
+
 def _error_envelope(status: str, exc: BaseException, *, unexpected: bool = False) -> ResultEnvelope:
     tb = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
     # A client error (INVALID_INPUT — unknown handle/object/path, bad param) is expected traffic,
@@ -178,6 +206,8 @@ class MethodRegistry:
             return method.handler(**params)
         except ValidationError as exc:
             return _error_envelope("INVALID_INPUT", exc)
+        except MarshalBusy as busy:
+            return busy_envelope(busy.running_s, busy.budget_s)
         except MarshalTimeout as exc:
             # A timed-out call may still be running, so the session stays document-suspect until
             # a fingerprint check confirms state.

@@ -306,9 +306,9 @@ FREECAD_BUDDY_AUDIT_LOG="$RUN_DIR/evidence/tc-10-07-audit.jsonl" \
 **And** the worker pid is recorded — verify: the child of the H1 front whose command line ends `-m freecad_buddy.hosts.headless.worker`  
 **And** a golden model is open in the GUI as `<G>`, framed, and captured, so the GUI capture has an untouched subject — verify: run Show All, then `mcp view_fit_viewport { doc: "<G>" }` returns `OK`; if it does not, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test, then `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-10-07-before.png"}' | "$FCB_CUA" get_window_state`  
 
-**When** a mutating `script_exec` on `D` whose body spends about 75 s in FreeCAD C++ calls is issued; its budget is 30 s  
+**When** a mutating `script_exec` on `D` whose body spends about 75 s in FreeCAD C++ calls is issued with `timeout_s: 30`, so its budget is 30 s (without `timeout_s` the `script_exec` default is 120 s, `usecases/script_exec.py:66`, and the body would finish inside it)  
 ```
-mcp script_exec { doc: <D>, code: "import time, Part\nend = time.monotonic() + 75\nwhile time.monotonic() < end:\n    Part.makeBox(10, 10, 10).fuse(Part.makeSphere(6))\nresult = 'done'" }
+mcp script_exec { doc: <D>, code: "import time, Part\nend = time.monotonic() + 75\nwhile time.monotonic() < end:\n    Part.makeBox(10, 10, 10).fuse(Part.makeSphere(6))\nresult = 'done'", timeout_s: 30 }
 ```
 **And** the returned envelope is read in full and its elapsed time recorded  
 **And** the worker's CPU time is read twice, 3 s apart, right after the envelope arrives: `docker exec -u cua fcb-desktop ps -o cputimes= -p <worker pid>` (whole CPU seconds)  
@@ -424,7 +424,7 @@ BRIDGE never re-issues a timed-out mutation: not the front, not the RPC client, 
 The client is told to read and compare fingerprints itself.
 
 **Given** the golden box is open on the TC-10-07 H1 session as `F`, and no abandoned body is running — verify: `document_open` returns `OK` and `query_tree_summary { doc: <F> }` returns `OK`  
-**And** the overrunning mutation is a `script_exec` on `F` whose body spends about 40 s in FreeCAD C++ calls, then adds a 5 mm cube `LateBox`; its budget is 30 s  
+**And** the overrunning mutation is a `script_exec` on `F` whose body spends about 40 s in FreeCAD C++ calls, then adds a 5 mm cube `LateBox`; it is issued with `timeout_s: 30`, so its budget is 30 s (the default is 120 s)  
 **And** a golden model is open in the GUI as `<G>`, framed, and captured, so the GUI capture has an untouched subject — verify: run Show All, then `mcp view_fit_viewport { doc: "<G>" }` returns `OK`; if it does not, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test, then `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-10-10-before.png"}' | "$FCB_CUA" get_window_state`  
 
 **When** the document fingerprint is recorded before the mutation. No `query_*` tool returns a fingerprint digest, so read it from a preview  
@@ -434,7 +434,7 @@ mcp preview_dry_run { doc: <F>, operation: { tool: "feature_body_create", args: 
 record its `fingerprint_before` digest
 **And** the overrunning mutation is issued and the `TIMEOUT` envelope is read  
 ```
-mcp script_exec { doc: <F>, code: "import time, Part\nend = time.monotonic() + 40\nwhile time.monotonic() < end:\n    Part.makeBox(10, 10, 10).fuse(Part.makeSphere(6))\nb = doc.addObject('Part::Box', 'LateBox'); b.Length = b.Width = b.Height = 5; b.Placement.Base.y = 25; doc.recompute()\nresult = 'done'" }
+mcp script_exec { doc: <F>, code: "import time, Part\nend = time.monotonic() + 40\nwhile time.monotonic() < end:\n    Part.makeBox(10, 10, 10).fuse(Part.makeSphere(6))\nb = doc.addObject('Part::Box', 'LateBox'); b.Length = b.Width = b.Height = 5; b.Placement.Base.y = 25; doc.recompute()\nresult = 'done'", timeout_s: 30 }
 ```
 **And** the worker process is waited on until it is idle again  
 **And** a `query_tree_summary { doc: <F> }` read is run, and the fingerprint digest is captured again with the same `preview_dry_run`  
@@ -444,7 +444,7 @@ mcp script_exec { doc: <F>, code: "import time, Part\nend = time.monotonic() + 4
 **And** the bridge issued no second attempt — verify: no second `before` line for the same `params_digest` appears in `$RUN_DIR/evidence/tc-10-07-audit.jsonl`, and `LateBox` appears once in the `query_tree_summary` result  
 **And** the client can decide from the fingerprints — verify: the final digest differs from the pre-mutation digest if and only if the body landed  
 **And** a manual retry is the operator's call — verify: re-issuing the mutation after the clearing read returns a normal terminal envelope, proving retry is a client action  
-**And** no retry loop exists in source — verify: `grep -rniE "retry|re-?issue" src/freecad_buddy/adapters/mcp_server.py src/freecad_buddy/adapters/rpc_listener.py src/freecad_buddy/adapters/rpc_client.py src/freecad_buddy/hosts/headless/entry.py` returns nothing that re-dispatches a call; the one expected hit is the `do not blind-retry` message text at `mcp_server.py:199`  
+**And** no retry loop exists in source — verify: `grep -rniE "retry|re-?issue" src/freecad_buddy/adapters/mcp_server.py src/freecad_buddy/adapters/rpc_listener.py src/freecad_buddy/adapters/rpc_client.py src/freecad_buddy/hosts/headless/entry.py` returns nothing that re-dispatches a call; the one expected hit is the `do not blind-retry` message text at `mcp_server.py:233`  
 **And** *(visual)* `F` is shown in the GUI, because H1 has no viewport — verify: before any manual retry, `mcp document_save { doc: <F>, path: "$RUN_DIR/evidence/tc-10-10-F.FCStd" }` on H1 returns `OK`; then over the GUI proxy `mcp document_open { path: "$RUN_DIR/evidence/tc-10-10-F.FCStd" }` returns `OK`, run Show All, then `mcp view_fit_viewport { doc: "<GUI handle>" }` returns `OK`; if it does not, fit through the GUI instead with the **Fit All** toolbar button resolved by `element_token` from a fresh `get_window_state` snapshot (`invoke_menu(["View","Fit All"])` is refused on FreeCAD 26.3 with `menu_path_unavailable`; the toolbar click returns `route: "accessibility"` and reframes the view), which touches none of the code under test  
 **And** *(visual)* the FreeCAD window is alive and shows the mutation applied at most once — verify: `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-10-10-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` both PNGs and state what is on screen: the window paints, the title bar carries no `Not Responding`, no modal is stuck on screen, and the model carries the mutation's effect exactly once or not at all — never twice. A doubled feature in the pixels is the visible form of a blind retry, and it is the only artifact that can show it: the audit log records what the bridge believes it dispatched, not what landed in the model. The judgement is on the pixels alone — no MCP status or render may stand in for looking at the image.  
 
