@@ -104,6 +104,7 @@ def _tool_for(method: RpcMethod) -> types.Tool:
         description=method.description,
         inputSchema=method.input_schema or {"type": "object", "properties": {}},
         outputSchema=_RESULT_ENVELOPE_SCHEMA if method.structured_output else None,
+        annotations=types.ToolAnnotations(readOnlyHint=not method.mutating),
     )
 
 
