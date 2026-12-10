@@ -117,6 +117,24 @@ _READ_TIMEOUT_MESSAGE = (
 )
 
 
+_HELLO_TIMEOUT_MESSAGE = (
+    "FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for "
+    "example by a modal dialog opened from a script. The call was not sent; send it again later."
+)
+
+
+def bridge_busy_envelope(message: str) -> ResultEnvelope:
+    """A ``TIMEOUT`` for a call that was never sent (AD-27): no quarantine, safe to send again."""
+    structured: dict = {}
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "TIMEOUT",
+        "detail": {"code": "bridge.busy", "message": message, "data": {"started": False}},
+        "structured_content": structured,
+        "text": mirror_text(structured),
+    }
+
+
 def _timeout_envelope(message: str) -> ResultEnvelope:
     structured: dict = {}
     return {
@@ -291,6 +309,8 @@ class RpcClient:
         self._send(self._hello_request(token))
         try:
             resp = self._read_frame()
+        except socket.timeout:
+            return _HELLO_TIMEOUT_MESSAGE
         except (ValueError, OSError):
             return "handshake rejected"
         if _is_hello_accepted(resp):
@@ -391,6 +411,8 @@ class RpcClient:
         try:
             if not self._ensure_connected():
                 # A busy bridge is reachable; only its session slot is taken.
+                if self._connect_error == _HELLO_TIMEOUT_MESSAGE:
+                    return bridge_busy_envelope(_HELLO_TIMEOUT_MESSAGE)
                 busy = self._connect_error == RPC_BUSY_MESSAGE
                 return _worker_crashed(self._connect_error or "unreachable", unreachable=not busy)
             assert self._sock is not None
@@ -481,4 +503,4 @@ def _is_busy(resp) -> bool:
     )
 
 
-__all__ = ["RpcClient", "discover"]
+__all__ = ["RpcClient", "bridge_busy_envelope", "discover"]

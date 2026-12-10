@@ -239,3 +239,21 @@ def test_Should_read_the_script_cap_or_the_default_When_the_variable_is_set_or_i
 
     # Assert
     assert result == expected
+
+
+def test_Should_log_one_warning_and_use_the_default_When_a_setting_is_not_a_positive_number(
+    caplog,
+):
+    # Arrange
+    environ = {"FREECAD_BUDDY_QUEUE_LIMIT_S": "soon-1"}
+
+    # Act
+    with caplog.at_level("WARNING", logger="freecad_buddy.operator_settings"):
+        first = queue_limit_s(environ)
+        second = queue_limit_s(environ)
+
+    # Assert
+    assert first == second == 60.0
+    assert [record.getMessage() for record in caplog.records] == [
+        "FREECAD_BUDDY_QUEUE_LIMIT_S='soon-1' is not a positive number of seconds; using 60"
+    ]

@@ -16,6 +16,8 @@ async def main(step):
             assert env["status"] == "TIMEOUT" and 30 <= took < 40, (env["status"], took)
             print("doc", doc)
             env, took = await timed(s, "document_list", {}, "read 2 during dialog")
+            assert env["status"] == "TIMEOUT" and env["detail"]["code"] == "bridge.busy", env
+            assert env["detail"]["data"]["started"] is False, env
         else:
             env, took = await timed(s, "document_list", {}, "read after dialog closed")
             assert env["status"] == "OK", env

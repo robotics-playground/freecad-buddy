@@ -8,6 +8,7 @@ effective value. Stdlib-only so pytest can import it without FreeCAD.
 
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,6 +27,9 @@ AUDIT_LOG_VARIABLE = "FREECAD_BUDDY_AUDIT_LOG"
 WORKDIR_VARIABLE = "FREECAD_BUDDY_WORKDIR"
 QUEUE_LIMIT_VARIABLE = "FREECAD_BUDDY_QUEUE_LIMIT_S"
 SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE = "FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT"
+
+logger = logging.getLogger("freecad_buddy.operator_settings")
+_warned: set[tuple[str, str]] = set()
 
 DEFAULT_QUEUE_LIMIT_S = 60.0
 DEFAULT_SCRIPT_EXEC_MAX_TIMEOUT_S = 600.0
@@ -59,12 +63,22 @@ class PreferenceValues:
 
 
 def _positive_seconds(environ: Mapping[str, str], name: str, default_s: float) -> float:
-    """The positive finite number of seconds ``environ[name]`` holds, else ``default_s``."""
+    """The positive finite number of seconds ``environ[name]`` holds, else ``default_s``.
+
+    A value that is set but unusable is named once in the log, so the operator sees why the
+    default applies.
+    """
+    raw = environ.get(name, "")
     try:
-        seconds = float(environ.get(name, ""))
+        seconds = float(raw)
     except ValueError:
-        return default_s
-    return seconds if math.isfinite(seconds) and seconds > 0 else default_s
+        seconds = math.nan
+    if math.isfinite(seconds) and seconds > 0:
+        return seconds
+    if raw and (name, raw) not in _warned:
+        _warned.add((name, raw))
+        logger.warning("%s=%r is not a positive number of seconds; using %g", name, raw, default_s)
+    return default_s
 
 
 def queue_limit_s(environ: Mapping[str, str]) -> float:

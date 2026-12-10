@@ -595,3 +595,44 @@ def test_Should_return_a_timeout_that_warns_against_a_blind_resend_When_the_read
         release.set()
         target.close()
         listener.stop()
+
+
+def test_Should_return_bridge_busy_without_sending_the_call_When_the_hello_gets_no_answer(
+    tmp_path, monkeypatch
+):
+    # Arrange
+    monkeypatch.setattr(rpc_client, "_HELLO_TIMEOUT_S", 0.3)
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.bind(("127.0.0.1", 0))
+    sock.listen(1)
+    host, port = sock.getsockname()
+    _write_record(
+        tmp_path, {"schema": 1, "pid": os.getpid(), "host": host, "port": port, "token": TOKEN}
+    )
+    received: list[bytes] = []
+
+    def _serve_silently():
+        conn, _ = sock.accept()
+        conn.settimeout(2)
+        try:
+            while chunk := conn.recv(4096):
+                received.append(chunk)
+        except OSError:
+            pass
+        conn.close()
+
+    threading.Thread(target=_serve_silently, daemon=True).start()
+    target = RpcClient(appdata_dir=str(tmp_path))
+
+    try:
+        # Act
+        envelope = target.call("document_create", {"label": "x"})
+
+        # Assert
+        assert envelope["status"] == "TIMEOUT"
+        assert envelope["detail"]["code"] == "bridge.busy"
+        assert envelope["detail"]["data"] == {"started": False}
+        assert b"document_create" not in b"".join(received)
+    finally:
+        target.close()
+        sock.close()

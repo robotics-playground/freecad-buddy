@@ -37,7 +37,7 @@ Follow-up calls while the scripted dialog is still open (leader item 3), exact e
 status=WORKER_CRASHED detail={"code":"WORKER_CRASHED","message":"handshake rejected","data":{"rpc":"unreachable"}}
 ```
 
-It misleads in GUI mode: FreeCAD is alive and nothing crashed; "unreachable" and "rejected" are both wrong (the hello timed out, `rpc_client._handshake` maps a socket timeout to "handshake rejected"). Proposal, not applied: map a hello that gets no answer to the existing `TIMEOUT` status with `detail.code` `bridge.busy` and `started: false` (the call was never sent, so AD-27's refusal semantics fit exactly) and a message "FreeCAD did not answer the handshake within 5 s; its main thread or GIL is held (for example by a modal dialog opened from a script); send the call again later". No new status member. Needs a 14.x decision because it changes a WORKER_CRASHED path.
+It misleads in GUI mode: FreeCAD is alive and nothing crashed; "unreachable" and "rejected" are both wrong (the hello timed out, `rpc_client._handshake` maps a socket timeout to "handshake rejected"). Applied (leader decision after the first report): a hello that gets no answer to the existing `TIMEOUT` status with `detail.code` `bridge.busy` and `started: false` (the call was never sent, so AD-27's refusal semantics fit exactly) and a message "FreeCAD did not answer the handshake within 5 s; its main thread or GIL is held (for example by a modal dialog opened from a script); send the call again later". No new status member. `rpc_client._handshake` maps `socket.timeout` to this envelope; a refused or closed connection and a dead pid stay `WORKER_CRASHED`. Tests: `test_rpc_client.py` (silent listener -> `bridge.busy`, no request frame sent; existing refused/dead tests unchanged). UAT re-run: `modal_open2.log`.
 
 ## D-5 root cause (verified)
 
@@ -60,12 +60,12 @@ Deferred or accepted (no code change):
 
 | Finding | Verdict | Note |
 | --- | --- | --- |
-| Headless front never gets `bridge.busy`: `mcp_server._call_tool` dispatches synchronously on the event loop, so the queue lock is never contended and calls wait before the queue | real, design | AD-27 says the headless front refuses at the limit. Needs async dispatch (`to_thread`) in the stdio server; belongs with 14.5 (progress needs the same). Leader decision |
+| HANDED TO 14.5: headless front never gets `bridge.busy`: `mcp_server._call_tool` dispatches synchronously on the event loop, so the queue lock is never contended and calls wait before the queue | real, design | AD-27 says the headless front refuses at the limit. Needs async dispatch (`to_thread`) in the stdio server; 14.5 needs the same for progress. Leader accepted it as a 14.5 item |
 | Wait in anyio's thread limiter (40 tokens) is not counted against the queue limit | low | rare |
 | Headless worker's bounded marshal and the front's read both expire at the budget (race) | low | same as before this story for typed tools |
 | `RpcClient.read_timeout_s` default is now `None` (block); every proxy path passes a value | low | a required keyword would break existing callers/tests |
 | Preference spin ranges (1..3600, 1..86400, no decimals) differ from the env reader (any positive finite) | low | page may show a clamped value when env sets 0.5 or 7200 |
-| Bad setting values (`abc`, 0) fall back silently | low | |
+| Bad setting values (`abc`, 0) fall back silently | patched | one WARNING per distinct value (`operator_settings.py`, test) |
 | Wiring of margin/limit in the two `run()` functions has no spy test | low | UAT covers the GUI value (35.04 s) |
 | `_bridge_busy` repeats the envelope literal | low | |
 | Tiny `timeout_s` (1e-6) is valid | accepted | spec says > 0 |

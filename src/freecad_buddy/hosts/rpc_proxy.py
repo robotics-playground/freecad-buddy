@@ -11,9 +11,9 @@ import threading
 from collections.abc import Callable
 
 from freecad_buddy.adapters import export_oracle, export_verdict
-from freecad_buddy.adapters.rpc_client import RpcClient
+from freecad_buddy.adapters.rpc_client import RpcClient, bridge_busy_envelope
 from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod
-from freecad_buddy.contracts import DEFAULT_DISPLAY_DECIMALS, ResultEnvelope, mirror_text
+from freecad_buddy.contracts import DEFAULT_DISPLAY_DECIMALS, ResultEnvelope
 from freecad_buddy.hosts.tool_catalog import SCRIPT_EXEC_SPEC, ToolSpec, tool_specs
 from freecad_buddy.usecases.capabilities import Capabilities, exec_registered
 
@@ -48,21 +48,10 @@ class CallQueue:
 
 
 def _bridge_busy(limit_s: float) -> ResultEnvelope:
-    structured: dict = {}
-    return {
-        "schema": "fcb.result-envelope/1",
-        "status": "TIMEOUT",
-        "detail": {
-            "code": "bridge.busy",
-            "message": (
-                f"the bridge is busy: this call waited {limit_s:g} s behind an earlier call and "
-                "was not sent. Nothing ran; send it again later."
-            ),
-            "data": {"started": False},
-        },
-        "structured_content": structured,
-        "text": mirror_text(structured),
-    }
+    return bridge_busy_envelope(
+        f"the bridge is busy: this call waited {limit_s:g} s behind an earlier call and was not "
+        "sent. Nothing ran; send it again later."
+    )
 
 
 def _mesh_verify_proxy_handler(
