@@ -34,7 +34,7 @@ from freecad_buddy.contracts import (
     displayed_deviation,
     summary_text,
 )
-from freecad_buddy.usecases import shim
+from freecad_buddy.usecases import shim, stale
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 
 _STEP_VOLUME_REL = 0.001
@@ -305,6 +305,7 @@ def export_step(
                 "format": "step",
                 "ap": ap,
                 "source": facts,
+                "object_names": [obj.Name for obj in objs],
             }
         )
         structured = {
@@ -314,9 +315,10 @@ def export_step(
             "verified": False,
             "objects": [obj.Name for obj in objs],
         }
-        return _ok_envelope(
+        envelope = _ok_envelope(
             structured, summarize_export({"format": "STEP", "verdict": "written", "path": path})
         )
+        return stale.attach_stale_warnings(envelope, registry, handle, document, objs)
 
     return registry.with_document(doc, write)
 
@@ -394,6 +396,7 @@ def _mesh_export(
                 "vertices": vertices,
                 "facet_counts": facet_counts,
                 "source": facts,
+                "object_names": [obj.Name for obj in objs],
             }
         )
         structured = {
@@ -404,10 +407,11 @@ def _mesh_export(
             "verified": False,
             "objects": [obj.Name for obj in objs],
         }
-        return _ok_envelope(
+        envelope = _ok_envelope(
             structured,
             summarize_export({"format": fmt.upper(), "verdict": "written", "path": path}),
         )
+        return stale.attach_stale_warnings(envelope, registry, handle, document, objs)
 
     return registry.with_document(doc, write)
 
@@ -549,7 +553,7 @@ def verify_export_step(
     ``export_id``/``doc``, or an ``export_id`` for a non-STEP export, raises ``ValidationError``.
     """
 
-    def read(handle: str, _document: object) -> ResultEnvelope:
+    def read(handle: str, document: object) -> ResultEnvelope:
         import Part
 
         entry = export_registry.resolve(export_id, handle)
@@ -571,7 +575,13 @@ def verify_export_step(
             "checks": checks,
             "format": "step",
         }
-        return _finish(report)
+        return stale.attach_stale_warnings(
+            _finish(report),
+            registry,
+            handle,
+            document,
+            stale.objects_named(document, entry["object_names"]),
+        )
 
     return registry.with_document(doc, read)
 
@@ -763,7 +773,7 @@ def _self_read(
     self-read facts so the verdict assembler needs no FreeCAD import.
     """
 
-    def read(handle: str, _document: object) -> ResultEnvelope:
+    def read(handle: str, document: object) -> ResultEnvelope:
         import Mesh
 
         entry = export_registry.resolve(export_id, handle)
@@ -808,7 +818,13 @@ def _self_read(
                 }
                 for obj in source["objects"]
             ]
-        return _ok_envelope(structured)
+        return stale.attach_stale_warnings(
+            _ok_envelope(structured),
+            registry,
+            handle,
+            document,
+            stale.objects_named(document, entry["object_names"]),
+        )
 
     return registry.with_document(doc, read)
 

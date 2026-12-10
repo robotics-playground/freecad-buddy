@@ -9,7 +9,7 @@ The banner is passed in from the marshaled self-read leg so this module needs no
 
 from __future__ import annotations
 
-from freecad_buddy.contracts import ResultEnvelope, derive_verdict, mirror_text
+from freecad_buddy.contracts import ResultEnvelope, derive_verdict, mirror_text, with_stale_text
 
 
 def _self_read_checks(self_read_facts: dict) -> list[dict]:
@@ -90,6 +90,9 @@ def assemble_export_verdict(
         "volume_band": self_read_facts.get("volume_band"),
         "tess": self_read_facts.get("tess"),
     }
+    stale = self_read_facts.get("warnings")
+    if stale:
+        report["warnings"] = stale
     report["verdict"] = derive_verdict(report)
     verdict = report["verdict"]
     return {
@@ -97,7 +100,7 @@ def assemble_export_verdict(
         "status": verdict,
         "detail": None if verdict == "OK" else _failure_detail(report),
         "structured_content": report,
-        "text": mirror_text(report),
+        "text": with_stale_text(mirror_text(report), stale or []),
     }
 
 
