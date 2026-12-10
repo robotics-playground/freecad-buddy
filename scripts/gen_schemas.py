@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Any, Literal, Union, get_args, get_origin, get_type_hints
 
 from freecad_buddy.contracts.audit import AuditRecord
+from freecad_buddy.contracts.batch import BatchResult
 from freecad_buddy.contracts.capabilities import CapabilityBanner
 from freecad_buddy.contracts.diff import GeometryDiff
 from freecad_buddy.contracts.envelope import ResultEnvelope
@@ -60,6 +61,7 @@ WIRE_ROOTS: list[tuple[str, Any]] = [
     ("mutation", MutationBlock),
     ("sketch-state", SketchState),
     ("feature-state", FeatureState),
+    ("batch-result", BatchResult),
 ]
 
 # Required-field manifest (type name -> required field names).
@@ -91,7 +93,9 @@ REQUIRED_FIELDS: dict[str, list[str]] = {
         "rolled_back",
         "rollback_proven",
     ],
+    "BatchResult": ["doc", "mutation"],
     # embedded $defs
+    "BatchStepResult": ["tool", "result"],
     "ErrorDetail": ["message"],
     # All four are required-and-nullable: a verdict that omitted `checked` would let a reader
     # take a cached `fits` for a fresh one, which is the failure AD-32 exists to prevent.

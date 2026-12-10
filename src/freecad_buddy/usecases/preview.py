@@ -25,7 +25,7 @@ from freecad_buddy.contracts import (
     TnpAuditBlock,
     massprops_equal,
 )
-from freecad_buddy.usecases import confirm, result_projection, shim, unverified
+from freecad_buddy.usecases import batch, confirm, result_projection, shim, unverified
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
 from freecad_buddy.usecases.queries import shape_metrics
@@ -461,7 +461,11 @@ def preview_dry_run(
     # copy closes it instead. An apply closes the live set first and compares the token with the
     # digest it read before that close, which is the digest bound here.
     deferred_apply = args.get("recompute") is False
-    needs_close = unverified.needs_close(tool, not deferred_apply)
+    needs_close = (
+        batch.batch_closes_set(args.get("steps") or [], not deferred_apply)
+        if tool == batch.TOOL
+        else unverified.needs_close(tool, not deferred_apply)
+    )
     handle, live, live_unverified = registry.with_document(
         doc, lambda h, d: (h, d, registry.unverified(h))
     )

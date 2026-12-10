@@ -1,0 +1,427 @@
+{
+  "$defs": {
+    "BatchStepResult": {
+      "properties": {
+        "result": {
+          "type": "object"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "result"
+      ],
+      "type": "object"
+    },
+    "ChangedObject": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MassProps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "area": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MassProps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "com": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "volume": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "volume",
+        "area",
+        "com"
+      ],
+      "type": "object"
+    },
+    "MassProps": {
+      "properties": {
+        "area": {
+          "type": "number"
+        },
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "com": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "inertia": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "principal_moments": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "quantum": {
+          "type": "number"
+        },
+        "volume": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "volume",
+        "area",
+        "bbox",
+        "com",
+        "principal_moments",
+        "quantum"
+      ],
+      "type": "object"
+    },
+    "MutationBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "changed": {
+          "items": {
+            "$ref": "#/$defs/ChangedObject"
+          },
+          "type": "array"
+        },
+        "fingerprint_after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WireFingerprint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fingerprint_before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WireFingerprint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "frozen": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "post_verify": {
+          "$ref": "#/$defs/PostVerifyBlock"
+        },
+        "rollback_proven": {
+          "anyOf": [
+            {
+              "enum": [
+                "rolled_back_verified",
+                "rolled_back_via_snapshot"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rolled_back": {
+          "type": "boolean"
+        },
+        "schema": {
+          "const": "fcb.mutation/2"
+        },
+        "snapshot_path": {
+          "type": "string"
+        },
+        "touched": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unverified": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "fingerprint_before",
+        "fingerprint_after",
+        "changed",
+        "post_verify",
+        "rolled_back",
+        "rollback_proven"
+      ],
+      "type": "object"
+    },
+    "PostVerifyBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "deferred": {
+          "type": "boolean"
+        },
+        "explanation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fully_constrained": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "not_measured"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_valid": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "not_measured"
+            }
+          ]
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "recompute_clean": {
+          "type": "boolean"
+        },
+        "tnp_audit": {
+          "$ref": "#/$defs/TnpAuditBlock"
+        }
+      },
+      "required": [
+        "recompute_clean",
+        "is_valid",
+        "fully_constrained",
+        "tnp_audit",
+        "passed"
+      ],
+      "type": "object"
+    },
+    "RefFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "layer": {
+          "type": "integer"
+        },
+        "mapped_before": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "prop": {
+          "type": "string"
+        },
+        "state_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "PASS",
+            "BROKEN",
+            "REPOINTED",
+            "DROPPED",
+            "UNSUPPORTED",
+            "RE_BASELINED"
+          ]
+        }
+      },
+      "required": [
+        "owner",
+        "prop",
+        "verdict",
+        "layer"
+      ],
+      "type": "object"
+    },
+    "TnpAuditBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "counts": {
+          "type": "object"
+        },
+        "element_map_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/RefFinding"
+          },
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "CLEAN",
+            "FLAGGED",
+            "UNSUPPORTED"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "element_map_version",
+        "counts",
+        "findings"
+      ],
+      "type": "object"
+    },
+    "WireFingerprint": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "type": "string"
+        },
+        "serializer": {
+          "enum": [
+            "exportBinary",
+            "exportBrep"
+          ]
+        }
+      },
+      "required": [
+        "digest",
+        "serializer"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "fcb.batch-result/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "failed_step": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mutation": {
+      "$ref": "#/$defs/MutationBlock"
+    },
+    "states": {
+      "type": "object"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/BatchStepResult"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "doc",
+    "mutation"
+  ],
+  "title": "BatchResult",
+  "type": "object"
+}

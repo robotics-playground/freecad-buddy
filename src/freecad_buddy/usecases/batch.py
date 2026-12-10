@@ -1,0 +1,393 @@
+"""``document_batch``: ordered typed mutation steps as one AD-5 mutation (AD-36).
+
+The batch takes one gate, one snapshot, one transaction, one post-verify and one fingerprint pair
+for all its steps. Each step is a typed tool run in step mode (``step_mode``): its op edits the
+batch document inside the batch's transaction and the batch alone recomputes. The batch recomputes
+before a step whose tool reads geometry (``unverified.reads_geometry``) when an earlier step
+changed the document, and once at the end unless batch ``recompute`` is ``False``. Any step that
+raises aborts and rolls back the whole batch.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+
+from freecad_buddy.contracts import ResultEnvelope
+from freecad_buddy.usecases import confirm as confirm_gate
+from freecad_buddy.usecases import shim, step_mode, transaction, unverified
+from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
+from freecad_buddy.usecases.features import _object_state as object_state
+
+TOOL = "document_batch"
+INVALID_STEP_CODE = "batch.invalid_step"
+NAME_COLLISION_CODE = "batch.name_collision"
+# Fields that belong to the batch, not to a step (AD-36).
+BATCH_LEVEL_FIELDS = frozenset({"doc", "confirm", "recompute"})
+_TOOLS_SUFFIX = "_tools"
+
+
+def _own_name(params: dict) -> list[str]:
+    name = params.get("name")
+    return [name] if isinstance(name, str) and name else []
+
+
+def _boolean_names(params: dict) -> list[str]:
+    """A boolean names its result and, for a cut by several tools, also ``<name>_tools``."""
+    names = _own_name(params)
+    tools = params.get("tools")
+    if names and params.get("operation") == "cut" and isinstance(tools, list) and len(tools) > 1:
+        names.append(f"{names[0]}{_TOOLS_SUFFIX}")
+    return names
+
+
+def _creates_nothing(params: dict) -> list[str]:
+    return []
+
+
+# The object Names each step tool creates, from its params: FreeCAD renames a colliding name
+# silently, so a later step would address the wrong object. One entry per step tool; a test pins
+# the keys to ``unverified.READS_GEOMETRY``. ``feature_parameters_define`` creates nothing here
+# because it names an existing VarSet as readily as a new one.
+CREATED_NAMES: dict[str, Callable[[dict], list[str]]] = {
+    "sketch_create": _own_name,
+    "sketch_add_geometry": _creates_nothing,
+    "sketch_add_constraint": _creates_nothing,
+    "sketch_add_external_geometry": _creates_nothing,
+    "sketch_remove_geometry": _creates_nothing,
+    "sketch_remove_constraint": _creates_nothing,
+    "sketch_set_datum": _creates_nothing,
+    "sketch_toggle_construction": _creates_nothing,
+    "feature_body_create": _own_name,
+    "feature_datum": _own_name,
+    "feature_parameters_define": _creates_nothing,
+    "feature_pad": _own_name,
+    "feature_pocket": _own_name,
+    "feature_revolve": _own_name,
+    "feature_loft": _own_name,
+    "feature_sweep": _own_name,
+    "feature_hole": _own_name,
+    "feature_fillet": _own_name,
+    "feature_chamfer": _own_name,
+    "feature_pattern": _own_name,
+    "feature_mirror": _own_name,
+    "feature_set_parameters": _creates_nothing,
+    "feature_set_expression": _creates_nothing,
+    "feature_part_primitive": _own_name,
+    "feature_part_boolean": _boolean_names,
+    "document_object_delete": _creates_nothing,
+}
+
+
+def step_tools() -> frozenset[str]:
+    """The tools a batch may run as steps: every typed mutating tool the catalog declares."""
+    return frozenset(unverified.READS_GEOMETRY)
+
+
+def _refusal(code: str, message: str, step: int | None) -> ResultEnvelope:
+    """An ``INVALID_INPUT`` for a batch that never started: no transaction, nothing to undo."""
+    data: dict = {"started": False}
+    if step is not None:
+        data["step"] = step
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "INVALID_INPUT",
+        "detail": {"code": code, "message": message, "data": data},
+        "structured_content": {},
+        "text": f"Refused, nothing started: {message}",
+    }
+
+
+def validate_steps(
+    steps: object, op_table: Mapping[str, Callable], step_schemas: Mapping[str, dict]
+) -> ResultEnvelope | None:
+    """Check every step before the batch starts; ``None`` when all pass, else the refusal.
+
+    Only the top level of each step's params is checked against that tool's input schema (known
+    keys, required keys): FreeCAD's Python carries no JSON-schema validator, so a nested value of
+    the wrong type is refused by the step's own tool inside the batch and rolls the batch back.
+
+    :raises ValidationError: ``steps`` is not a non-empty list.
+    """
+    if not isinstance(steps, list) or not steps:
+        raise ValidationError("document_batch requires a non-empty 'steps' list")
+    allowed = step_tools()
+    for index, step in enumerate(steps):
+        if not isinstance(step, dict) or set(step) != {"tool", "params"}:
+            return _refusal(
+                INVALID_STEP_CODE, f"step {index} must be an object with 'tool' and 'params'", index
+            )
+        tool, params = step["tool"], step["params"]
+        if not isinstance(tool, str) or tool not in allowed or tool not in op_table:
+            return _refusal(
+                INVALID_STEP_CODE,
+                f"step {index}: {tool!r} is not a tool a batch can run as a step "
+                f"(steps: {', '.join(sorted(allowed))})",
+                index,
+            )
+        if not isinstance(params, dict):
+            return _refusal(
+                INVALID_STEP_CODE, f"step {index} ({tool}): 'params' must be an object", index
+            )
+        carried = sorted(BATCH_LEVEL_FIELDS & set(params))
+        if carried:
+            return _refusal(
+                INVALID_STEP_CODE,
+                f"step {index} ({tool}) carries {', '.join(carried)}; those are batch-level fields",
+                index,
+            )
+        schema = step_schemas[tool]
+        unknown = sorted(set(params) - set(schema.get("properties", {})))
+        if unknown and schema.get("additionalProperties") is False:
+            return _refusal(
+                INVALID_STEP_CODE,
+                f"step {index} ({tool}) has unknown params: {', '.join(unknown)}",
+                index,
+            )
+        missing = [key for key in schema.get("required", []) if key not in params and key != "doc"]
+        if missing:
+            return _refusal(
+                INVALID_STEP_CODE,
+                f"step {index} ({tool}) lacks required params: {', '.join(missing)}",
+                index,
+            )
+    return None
+
+
+def find_name_collision(steps: list[dict], document: object) -> ResultEnvelope | None:
+    """Refuse a name a step creates that an earlier step creates or the document already holds."""
+    seen: dict[str, int] = {}
+    freed: set[str] = set()
+    for index, step in enumerate(steps):
+        for name in CREATED_NAMES[step["tool"]](step["params"]):
+            if name in seen:
+                reason = f"step {seen[name]} already creates it"
+            elif name not in freed and document.getObject(name) is not None:
+                reason = "the document already holds an object with that Name"
+            else:
+                seen[name] = index
+                continue
+            return _refusal(
+                NAME_COLLISION_CODE,
+                f"step {index} ({step['tool']}) creates {name!r}, but {reason}: FreeCAD would "
+                "rename it and a later step would address the wrong object",
+                index,
+            )
+        if step["tool"] == "document_object_delete":
+            objects = step["params"].get("objects")
+            for name in objects if isinstance(objects, list) else []:
+                if isinstance(name, str):
+                    freed.add(name)
+                    seen.pop(name, None)
+    return None
+
+
+def batch_closes_set(steps: list[dict], recompute: bool) -> bool:
+    """Whether the unverified set closes before the batch (AD-5).
+
+    It does when the batch recomputes or any step reads geometry; an undeclared tool counts as
+    reading, so the refusal of an invalid step is never preceded by a skipped close.
+    """
+    if recompute:
+        return True
+    return any(
+        not isinstance(step, dict)
+        or not isinstance(step.get("tool"), str)
+        or unverified.READS_GEOMETRY.get(step["tool"], True)
+        for step in (steps if isinstance(steps, list) else [])
+    )
+
+
+def _batch_state(recompute: bool) -> Callable[[object], object]:
+    """The state the rollback proof reads besides the shapes: every step's tool may change some."""
+    if not recompute:
+        # The deferred bracket adds the property read itself.
+        return object_state
+    return lambda document: (object_state(document), shim.properties_snapshot(document))
+
+
+def document_batch(
+    registry: DocumentRegistry,
+    op_table: Mapping[str, Callable],
+    step_schemas: Mapping[str, dict],
+    doc: str | None = None,
+    steps: list | None = None,
+    recompute: bool = True,
+    confirm: dict | None = None,
+    audit_sink: object = None,
+) -> ResultEnvelope:
+    """Run ``steps`` as one mutation on ``doc``; roll the whole batch back when one step fails.
+
+    :param op_table: ``{tool name: use-case function}``; the host builds it from the catalog.
+    :param step_schemas: ``{tool name: input schema}`` of the same tools, for the top-level check.
+    :param steps: ``[{"tool": str, "params": dict}]``; ``params`` is the tool's input without
+        ``doc``, ``confirm`` and ``recompute``.
+    :param recompute: ``False`` skips the final recompute and post-verify; the touched objects
+        join the unverified set. A step that reads geometry still gets its recompute first.
+    :param confirm: the ``preview_id`` of a preview of this batch.
+    :raises ValidationError: ``steps`` is not a non-empty list, or the call is not authorized.
+    """
+    if not isinstance(recompute, bool):
+        raise ValidationError("recompute must be a boolean")
+    refusal = validate_steps(steps, op_table, step_schemas)
+    if refusal is not None:
+        return refusal
+    params = {"doc": doc, "steps": steps, "confirm": confirm}
+    if not recompute:
+        params["recompute"] = False
+    rebound: list = []
+
+    def call(handle: str, document: object):
+        collision = find_name_collision(steps, document)
+        if collision is not None:
+            return document, collision
+        token_digest = None
+        if batch_closes_set(steps, recompute):
+            # The close runs before the gate fingerprint, as for a single recomputing tool.
+            refusal, token_digest = unverified.close_before_gate(
+                registry, handle, document, TOOL, True, params
+            )
+            if refusal is not None:
+                return document, refusal
+        approval, fp_before = confirm_gate.gate_mutation(
+            document, handle, TOOL, params, token_digest
+        )
+        confirm_gate.audit_approval(audit_sink, approval, params)
+        rebound.append(document)
+
+        run = step_mode.StepRun(handle, document)
+        held = step_mode.HeldRegistry(run)
+        results: list[dict] = []
+        failed_step: list[int] = []
+
+        def check(checked: object) -> None:
+            for index, owner, recompute_check in run.recompute_checks:
+                if _overwritten_later(run, index, owner):
+                    continue
+                try:
+                    recompute_check(checked)
+                except Exception:
+                    failed_step.append(index)
+                    raise
+
+        def op(batch_document: object) -> list[str]:
+            stale = False
+            for index, step in enumerate(steps):
+                tool = step["tool"]
+                if stale and unverified.reads_geometry(tool):
+                    batch_document.recompute()
+                    stale = False
+                run.index = index
+                try:
+                    with step_mode.running(run):
+                        envelope = op_table[tool](
+                            held, doc=handle, recompute=False, **step["params"]
+                        )
+                    if envelope["status"] != "OK":
+                        raise ValidationError(envelope.get("text") or envelope["status"])
+                except Exception as exc:
+                    failed_step.append(index)
+                    if isinstance(exc, ValidationError) and not run.in_op:
+                        run.refusal = exc
+                    raise
+                result = dict(envelope["structured_content"])
+                result.pop("mutation", None)
+                results.append({"tool": tool, "result": result})
+                stale = True
+            return run.touched
+
+        outcome = transaction.run_mutation(
+            document,
+            handle,
+            f"{TOOL}: {len(steps)} steps",
+            op,
+            audit_sink=audit_sink,
+            tool=TOOL,
+            params=params,
+            fp_before=fp_before,
+            state_probe=_batch_state(recompute),
+            # Filled by the steps' prechecks while the bracket runs; the audit reads it afterwards.
+            deleted=run.deleted,
+            recompute_check=check,
+            removed_bindings=run.removed_bindings,
+            recompute=recompute,
+        )
+        rebound.append(outcome[0])
+        if run.refusal is None:
+            # A step refused before its op leaves the token usable, as a refused single call does.
+            confirm_gate.spend_confirm(approval, params)
+        unverified.record_result(registry, handle, outcome[0], outcome[1], recompute)
+        _shape_result(outcome, handle, results, failed_step, steps, run, recompute)
+        return outcome
+
+    try:
+        _, envelope = registry.with_document(doc, call)
+    finally:
+        if rebound:
+            try:
+                registry.rebind(doc, rebound[-1])
+            except Exception:  # noqa: BLE001 - a failed rebind must not mask the real outcome
+                pass
+    return envelope
+
+
+def _overwritten_later(run: step_mode.StepRun, index: int, owner: str) -> bool:
+    """Whether a later step touched or deleted ``owner``, so its earlier check no longer applies.
+
+    A step's recompute check reads the document as it stood right after that step, but the batch
+    runs it after the final recompute: a later write to the same object would fail it for a value
+    the later step set on purpose, and a deleted object has nothing left to check.
+    """
+    if not owner:
+        return False
+    if owner in run.deleted:
+        return True
+    return any(owner in names for later, names in run.touched_by_step.items() if later > index)
+
+
+def _shape_result(
+    outcome: tuple[object, ResultEnvelope],
+    handle: str,
+    results: list[dict],
+    failed_step: list[int],
+    steps: list[dict],
+    run: step_mode.StepRun,
+    recompute: bool,
+) -> None:
+    """Add the batch fields to the envelope ``run_mutation`` returned."""
+    document, envelope = outcome
+    content = envelope.get("structured_content")
+    if not isinstance(content, dict) or "mutation" not in content:
+        return
+    passed = envelope["status"] == "OK"
+    content["doc"] = handle
+    content["steps"] = results if passed else []
+    index = None if passed or not failed_step else failed_step[0]
+    content["failed_step"] = index
+    if passed and recompute:
+        content["states"] = _final_states(document, run)
+    refusal = run.refusal
+    proven = bool(
+        content["mutation"].get("rolled_back") and content["mutation"].get("rollback_proven")
+    )
+    if index is not None and refusal is not None and proven:
+        # A step's own refusal keeps the status and code it has as a single call; the bracket
+        # reports every failure inside it as SPEC_FAILED.
+        envelope["status"] = "INVALID_INPUT"
+        envelope["detail"] = {
+            "code": getattr(refusal, "code", None) or "INVALID_INPUT",
+            "message": str(refusal),
+        }
+    if index is not None:
+        envelope["text"] = (
+            f"{TOOL} failed at step {index} ({steps[index]['tool']}); the whole batch was "
+            f"rolled back. {envelope['text']}"
+        )
+
+
+def _final_states(document: object, run: step_mode.StepRun) -> dict:
+    """One read of each reported object that still exists after the final recompute."""
+    return {
+        name: reader(document)
+        for name, reader in run.state_readers.items()
+        if document.getObject(name) is not None
+    }

@@ -1,0 +1,862 @@
+"""In-FreeCAD tests for ``document_batch``: typed steps run as one AD-5 mutation (AD-36).
+
+Run via ``FreeCADCmd tests/run_tests.py``. Covers one undo step for a batch, the whole-batch
+rollback of a failing step with the step named, the refusals before the batch starts, the
+recompute before a geometry-reading step, batch ``recompute: false``, the registry lock a step
+must not take twice, and ``preview_dry_run`` of a batch.
+"""
+
+import threading
+import unittest
+
+from freecad_buddy.hosts import tool_catalog
+from freecad_buddy.usecases import batch, confirm, fingerprint, preview, unverified
+from freecad_buddy.usecases.documents import ValidationError
+from infc.test_feature_tools import _FeatureFixture, mm
+from infc.test_sketch_tools import RECTANGLE_CONSTRAINTS, RECTANGLE_GEOMETRY
+
+# Generous: a step that takes the registry lock a second time never returns.
+_DEADLOCK_SECONDS = 120.0
+
+
+def _box(name, recompute=None):
+    params = {
+        "kind": "box",
+        "name": name,
+        "length": mm(10),
+        "width": mm(10),
+        "height": mm(10),
+    }
+    return {"tool": "feature_part_primitive", "params": params}
+
+
+def _chain(pad_length=10.0):
+    """Body, a sketch on it, a rectangle in the sketch and a pad of that sketch."""
+    return [
+        {"tool": "feature_body_create", "params": {"name": "Body"}},
+        {
+            "tool": "sketch_create",
+            "params": {"name": "Profile", "plane": "XY", "body": "Body"},
+        },
+        {
+            "tool": "sketch_add_geometry",
+            "params": {
+                "sketch": "Profile",
+                "geometry": RECTANGLE_GEOMETRY,
+                "constraints": RECTANGLE_CONSTRAINTS,
+            },
+        },
+        {
+            "tool": "feature_pad",
+            "params": {
+                "body": "Body",
+                "profile": "Profile",
+                "name": "Pad",
+                "length": mm(pad_length),
+            },
+        },
+    ]
+
+
+class _BatchFixture(_FeatureFixture):
+    def run_batch(self, steps, **extra):
+        return batch.document_batch(
+            self.registry,
+            tool_catalog.step_op_table(),
+            tool_catalog._step_schemas(),
+            doc=self.handle,
+            steps=steps,
+            **extra,
+        )
+
+    def undo_names(self):
+        return list(self.document().UndoNames)
+
+    def digest(self):
+        return fingerprint.fingerprint(self.document(), fresh=True)["digest"]
+
+    def members(self):
+        return self.registry.with_document(self.handle, lambda h, _d: self.registry.unverified(h))
+
+    def object_names(self):
+        return sorted(obj.Name for obj in self.document().Objects)
+
+    def assert_refused_before_start(self, envelope, code, step):
+        detail = envelope["detail"]
+        self.assertEqual(envelope["status"], "INVALID_INPUT", detail)
+        self.assertEqual(detail["code"], code)
+        self.assertEqual(detail["data"], {"started": False, "step": step})
+
+
+class PassingBatchTest(_BatchFixture):
+    def test_should_apply_four_steps_as_one_undo_step_when_the_batch_passes(self):
+        # Arrange
+        steps = _chain()
+        undo_before = self.undo_names()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        content = envelope["structured_content"]
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(len(self.undo_names()) - len(undo_before), 1)
+        self.assertTrue(self.undo_names()[0].startswith("buddy: document_batch"))
+        self.assertEqual([entry["tool"] for entry in content["steps"]], [s["tool"] for s in steps])
+        self.assertIsNone(content["failed_step"])
+        self.assertAlmostEqual(self.document().getObject("Pad").Shape.Volume, 1280.0, places=3)
+
+    def test_should_report_one_post_verify_and_the_final_states_when_the_batch_recomputes(self):
+        # Arrange
+        steps = _chain()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        content = envelope["structured_content"]
+        block = content["mutation"]
+        self.assertTrue(block["post_verify"]["passed"])
+        self.assertNotIn("deferred", block["post_verify"])
+        self.assertEqual(set(content["states"]), {"Body", "Profile", "Pad"})
+        self.assertTrue(content["states"]["Pad"]["readable"])
+        self.assertTrue(content["states"]["Profile"]["readable"])
+        self.assertEqual(content["doc"], self.handle)
+
+    def test_should_return_each_step_result_without_a_mutation_block_when_the_batch_passes(self):
+        # Arrange
+        steps = _chain()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        results = envelope["structured_content"]["steps"]
+        self.assertTrue(all("mutation" not in entry["result"] for entry in results))
+        self.assertEqual(results[2]["result"]["geo_ids"], [0, 1, 2, 3])
+
+
+class FailingBatchTest(_BatchFixture):
+    def test_should_roll_back_the_whole_batch_and_name_the_step_when_a_middle_step_fails(self):
+        # Arrange
+        steps = _chain()
+        steps[2]["params"]["geometry"] = [{"kind": "not_a_geometry"}]
+        digest_before = self.digest()
+        names_before = self.object_names()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertNotEqual(envelope["status"], "OK")
+        self.assertEqual(envelope["structured_content"]["failed_step"], 2)
+        self.assertIn("step 2 (sketch_add_geometry)", envelope["text"])
+        self.assertTrue(block["rolled_back"])
+        self.assertTrue(block["rollback_proven"])
+        self.assertEqual(self.digest(), digest_before)
+        self.assertEqual(self.object_names(), names_before)
+        self.assertEqual(envelope["structured_content"]["steps"], [])
+
+    def test_should_name_the_step_when_a_precheck_of_a_later_step_refuses(self):
+        # Arrange
+        steps = _chain()
+        steps[3]["params"]["profile"] = "NoSuchSketch"
+        digest_before = self.digest()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "INVALID_INPUT", envelope.get("detail"))
+        self.assertEqual(envelope["structured_content"]["failed_step"], 3)
+        self.assertEqual(self.digest(), digest_before)
+        self.assertIsNone(self.document().getObject("Body"))
+
+    def test_should_leave_the_failed_step_null_when_only_the_final_post_verify_fails(self):
+        # Arrange
+        steps = _chain(pad_length=10.0)
+        # A pad of an unconstrained sketch passes every step and fails the batch's post-verify:
+        # drop the constraints so the sketch is not fully constrained.
+        steps[2]["params"]["constraints"] = []
+        digest_before = self.digest()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertNotEqual(envelope["status"], "OK")
+        self.assertIsNone(envelope["structured_content"]["failed_step"])
+        self.assertEqual(self.digest(), digest_before)
+
+    def test_should_roll_back_a_property_change_no_shape_carries_when_a_later_step_fails(self):
+        # Arrange
+        steps = [
+            {
+                "tool": "feature_parameters_define",
+                "params": {
+                    "varset": "Params",
+                    "parameters": [{"name": "width", "type": "length", "value": mm(5)}],
+                },
+            },
+            {"tool": "feature_pad", "params": {"body": "Missing", "profile": "X", "name": "P"}},
+        ]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["structured_content"]["failed_step"], 1)
+        self.assertTrue(envelope["structured_content"]["mutation"]["rollback_proven"])
+        self.assertIsNone(self.document().getObject("Params"))
+
+
+class RefusalTest(_BatchFixture):
+    def assert_nothing_started(self, call):
+        digest_before = self.digest()
+        undo_before = self.undo_names()
+        envelope = call()
+        self.assertEqual(self.digest(), digest_before)
+        self.assertEqual(self.undo_names(), undo_before)
+        return envelope
+
+    def test_should_refuse_before_start_when_a_name_repeats_within_the_batch(self):
+        # Arrange
+        steps = [_box("Same"), _box("Other"), _box("Same")]
+
+        # Act
+        envelope = self.assert_nothing_started(lambda: self.run_batch(steps))
+
+        # Assert
+        self.assert_refused_before_start(envelope, "batch.name_collision", 2)
+        self.assertIsNone(self.document().getObject("Other"))
+
+    def test_should_refuse_before_start_when_a_name_is_already_an_object(self):
+        # Arrange
+        self.document().addObject("Part::Box", "Taken")
+        steps = [_box("Fresh"), _box("Taken")]
+
+        # Act
+        envelope = self.assert_nothing_started(lambda: self.run_batch(steps))
+
+        # Assert
+        self.assert_refused_before_start(envelope, "batch.name_collision", 1)
+        self.assertIsNone(self.document().getObject("Fresh"))
+
+    def test_should_refuse_before_start_when_the_derived_tools_name_is_taken(self):
+        # Arrange
+        self.document().addObject("Part::Box", "Cutter_tools")
+        cut = {
+            "tool": "feature_part_boolean",
+            "params": {
+                "operation": "cut",
+                "base": "A",
+                "tools": ["B", "C"],
+                "name": "Cutter",
+            },
+        }
+
+        # Act
+        envelope = self.assert_nothing_started(lambda: self.run_batch([cut]))
+
+        # Assert
+        self.assert_refused_before_start(envelope, "batch.name_collision", 0)
+
+    def test_should_refuse_before_start_when_a_step_tool_is_not_a_step_tool(self):
+        for tool in (
+            "script_exec",
+            "preview_dry_run",
+            "document_batch",
+            "document_undo",
+            "document_recompute",
+            "feature_freeze",
+            "no_such_tool",
+        ):
+            with self.subTest(tool=tool):
+                # Arrange
+                steps = [_box("Ok"), {"tool": tool, "params": {}}]
+
+                # Act
+                envelope = self.assert_nothing_started(lambda: self.run_batch(steps))
+
+                # Assert
+                self.assert_refused_before_start(envelope, "batch.invalid_step", 1)
+
+    def test_should_refuse_before_start_when_a_step_carries_a_batch_level_field(self):
+        for field, value in (("doc", "x"), ("confirm", {"preview_id": "t"}), ("recompute", False)):
+            with self.subTest(field=field):
+                # Arrange
+                step = _box("Boxed")
+                step["params"][field] = value
+
+                # Act
+                envelope = self.assert_nothing_started(lambda: self.run_batch([step]))
+
+                # Assert
+                self.assert_refused_before_start(envelope, "batch.invalid_step", 0)
+
+    def test_should_refuse_before_start_when_a_step_has_an_unknown_or_missing_key(self):
+        # Arrange
+        unknown = _box("Boxed")
+        unknown["params"]["colour"] = "red"
+        missing = {"tool": "feature_pad", "params": {"body": "Body"}}
+
+        for step in (unknown, missing):
+            with self.subTest(params=sorted(step["params"])):
+                # Act
+                envelope = self.assert_nothing_started(lambda: self.run_batch([step]))
+
+                # Assert
+                self.assert_refused_before_start(envelope, "batch.invalid_step", 0)
+
+    def test_should_refuse_with_validation_error_when_steps_is_empty_or_not_a_list(self):
+        for steps in ([], None, "x"):
+            with self.subTest(steps=steps):
+                # Arrange
+                act = lambda: self.run_batch(steps)  # noqa: E731
+
+                # Act / Assert
+                with self.assertRaises(ValidationError):
+                    act()
+
+    def test_should_declare_a_created_name_rule_for_every_step_tool(self):
+        # Arrange
+        step_tools = batch.step_tools()
+
+        # Act
+        declared = set(batch.CREATED_NAMES)
+
+        # Assert
+        self.assertEqual(declared, set(step_tools))
+        self.assertEqual(set(tool_catalog.step_op_table()), set(step_tools))
+
+
+class RecomputeTest(_BatchFixture):
+    def two_boxes_and_a_fuse(self):
+        return [
+            _box("A"),
+            _box("B"),
+            {
+                "tool": "feature_part_boolean",
+                "params": {"operation": "fuse", "base": "A", "tools": ["B"], "name": "Fused"},
+            },
+        ]
+
+    def test_should_recompute_before_a_step_that_reads_geometry_when_earlier_steps_built_it(self):
+        # Arrange
+        steps = self.two_boxes_and_a_fuse()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertAlmostEqual(self.document().getObject("Fused").Shape.Volume, 1000.0, places=3)
+
+    def test_should_not_recompute_between_steps_that_read_no_geometry(self):
+        # Arrange
+        steps = [_box("A"), _box("B")]
+        calls = []
+        real_reads = unverified.reads_geometry
+        unverified.reads_geometry = lambda tool: calls.append(tool) or real_reads(tool)
+        try:
+            # Act
+            envelope = self.run_batch(steps)
+        finally:
+            unverified.reads_geometry = real_reads
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(calls, ["feature_part_primitive"])
+
+    def test_should_join_the_unverified_set_and_skip_the_final_check_when_recompute_is_false(self):
+        # Arrange
+        steps = [_box("A"), _box("B")]
+
+        # Act
+        envelope = self.run_batch(steps, recompute=False)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertTrue(block["post_verify"]["deferred"])
+        self.assertEqual(block["unverified"], ["A", "B"])
+        self.assertEqual(self.members(), ["A", "B"])
+        self.assertIn("Touched", self.document().getObject("B").State)
+        self.assertNotIn("states", envelope["structured_content"])
+
+    def test_should_still_recompute_before_a_geometry_step_when_recompute_is_false(self):
+        # Arrange
+        steps = self.two_boxes_and_a_fuse()
+
+        # Act
+        envelope = self.run_batch(steps, recompute=False)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        # The fuse was created after the last recompute, so only its inputs hold a shape.
+        self.assertAlmostEqual(self.document().getObject("A").Shape.Volume, 1000.0, places=3)
+        self.assertIn("Touched", self.document().getObject("Fused").State)
+        self.assertEqual(self.members(), ["A", "B", "Fused"])
+
+    def test_should_run_one_close_before_a_batch_when_the_set_is_not_empty(self):
+        # Arrange
+        self.run_batch([_box("A")], recompute=False)
+
+        # Act
+        envelope = self.run_batch([_box("B")])
+
+        # Assert
+        closes = [n for n in self.undo_names() if n == unverified.CLOSE_TRANSACTION_NAME]
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(closes, [unverified.CLOSE_TRANSACTION_NAME])
+        self.assertEqual(self.members(), [])
+
+    def test_should_refuse_before_start_when_the_close_before_the_batch_fails(self):
+        # Arrange
+        self.run_batch([_box("A")], recompute=False)
+        self.document().getObject("A").Length = 0
+
+        # Act
+        envelope = self.run_batch([_box("B")])
+
+        # Assert
+        self.assertEqual(envelope["detail"]["code"], unverified.CLOSE_FAILED_CODE)
+        self.assertIsNone(self.document().getObject("B"))
+
+
+class RegistryLockTest(_BatchFixture):
+    """Steps whose tool reads the document through ``with_document`` before its bracket."""
+
+    def run_with_deadline(self, steps):
+        outcome = []
+        worker = threading.Thread(target=lambda: outcome.append(self.run_batch(steps)))
+        worker.daemon = True
+        worker.start()
+        worker.join(_DEADLOCK_SECONDS)
+        self.assertFalse(worker.is_alive(), "the batch deadlocked on the registry lock")
+        return outcome[0]
+
+    def test_should_not_deadlock_when_set_parameters_finds_nothing_to_change(self):
+        # Arrange
+        steps = [
+            _box("Boxed"),
+            {
+                "tool": "feature_set_parameters",
+                "params": {"feature": "Boxed", "parameters": {"Label": "Boxed"}},
+            },
+        ]
+
+        # Act
+        envelope = self.run_with_deadline(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+    def test_should_not_deadlock_when_define_finds_nothing_to_change(self):
+        # Arrange
+        define = {
+            "tool": "feature_parameters_define",
+            "params": {
+                "varset": "Params",
+                "parameters": [{"name": "width", "type": "length", "value": mm(5)}],
+            },
+        }
+
+        # Act
+        envelope = self.run_with_deadline([define, define])
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(
+            envelope["structured_content"]["steps"][1]["result"]["unchanged"], ["width"]
+        )
+
+    def test_should_not_deadlock_when_set_expression_finds_nothing_to_change(self):
+        # Arrange
+        define = {
+            "tool": "feature_parameters_define",
+            "params": {
+                "varset": "Params",
+                "parameters": [{"name": "width", "type": "length", "value": mm(5)}],
+            },
+        }
+        bind = {
+            "tool": "feature_set_expression",
+            "params": {
+                "expressions": [{"object": "Boxed", "path": "Length", "expression": "Params.width"}]
+            },
+        }
+
+        # Act
+        envelope = self.run_with_deadline([_box("Boxed"), define, bind, bind])
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+    def test_should_refuse_a_step_that_addresses_another_document(self):
+        # Arrange
+        held = batch.step_mode.HeldRegistry(batch.step_mode.StepRun("doc-a", object()))
+
+        # Act
+        act = lambda: held.with_document("doc-b", lambda handle, document: None)  # noqa: E731
+
+        # Assert
+        with self.assertRaises(ValidationError):
+            act()
+
+
+class TwoWritesToOneObjectTest(_BatchFixture):
+    """A step's recompute check must not grade it against what a later step wrote."""
+
+    def padded_body(self):
+        body = self.empty_body()
+        self.rect_sketch(body, "Profile", 0.0, 0.0, 20.0, 30.0)
+        pad = batch.step_mode  # keep the import used below explicit
+        del pad
+        from freecad_buddy.usecases import features
+
+        envelope = features.feature_pad(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Profile",
+            name="Pad",
+            length=mm(10.0),
+        )
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+    def set_length(self, value):
+        return {
+            "tool": "feature_set_parameters",
+            "params": {"feature": "Pad", "parameters": {"Length": mm(value)}},
+        }
+
+    def test_should_pass_when_a_later_step_rewrites_the_value_an_earlier_step_set(self):
+        # Arrange
+        self.padded_body()
+
+        # Act
+        envelope = self.run_batch([self.set_length(15.0), self.set_length(20.0)])
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertAlmostEqual(float(self.document().getObject("Pad").Length), 20.0)
+
+    def test_should_pass_when_a_later_step_deletes_the_object_an_earlier_step_edited(self):
+        # Arrange
+        self.padded_body()
+        steps = [
+            self.set_length(15.0),
+            {"tool": "document_object_delete", "params": {"objects": ["Pad"]}},
+        ]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertIsNone(self.document().getObject("Pad"))
+        self.assertNotIn("Pad", envelope["structured_content"]["states"])
+
+    def test_should_name_the_step_when_its_recompute_check_fails_after_the_final_recompute(self):
+        # Arrange
+        from freecad_buddy.usecases import transaction
+
+        self.padded_body()
+        document = self.document()
+        # A Python-bound property the recompute resets: the step's own check then fails.
+        steps = [_box("Other"), self.set_length(15.0)]
+        real = batch.step_mode.apply_step
+
+        def failing_check(run, op, precheck, deleted, bindings, check, name, reader):
+            def refuse(_document):
+                raise transaction.RecomputeFailure("test.refused", "planted")
+
+            if name == "Pad":
+                check = refuse
+            return real(run, op, precheck, deleted, bindings, check, name, reader)
+
+        batch.step_mode.apply_step = failing_check
+        try:
+            # Act
+            envelope = self.run_batch(steps)
+        finally:
+            batch.step_mode.apply_step = real
+
+        # Assert
+        self.assertEqual(envelope["detail"]["code"], "test.refused")
+        self.assertEqual(envelope["structured_content"]["failed_step"], 1)
+        self.assertIn("step 1 (feature_set_parameters)", envelope["text"])
+        self.assertAlmostEqual(float(document.getObject("Pad").Length), 10.0)
+
+
+class StepBoundaryTest(_BatchFixture):
+    def test_should_run_a_single_tool_in_its_own_bracket_when_a_batch_ended_before_it(self):
+        from freecad_buddy.usecases import features
+
+        for steps in (
+            _chain(),
+            [
+                _box("A"),
+                {"tool": "feature_pad", "params": {"body": "X", "profile": "Y", "name": "Z"}},
+            ],
+        ):
+            with self.subTest(passes=steps is not None and len(steps) == 4):
+                # Arrange
+                self.run_batch(steps)
+                undo_before = len(self.undo_names())
+                name = f"Single{len(self.object_names())}"
+
+                # Act
+                envelope = features.feature_part_primitive(
+                    self.registry,
+                    doc=self.handle,
+                    kind="box",
+                    name=name,
+                    length=mm(5),
+                    width=mm(5),
+                    height=mm(5),
+                )
+
+                # Assert
+                self.assertIn("mutation", envelope["structured_content"])
+                self.assertEqual(len(self.undo_names()) - undo_before, 1)
+                self.assertEqual(self.undo_names()[0], f"buddy: part box {name}")
+
+    def test_should_keep_the_code_and_status_of_a_refusal_a_step_raises_before_its_op(self):
+        # Arrange
+        step = {
+            "tool": "feature_parameters_define",
+            "params": {
+                "varset": "Params",
+                "parameters": [{"name": "Shape", "type": "string", "value": "x"}],
+            },
+        }
+
+        # Act
+        envelope = self.run_batch([_box("A"), step])
+
+        # Assert
+        self.assertEqual(envelope["status"], "INVALID_INPUT")
+        self.assertEqual(envelope["detail"]["code"], "parameters.reserved_name")
+        self.assertEqual(envelope["structured_content"]["failed_step"], 1)
+        self.assertIsNone(self.document().getObject("A"))
+
+    def test_should_report_spec_failed_when_an_op_raises_inside_the_bracket(self):
+        # Arrange
+        steps = _chain()
+        steps[2]["params"]["geometry"] = [{"kind": "not_a_geometry"}]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertIn(envelope["status"], ("SPEC_FAILED", "INVALID_INPUT"))
+        self.assertEqual(envelope["structured_content"]["failed_step"], 2)
+
+    def test_should_fail_at_step_zero_and_name_it(self):
+        # Arrange
+        steps = [{"tool": "feature_pad", "params": {"body": "X", "profile": "Y", "name": "Z"}}]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["structured_content"]["failed_step"], 0)
+
+    def test_should_delete_and_recreate_a_name_within_one_batch(self):
+        # Arrange
+        self.document().addObject("Part::Box", "Again")
+        steps = [
+            {"tool": "document_object_delete", "params": {"objects": ["Again"]}},
+            _box("Again"),
+        ]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertAlmostEqual(self.document().getObject("Again").Shape.Volume, 1000.0, places=3)
+
+    def test_should_roll_back_a_deferred_batch_when_a_later_step_fails(self):
+        # Arrange
+        define = {
+            "tool": "feature_parameters_define",
+            "params": {
+                "varset": "Params",
+                "parameters": [{"name": "width", "type": "length", "value": mm(5)}],
+            },
+        }
+        bad = {"tool": "feature_pad", "params": {"body": "X", "profile": "Y", "name": "Z"}}
+        digest_before = self.digest()
+
+        # Act
+        envelope = self.run_batch([define, bad], recompute=False)
+
+        # Assert
+        self.assertEqual(envelope["structured_content"]["failed_step"], 1)
+        self.assertTrue(envelope["structured_content"]["mutation"]["rollback_proven"])
+        self.assertIsNone(self.document().getObject("Params"))
+        self.assertEqual(self.digest(), digest_before)
+        self.assertEqual(self.members(), [])
+
+    def test_should_roll_back_a_dress_up_step_when_a_later_step_fails(self):
+        # Arrange
+        body = self.empty_body()
+        self.rect_sketch(body, "Profile", 0.0, 0.0, 20.0, 30.0)
+        from freecad_buddy.usecases import features
+
+        features.feature_pad(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Profile",
+            name="Pad",
+            length=mm(10.0),
+        )
+        shape = self.document().getObject("Pad").Shape
+        edge = next(
+            f"Edge{i}"
+            for i, e in enumerate(shape.Edges, 1)
+            if all(abs(v.Point.z - 10.0) < 1e-9 and abs(v.Point.y) < 1e-9 for v in e.Vertexes)
+        )
+        steps = [
+            {
+                "tool": "feature_fillet",
+                "params": {
+                    "body": "Body",
+                    "base": "Pad",
+                    "name": "Round",
+                    "edges": [{"kind": "mapped_name", "object": "Pad", "mapped_name": edge}],
+                    "radius": mm(2.0),
+                },
+            },
+            {"tool": "feature_pad", "params": {"body": "X", "profile": "Y", "name": "Z"}},
+        ]
+        digest_before = self.digest()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["structured_content"]["failed_step"], 1)
+        self.assertTrue(envelope["structured_content"]["mutation"]["rollback_proven"])
+        self.assertIsNone(self.document().getObject("Round"))
+        self.assertEqual(self.digest(), digest_before)
+
+    def test_should_write_one_approval_and_one_mutation_record_for_a_passing_batch(self):
+        # Arrange
+        sink = _RecordingSink()
+
+        # Act
+        envelope = batch.document_batch(
+            self.registry,
+            tool_catalog.step_op_table(),
+            tool_catalog._step_schemas(),
+            doc=self.handle,
+            steps=_chain(),
+            audit_sink=sink,
+        )
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(sink.lines.count(("before", "mutation", "document_batch")), 1)
+        self.assertEqual(sink.lines.count(("after", "mutation", "document_batch")), 1)
+
+    def test_should_write_no_audit_line_when_the_batch_is_refused_before_it_starts(self):
+        # Arrange
+        sink = _RecordingSink()
+
+        # Act
+        envelope = batch.document_batch(
+            self.registry,
+            tool_catalog.step_op_table(),
+            tool_catalog._step_schemas(),
+            doc=self.handle,
+            steps=[_box("A"), _box("A")],
+            audit_sink=sink,
+        )
+
+        # Assert
+        self.assertEqual(envelope["detail"]["code"], "batch.name_collision")
+        self.assertEqual(sink.lines, [])
+
+
+class _RecordingSink:
+    """An audit sink that keeps ``(phase, event, tool)`` of every line it is handed."""
+
+    def __init__(self):
+        self.lines = []
+
+    def before(self, event, tool, *args, **kwargs):
+        self.lines.append(("before", event, tool))
+
+    def after(self, event, tool, *args, **kwargs):
+        self.lines.append(("after", event, tool))
+
+
+class PreviewBatchTest(_BatchFixture):
+    def operation(self, steps):
+        return {"tool": "document_batch", "args": {"steps": steps}}
+
+    def test_should_preview_a_batch_and_apply_it_with_the_token_when_the_gate_is_on(self):
+        # Arrange
+        confirm.set_auto_approve(False)
+        steps = _chain()
+        envelope = preview.preview_dry_run(
+            self.registry,
+            tool_catalog.preview_op_table(),
+            None,
+            doc=self.handle,
+            operation=self.operation(steps),
+        )
+        token = envelope["structured_content"]["preview_id"]
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertIsNone(self.document().getObject("Pad"))
+
+        # Act
+        applied = self.run_batch(steps, confirm={"preview_id": token})
+
+        # Assert
+        diff = envelope["structured_content"]["diff"]
+        self.assertAlmostEqual(diff["deltas"]["volume"]["delta"], 1280.0, places=3)
+        self.assertEqual(applied["status"], "OK", applied.get("detail"))
+        self.assertAlmostEqual(self.document().getObject("Pad").Shape.Volume, 1280.0, places=3)
+
+    def test_should_refuse_the_apply_when_the_batch_differs_from_the_previewed_one(self):
+        # Arrange
+        confirm.set_auto_approve(False)
+        envelope = preview.preview_dry_run(
+            self.registry,
+            tool_catalog.preview_op_table(),
+            None,
+            doc=self.handle,
+            operation=self.operation(_chain(pad_length=10.0)),
+        )
+        token = envelope["structured_content"]["preview_id"]
+
+        # Act
+        act = lambda: self.run_batch(_chain(pad_length=20.0), confirm={"preview_id": token})  # noqa: E731
+
+        # Assert
+        with self.assertRaises(ValidationError):
+            act()
+        self.assertIsNone(self.document().getObject("Pad"))
+
+    def test_should_refuse_an_unconfirmed_batch_when_the_gate_is_on(self):
+        # Arrange
+        confirm.set_auto_approve(False)
+
+        # Act
+        act = lambda: self.run_batch(_chain())  # noqa: E731
+
+        # Assert
+        with self.assertRaises(ValidationError):
+            act()
+        self.assertIsNone(self.document().getObject("Body"))
+
+
+if __name__ == "__main__":
+    unittest.main()

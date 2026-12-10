@@ -27,6 +27,7 @@ from freecad_buddy.usecases import (
     confirm,
     shape_trust,
     shim,
+    step_mode,
     transaction,
     unverified,
     verify,
@@ -413,6 +414,26 @@ def _feature_mutation(
     :raises ValidationError: the call carries no confirm authorizing it, or the request is
         malformed; neither writes a snapshot nor opens a transaction.
     """
+
+    step_run = step_mode.active()
+    if step_run is not None:
+        step_mode.apply_step(
+            step_run,
+            op,
+            precheck,
+            deleted,
+            removed_bindings,
+            recompute_check,
+            feature if report is None or keep_state else None,
+            lambda document: _feature_state(document, feature),
+        )
+        content = {}
+        if report is None or keep_state:
+            content["feature"] = feature
+            content["feature_state"] = _unreadable_state(feature)
+        if report is not None:
+            content.update(report(step_run.document))
+        return step_mode.step_envelope(content)
 
     rebound: list = []
     if not recompute:

@@ -20,7 +20,7 @@ import math
 from typing import Callable
 
 from freecad_buddy.contracts import ResultEnvelope
-from freecad_buddy.usecases import confirm, shim, transaction, unverified, verify
+from freecad_buddy.usecases import confirm, shim, step_mode, transaction, unverified, verify
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 
 # Sketcher GeoEnum: -1 is the horizontal axis (pos=none) and the root point (pos=start),
@@ -604,6 +604,22 @@ def _sketch_mutation(
     :raises ValidationError: the call carries no confirm authorizing it, or the request is
         malformed; neither writes a snapshot nor opens a transaction.
     """
+
+    step_run = step_mode.active()
+    if step_run is not None:
+        step_mode.apply_step(
+            step_run,
+            op,
+            precheck,
+            None,
+            (),
+            None,
+            sketch,
+            lambda document: _sketch_state(document, sketch),
+        )
+        return step_mode.step_envelope(
+            {"sketch": sketch, "sketch_state": _unreadable_sketch_state(sketch)}
+        )
 
     rebound: list = []
     if not recompute:
