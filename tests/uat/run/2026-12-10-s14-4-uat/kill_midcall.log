@@ -1,0 +1,4 @@
+[create] document_create 0.65s status=OK detail=null
+killed 506
+[in flight] script_exec 6.33s status=WORKER_CRASHED detail={"code": "WORKER_CRASHED", "message": "listener connection dropped", "data": {"rpc": "unreachable"}}
+KILL PASS
