@@ -557,3 +557,41 @@ def test_Should_list_the_one_base_folder_When_a_base_variable_is_set(
 
     # Assert
     assert found == [tmp_path]
+
+
+def test_Should_return_a_timeout_that_warns_against_a_blind_resend_When_the_read_times_out(
+    tmp_path,
+):
+    # Arrange
+    release = threading.Event()
+    registry = MethodRegistry()
+    registry.register(
+        RpcMethod(
+            name="document_create",
+            handler=lambda **_p: release.wait(10) and _ok_envelope(),
+            mutating=True,
+        )
+    )
+    listener = RpcListener(
+        registry,
+        Marshal(ThreadedExecutor()),
+        TOKEN,
+        freecad_version="1.1.1",
+        appdata_dir=str(tmp_path),
+    )
+    listener.start_threaded()
+    target = RpcClient(appdata_dir=str(tmp_path))
+
+    try:
+        # Act
+        envelope = target.call("document_create", {"label": "x"}, read_timeout_s=0.3)
+
+        # Assert
+        assert envelope["status"] == "TIMEOUT"
+        assert envelope["detail"]["data"]["maybe_still_running"] is True
+        assert envelope["detail"]["data"].get("started") is not False
+        assert "Do not re-send" in envelope["detail"]["message"]
+    finally:
+        release.set()
+        target.close()
+        listener.stop()

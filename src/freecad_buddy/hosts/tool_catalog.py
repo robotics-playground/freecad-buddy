@@ -78,6 +78,12 @@ class ToolSpec:
     mutating: bool = False
     audit_event: str = "mutation"
     structured_output: bool = True
+    # Derives one call's run budget from its params; ``None``: ``timeout_s`` is the budget.
+    budget: Callable[[dict], float] | None = None
+
+    def run_budget_s(self, params: dict) -> float:
+        """The seconds one call may run once sent."""
+        return self.timeout_s if self.budget is None else self.budget(params)
 
 
 def _mesh_verify_handler(doc_registry, export_registry, marshal: Marshal | None, fmt):
@@ -1537,6 +1543,7 @@ SCRIPT_EXEC_SPEC = ToolSpec(
             params.get("doc"),
             params.get("code", ""),
             params.get("recompute") is not False,
+            params.get("timeout_s"),
         )
     ),
     input_schema={
@@ -1548,6 +1555,12 @@ SCRIPT_EXEC_SPEC = ToolSpec(
                 "type": "boolean",
                 "description": "Default true: recompute after the script when an object is "
                 "Touched. false leaves it Touched and new_errors as the script left them.",
+            },
+            "timeout_s": {
+                "type": "number",
+                "description": "Run budget in seconds. Default 120. The operator maximum "
+                "(default 600) caps it: a value over the cap or 0 or less is INVALID_INPUT, never "
+                "clamped. Past the budget the call returns TIMEOUT but the script may still run.",
             },
         },
         "required": ["doc", "code"],
@@ -1576,9 +1589,10 @@ SCRIPT_EXEC_SPEC = ToolSpec(
     "commits and nothing aborts it; run a query_* read before the next mutation. Check "
     "geometry with `verify_*` afterwards. Every call is audit-logged with its source. Before "
     "using it, check the typed tool families in the server instructions.",
-    timeout_s=30.0,
+    timeout_s=script_exec_uc.DEFAULT_TIMEOUT_S,
     mutating=True,
     audit_event="exec",
+    budget=lambda params: script_exec_uc.resolve_run_budget_s(params.get("timeout_s")),
 )
 
 
@@ -2195,13 +2209,13 @@ def build_inline_handlers(
 
         return handler
 
-    def bound_off_main_thread(raw, timeout_s):
+    def bound_off_main_thread(raw, spec):
         """Run ``raw`` on a worker thread, raising ``MarshalTimeout`` once the budget elapses."""
         if bounded is None:
             return raw
 
         def handler(**params):
-            return bounded.call(lambda: raw(**params), timeout_s)
+            return bounded.call(lambda: raw(**params), spec.run_budget_s(params))
 
         return handler
 
@@ -2212,7 +2226,7 @@ def build_inline_handlers(
     for spec in specs:
         raw = spec.make_handler(doc_registry, export_registry, caps, port, viewport_port)
         if spec.name == "script_exec":
-            raw = bound_off_main_thread(raw, spec.timeout_s)
+            raw = bound_off_main_thread(raw, spec)
         framed = with_framing(raw, doc_registry, viewport_port, fresh=spec.name == "script_exec")
         methods.register(
             RpcMethod(
@@ -2224,6 +2238,7 @@ def build_inline_handlers(
                 mutating=spec.mutating,
                 audit_event=spec.audit_event,
                 structured_output=spec.structured_output,
+                budget=spec.budget,
             )
         )
 

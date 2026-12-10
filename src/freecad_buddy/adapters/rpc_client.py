@@ -35,7 +35,6 @@ _HELLO_TIMEOUT_S = 5.0
 # listener answers only after its 0.2 s grace (rpc_listener._BUSY_GRACE_S), so the probe stays
 # pending and the quarantined call is refused after at most this wait.
 _PROBE_REASK_WAIT_S = 0.1
-_DEFAULT_READ_TIMEOUT_S = 130.0
 _MAX_FRAME_BYTES = 16 * 1024 * 1024
 
 
@@ -112,6 +111,12 @@ def _channel_error_envelope(error: object) -> ResultEnvelope:
     }
 
 
+_READ_TIMEOUT_MESSAGE = (
+    "listener read timed out. The call may still be running in FreeCAD. Do not re-send it until "
+    "a query_* read shows the document state."
+)
+
+
 def _timeout_envelope(message: str) -> ResultEnvelope:
     structured: dict = {}
     return {
@@ -177,7 +182,7 @@ class RpcClient:
         appdata_dir: str | Path | None = None,
         contract_version: str = "1",
         client: str = "freecad-buddy-external",
-        read_timeout_s: float | None = _DEFAULT_READ_TIMEOUT_S,
+        read_timeout_s: float | None = None,
         endpoint: dict | None = None,
         pin: bool = False,
     ) -> None:
@@ -402,7 +407,7 @@ class RpcClient:
             resp = self._read_frame()
         except socket.timeout:
             self._close()
-            return _timeout_envelope("listener read timed out")
+            return _timeout_envelope(_READ_TIMEOUT_MESSAGE)
         except (ValueError, OSError) as exc:
             self._close()
             logger.warning("listener connection dropped during %s: %s", method, exc)

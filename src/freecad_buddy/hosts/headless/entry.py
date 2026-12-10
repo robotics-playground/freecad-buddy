@@ -36,7 +36,8 @@ from freecad_buddy.adapters.mcp_server import (
 )
 from freecad_buddy.adapters.rpc_client import RpcClient, _worker_crashed
 from freecad_buddy.contracts import ResultEnvelope, mirror_text
-from freecad_buddy.hosts.rpc_proxy import build_proxy_registry, call_budgets
+from freecad_buddy.hosts.rpc_proxy import build_proxy_registry
+from freecad_buddy.usecases.operator_settings import queue_limit_s
 
 logger = logging.getLogger("freecad_buddy.hosts.headless")
 
@@ -86,22 +87,22 @@ class _AbandonedCall:
 class WorkerClient:
     """The worker's ``RpcClient``, bounded per call and quarantined after a timeout (AD-27).
 
-    Each call waits for the worker's reply for at most its method budget from ``budgets``. A
-    call that runs out returns ``TIMEOUT`` and leaves its body running in the worker; until that
+    Each call waits for the worker's reply for at most the ``read_timeout_s`` it is given, which is
+    the call's run budget. A call that runs out returns ``TIMEOUT`` and leaves its body running in
+    the worker; until that
     body returns, every call is refused without dispatch. The refusal becomes ``WORKER_CRASHED``
     once the body has run its budget a second time, but the worker is never ended, so no open
     document is lost. Once the worker has exited, every call returns ``WORKER_CRASHED``.
     """
 
-    def __init__(
-        self, client: RpcClient, process: subprocess.Popen, budgets: dict[str, float]
-    ) -> None:
+    def __init__(self, client: RpcClient, process: subprocess.Popen) -> None:
         self._client = client
         self._process = process
-        self._budgets = budgets
         self._abandoned: _AbandonedCall | None = None
 
-    def call(self, method: str, params: dict | None = None) -> ResultEnvelope:
+    def call(
+        self, method: str, params: dict | None = None, *, read_timeout_s: float
+    ) -> ResultEnvelope:
         code = self._process.poll()
         if code is not None:
             return _worker_crashed(
@@ -112,17 +113,16 @@ class WorkerClient:
             if not self._client.reconnect_answered():
                 return self._abandoned.refusal()
             self._abandoned = None
-        budget_s = self._budgets[method]
-        envelope = self._client.call(method, params, read_timeout_s=budget_s)
+        envelope = self._client.call(method, params, read_timeout_s=read_timeout_s)
         # The worker's inline marshal never times out, so a TIMEOUT is this client's read timeout.
         if envelope.get("status") != "TIMEOUT":
             return envelope
         # Connect now, so the worker answers as soon as the abandoned body returns.
         if not self._client.reconnect_answered():
-            self._abandoned = _AbandonedCall(method, budget_s)
+            self._abandoned = _AbandonedCall(method, read_timeout_s)
         return _envelope(
             "TIMEOUT",
-            f"the headless worker did not answer {method} within its {budget_s:g} s budget",
+            f"the headless worker did not answer {method} within its {read_timeout_s:g} s budget",
             {"marshal_timeout": True, "maybe_still_running": True},
         )
 
@@ -182,11 +182,14 @@ def run(argv: list[str] | None = None) -> int:  # noqa: ARG001 - reserved for fu
     if endpoint is None:
         return worker.wait()
 
-    client = WorkerClient(RpcClient(endpoint=endpoint, read_timeout_s=None), worker, call_budgets())
+    client = WorkerClient(RpcClient(endpoint=endpoint, read_timeout_s=None), worker)
     caps = Capabilities.from_env(dict(os.environ))
     audit_path = default_audit_path().resolve()
     logger.info("audit log: %s", audit_path)
-    server = build_server(build_proxy_registry(client, caps), caps, AuditSink(audit_path))
+    registry = build_proxy_registry(
+        client, caps, read_margin_s=0.0, queue_limit_s=queue_limit_s(os.environ)
+    )
+    server = build_server(registry, caps, AuditSink(audit_path))
 
     logger.info("freecad-buddy headless MCP server starting (stdio)")
     try:

@@ -8,12 +8,13 @@ the stdio front does not load the HTTP server stack.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 
 from freecad_buddy.adapters import export_oracle, export_verdict
 from freecad_buddy.adapters.rpc_client import RpcClient
 from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod
-from freecad_buddy.contracts import DEFAULT_DISPLAY_DECIMALS
-from freecad_buddy.hosts.tool_catalog import SCRIPT_EXEC_SPEC, tool_specs
+from freecad_buddy.contracts import DEFAULT_DISPLAY_DECIMALS, ResultEnvelope, mirror_text
+from freecad_buddy.hosts.tool_catalog import SCRIPT_EXEC_SPEC, ToolSpec, tool_specs
 from freecad_buddy.usecases.capabilities import Capabilities, exec_registered
 
 # Mesh verifiers whose oracle legs (trimesh/lib3mf) must run in this external process, never in
@@ -24,17 +25,63 @@ _MESH_VERIFY_SELF_READ = {
 }
 
 
-def _mesh_verify_proxy_handler(client: RpcClient, lock, tool_name: str):
+class CallQueue:
+    """The one queue of a process that owns an ``RpcClient`` (AD-27).
+
+    FreeCAD gets one call at a time. A call that has waited ``limit_s`` for its turn is refused
+    locally with ``bridge.busy``; it was never sent, so nothing is quarantined and the caller may
+    send it again. The queue is not first-in first-out: the lock hands its turn to any waiter.
+    """
+
+    def __init__(self, limit_s: float) -> None:
+        self._limit_s = limit_s
+        self._lock = threading.Lock()
+
+    def run(self, send: Callable[[], ResultEnvelope]) -> ResultEnvelope:
+        """Run ``send`` when its turn comes, or return the ``bridge.busy`` refusal."""
+        if not self._lock.acquire(timeout=self._limit_s):
+            return _bridge_busy(self._limit_s)
+        try:
+            return send()
+        finally:
+            self._lock.release()
+
+
+def _bridge_busy(limit_s: float) -> ResultEnvelope:
+    structured: dict = {}
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "TIMEOUT",
+        "detail": {
+            "code": "bridge.busy",
+            "message": (
+                f"the bridge is busy: this call waited {limit_s:g} s behind an earlier call and "
+                "was not sent. Nothing ran; send it again later."
+            ),
+            "data": {"started": False},
+        },
+        "structured_content": structured,
+        "text": mirror_text(structured),
+    }
+
+
+def _mesh_verify_proxy_handler(
+    client: RpcClient, queue: CallQueue, spec: ToolSpec, read_margin_s: float
+):
     """Handler for a mesh verifier: RPC the FreeCAD self-read leg, run oracles here, assemble.
 
     This process has no FreeCAD, so the display precision comes from the self-read envelope.
     """
+    tool_name = spec.name
     fmt = "stl" if tool_name.endswith("stl") else "3mf"
     self_read_method = _MESH_VERIFY_SELF_READ[tool_name]
 
     def handler(**params):
-        with lock:
-            self_read = client.call(self_read_method, params)
+        self_read = queue.run(
+            lambda: client.call(
+                self_read_method, params, read_timeout_s=spec.run_budget_s(params) + read_margin_s
+            )
+        )
         if self_read.get("status") != "OK":
             return self_read
         facts = self_read["structured_content"]
@@ -76,32 +123,26 @@ def _mesh_verify_proxy_handler(client: RpcClient, lock, tool_name: str):
     return handler
 
 
-def call_budgets() -> dict[str, float]:
-    """The ``timeout_s`` of each RPC method the proxy calls, by method name.
-
-    A mesh verifier's self-read leg gets the budget of its verify tool.
-    """
-    budgets = {spec.name: spec.timeout_s for spec in (*tool_specs(), SCRIPT_EXEC_SPEC)}
-    for tool_name, self_read_method in _MESH_VERIFY_SELF_READ.items():
-        budgets[self_read_method] = budgets[tool_name]
-    return budgets
-
-
-def build_proxy_registry(client: RpcClient, caps: Capabilities) -> MethodRegistry:
+def build_proxy_registry(
+    client: RpcClient, caps: Capabilities, *, read_margin_s: float, queue_limit_s: float
+) -> MethodRegistry:
     """Build a registry whose handlers forward each call to the listener via ``client``.
 
     Most tools forward wholesale; the mesh verifiers run their third-party oracle legs in this
     process and RPC only the FreeCAD self-read leg (AD-9). ``RpcClient.call`` never raises, so
-    every proxy handler returns a wire envelope directly. A single lock serializes the shared
-    client.
+    every proxy handler returns a wire envelope directly. One ``CallQueue`` serializes the shared
+    client. A sent call is read for its run budget plus ``read_margin_s`` (AD-27): the GUI proxy
+    adds a margin so the listener's own timeout answers first, the headless front adds none.
     """
-    lock = threading.Lock()
+    queue = CallQueue(queue_limit_s)
     methods = MethodRegistry()
 
-    def make(name):
+    def make(spec: ToolSpec):
         def handler(**params):
-            with lock:
-                return client.call(name, params)
+            # A refused budget raises ValidationError, which dispatch maps to INVALID_INPUT
+            # before the call takes a place in the queue.
+            read_timeout_s = spec.run_budget_s(params) + read_margin_s
+            return queue.run(lambda: client.call(spec.name, params, read_timeout_s=read_timeout_s))
 
         return handler
 
@@ -111,9 +152,9 @@ def build_proxy_registry(client: RpcClient, caps: Capabilities) -> MethodRegistr
 
     for spec in specs:
         if spec.name in _MESH_VERIFY_SELF_READ:
-            handler = _mesh_verify_proxy_handler(client, lock, spec.name)
+            handler = _mesh_verify_proxy_handler(client, queue, spec, read_margin_s)
         else:
-            handler = make(spec.name)
+            handler = make(spec)
         methods.register(
             RpcMethod(
                 name=spec.name,
@@ -124,6 +165,7 @@ def build_proxy_registry(client: RpcClient, caps: Capabilities) -> MethodRegistr
                 mutating=spec.mutating,
                 audit_event=spec.audit_event,
                 structured_output=spec.structured_output,
+                budget=spec.budget,
             )
         )
     return methods

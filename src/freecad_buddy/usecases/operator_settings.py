@@ -8,6 +8,7 @@ effective value. Stdlib-only so pytest can import it without FreeCAD.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
@@ -23,6 +24,11 @@ NO_AUTO_MCP_VARIABLE = "FREECAD_BUDDY_NO_AUTO_MCP"
 MCP_CMD_VARIABLE = "FREECAD_BUDDY_MCP_CMD"
 AUDIT_LOG_VARIABLE = "FREECAD_BUDDY_AUDIT_LOG"
 WORKDIR_VARIABLE = "FREECAD_BUDDY_WORKDIR"
+QUEUE_LIMIT_VARIABLE = "FREECAD_BUDDY_QUEUE_LIMIT_S"
+SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE = "FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT"
+
+DEFAULT_QUEUE_LIMIT_S = 60.0
+DEFAULT_SCRIPT_EXEC_MAX_TIMEOUT_S = 600.0
 
 OPERATOR_VARIABLES = (
     AUTO_APPROVE_VARIABLE,
@@ -33,6 +39,8 @@ OPERATOR_VARIABLES = (
     MCP_CMD_VARIABLE,
     AUDIT_LOG_VARIABLE,
     WORKDIR_VARIABLE,
+    QUEUE_LIMIT_VARIABLE,
+    SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE,
 )
 
 
@@ -46,6 +54,29 @@ class PreferenceValues:
     mcp_command: str = ""
     uv_path: str = ""
     audit_log_path: str = ""
+    queue_limit_s: float = DEFAULT_QUEUE_LIMIT_S
+    script_exec_max_timeout_s: float = DEFAULT_SCRIPT_EXEC_MAX_TIMEOUT_S
+
+
+def _positive_seconds(environ: Mapping[str, str], name: str, default_s: float) -> float:
+    """The positive finite number of seconds ``environ[name]`` holds, else ``default_s``."""
+    try:
+        seconds = float(environ.get(name, ""))
+    except ValueError:
+        return default_s
+    return seconds if math.isfinite(seconds) and seconds > 0 else default_s
+
+
+def queue_limit_s(environ: Mapping[str, str]) -> float:
+    """How long a call may wait in the proxy queue before ``bridge.busy`` refuses it (AD-27)."""
+    return _positive_seconds(environ, QUEUE_LIMIT_VARIABLE, DEFAULT_QUEUE_LIMIT_S)
+
+
+def script_exec_max_timeout_s(environ: Mapping[str, str]) -> float:
+    """The operator cap on a ``script_exec`` call's ``timeout_s`` (AD-4)."""
+    return _positive_seconds(
+        environ, SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE, DEFAULT_SCRIPT_EXEC_MAX_TIMEOUT_S
+    )
 
 
 def _flag(enabled: bool) -> str:
@@ -87,6 +118,8 @@ def resolve_env_overlay(
         SCRIPT_EXEC_VARIABLE: _flag(prefs.script_exec),
         AUDIT_LOG_VARIABLE: prefs.audit_log_path or str(default_dir / "audit.jsonl"),
         WORKDIR_VARIABLE: str(default_dir / "workdir"),
+        QUEUE_LIMIT_VARIABLE: str(prefs.queue_limit_s),
+        SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE: str(prefs.script_exec_max_timeout_s),
     }
     # The host treats any non-empty value as "do not start", so the key is written only to opt out.
     if not prefs.auto_start_mcp:
