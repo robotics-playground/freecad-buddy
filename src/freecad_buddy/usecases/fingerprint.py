@@ -17,8 +17,8 @@ computes every entry anew; the rollback proofs use it.
 An ``App::Link`` builds a new shape on every read, so ``isEqual`` never matches it. Its entry is
 keyed instead (``_link_key``) and reused while the key matches; a link that cannot be keyed is
 computed anew on every pass. ``link_cache=False`` computes every link entry anew while plain
-objects keep their cache, which the ``document_undo`` check uses. An object that has the link
-extension and also stores a ``Shape`` property (a Draft link array) is a plain object here.
+objects keep their cache, which the ``document_undo`` check uses. Only ``App::Link`` and
+``App::LinkElement`` are keyed (``_is_link``); every other object is a plain object here.
 
 Mass properties of a shape that has solids come from its solids, combined with the parallel-axis
 rule, because a ``Compound`` exposes no centre of mass, inertia matrix or principal moments. The
@@ -387,7 +387,10 @@ def _is_datum(obj: object) -> bool:
 _ENTRY_CACHE: OrderedDict[str, dict[str, tuple[object, dict]]] = OrderedDict()
 _CACHED_DOCUMENTS = 4
 
-_LINK_EXTENSION = "App::LinkBaseExtension"
+_LINK_TYPES = ("App::Link", "App::LinkElement")
+
+# Properties left out of a link key. A name is no geometry input.
+_KEY_EXCLUDED_PROPERTIES = ("Label", "Label2")
 
 
 def _entry(name: str, shape: object, cached: tuple[object, dict] | None) -> dict:
@@ -407,18 +410,14 @@ def _null_entry(name: str) -> dict:
 
 
 def _is_link(obj: object) -> bool:
-    """Whether ``obj`` is an ``App::Link``, an ``App::LinkElement`` or the like.
+    """Whether the inputs of ``obj`` fully determine its placement: an ``App::Link`` or element.
 
-    An object with the link extension that also stores a ``Shape`` property (a Draft link array)
-    keeps the ``isEqual`` path: its stored shape is cheap to compare, and its key would have to
-    dump the whole B-rep.
+    A subclass is not a link here. ``Part::LinkArray*`` marks ``PlacementList``, ``ScaleList``,
+    ``ElementCount`` and ``ElementList`` as ``Output`` and recomputes them from a datum axis or a
+    path that no property of the array holds, so its key would not see that axis move. Every
+    other object keeps the ``isEqual`` path.
     """
-    has_extension = getattr(obj, "hasExtension", None)
-    return (
-        has_extension is not None
-        and bool(has_extension(_LINK_EXTENSION))
-        and "Shape" not in obj.PropertiesList
-    )
+    return getattr(obj, "TypeId", "") in _LINK_TYPES
 
 
 def _property_content(obj: object, name: str) -> bytes:
@@ -461,8 +460,8 @@ def _link_key(obj: object, doc: object, usable: dict[str, dict]) -> str | None:
 
     The key is a SHA-256 over, for ``obj`` and each object in its ``ElementList`` (an array element
     carries its own placement): the ``brep_sha256`` of the linked object's entry from this pass
-    and the content of every property that is not an ``Output``. ``Shape`` is not a property of a
-    link; ``Label2`` and ``Visibility`` are outputs. ``None`` when a linked object is missing, is
+    and the content of every property but ``_KEY_EXCLUDED_PROPERTIES``. ``Shape`` is not a property
+    of a link. ``None`` when a linked object is missing, is
     in another document (its changes are not seen here), has no entry in ``usable`` (a datum, a
     null shape, an object without a ``Shape``), when the link names a sub-object
     (``_names_sub_object``), or when a property cannot be read.
@@ -480,7 +479,7 @@ def _link_key(obj: object, doc: object, usable: dict[str, dict]) -> str | None:
                 return None
             digest.update(usable[target.Name]["brep_sha256"].encode("ascii"))
             for name in sorted(member.PropertiesList):
-                if "Output" in member.getPropertyStatus(name):
+                if name in _KEY_EXCLUDED_PROPERTIES:
                     continue
                 content = _property_content(member, name)
                 digest.update(f"{name}\0{len(content)}\0".encode() + content)

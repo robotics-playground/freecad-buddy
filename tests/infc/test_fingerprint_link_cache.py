@@ -357,21 +357,18 @@ class ConservativePathTest(_LinkFixture):
         self.assertIn("Link", rebuilt)
         self.assertEqual(after["objects"], fingerprint(self.document, fresh=True)["objects"])
 
-    def test_Should_not_class_a_link_extension_object_as_a_link_When_it_stores_a_Shape(self):
+    def test_Should_class_only_App_Link_and_its_element_as_a_link(self):
         # Arrange
-        draft_array = types.SimpleNamespace(
-            hasExtension=lambda name: True, PropertiesList=["Shape", "LinkedObject"]
-        )
-        plain_link = types.SimpleNamespace(hasExtension=lambda name: True, PropertiesList=[])
+        type_ids = ["App::Link", "App::LinkElement", "Part::LinkArrayPolar", "Part::Box", ""]
 
         # Act
         classes = [
-            fingerprint_module._is_link(draft_array),
-            fingerprint_module._is_link(plain_link),
+            fingerprint_module._is_link(types.SimpleNamespace(TypeId=type_id))
+            for type_id in type_ids
         ]
 
         # Assert
-        self.assertEqual(classes, [False, True])
+        self.assertEqual(classes, [True, True, False, False, False])
 
     def test_Should_finish_with_the_fresh_record_When_the_target_of_a_link_is_removed(self):
         # Arrange
@@ -384,6 +381,30 @@ class ConservativePathTest(_LinkFixture):
 
         # Assert
         self.assertEqual(record["objects"], fingerprint(self.document, fresh=True)["objects"])
+
+
+class LinkArrayTest(_LinkFixture):
+    """``Part::LinkArray*`` marks its placement lists ``Output``; they still move the shape."""
+
+    def test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves(self):
+        # Arrange
+        self.box.Placement = _moved(x=20.0)
+        axis = self.document.addObject("App::Line", "Axis")
+        array = self.document.addObject("Part::LinkArrayPolar", "Array")
+        array.LinkedObject = self.box
+        array.Axis = axis
+        array.ShowElement = False
+        self.document.recompute()
+        before = fingerprint(self.document)
+
+        # Act
+        axis.Placement = App.Placement(App.Vector(0, 0, 0), App.Rotation(App.Vector(0, 1, 0), 90))
+        self.document.recompute()
+        after = fingerprint(self.document)
+
+        # Assert
+        self.assertEqual(after["objects"], fingerprint(self.document, fresh=True)["objects"])
+        self.assertNotEqual(after["digest"], before["digest"])
 
 
 class BypassTest(_LinkFixture):
