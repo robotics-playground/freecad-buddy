@@ -1,0 +1,3 @@
+14/14 edge checks passed
+report: <scratchpad>/infcsrc/_automation/edge_report.json
+edge rc=0

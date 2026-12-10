@@ -1,0 +1,18 @@
+CMD CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT=30000 claude -p '<prompt>' --mcp-config <scratchpad>/cap2/mcp-relay-fixed.json --strict-mcp-config --allowedTools mcp__fcbvfixed --output-format stream-json --verbose --model sonnet
+INIT 2026-12-10T06:32:19.491+00:00 [{"name": "fcbvfixed", "status": "connected", "source": "dynamic"}] 2.1.318
+USE 2026-12-10T06:32:20.702+00:00 ToolSearch {"query": "select:mcp__fcbvfixed__document_create,mcp__fcbvfixed__script_exec,mcp__fcbvfixed__document_close", "max_results": 3}
+RES 2026-12-10T06:32:20.708+00:00 [{"type": "tool_reference", "tool_name": "mcp__fcbvfixed__document_create"}, {"type": "tool_reference", "tool_name": "mcp__fcbvfixed__script_exec"}, {"type": "tool_reference", "tool_name": "mcp__fcbvfixed__document_close"}]
+USE 2026-12-10T06:32:21.579+00:00 mcp__fcbvfixed__document_create {"label": "CapTwoVerify"}
+RES 2026-12-10T06:32:22.266+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:Z505ieYtHdLaw_5ZG8BH9g","name":"CapTwoVerify","label":"CapTwoVerify"},"text":"doc: fcb-doc:Z505ieYtHdLaw_5ZG8BH9g\nlabel: CapTwoVerify\nname: CapTwoVerify"}
+USE 2026-12-10T06:32:23.484+00:00 mcp__fcbvfixed__script_exec {"doc": "fcb-doc:Z505ieYtHdLaw_5ZG8BH9g", "code": "import time\ntime.sleep(40)", "timeout_s": 120}
+RES 2026-12-10T06:33:03.669+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:Z505ieYtHdLaw_5ZG8BH9g","stdout":"","value_repr":null,"fingerprint_before":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","fingerprint_after":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","changed":[],"new_errors":[],"undo_steps":0},"text":"changed: [0 items]\
+USE 2026-12-10T06:33:04.808+00:00 mcp__fcbvfixed__document_close {"doc": "fcb-doc:Z505ieYtHdLaw_5ZG8BH9g"}
+RES 2026-12-10T06:33:05.090+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:Z505ieYtHdLaw_5ZG8BH9g","name":"CapTwoVerify","closed":true},"text":"Closed CapTwoVerify (doc=fcb-doc:Z505ieYtHdLaw_5ZG8BH9g)."}
+RESULT 2026-12-10T06:33:06.188+00:00 All three steps worked.
+
+- `document_create` made the document `CapTwoVerify`.
+- `script_exec` slept 40 seconds. Its status was `OK`.
+- `document_close` closed the document.
+
+Nothing for you to do.
+EXIT 0 

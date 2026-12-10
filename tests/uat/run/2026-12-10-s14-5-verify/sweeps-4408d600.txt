@@ -1,0 +1,4 @@
+sweep2-e2e.txt:29/29 checks passed
+sweep2-e2e.txt:e2e rc=0
+sweep2-edge.txt:14/14 edge checks passed
+sweep2-edge.txt:edge rc=0

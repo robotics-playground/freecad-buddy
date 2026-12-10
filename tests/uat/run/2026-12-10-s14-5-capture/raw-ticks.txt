@@ -1,0 +1,6 @@
+  5.0s A progress=5.0 message='running, 5 s elapsed'
+  6.0s B progress=5.0 message='queued, 5 s elapsed'
+ 10.1s A progress=10.0 message='running, 10 s elapsed'
+ 11.0s B progress=10.0 message='queued, 10 s elapsed'
+ 12.1s A=OK B=OK
+no-token call status OK (no ticks printed above for it)

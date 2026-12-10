@@ -1,0 +1,1 @@
+{"mcpServers":{"fcbvfixed":{"type":"stdio","command":"/opt/homebrew/bin/uv","args":["run","--no-sync","--project","<scratchpad>/exp","python","<scratchpad>/cap2/fixed/mcp_cache_proxy.py","--server","freecad-buddy-docker","--cache-dir","<scratchpad>/cap2/cache-fixed"]}}}
