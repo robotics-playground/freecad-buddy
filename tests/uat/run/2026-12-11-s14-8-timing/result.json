@@ -1,0 +1,19 @@
+{
+  "document": "/repo/tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd",
+  "steps": 4,
+  "runs": 3,
+  "objects": 123,
+  "single_seconds": [
+    8.932107234999421,
+    8.4585690649983,
+    8.564866244007135
+  ],
+  "batch_seconds": [
+    2.2578753900015727,
+    2.0628865270118695,
+    2.275089802002185
+  ],
+  "median_single_seconds": 8.564866244007135,
+  "median_batch_seconds": 2.2578753900015727,
+  "ratio": 3.7933299073697637
+}

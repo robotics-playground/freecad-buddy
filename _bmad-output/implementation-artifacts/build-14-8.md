@@ -1,0 +1,66 @@
+# Build 14.8: document_batch, many typed steps as one mutation
+
+Branch `feat/gui-responsiveness-14-8` from 6c3425a7. Contract: AD-36, AD-5, AD-17, AD-28. Spec: `spec-14-8-document-batch.md`. Quality bar: `quality-bar-14-8.md`.
+
+## Change
+
+- `usecases/step_mode.py` (new): `StepRun`, `apply_step`, `HeldRegistry`. A contextvar marks a step run. While it is active, `_feature_mutation` (`features.py`) and `_sketch_mutation` (`sketches.py`) run the tool's precheck and op on the batch document and return a step envelope; they open no bracket. The tool's own result post-processing (`geo_ids`, `report`) still runs, in order.
+- `usecases/batch.py` (new): `document_batch(registry, op_table, step_schemas, ...)`. One close (`close_before_gate`) when the batch recomputes or any step reads geometry, one gate, one `run_mutation`. The op loops over the steps and recomputes before a step whose tool `reads_geometry` once an earlier step ran. Failure: the step's index goes to `failed_step`, the bracket aborts and proves the rollback. Rollback proof reads `object_state` plus every property (`state_probe`). Step prechecks, `deleted`, `removed_bindings` and `recompute_check` of each step are collected and handed to the bracket.
+- `hosts/tool_catalog.py`: `_batch_spec` (mutating, `budget=_batch_budget_s`, the sum of step budgets; a step it cannot price counts 120 s and the use case refuses it), `step_op_table()`, `preview_op_table()` gains `document_batch`.
+- `usecases/preview.py`: close decision for a batch (`batch.batch_closes_set`).
+- `contracts/batch.py` + `gen_schemas.py` + `batch-result.schema.json`: `BatchResult`, `BatchStepResult` (new wire root, additive; `fcb.mutation/2` unchanged).
+- `scripts/automation/time_batch.py`: CAP-6 timing.
+
+Decisions from the leader: step states stay "unreadable" in the step results; a passed, recomputing batch adds `states` (one read per reported object after the final recompute); the two deviations below are accepted.
+
+## CAP-6 timing (SPEC: at least 5x on 4 steps)
+
+Reference COPY `tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd` (123 objects), headless FreeCAD 26.3 in `fcb-desktop` (amd64 under Rosetta), `scripts/automation/time_batch.py`, single and batch runs alternating in one process, warm fingerprint cache. Steps: `sketch_create` + `sketch_add_geometry` (dimensioned circle), repeated per sketch. `tests/uat/run/2026-12-11-s14-8-timing/result.json` holds the first n=3 run; the n=5 and 8-step medians are the printed output of the same script (`FCB_TIMING_RUNS=5`, `FCB_TIMING_SKETCHES=4`).
+
+| Steps | n each | Four or eight single calls (median) | One batch (median) | Ratio |
+|-------|--------|--------------------------------------|--------------------|-------|
+| 4 | 3 | 8.56 s | 2.26 s | 3.79x |
+| 4 | 5 | 8.45 s | 2.13 s | 3.96x |
+| 8 | 3 | 17.04 s | 2.12 s | 8.02x |
+
+CAP-6's 5x is not reached for 4 steps. A batch costs about one bracket (about 2.1 s). After Stories 14.1 and 14.2 a single call costs about 2.1 s too (SPEC measured about 9.8 s per call: 39.2 s vs 3.2 s), so four steps cap near 4x. No code change was made to chase 5x. The leader took the wording of CAP-6 to the user.
+
+A VarSet parameter chain (the decision 39 case) was probed on the copy and not timed: `sensor_parameters.left_fin_depth` and `axis_y` recompute in 37 s and 49 s, but a 0.5 mm step makes `seat_plug` a null shape, so `feature_parameters_define` refuses. The same arithmetic applies: 4 brackets against 1.
+
+## Evidence
+
+| Check | Result |
+|-------|--------|
+| ruff (my files) | clean; `sketches.py`, `features.py`, `preview.py`, `tool_catalog.py` hold only my hunks (pre-existing formatter noise in `sketches.py` left alone) |
+| check_imports, check_status_vocab, check_provenance, check_skill_shape, `gen_schemas --check` | OK |
+| New infc `tests/infc/test_document_batch.py` (container, 26.3) | 40 pass. Mutants killed: no recompute before a geometry step (3 tests), contextvar not reset (6), no skip of an overwritten check (2). One mutant survives: relabel `INVALID_INPUT` without a proven rollback (an unproven rollback needs a planted restore failure) |
+| Full infc, container | 1714 tests, OK (1 skipped); logs `tests/uat/run/2026-12-11-s14-8-infc/full-2.log` |
+| External in an export of the tree | 2339 passed, 15 failed, 6 skipped. The 15: `test_fcb_cua_wrapper` 13, `test_fcb_py_wrapper` 2 (host-environment, plan Appendix A). New: `tests/external/test_document_batch.py` (about 40 cases) |
+| `run_mcp_e2e.py` / `run_mcp_edge_cases.py` | 29/29 and 14/14, on the final build |
+
+## UAT (container GUI, FreeCAD 26.3, final build)
+
+Raw MCP client (`tests/uat/run/2026-12-11-s14-8-uat/mcpcall.py`; the host tool cache does not know `document_batch`), then `cua-driver-docker`.
+- `document_create`, then one `document_batch` of 4 steps (`feature_body_create`, `sketch_create`, `sketch_add_geometry` with a 16 x 8 rectangle, `feature_pad` 10 mm): `OK`, `failed_step: null`, `post_verify.passed: true`, `states` for Body, Profile, Pad, volume 1280 mm3.
+- `UndoNames` after it: `['buddy: document_batch: 4 steps']`. One `document_undo` removed all four (`query_tree_summary`: 0 objects, digest back to `fingerprint_before`).
+- Screenshots inspected: `01-batch.png` (first build: Body in the tree, viewport empty before the fit), `03-fit.png` and `04-final.png` (final build, after `view_fit_viewport`: the 16 x 8 x 10 block, Body in the model tree). `verify_state` for the Body tree item: `satisfied` (matches 2).
+- Container left running, FreeCAD started, no document open.
+
+## Review ledger (Blind opus high, Edge opus high, Gap sonnet medium)
+
+Triage table in the spec. Patched: earlier recompute checks graded against the final document; refusal status and code outside the precheck; relabel only on a proven rollback; token spent after the step prechecks; `states` keys; malformed preview steps; delete then recreate a name; 12 infc and 6 external tests for the gaps.
+Not patched (reported): step `report()` values are read before the recompute (set_expression `bound[].value`, `undo_steps`); an earlier step that leaves an object invalid is blamed on the next geometry step; no `maxItems` on `steps` and the run budget grows 120 s per step; `preview_dry_run` keeps its fixed 180 s budget for any batch size; `states` gets no reader for the "report" tools (primitives, booleans) — their step result carries the tool's own fields only; mapped-name steps need names known before the batch (a step cannot select an edge a step before it creates).
+
+## Mismatches with docs (not edited)
+
+1. Step params are checked at the top level only (known keys, required keys, no `doc`/`confirm`/`recompute`). mcp-tools-design §3.10 says "fail that tool's input schema". FreeCAD's Python has no JSON-schema validator (AD-12); a nested type error is refused by the step's own tool inside the batch and rolls the batch back with `failed_step`, not `started: false`. Accepted by the leader.
+2. A step's precheck runs inside the transaction (a later step's precheck reads objects an earlier step created), so a precheck refusal of step N is a rolled-back batch with `failed_step: N` and the step's own `INVALID_INPUT` code, not a refusal before start. Accepted.
+3. `steps` is `[]` on a failed batch; §3.10 says "one entry per step".
+4. `recompute_check` failures carry the step's index in `failed_step`; §3.10 says a failure in the final post-verify has `failed_step` null. A step's own check is treated as the step's failure.
+5. `BatchResult.states` is new (additive, decision of the leader).
+6. mcp-tools-design §3.10 marks the tool "planned" and the counts table says "`document_batch` planned": now built (design docs are for the leader).
+7. Step vocabulary lives in `unverified.READS_GEOMETRY` (26 tools), as for 14.7a, not in `tool_catalog.py`.
+
+## Smell check
+
+Long Parameter List: `step_mode.apply_step` (8) and `document_batch` (8) — accepted, both mirror the bracket's own wide interface. Feature Envy: none. Duplicated Code: the step branch is written twice (`_feature_mutation`, `_sketch_mutation`), differing in the state reader and the report; accepted (a shared helper would take both tools' state functions as arguments). Dead Code: none left (`_touched_by` removed). Speculative Generality: `HeldRegistry` has one method because it is the one the tools call. Primitive Obsession: `failed_step` is a list used as an out-parameter of two closures — accepted, small scope.

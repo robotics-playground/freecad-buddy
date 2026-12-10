@@ -1,0 +1,197 @@
+### document_batch {"doc": "fcb-doc:iI-eAEPhLQy7aNG2bEyZIQ", "steps": [{"tool": "feature_body_create", "param
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "mutation": {
+   "schema": "fcb.mutation/2",
+   "fingerprint_before": {
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "serializer": "exportBinary"
+   },
+   "fingerprint_after": {
+    "digest": "877792c2ff38c149ce54161bf0ac9e3e2b128e0087189b525f46c9b3c76df1a8",
+    "serializer": "exportBinary"
+   },
+   "changed": [
+    {
+     "name": "Body",
+     "volume": 1280.0,
+     "area": 736.0,
+     "com": [
+      8.0,
+      4.0,
+      5.0
+     ]
+    },
+    {
+     "name": "Pad",
+     "volume": 1280.0,
+     "area": 736.0,
+     "com": [
+      8.0,
+      4.0,
+      5.0
+     ]
+    },
+    {
+     "name": "Profile",
+     "volume": 0.0,
+     "area": 0.0,
+     "com": [
+      8.0,
+      4.0,
+      0.0
+     ]
+    }
+   ],
+   "post_verify": {
+    "recompute_clean": true,
+    "is_valid": true,
+    "fully_constrained": true,
+    "tnp_audit": {
+     "status": "CLEAN",
+     "element_map_version": "15.70200.5",
+     "counts": {},
+     "findings": []
+    },
+    "passed": true,
+    "explanation": null
+   },
+   "rolled_back": false,
+   "rollback_proven": null,
+   "touched": [
+    "Body",
+    "Profile",
+    "Pad"
+   ],
+   "unverified": [],
+   "frozen": []
+  },
+  "doc": "fcb-doc:iI-eAEPhLQy7aNG2bEyZIQ",
+  "steps": [
+   {
+    "tool": "feature_body_create",
+    "result": {
+     "feature": "Body",
+     "feature_state": {
+      "schema": "fcb.feature-state/1",
+      "feature": "Body",
+      "readable": false
+     }
+    }
+   },
+   {
+    "tool": "sketch_create",
+    "result": {
+     "sketch": "Profile",
+     "sketch_state": {
+      "schema": "fcb.sketch-state/1",
+      "sketch": "Profile",
+      "readable": false
+     }
+    }
+   },
+   {
+    "tool": "sketch_add_geometry",
+    "result": {
+     "sketch": "Profile",
+     "sketch_state": {
+      "schema": "fcb.sketch-state/1",
+      "sketch": "Profile",
+      "readable": false
+     },
+     "geo_ids": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "constraint_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    }
+   },
+   {
+    "tool": "feature_pad",
+    "result": {
+     "feature": "Pad",
+     "feature_state": {
+      "schema": "fcb.feature-state/1",
+      "feature": "Pad",
+      "readable": false
+     }
+    }
+   }
+  ],
+  "failed_step": null,
+  "states": {
+   "Body": {
+    "schema": "fcb.feature-state/1",
+    "feature": "Body",
+    "readable": true,
+    "body": "",
+    "is_tip": false,
+    "shape_summary": {
+     "solid_count": 1,
+     "face_count": 6,
+     "edge_count": 12,
+     "vertex_count": 8,
+     "is_valid": true,
+     "volume": 1280.0,
+     "area": 736.0,
+     "bbox": [
+      16.0,
+      8.0,
+      10.0
+     ]
+    }
+   },
+   "Profile": {
+    "schema": "fcb.sketch-state/1",
+    "sketch": "Profile",
+    "readable": true,
+    "dof": 0,
+    "fully_constrained": true,
+    "geometry_count": 4,
+    "constraint_count": 11,
+    "conflicting": [],
+    "malformed": [],
+    "redundant": [],
+    "partially_redundant": [],
+    "solver_status_code": 0
+   },
+   "Pad": {
+    "schema": "fcb.feature-state/1",
+    "feature": "Pad",
+    "readable": true,
+    "body": "Body",
+    "is_tip": true,
+    "shape_summary": {
+     "solid_count": 1,
+     "face_count": 6,
+     "edge_count": 12,
+     "vertex_count": 8,
+     "is_valid": true,
+     "volume": 1280.0,
+     "area": 736.0,
+     "bbox": [
+      16.0,
+      8.0,
+      10.0
+     ]
+    }
+   }
+  }
+
