@@ -72,6 +72,6 @@ Re-measurement after round 2 on the rebuilt image, same session, n=5: `sketch_cr
 
 ## Round 3 (red team RT-1, triage `triage-14-2-r3.md`)
 - NR-1 (`LinkArrayTest`, polar array on a datum `App::Line`, `ShowElement=False`, the axis moves): RED on 1f21c248 (`r3red.log`: cached entry differs from a fresh pass); GREEN on e3f47350 (`r3green.log`, 188 tests OK across link-cache, undo, verify_tools and mutation_protocol modules).
-- Fix e3f47350: `_is_link` is true only for `App::Link` and `App::LinkElement` (exact TypeIds); every other link-extension object, `Part::LinkArray*` included, keeps the `isEqual` path. The key hashes every property except `Label` and `Label2` (names, no geometry input); the `Output` filter is gone. Product change: 14 added, 20 removed lines in `fingerprint.py`.
+- Fix e3f47350: `_is_link` is true only for `App::Link` and `App::LinkElement` (exact TypeIds); every other link-extension object, `Part::LinkArray*` included, keeps the `isEqual` path. The key hashes every property except `Label` and `Label2` (names, no geometry input); the `Output` filter is gone. Product change: 15 added, 16 removed lines in `fingerprint.py`.
 - Reference copy: 3 keyed links (`print_core_with_deck`, `print_sensor_option1`, `print_sensor_option2`), no other link-extension object, 0 entries rebuilt on the second pass (`hit-r3.json`): the hit rate holds at 3 of 3.
 - `sketch_create` n=5, container shared with the verifier at the time: 33.71 s @3e2142b0 (`sk-base4.json`) -> 3.07 s @e3f47350 (`sk-head5.json`), -90.9%.
