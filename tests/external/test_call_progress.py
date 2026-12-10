@@ -620,3 +620,85 @@ def test_Should_deliver_progress_over_streamable_http_When_a_raw_client_sends_a_
     assert result.isError is False
     assert received
     assert received[0][1].startswith("running, ")
+
+
+class _CountingClient:
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
+    def call(self, method, params=None, *, read_timeout_s=None):
+        self.calls.append(method)
+        return _ok()
+
+
+def _cancel_after_loop_turns(front: str, turns: int, tmp_path):
+    """Cancel a script_exec ``turns`` loop turns after it was sent, over a real SDK session."""
+    client = _CountingClient()
+    audit_path = tmp_path / f"audit-{front}-{turns}.jsonl"
+    registry = _registry(client, margin=0.0)
+    if front == "headless":
+        server = build_server(registry, Capabilities(script_exec=True), AuditSink(audit_path))
+    else:
+        server = build_proxy_server(registry, Capabilities(script_exec=True))
+    outcome = {"session": "alive"}
+
+    async def scenario():
+        async with create_connected_server_and_client_session(server) as session:
+            await session.list_tools()
+            call = asyncio.ensure_future(
+                session.call_tool("script_exec", {"doc": "A", "code": "1"})
+            )
+            for _ in range(turns):
+                await asyncio.sleep(0)
+            await session.send_notification(
+                types.ClientNotification(
+                    types.CancelledNotification(
+                        method="notifications/cancelled",
+                        params=types.CancelledNotificationParams(requestId=2),
+                    )
+                )
+            )
+            try:
+                await asyncio.wait_for(call, 3)
+            except Exception:  # noqa: BLE001 - the cancel and the answer are both fine here
+                pass
+            try:
+                await asyncio.wait_for(session.list_tools(), 3)
+            except Exception:  # noqa: BLE001
+                outcome["session"] = "dead"
+
+    try:
+        asyncio.run(asyncio.wait_for(scenario(), 15))
+    except BaseException:  # noqa: BLE001
+        outcome["session"] = "dead"
+    audit_lines = audit_path.read_text(encoding="utf-8").splitlines() if audit_path.exists() else []
+    return len(client.calls), len(audit_lines), outcome["session"]
+
+
+def test_Should_keep_the_audit_pair_of_a_sent_call_When_the_cancel_lands_at_any_loop_turn(tmp_path):
+    # Arrange
+    turns_to_try = range(30)
+
+    # Act
+    results = {turn: _cancel_after_loop_turns("headless", turn, tmp_path) for turn in turns_to_try}
+
+    # Assert
+    sent_without_pair = [t for t, (sent, lines, _) in results.items() if sent == 1 and lines != 2]
+    unpaired_before = [
+        t for t, (sent, lines, _) in results.items() if sent == 0 and lines not in (0, 2)
+    ]
+    assert sent_without_pair == []
+    assert unpaired_before == []
+
+
+def test_Should_end_the_gui_session_at_most_once_When_the_cancel_lands_at_any_loop_turn(tmp_path):
+    # Arrange
+    turns_to_try = range(30)
+
+    # Act
+    results = {turn: _cancel_after_loop_turns("gui", turn, tmp_path) for turn in turns_to_try}
+
+    # Assert
+    dead_turns = [turn for turn, (_, _, session) in results.items() if session == "dead"]
+    assert all(sent <= 1 for sent, _, _ in results.values())
+    assert len(dead_turns) <= 1

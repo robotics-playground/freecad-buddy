@@ -18,6 +18,7 @@ import logging
 import sys
 from pathlib import Path
 
+import anyio
 from mcp import types
 from mcp.server.lowlevel import Server
 
@@ -309,16 +310,22 @@ def build_server(
         # Calls overlap, so a mutation that passed the check above may wait in the queue while an
         # earlier call on the same document times out; the queue asks again at its turn, and the
         # timed-out call records its mark before it frees the queue.
-        envelope = await dispatch_tool_call(
-            server,
-            registry,
-            tool_name,
-            args,
-            before_send=lambda: (
-                _suspect_refusal() if mutating and suspect.is_suspect(doc) else None
-            ),
-            after_send=lambda answer: _note_answer(suspect, doc, mutating, answer),
-        )
+        try:
+            envelope = await dispatch_tool_call(
+                server,
+                registry,
+                tool_name,
+                args,
+                before_send=lambda: (
+                    _suspect_refusal() if mutating and suspect.is_suspect(doc) else None
+                ),
+                after_send=lambda answer: _note_answer(suspect, doc, mutating, answer),
+            )
+        except anyio.get_cancelled_exc_class():
+            # No answer came back, so the call was never sent; close the pair that was opened.
+            if before_first:
+                _audit_safe(audit.after, event, tool_name, doc, args, None)
+            raise
         if _is_marshal_timeout(envelope):
             if mutating:
                 suspect.mark(doc)

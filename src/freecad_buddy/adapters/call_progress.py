@@ -135,6 +135,7 @@ async def dispatch_with_progress(
     """
     progress = CallProgress(before_send, after_send)
     context_token = current_progress.set(progress)
+    envelope: ResultEnvelope | None = None
     try:
         try:
             async with anyio.create_task_group() as group:
@@ -149,6 +150,11 @@ async def dispatch_with_progress(
             if len(failure.exceptions) == 1:
                 raise failure.exceptions[0] from None
             raise
+        except anyio.get_cancelled_exc_class():
+            # A cancel that lands after FreeCAD answered must not discard the answer: the caller
+            # records it (audit, suspect set) and then raises the cancel through surface_cancel.
+            if envelope is None:
+                raise
         return envelope
     finally:
         current_progress.reset(context_token)
