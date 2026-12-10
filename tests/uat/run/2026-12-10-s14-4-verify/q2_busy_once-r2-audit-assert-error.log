@@ -1,0 +1,123 @@
+[t=  0.18s create] document_create took=0.34s status=OK detail=null
+[t=  2.72s B box] feature_part_primitive took=60.07s status=TIMEOUT detail={"code": "bridge.busy", "message": "the bridge is busy: this call waited 60 s behind an earlier call and was not sent. Nothing ran; send it again later.", "data": {"started": false}}
+[t=  0.72s A long] script_exec took=70.24s status=OK detail=null
+[t= 70.96s objects after refusal] script_exec took=0.12s status=OK detail=null
+objects after refusal: ['q2marker']
+[t= 71.08s B resend] feature_part_primitive took=0.10s status=OK detail=null
+[t= 71.17s objects after resend] script_exec took=0.06s status=OK detail=null
+objects after resend: ['q2box', 'q2marker']
+[t= 71.24s marker] query_object took=0.02s status=OK detail=null
+audit lines since create: {"script_exec": ["before", "OK", "before", "OK", "before", "OK"], "feature_part_primitive": ["before", "before", "OK"]}
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-10-s14-4-verify/q2_busy_once.py", line 87, in <module>
+  |     asyncio.run(main())
+  |     ~~~~~~~~~~~^^^^^^^^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 196, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 119, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-10-s14-4-verify/q2_busy_once.py", line 49, in main
+  |     async with streamablehttp_client(URL, timeout=30, sse_read_timeout=900) as (r1, w1, _), \
+  |                ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/client/streamable_http.py", line 717, in streamablehttp_client
+  |     async with streamable_http_client(
+  |                ~~~~~~~~~~~~~~~~~~~~~~^
+  |         url,
+  |         ^^^^
+  |         http_client=client,
+  |         ^^^^^^^^^^^^^^^^^^^
+  |         terminate_on_close=terminate_on_close,
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as streams:
+  |     ^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/client/streamable_http.py", line 647, in streamable_http_client
+  |     async with anyio.create_task_group() as tg:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 815, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/client/streamable_http.py", line 670, in streamable_http_client
+    |     yield (
+    |     ...<3 lines>...
+    |     )
+    |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/client/streamable_http.py", line 722, in streamablehttp_client
+    |     yield streams
+    |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-10-s14-4-verify/q2_busy_once.py", line 50, in main
+    |     streamablehttp_client(URL, timeout=30, sse_read_timeout=900) as (r2, w2, _):
+    |     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+    |     await self.gen.athrow(value)
+    |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/client/streamable_http.py", line 717, in streamablehttp_client
+    |     async with streamable_http_client(
+    |                ~~~~~~~~~~~~~~~~~~~~~~^
+    |         url,
+    |         ^^^^
+    |         http_client=client,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |         terminate_on_close=terminate_on_close,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ) as streams:
+    |     ^
+    |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+    |     await self.gen.athrow(value)
+    |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/client/streamable_http.py", line 647, in streamable_http_client
+    |     async with anyio.create_task_group() as tg:
+    |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 815, in __aexit__
+    |     raise BaseExceptionGroup(
+    |         "unhandled errors in a TaskGroup", self._exceptions
+    |     ) from None
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Exception Group Traceback (most recent call last):
+      |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/client/streamable_http.py", line 670, in streamable_http_client
+      |     yield (
+      |     ...<3 lines>...
+      |     )
+      |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/client/streamable_http.py", line 722, in streamablehttp_client
+      |     yield streams
+      |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-10-s14-4-verify/q2_busy_once.py", line 51, in main
+      |     async with ClientSession(r1, w1) as a, ClientSession(r2, w2) as b:
+      |                ~~~~~~~~~~~~~^^^^^^^^
+      |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/shared/session.py", line 238, in __aexit__
+      |     return await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 815, in __aexit__
+      |     raise BaseExceptionGroup(
+      |         "unhandled errors in a TaskGroup", self._exceptions
+      |     ) from None
+      | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+      +-+---------------- 1 ----------------
+        | Exception Group Traceback (most recent call last):
+        |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-10-s14-4-verify/q2_busy_once.py", line 51, in main
+        |     async with ClientSession(r1, w1) as a, ClientSession(r2, w2) as b:
+        |                                            ~~~~~~~~~~~~~^^^^^^^^
+        |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/mcp/shared/session.py", line 238, in __aexit__
+        |     return await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+        |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 815, in __aexit__
+        |     raise BaseExceptionGroup(
+        |         "unhandled errors in a TaskGroup", self._exceptions
+        |     ) from None
+        | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+        +-+---------------- 1 ----------------
+          | Traceback (most recent call last):
+          |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-10-s14-4-verify/q2_busy_once.py", line 82, in main
+          |     assert len(prim) in (1, 2), prim
+          |            ^^^^^^^^^^^^^^^^^^^
+          | AssertionError: [{'actor': 'operator', 'approval': {'args_digest': 'd5beae014d5a7f930ca06a5cb0b31f0dfc0a09f6859cd204f8d494952ea8510c', 'doc': 'fcb-doc:Qvkf3g1RNemSfm9RJZYQQw', 'fingerprint_before': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'mode': 'auto_approve', 'source': 'FREECAD_BUDDY_AUTO_APPROVE', 'tool': 'feature_part_primitive'}, 'doc': {'handle': 'fcb-doc:Qvkf3g1RNemSfm9RJZYQQw'}, 'event': 'approval', 'fingerprint_before': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'params_digest': '9bc6fd0322e9207df31ec1c2b8d26305b6b65cc1dac17af8b0767b82cae0715f', 'schema': 'fcb.audit-record/1', 'tool': 'feature_part_primitive', 'ts': '2026-12-10T04:51:32.711208+00:00'}, {'actor': 'operator', 'doc': {'handle': 'fcb-doc:Qvkf3g1RNemSfm9RJZYQQw'}, 'event': 'mutation', 'fingerprint_before': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'params_digest': '9bc6fd0322e9207df31ec1c2b8d26305b6b65cc1dac17af8b0767b82cae0715f', 'schema': 'fcb.audit-record/1', 'tool': 'feature_part_primitive', 'ts': '2026-12-10T04:51:32.711439+00:00'}, {'actor': 'operator', 'doc': {'handle': 'fcb-doc:Qvkf3g1RNemSfm9RJZYQQw'}, 'event': 'mutation', 'fingerprint_after': 'af506f541c399a440e5bb710544a55dd0777783313b12be84f737a79cdde5df5', 'fingerprint_before': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'params_digest': '9bc6fd0322e9207df31ec1c2b8d26305b6b65cc1dac17af8b0767b82cae0715f', 'rollback': {'explanation': None, 'rollback_proven': None, 'rolled_back': False, 'snapshot_path': None}, 'schema': 'fcb.audit-record/1', 'tool': 'feature_part_primitive', 'ts': '2026-12-10T04:51:32.733036+00:00', 'verify_verdict': 'OK'}]
+          +------------------------------------
+exit=1

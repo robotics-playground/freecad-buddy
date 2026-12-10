@@ -1,15 +1,15 @@
 # Epic 14 status
 
 Goal: GUI responsiveness and MCP call latency, per `_bmad-output/specs/spec-gui-responsiveness/SPEC.md` (CAP-1..CAP-8), 10 stories from its `stories.yaml`.
-Done: 14.3, 14.3b, 14.1, 14.2 — merged into feat/gui-responsiveness (14.2 story head 66b77e6d)
-In progress: 14.4 next (queue limit, bridge.busy, per-call budgets; plus D-3 modal-dialog pump and D-5 double log line)
+Done: 14.3, 14.3b, 14.1, 14.2, 14.4 — merged into feat/gui-responsiveness (14.4 story head 92ad8048)
+In progress: 14.5 next (progress notifications; plus 14.4 handoffs: headless async dispatch + bridge.busy, cancel-while-queued, hung-FreeCAD escalation, run() margin spy tests; relay mcp_cache_proxy forwards _meta/progress)
 Pre-existing failures (do not chase): host `pytest tests/external` 18 failed / 2108 passed / 4 skipped, all host-environment (plan Appendix A). Host 26.3 infc numbers in plan Appendix B were taken before the no-host rule; treat as 14.3 hints only.
-Remaining: 14.4 queue and budgets, 14.5 progress, 14.6 readOnlyHint, 14.7 recompute:false and auto-close, 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
-Branch / head: feat/gui-responsiveness @ 37f81816 (local; origin at 464549a8, CI green)
+Remaining: 14.6 readOnlyHint, 14.7 recompute:false and auto-close, 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
+Branch / head: feat/gui-responsiveness @ 19beb019 (local; origin at 464549a8, CI green)
 Blockers: none
 Open decisions: none (decisions 1-10 in epic-14-decisions.md)
 Open for the user to confirm: decision 9; every leader decision after decision 19; ACTION FOR THE USER: decide on reverting ~23 formatter-only files left unstaged by builder-14-1 (decision 26, list in build-14-1.md)
-Agents alive: none (verifier-14-2b and builder-14-2-r4 to shut down)
+Agents alive: none
 Next: on resume — start the container, verifier-14-2 finishes at a62105e6, merge 14.2, then 14.4.
 Updated: 2026-12-09 at e8aac7ea
 

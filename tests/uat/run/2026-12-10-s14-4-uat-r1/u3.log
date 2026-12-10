@@ -1,0 +1,57 @@
+===== a-script script_exec ELAPSED 0.13
+structured: {
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "doc": "fcb-doc:dVNY-2mpfCYkDpr_z2cdVQ",
+  "stdout": "",
+  "value_repr": "'scheduled'",
+  "fingerprint_before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "fingerprint_after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "changed": [],
+  "new_errors": [],
+  "undo_steps": 0
+ },
+ "text": "changed: [0 items]\ndoc: fcb-doc:dVNY-2mpfCYkDpr_z2cdVQ\nfingerprint_after: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\nfingerprint_before: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 'scheduled'\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step",
+ "framing": {
+  "fits": null,
+  "ratio": null,
+  "checked": "unavailable",
+  "stale_reason": "no visible shape-bearing objects to measure"
+ }
+}
+content: ['{"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:dVNY-2mpfCYkDpr_z2cdVQ","stdout":"","value_repr":"\'scheduled\'","fingerprint_before":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","fingerprint_after":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","changed":[],"new_errors":[],"undo_steps":0},"text":"changed: [0 items]\\ndoc: fcb-doc:dVNY-2mpfCYkDpr_z2cdVQ\\nfingerprint_after: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\\nfingerprint_before: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\\nnew_errors: [0 items]\\nstdout: \\nundo_steps: 0\\nvalue_repr: \'scheduled\'\\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step","framing":{"fits":null,"ratio":null,"checked":"unavailable","stale_reason":"no visible shape-bearing objects to measure"}}']
+===== c-tree query_tree_summary ELAPSED 35.11
+structured: null
+content: ['TIMEOUT: listener read timed out. The call may still be running in FreeCAD. Do not re-send a mutation until a query_* read shows the document state.']
+===== c2-list document_list ELAPSED 5.1
+structured: {
+ "schema": "fcb.result-envelope/1",
+ "status": "TIMEOUT",
+ "detail": {
+  "code": "bridge.busy",
+  "message": "FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.",
+  "data": {
+   "started": false
+  }
+ },
+ "structured_content": {},
+ "text": ""
+}
+content: ['{"schema":"fcb.result-envelope/1","status":"TIMEOUT","detail":{"code":"bridge.busy","message":"FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.","data":{"started":false}},"structured_content":{},"text":""}']
+===== d-list document_list ELAPSED 5.07
+structured: {
+ "schema": "fcb.result-envelope/1",
+ "status": "TIMEOUT",
+ "detail": {
+  "code": "bridge.busy",
+  "message": "FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.",
+  "data": {
+   "started": false
+  }
+ },
+ "structured_content": {},
+ "text": ""
+}
+content: ['{"schema":"fcb.result-envelope/1","status":"TIMEOUT","detail":{"code":"bridge.busy","message":"FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.","data":{"started":false}},"structured_content":{},"text":""}']

@@ -1,0 +1,25 @@
+ok
+test_should_keep_the_touched_flag_when_a_solve_moves_the_geometry (infc.test_verify_tools.VerifySketchTest.test_should_keep_the_touched_flag_when_a_solve_moves_the_geometry) ... ok
+test_should_leave_geometry_and_state_unchanged_when_a_solved_file_sketch_is_verified (infc.test_verify_tools.VerifySketchTest.test_should_leave_geometry_and_state_unchanged_when_a_solved_file_sketch_is_verified) ... ok
+test_should_pass_with_a_warning_when_constraints_are_only_partially_redundant (infc.test_verify_tools.VerifySketchTest.test_should_pass_with_a_warning_when_constraints_are_only_partially_redundant) ... ok
+test_should_report_the_solved_dof_when_the_sketch_is_opened_from_a_file (infc.test_verify_tools.VerifySketchTest.test_should_report_the_solved_dof_when_the_sketch_is_opened_from_a_file) ... ok
+test_under_constrained_sketch_hard_fails (infc.test_verify_tools.VerifySketchTest.test_under_constrained_sketch_hard_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 1604 tests in 180.762s
+
+OK (skipped=1)
+written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+exit=0
