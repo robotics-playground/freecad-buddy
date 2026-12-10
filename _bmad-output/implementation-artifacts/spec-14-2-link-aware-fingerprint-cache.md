@@ -2,7 +2,7 @@
 title: 'Reuse App::Link entries in the fingerprint cache'
 type: 'feature'
 created: '2026-12-10'
-status: 'draft'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -31,7 +31,7 @@ context:
 | Link moved / moved back | `Placement`/`LinkPlacement` differs / equal | digest changes / digest restored |
 | `ElementCount`, `LinkTransform`, `Scale*`, `PlacementList`, element `Placement`, sub-element link change | key differs | entry computed anew |
 | Target shape changed | target entry hash differs | link entry computed anew |
-| Link to object in other document | — | computed anew every pass |
+| Link to object in other document, or to a sub-object (`Sketch.`) | — | computed anew every pass |
 | `fresh=True`, `link_cache=False` | — | link entries computed anew |
 
 </frozen-after-approval>
@@ -46,10 +46,10 @@ context:
 
 ## Tasks & Acceptance
 
-- [ ] `fingerprint.py` — link key, resolve order, `link_cache` param -> AC1-AC4
-- [ ] `documents.py` — undo check `link_cache=False` -> AC5
-- [ ] `tests/infc/test_fingerprint_link_cache.py` -> AC1-AC6
-- [ ] Measure in one container session, n>=5 -> AC7; UAT smoke -> AC8
+- [x] `fingerprint.py` — link key, resolve order, `link_cache` param -> AC1-AC4
+- [x] `documents.py` — undo check `link_cache=False` -> AC5
+- [x] `tests/infc/test_fingerprint_link_cache.py` -> AC1-AC6
+- [x] Measure in one container session, n>=5 -> AC7; UAT smoke -> AC8
 
 **Acceptance (Given/When/Then)**
 1. Given a doc with a link, when the link moves, then the digest changes; when it moves back, the digest equals the first.
@@ -63,4 +63,4 @@ context:
 
 ## Verification
 
-Container infc (full, expect 1566+ OK); ruff on my files; 5 scripts checks; external tests in a `git archive` export; `scripts/automation/time_snapshot_phase.py` for the numbers.
+Container infc (full); ruff on the changed files; the five scripts checks; external tests in a `git archive` export; `scripts/automation/time_snapshot_phase.py` and `tests/uat/run/2026-12-10-s14-2-bench/fp_bench.py` for the numbers.

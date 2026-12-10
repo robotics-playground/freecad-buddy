@@ -1,0 +1,9 @@
+xdoc Q ('15a36c3b', 2) ('15a36c3b', 1)
+xdoc target changed ('2a0318dd', 1) 50.0
+sub (<Part::Box>, 'Face1') ('42068969', 2) ('42068969', 1) ('42068969', 2)
+sub2 ('8fa652b6', 2) ('8fa652b6', 1)
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+exit=0
