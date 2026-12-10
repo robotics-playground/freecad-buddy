@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import math
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
@@ -30,6 +31,10 @@ SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE = "FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT"
 
 logger = logging.getLogger("freecad_buddy.operator_settings")
 _warned: set[tuple[str, str]] = set()
+
+# The longest wait a lock or a socket accepts (about 9.2e9 s on Linux, 4.3e6 s on Windows), cut to
+# 1e9 s so a read timeout of budget plus margin stays inside it.
+_MAX_SECONDS = min(threading.TIMEOUT_MAX, 1e9)
 
 DEFAULT_QUEUE_LIMIT_S = 60.0
 DEFAULT_SCRIPT_EXEC_MAX_TIMEOUT_S = 600.0
@@ -73,11 +78,16 @@ def _positive_seconds(environ: Mapping[str, str], name: str, default_s: float) -
         seconds = float(raw)
     except ValueError:
         seconds = math.nan
-    if math.isfinite(seconds) and seconds > 0:
+    if math.isfinite(seconds) and 0 < seconds <= _MAX_SECONDS:
         return seconds
     if raw and (name, raw) not in _warned:
         _warned.add((name, raw))
-        logger.warning("%s=%r is not a positive number of seconds; using %g", name, raw, default_s)
+        logger.warning(
+            "%s=%r is not a number of seconds between 0 and the platform limit; using %g",
+            name,
+            raw,
+            default_s,
+        )
     return default_s
 
 

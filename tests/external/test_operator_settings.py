@@ -255,5 +255,23 @@ def test_Should_log_one_warning_and_use_the_default_When_a_setting_is_not_a_posi
     # Assert
     assert first == second == 60.0
     assert [record.getMessage() for record in caplog.records] == [
-        "FREECAD_BUDDY_QUEUE_LIMIT_S='soon-1' is not a positive number of seconds; using 60"
+        "FREECAD_BUDDY_QUEUE_LIMIT_S='soon-1' is not a number of seconds "
+        "between 0 and the platform limit; using 60"
     ]
+
+
+@pytest.mark.parametrize("value", ["1e12", "9.3e9", "1000000001"])
+def test_Should_use_the_default_When_a_seconds_setting_is_too_large_for_a_lock_or_a_socket(value):
+    # Arrange
+    environ = {
+        "FREECAD_BUDDY_QUEUE_LIMIT_S": value,
+        "FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT": value,
+    }
+
+    # Act
+    queue_limit = queue_limit_s(environ)
+    script_cap = script_exec_max_timeout_s(environ)
+
+    # Assert
+    assert queue_limit == 60.0
+    assert script_cap == 600.0

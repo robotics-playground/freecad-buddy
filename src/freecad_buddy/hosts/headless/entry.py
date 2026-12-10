@@ -114,8 +114,11 @@ class WorkerClient:
                 return self._abandoned.refusal()
             self._abandoned = None
         envelope = self._client.call(method, params, read_timeout_s=read_timeout_s)
-        # The worker's inline marshal never times out, so a TIMEOUT is this client's read timeout.
-        if envelope.get("status") != "TIMEOUT":
+        # The worker's inline marshal never times out, so a TIMEOUT is this client's read timeout,
+        # except bridge.busy, which says the call was never sent.
+        detail = envelope.get("detail")
+        never_sent = isinstance(detail, dict) and detail.get("code") == "bridge.busy"
+        if envelope.get("status") != "TIMEOUT" or never_sent:
             return envelope
         # Connect now, so the worker answers as soon as the abandoned body returns.
         if not self._client.reconnect_answered():

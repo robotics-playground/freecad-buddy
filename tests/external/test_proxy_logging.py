@@ -24,3 +24,22 @@ def test_Should_write_a_record_once_When_a_library_installs_a_root_handler():
     # Assert
     assert completed.stderr.count("FreeCAD pid 7 has exited") == 1
     assert completed.stderr.count("a library calls the module-level logger") == 1
+
+
+_WORKER_SCRIPT = _SCRIPT.replace(
+    "from freecad_buddy.adapters.mcp_server import configure_stderr_logging\n"
+    "configure_stderr_logging()",
+    "from freecad_buddy.hosts.headless.worker import _configure_stderr_logging\n"
+    "_configure_stderr_logging()",
+)
+
+
+def test_Should_write_a_worker_record_once_When_a_library_installs_a_root_handler():
+    # Arrange
+    command = [sys.executable, "-c", _WORKER_SCRIPT]
+
+    # Act
+    completed = subprocess.run(command, capture_output=True, text=True, check=True, timeout=60)
+
+    # Assert
+    assert completed.stderr.count("FreeCAD pid 7 has exited") == 1

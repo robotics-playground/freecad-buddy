@@ -99,3 +99,10 @@ Duplicated Code: `run_budget_s` is written on `RpcMethod` and `ToolSpec` (two fr
 - Claude Code session through the relay (14.5's line).
 - Headless H1 long `script_exec` over stdio (`run_mcp_e2e.py`) not run; headless budget covered by external tests only.
 - CI on GitHub (no push).
+
+## Round 3 (red team RT-1, RT-2/3, RT-5)
+
+- R3-1 `WorkerClient.call` returns a `bridge.busy` envelope unchanged, before the quarantine branch (`hosts/headless/entry.py`). Test: silent-then-answering hello server; front returns `bridge.busy` `started:false`, `_abandoned` stays `None`, next call `OK`.
+- R3-2 `QueueLimit` and `ScriptExecMaxTimeout` accept 0 < value <= min(`threading.TIMEOUT_MAX`, 1e9) s; larger = warning + default (`usecases/operator_settings.py`). Tests with `1e12`, `9.3e9`, `1000000001`.
+- R3-3 headless worker `_configure_stderr_logging` sets `propagate = False`. Subprocess test counts the line once.
+- Red on cc947cda for each test, green after. RT-4 and RT-6 handed to 14.5.

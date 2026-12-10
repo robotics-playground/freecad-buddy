@@ -76,6 +76,7 @@ def _configure_stderr_logging() -> None:
     root.handlers.clear()
     root.addHandler(handler)
     root.setLevel(logging.INFO)
+    root.propagate = False  # a library's lazily installed root handler would print each line twice
 
 
 def _stop_on_stdin_eof(listener: RpcListener) -> None:

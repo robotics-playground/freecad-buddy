@@ -12,6 +12,7 @@ import importlib.util
 import json
 import logging
 import os
+import socket
 import subprocess
 import sys
 import threading
@@ -827,3 +828,68 @@ def test_should_hold_no_mcp_when_the_worker_has_built_its_registry():
     # Assert
     assert "FreeCAD" in modules
     assert not [name for name in modules if name == "mcp" or name.startswith("mcp.")]
+
+
+class _AliveProcess:
+    def poll(self) -> None:
+        return None
+
+
+def _hello_silent_once_server():
+    """A server whose first connection never answers the hello and whose later ones do."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.bind(("127.0.0.1", 0))
+    sock.listen(2)
+
+    def _serve():
+        first, _ = sock.accept()
+        while True:
+            conn, _ = sock.accept()
+            reader = conn.makefile("rb")
+            reader.readline()
+            conn.sendall(b'{"jsonrpc": "2.0", "id": 1, "result": {}}\n')
+            request = json.loads(reader.readline())
+            reply = {"jsonrpc": "2.0", "id": request["id"], "result": _empty_ok_envelope()}
+            conn.sendall((json.dumps(reply) + "\n").encode())
+        first.close()
+
+    threading.Thread(target=_serve, daemon=True).start()
+    return sock
+
+
+def test_Should_return_bridge_busy_unchanged_and_not_quarantine_When_the_worker_hello_times_out(
+    monkeypatch,
+):
+    # Arrange
+    from freecad_buddy.adapters import rpc_client
+
+    monkeypatch.setattr(rpc_client, "_HELLO_TIMEOUT_S", 0.3)
+    server = _hello_silent_once_server()
+    host, port = server.getsockname()
+    rpc = RpcClient(endpoint={"host": host, "port": port, "token": TOKEN}, read_timeout_s=None)
+    target = WorkerClient(rpc, _AliveProcess())
+
+    try:
+        # Act
+        refused = target.call("read", {"doc": DOC}, read_timeout_s=5.0)
+        next_call = target.call("read", {"doc": DOC}, read_timeout_s=5.0)
+
+        # Assert
+        assert refused["status"] == "TIMEOUT"
+        assert refused["detail"]["code"] == "bridge.busy"
+        assert refused["detail"]["data"] == {"started": False}
+        assert target._abandoned is None
+        assert next_call["status"] == "OK"
+    finally:
+        target.close()
+        server.close()
+
+
+def _empty_ok_envelope() -> dict:
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "OK",
+        "detail": None,
+        "structured_content": {},
+        "text": "",
+    }
