@@ -1,0 +1,22 @@
+{
+ "preview_dur": 136.10831237502862,
+ "preview_status": "OK",
+ "detail": null,
+ "list_status": "OK",
+ "docs": {
+  "schema": "fcb.result-envelope/1",
+  "status": "OK",
+  "detail": null,
+  "structured_content": {
+   "documents": [
+    {
+     "doc": "fcb-doc:dxCPtlhP17CbTl6oC5EK9Q",
+     "name": "heavy",
+     "label": "heavy",
+     "transient": false
+    }
+   ]
+  },
+  "text": "1 open document(s): heavy."
+ }
+}

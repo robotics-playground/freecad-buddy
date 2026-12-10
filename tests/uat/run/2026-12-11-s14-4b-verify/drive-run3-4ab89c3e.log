@@ -1,0 +1,14 @@
+[   8.84] 19:45:08Z document_open: 8.73s status=OK code=None data=null msg=None
+[ 134.05] 19:47:13Z feature_set_parameters: 125.20s status=TIMEOUT code=TIMEOUT data={"marshal_timeout": false, "maybe_still_running": true} msg=listener read timed out. The call may still be running in FreeCAD. Do not re-send a mutation until a query_* read shows the document state.
+[ 139.20] 19:47:18Z document_list: 5.15s status=TIMEOUT code=bridge.busy data={"started": false} msg=FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.
+[ 153.58] 19:47:33Z document_list: 4.38s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true, "running_s": 131.7, "budget_s": 120.0} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 166.00] 19:47:45Z document_list: 2.41s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true, "running_s": 144.2, "budget_s": 120.0} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 177.12] 19:47:56Z document_list: 1.12s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true, "running_s": 155.3, "budget_s": 120.0} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 188.90] 19:48:08Z document_list: 1.78s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true, "running_s": 167.1, "budget_s": 120.0} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 201.21] 19:48:20Z document_list: 2.30s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true, "running_s": 179.4, "budget_s": 120.0} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 211.28] 19:48:30Z document_list: 0.07s status=OK code=None data=null msg=None
+[ 211.28] 19:48:30Z RESULT recovered
+[ 211.54] 19:48:31Z query_tree_summary: 0.25s status=None code=None data=null msg=None
+[ 211.59] 19:48:31Z document_list: 0.06s status=OK code=None data=null msg=None
+[ 211.77] 19:48:31Z document_close: 0.18s status=OK code=None data=null msg=None
+[ 211.87] 19:48:31Z document_list: 0.10s status=OK code=None data=null msg=None

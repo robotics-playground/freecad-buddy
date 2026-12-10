@@ -1,0 +1,107 @@
+{
+ "script_exec_listed": true,
+ "worker_pid": "30852",
+ "D": "fcb-doc:kI5VQcbtgR0INhvhCh5DWg",
+ "E": "fcb-doc:P74VeGbGK3QKu67sNn4hrQ",
+ "script_exec_D": {
+  "dur": 75.0476649160264,
+  "envelope": {
+   "schema": "fcb.result-envelope/1",
+   "status": "OK",
+   "detail": null,
+   "structured_content": {
+    "doc": "fcb-doc:kI5VQcbtgR0INhvhCh5DWg",
+    "stdout": "",
+    "value_repr": "'done'",
+    "fingerprint_before": "554070c862f853d80d37be39a752218e9fbcd6f1dd7234d99020eb0b1b221330",
+    "fingerprint_after": "554070c862f853d80d37be39a752218e9fbcd6f1dd7234d99020eb0b1b221330",
+    "changed": [],
+    "new_errors": [],
+    "undo_steps": 0,
+    "unverified": [],
+    "frozen": []
+   },
+   "text": "changed: [0 items]\ndoc: fcb-doc:kI5VQcbtgR0INhvhCh5DWg\nfingerprint_after: 554070c862f853d80d37be39a752218e9fbcd6f1dd7234d99020eb0b1b221330\nfingerprint_before: 554070c862f853d80d37be39a752218e9fbcd6f1dd7234d99020eb0b1b221330\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 'done'\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step"
+  }
+ },
+ "cpu": [
+  "113",
+  "113"
+ ],
+ "q1_E": {
+  "dur": 0.05301516701001674,
+  "envelope": {
+   "schema": "fcb.result-envelope/1",
+   "status": "OK",
+   "detail": null,
+   "structured_content": {
+    "name": "Cylinder",
+    "label": "Cylinder",
+    "type": "Part::Feature",
+    "properties": {
+     "ExpressionEngine": [],
+     "Label": "Cylinder",
+     "Label2": "",
+     "Placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+     "Shape": "<Solid object at 0x555556f26ef0>",
+     "ShapeMaterial": "<Material at 0x555556065020>",
+     "Visibility": true,
+     "_ElementMapVersion": "15.70200.5"
+    },
+    "error": null
+   },
+   "text": "error: None\nlabel: Cylinder\nname: Cylinder\nproperties: {8 fields}\ntype: Part::Feature"
+  }
+ },
+ "q2_E": {
+  "dur": 0.01367183297406882,
+  "envelope": {
+   "schema": "fcb.result-envelope/1",
+   "status": "OK",
+   "detail": null,
+   "structured_content": {
+    "name": "Cylinder",
+    "label": "Cylinder",
+    "type": "Part::Feature",
+    "properties": {
+     "ExpressionEngine": [],
+     "Label": "Cylinder",
+     "Label2": "",
+     "Placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+     "Shape": "<Solid object at 0x555556f26ef0>",
+     "ShapeMaterial": "<Material at 0x555556065020>",
+     "Visibility": true,
+     "_ElementMapVersion": "15.70200.5"
+    },
+    "error": null
+   },
+   "text": "error: None\nlabel: Cylinder\nname: Cylinder\nproperties: {8 fields}\ntype: Part::Feature"
+  }
+ },
+ "worker_alive_after_escalation": "30852",
+ "q3_E": {
+  "dur": 0.015935915987938643,
+  "envelope": {
+   "schema": "fcb.result-envelope/1",
+   "status": "OK",
+   "detail": null,
+   "structured_content": {
+    "name": "Cylinder",
+    "label": "Cylinder",
+    "type": "Part::Feature",
+    "properties": {
+     "ExpressionEngine": [],
+     "Label": "Cylinder",
+     "Label2": "",
+     "Placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]",
+     "Shape": "<Solid object at 0x555556f26ef0>",
+     "ShapeMaterial": "<Material at 0x555556065020>",
+     "Visibility": true,
+     "_ElementMapVersion": "15.70200.5"
+    },
+    "error": null
+   },
+   "text": "error: None\nlabel: Cylinder\nname: Cylinder\nproperties: {8 fields}\ntype: Part::Feature"
+  }
+ }
+}

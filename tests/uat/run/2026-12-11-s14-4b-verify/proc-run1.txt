@@ -1,0 +1,1558 @@
+=== 19:07:36Z
+585 [freecad] state,utime,stime=S 640 140 wchan=__arm64_sys_ppoll
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 4 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 0 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 0 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 1 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 0 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 0 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 1 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 0 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 0 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 0 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 1 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 0 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:07:42Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=R 15 0 wchan=0
+10412 [freecad] state,utime,stime=R 33 0 wchan=0
+10413 [freecad] state,utime,stime=R 45 0 wchan=0
+10414 [freecad] state,utime,stime=R 62 0 wchan=0
+10415 [freecad] state,utime,stime=R 76 0 wchan=rt_mutex_schedule
+10416 [freecad] state,utime,stime=S 78 0 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 80 0 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 65 0 wchan=0
+10419 [freecad] state,utime,stime=R 84 0 wchan=0
+585 [freecad] state,utime,stime=R 1265 194 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 4 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 0 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 0 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 2 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 1 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 1 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 1 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 1 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 1 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 1 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 1 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 0 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:07:50Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=S 116 0 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 130 0 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 123 1 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 127 1 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 128 1 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 122 0 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 128 0 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 133 0 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 147 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 1942 207 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 2 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 1 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 4 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 1 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 3 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 2 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 2 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 2 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 2 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 2 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:07:57Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=S 116 0 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 130 0 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 123 1 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 127 1 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 128 1 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 122 0 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 128 0 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 133 0 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 147 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 2597 213 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 2 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 1 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 4 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 1 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 3 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 2 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 2 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 2 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 2 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 2 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:03Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=S 116 0 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 130 0 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 123 1 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 127 1 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 128 1 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 122 0 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 128 0 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 133 0 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 147 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 3249 219 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 2 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 1 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 4 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 1 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 3 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 2 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 2 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 2 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 2 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 2 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:10Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=S 116 0 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 130 0 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 123 1 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 127 1 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 128 1 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 122 0 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 128 0 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 133 0 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 147 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 3932 220 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 2 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 1 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 4 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 1 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 3 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 2 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 2 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 2 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 2 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 2 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:17Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=S 165 2 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 187 1 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 172 3 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 177 2 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 181 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 171 1 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 173 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 166 1 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 184 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 4473 278 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 6 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 6 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 10 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 8 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 8 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 9 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 10 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 9 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 9 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 9 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:24Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=S 165 2 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 187 1 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 172 3 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 177 2 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 181 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 171 1 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 173 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 166 1 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 184 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 5131 289 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 6 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 6 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 10 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 8 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 8 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 9 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 10 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 9 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 9 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 9 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:30Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=S 173 2 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 207 2 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 176 3 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 182 2 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 187 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 178 1 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 178 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 172 1 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 191 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 5809 289 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 6 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 6 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 10 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 8 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 8 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 9 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 10 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 9 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 9 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 9 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:37Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=R 241 2 wchan=0
+10412 [freecad] state,utime,stime=R 286 2 wchan=0
+10413 [freecad] state,utime,stime=R 266 3 wchan=0
+10414 [freecad] state,utime,stime=R 287 2 wchan=0
+10415 [freecad] state,utime,stime=R 299 2 wchan=0
+10416 [freecad] state,utime,stime=R 298 1 wchan=0
+10417 [freecad] state,utime,stime=R 300 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 294 1 wchan=0
+10419 [freecad] state,utime,stime=R 321 0 wchan=0
+585 [freecad] state,utime,stime=R 6571 289 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 6 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 6 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 10 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 8 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 8 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 9 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 10 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 9 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 9 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 9 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:45Z
+10406 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10407 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10408 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10409 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10410 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+10411 [freecad] state,utime,stime=S 315 2 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 342 2 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 316 3 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 324 2 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 324 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 319 1 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 313 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 301 1 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 330 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 7248 292 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 6 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 6 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 10 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 8 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 8 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 9 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 10 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 9 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 9 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 9 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:52Z
+10411 [freecad] state,utime,stime=S 315 2 wchan=futex_wait
+10412 [freecad] state,utime,stime=R 344 2 wchan=0
+10413 [freecad] state,utime,stime=R 325 3 wchan=0
+10414 [freecad] state,utime,stime=R 338 2 wchan=0
+10415 [freecad] state,utime,stime=R 341 2 wchan=0
+10416 [freecad] state,utime,stime=R 342 1 wchan=0
+10417 [freecad] state,utime,stime=R 341 2 wchan=0
+10418 [freecad] state,utime,stime=R 318 1 wchan=0
+10419 [freecad] state,utime,stime=S 366 1 wchan=0
+585 [freecad] state,utime,stime=R 7904 302 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 6 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 6 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 10 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 8 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 8 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 9 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 10 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 9 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 9 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 9 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:08:59Z
+10411 [freecad] state,utime,stime=R 489 3 wchan=0
+10412 [freecad] state,utime,stime=S 523 2 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 527 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 534 2 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 536 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 529 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 525 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 462 1 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 519 1 wchan=futex_wait
+13752 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13753 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13754 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13755 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13756 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 8653 305 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 2 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 8 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 7 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 12 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 9 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 10 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 10 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 12 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 10 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 11 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 11 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:09:06Z
+10411 [freecad] state,utime,stime=S 560 3 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 569 2 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 580 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 589 2 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 588 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 581 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 576 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 512 1 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 565 1 wchan=futex_wait
+13752 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13753 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13754 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13755 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13756 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 9291 311 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 18 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 14 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 15 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 16 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 18 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 16 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:09:13Z
+10411 [freecad] state,utime,stime=S 560 3 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 569 2 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 580 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 589 2 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 588 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 581 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 576 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 512 1 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 565 1 wchan=futex_wait
+13752 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13753 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13754 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13755 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13756 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 9970 311 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 18 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 14 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 15 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 16 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 18 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 16 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:09:20Z
+10411 [freecad] state,utime,stime=S 560 3 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 569 2 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 580 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 589 2 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 588 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 581 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 576 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 512 1 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 565 1 wchan=futex_wait
+13752 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13753 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13754 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13755 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13756 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 10631 335 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 18 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 14 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 15 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 16 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 18 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 16 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:09:26Z
+10411 [freecad] state,utime,stime=S 574 3 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 587 2 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 593 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 603 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 602 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 598 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 590 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 527 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 581 1 wchan=futex_wait
+13752 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13753 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13754 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13755 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+13756 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 11295 340 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 18 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 14 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 15 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 16 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 18 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 16 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:09:33Z
+10411 [freecad] state,utime,stime=S 581 3 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 604 3 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 593 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 603 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 602 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 598 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 590 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 527 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 581 1 wchan=futex_wait
+585 [freecad] state,utime,stime=R 11949 341 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 18 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 14 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 15 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 16 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 18 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 16 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:09:40Z
+10411 [freecad] state,utime,stime=S 727 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 754 3 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 742 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 751 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 750 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 748 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 737 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 677 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 728 1 wchan=futex_wait
+585 [freecad] state,utime,stime=R 12608 341 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 18 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 14 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 15 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 16 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 18 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 16 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:09:46Z
+10411 [freecad] state,utime,stime=S 727 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 754 3 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 742 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 751 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 750 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 748 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 737 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 677 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 728 1 wchan=futex_wait
+585 [freecad] state,utime,stime=R 13266 341 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 18 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 14 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 15 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 16 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 18 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 16 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 1 0 wchan=futex_wait
+=== 19:09:53Z
+10411 [freecad] state,utime,stime=R 753 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=R 785 3 wchan=0
+10413 [freecad] state,utime,stime=S 782 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 792 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=R 788 2 wchan=0
+10416 [freecad] state,utime,stime=R 795 3 wchan=0
+10417 [freecad] state,utime,stime=R 789 2 wchan=0
+10418 [freecad] state,utime,stime=R 734 2 wchan=0
+10419 [freecad] state,utime,stime=R 788 1 wchan=0
+585 [freecad] state,utime,stime=R 13942 342 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 18 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 14 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 15 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 16 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 18 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 16 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=futex_wait
+663 [freecad] state,utime,stime=S 2 0 wchan=futex_wait
+=== 19:10:00Z
+10411 [freecad] state,utime,stime=S 808 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 836 3 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 819 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 832 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 807 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 829 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 818 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 758 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 806 1 wchan=futex_wait
+16366 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16367 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16368 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16369 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16370 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 14610 352 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 19 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 15 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 16 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 18 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 19 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 18 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 3 1 wchan=wait_woken
+=== 19:10:06Z
+10411 [freecad] state,utime,stime=S 808 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 836 3 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 819 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 832 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 807 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 829 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 818 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 758 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 806 1 wchan=futex_wait
+16366 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16367 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16368 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16369 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16370 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 15272 358 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 19 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 15 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 16 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 18 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 19 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 18 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 3 1 wchan=wait_woken
+=== 19:10:13Z
+10411 [freecad] state,utime,stime=S 808 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 836 3 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 819 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 832 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 807 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 829 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 818 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 758 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 806 1 wchan=futex_wait
+16366 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16367 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16368 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16369 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16370 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 15940 364 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 19 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 15 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 16 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 18 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 19 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 18 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 3 1 wchan=wait_woken
+=== 19:10:20Z
+10411 [freecad] state,utime,stime=S 808 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 836 3 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 819 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 832 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 807 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 829 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 818 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 758 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 806 1 wchan=futex_wait
+16366 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16367 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16368 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16369 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+16370 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 16603 373 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 19 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 15 0 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 16 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 18 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 19 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 18 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 17 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 17 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 7 1 wchan=futex_wait
+=== 19:10:27Z
+10411 [freecad] state,utime,stime=S 808 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 836 3 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 819 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 832 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 807 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 829 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 818 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 758 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 806 1 wchan=futex_wait
+17587 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17588 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17589 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17590 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17591 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 17260 392 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 12 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 12 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 19 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 15 1 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 17 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 18 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 20 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 18 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 18 0 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 18 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 7 1 wchan=wait_woken
+=== 19:10:34Z
+10411 [freecad] state,utime,stime=S 950 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 977 4 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 964 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 974 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 952 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 973 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 962 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 894 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 948 1 wchan=futex_wait
+17587 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17588 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17589 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17590 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17591 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 17921 397 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 13 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 13 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 20 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 16 1 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 18 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 20 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 21 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 19 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 19 1 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 20 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 7 1 wchan=wait_woken
+=== 19:10:40Z
+10411 [freecad] state,utime,stime=S 950 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 977 4 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 964 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 974 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 952 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 973 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 962 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 894 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 948 1 wchan=futex_wait
+17587 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17588 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17589 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17590 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17591 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 18577 410 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 13 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 13 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 20 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 16 1 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 18 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 20 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 21 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 19 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 19 1 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 20 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 7 1 wchan=wait_woken
+=== 19:10:47Z
+10411 [freecad] state,utime,stime=S 950 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 977 4 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 964 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 974 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 952 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 973 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 962 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 894 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 948 1 wchan=futex_wait
+17587 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17588 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17589 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17590 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17591 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 19236 417 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 13 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 13 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 20 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 16 1 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 18 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 20 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 21 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 19 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 19 1 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 20 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 8 1 wchan=wait_woken
+=== 19:10:54Z
+10411 [freecad] state,utime,stime=S 950 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 977 4 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 964 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 974 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 952 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 973 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 962 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 894 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 948 1 wchan=futex_wait
+17587 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17588 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17589 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17590 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17591 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 19894 427 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 13 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 13 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 20 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 16 1 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 18 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 20 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 21 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=S 19 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 19 1 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 20 0 wchan=futex_wait
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 8 2 wchan=futex_wait
+=== 19:11:00Z
+10411 [freecad] state,utime,stime=S 950 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 977 4 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 964 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 974 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 952 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 973 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 962 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 894 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 948 1 wchan=futex_wait
+17587 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17588 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17589 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17590 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17591 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=R 20571 429 wchan=0
+592 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+593 [QXcbEventQueue] state,utime,stime=S 0 0 wchan=__arm64_sys_ppoll
+594 [QDBusConnection] state,utime,stime=S 5 3 wchan=__arm64_sys_ppoll
+627 [llvmpipe-0] state,utime,stime=S 13 0 wchan=futex_wait
+628 [llvmpipe-1] state,utime,stime=S 13 0 wchan=futex_wait
+629 [llvmpipe-2] state,utime,stime=S 20 0 wchan=futex_wait
+630 [llvmpipe-3] state,utime,stime=S 16 1 wchan=futex_wait
+631 [llvmpipe-4] state,utime,stime=S 18 0 wchan=futex_wait
+632 [llvmpipe-5] state,utime,stime=S 20 0 wchan=futex_wait
+633 [llvmpipe-6] state,utime,stime=S 21 0 wchan=futex_wait
+634 [llvmpipe-7] state,utime,stime=R 20 0 wchan=futex_wait
+635 [llvmpipe-8] state,utime,stime=S 19 1 wchan=futex_wait
+636 [llvmpipe-9] state,utime,stime=S 20 0 wchan=0
+637 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+638 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+639 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+640 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+641 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+642 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+643 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+644 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+645 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+646 [freecad] state,utime,stime=S 0 0 wchan=futex_wait
+647 [freecad:disk$0] state,utime,stime=S 0 1 wchan=futex_wait
+648 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+649 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+650 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+651 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+652 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+653 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+654 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+655 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+656 [freecad] state,utime,stime=S 26 0 wchan=futex_wait
+662 [freecad] state,utime,stime=S 2 0 wchan=inet_csk_accept
+663 [freecad] state,utime,stime=S 9 2 wchan=wait_woken
+=== 19:11:07Z
+10411 [freecad] state,utime,stime=S 950 4 wchan=futex_wait
+10412 [freecad] state,utime,stime=S 977 4 wchan=futex_wait
+10413 [freecad] state,utime,stime=S 964 5 wchan=futex_wait
+10414 [freecad] state,utime,stime=S 974 3 wchan=futex_wait
+10415 [freecad] state,utime,stime=S 952 2 wchan=futex_wait
+10416 [freecad] state,utime,stime=S 973 3 wchan=futex_wait
+10417 [freecad] state,utime,stime=S 962 2 wchan=futex_wait
+10418 [freecad] state,utime,stime=S 894 2 wchan=futex_wait
+10419 [freecad] state,utime,stime=S 948 1 wchan=futex_wait
+17587 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17588 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17589 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17590 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+17591 [Thread (pooled)] state,utime,stime=(pooled)) 41 0 wchan=futex_wait
+585 [freecad] state,utime,stime=S 20682 432 wchan=__arm64_sys_ppoll

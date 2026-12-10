@@ -1,0 +1,51 @@
+open 0.10703337495215237 OK
+PREVIEW dur 180.17760841699783 status TIMEOUT detail {"code": "TIMEOUT", "message": "the headless worker did not answer preview_dry_run within its 180 s budget; the body may still be running and no mutation was attempted, so the document is not marked suspect", "data": {"marshal_timeout": true, "maybe_still_running": true}}
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-11-s14-4b-uat-r1/h1client.py", line 34, in <module>
+  |     asyncio.run(tc05())
+  |     ~~~~~~~~~~~^^^^^^^^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 196, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 119, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-11-s14-4b-uat-r1/h1client.py", line 21, in tc05
+  |     async with stdio_client(params, errlog=log) as (r,w):
+  |                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/.venv/lib/python3.13/site-packages/mcp/client/stdio/__init__.py", line 183, in stdio_client
+  |     anyio.create_task_group() as tg,
+  |     ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 815, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/.venv/lib/python3.13/site-packages/mcp/client/stdio/__init__.py", line 189, in stdio_client
+    |     yield read_stream, write_stream
+    |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-11-s14-4b-uat-r1/h1client.py", line 22, in tc05
+    |     async with ClientSession(r,w) as s:
+    |                ~~~~~~~~~~~~~^^^^^
+    |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/.venv/lib/python3.13/site-packages/mcp/shared/session.py", line 238, in __aexit__
+    |     return await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 815, in __aexit__
+    |     raise BaseExceptionGroup(
+    |         "unhandled errors in a TaskGroup", self._exceptions
+    |     ) from None
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/tests/uat/run/2026-12-11-s14-4b-uat-r1/h1client.py", line 31, in tc05
+      |     print("list", dt2, l.get("status"), [d["name"] for d in l["structured_content"]["documents"]], flush=True)
+      |                                                             ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+      | KeyError: 'documents'
+      +------------------------------------
+exit=1

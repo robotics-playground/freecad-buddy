@@ -1,0 +1,2 @@
+B (0.21282143300049938, '{"jsonrpc": "2.0", "id": 1, "error": {"code": -32000, "message": "bridge busy: another client session is active"}}', b'')
+C (0.0006995400035521016, '{"jsonrpc": "2.0", "id": 1, "error": {"code": -32000, "message": "auth failed"}}', b'')
