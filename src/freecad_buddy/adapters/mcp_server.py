@@ -183,8 +183,8 @@ def _framing_line(framing: dict) -> str:
 class _SuspectDocuments:
     """Document handles whose state is unknown because a call on them timed out.
 
-    A ``doc``-less call gets its own slot so it cannot be confused with a handle. The tool-call
-    boundary processes one call at a time, so this needs no lock.
+    A ``doc``-less call gets its own slot so it cannot be confused with a handle. Both the event
+    loop and the queue's worker threads read it; a set lookup needs no lock under the GIL.
     """
 
     def __init__(self) -> None:
@@ -294,11 +294,7 @@ def build_server(
 
         if mutating and suspect.is_suspect(doc):
             _audit_safe(audit.before, event, tool_name, doc, args)
-            envelope = _invalid_input_envelope(
-                "document-suspect: a prior call timed out on this document and its body may "
-                "still be running; run a query_* read to confirm the document still responds "
-                "before mutating"
-            )
+            envelope = _suspect_refusal()
             _audit_safe(audit.after, event, tool_name, doc, args, envelope.get("status"))
             return _to_call_result(envelope, structured=structured)
 
@@ -309,7 +305,17 @@ def build_server(
         before_first = audited and (not mutating or event == "exec")
         if before_first:
             _audit_safe(audit.before, event, tool_name, doc, args)
-        envelope = await dispatch_tool_call(server, registry, tool_name, args)
+        # Calls overlap, so a mutation that passed the check above may wait in the queue while an
+        # earlier call on the same document times out; the queue asks again at its turn.
+        envelope = await dispatch_tool_call(
+            server,
+            registry,
+            tool_name,
+            args,
+            before_send=lambda: (
+                _suspect_refusal() if mutating and suspect.is_suspect(doc) else None
+            ),
+        )
         if _is_marshal_timeout(envelope):
             if mutating:
                 suspect.mark(doc)
@@ -336,6 +342,14 @@ def _audit_safe(fn, *args) -> None:
         fn(*args)
     except Exception:  # noqa: BLE001 - audit failure must not break the tool-call boundary
         logger.exception("audit write failed")
+
+
+def _suspect_refusal() -> dict:
+    return _invalid_input_envelope(
+        "document-suspect: a prior call timed out on this document and its body may "
+        "still be running; run a query_* read to confirm the document still responds "
+        "before mutating"
+    )
 
 
 def _invalid_input_envelope(message: str) -> dict:

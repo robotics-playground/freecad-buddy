@@ -58,6 +58,9 @@ class CallQueue:
             if progress is not None:
                 if progress.cancelled.is_set():
                     return _bridge_busy_cancelled()
+                refusal = progress.before_send() if progress.before_send is not None else None
+                if refusal is not None:
+                    return refusal
                 progress.mark_running()
             return self._count_handshake_refusals(send())
         finally:
@@ -89,7 +92,8 @@ class CallQueue:
             return envelope
         return bridge_busy_envelope(
             f"{detail.get('message')} FreeCAD has not answered {self._handshake_refusals} calls "
-            "in a row. FreeCAD may be hung; restart it if this continues."
+            "in a row. FreeCAD may be hung, or busy with an earlier call; "
+            "restart it if this continues."
         )
 
 

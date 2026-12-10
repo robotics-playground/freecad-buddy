@@ -12,6 +12,7 @@ import contextvars
 import logging
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -29,12 +30,17 @@ RUNNING = "running"
 
 
 class CallProgress:
-    """What the queue and the ticker share about one call: its state and its cancel flag."""
+    """What the queue and the ticker share about one call: its state and its cancel flag.
 
-    def __init__(self) -> None:
+    ``before_send`` is a last check the queue runs when the call's turn comes; an envelope it
+    returns answers the call without sending it.
+    """
+
+    def __init__(self, before_send: Callable[[], ResultEnvelope | None] | None = None) -> None:
         self._started = time.monotonic()
         self.state = QUEUED
         self.cancelled = threading.Event()
+        self.before_send = before_send
 
     def mark_running(self) -> None:
         self.state = RUNNING
@@ -94,44 +100,60 @@ async def _tick(progress: CallProgress, target: ProgressTarget, interval_s: floa
             return
 
 
+async def _flag_cancel(progress: CallProgress) -> None:
+    """Set the cancel flag when the call's scope is cancelled, even while the call is shielded."""
+    try:
+        await anyio.sleep_forever()
+    finally:
+        progress.cancelled.set()
+
+
 async def dispatch_with_progress(
     registry: _Dispatcher,
     tool_name: str,
     args: dict,
     target: ProgressTarget | None = None,
     *,
-    interval_s: float | None = None,
+    before_send: Callable[[], ResultEnvelope | None] | None = None,
 ) -> ResultEnvelope:
     """Run ``registry.dispatch`` in a thread; tick progress to ``target`` while it waits or runs.
 
-    A cancel abandons the thread, so a call already sent to FreeCAD keeps running and holds the
-    queue until it ends; a call still queued sees the cancel flag and is never sent.
+    A cancel sets the call's cancel flag. A call still queued sees it within a poll slice and is
+    never sent. A call already sent to FreeCAD cannot be recalled: the thread is not abandoned, so
+    the caller's bookkeeping after this function still runs when that call ends, and the queue
+    stays held until then.
     """
-    progress = CallProgress()
-    current_progress.set(progress)
-    finished = False
+    progress = CallProgress(before_send)
+    context_token = current_progress.set(progress)
     try:
-        async with anyio.create_task_group() as group:
-            if target is not None:
-                group.start_soon(
-                    _tick,
-                    progress,
-                    target,
-                    PROGRESS_INTERVAL_S if interval_s is None else interval_s,
+        try:
+            async with anyio.create_task_group() as group:
+                group.start_soon(_flag_cancel, progress)
+                if target is not None:
+                    interval_s = PROGRESS_INTERVAL_S
+                    group.start_soon(_tick, progress, target, interval_s)
+                envelope = await anyio.to_thread.run_sync(
+                    lambda: registry.dispatch(tool_name, args)
                 )
-            envelope = await anyio.to_thread.run_sync(
-                lambda: registry.dispatch(tool_name, args), abandon_on_cancel=True
-            )
-            finished = True
-            group.cancel_scope.cancel()
+                group.cancel_scope.cancel()
+        except BaseExceptionGroup as failure:
+            if len(failure.exceptions) == 1:
+                raise failure.exceptions[0] from None
+            raise
         return envelope
     finally:
-        if not finished:
-            progress.cancelled.set()
+        current_progress.reset(context_token)
 
 
 async def dispatch_tool_call(
-    server: Any, registry: _Dispatcher, tool_name: str, args: dict
+    server: Any,
+    registry: _Dispatcher,
+    tool_name: str,
+    args: dict,
+    *,
+    before_send: Callable[[], ResultEnvelope | None] | None = None,
 ) -> ResultEnvelope:
     """``dispatch_with_progress`` for the request ``server`` is handling now."""
-    return await dispatch_with_progress(registry, tool_name, args, progress_target(server))
+    return await dispatch_with_progress(
+        registry, tool_name, args, progress_target(server), before_send=before_send
+    )

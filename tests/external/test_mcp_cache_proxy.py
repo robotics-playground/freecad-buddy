@@ -275,6 +275,32 @@ def test_Should_relay_upstream_progress_with_the_client_token_When_the_client_se
     assert received == [(1, "step 1"), (2, "step 2")]
 
 
+def test_Should_return_the_result_When_relaying_a_progress_notification_fails(
+    tools_file: Path, marker: Path, cache_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    tools_file.write_text(json.dumps(["progress"]), encoding="utf-8")
+    target = CacheProxy(Upstream(_stdio_spec(tools_file, marker)), "fake", cache_path)
+
+    async def failing_send(self, *args, **kwargs):
+        raise RuntimeError("downstream stream closed")
+
+    monkeypatch.setattr(proxy_module.ServerSession, "send_progress_notification", failing_send)
+
+    async def on_progress(progress, total, message):
+        pass
+
+    async def act() -> types.CallToolResult:
+        async with _client(target) as client:
+            return await client.call_tool("progress", {}, progress_callback=on_progress)
+
+    # Act
+    result = _run_and_close(target, act)
+
+    # Assert
+    assert result.structuredContent == {"token_seen": True}
+
+
 def test_Should_send_no_token_upstream_When_the_client_sent_none(
     tools_file: Path, marker: Path, cache_path: Path
 ) -> None:

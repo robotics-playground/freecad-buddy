@@ -6,6 +6,7 @@ import asyncio
 import socket
 import threading
 import time
+from types import SimpleNamespace
 
 import anyio
 import pytest
@@ -25,6 +26,7 @@ from freecad_buddy.hosts.rpc_proxy import build_proxy_registry
 from freecad_buddy.usecases.operator_settings import SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE
 
 INTERVAL_S = 0.05
+SHIPPED_INTERVAL_S = call_progress.PROGRESS_INTERVAL_S
 
 
 def _ok() -> dict:
@@ -178,7 +180,8 @@ def test_Should_stop_ticking_When_the_call_completes():
     registry = _SlowRegistry(0.2)
 
     async def scenario():
-        await dispatch_with_progress(registry, "query_object", {}, target=_target(session))
+        with anyio.fail_after(3):
+            await dispatch_with_progress(registry, "query_object", {}, target=_target(session))
         count = len(session.sent)
         await anyio.sleep(0.3)
         return count
@@ -188,6 +191,50 @@ def test_Should_stop_ticking_When_the_call_completes():
 
     # Assert
     assert len(session.sent) == count_at_completion
+
+
+def test_Should_tick_every_five_seconds_When_the_interval_is_not_overridden():
+    # Arrange
+    expected_interval_s = 5.0
+
+    # Act
+    shipped_interval_s = SHIPPED_INTERVAL_S
+
+    # Assert
+    assert shipped_interval_s == expected_interval_s
+
+
+class _Meta:
+    def __init__(self, token) -> None:
+        self.progressToken = token
+
+
+class _FakeServer:
+    def __init__(self, meta) -> None:
+        self.request_context = SimpleNamespace(meta=meta, session="s", request_id=3)
+
+
+@pytest.mark.parametrize("meta", [None, _Meta(None)])
+def test_Should_return_no_target_When_the_request_carries_no_progress_token(meta):
+    # Arrange
+    server = _FakeServer(meta)
+
+    # Act
+    target = call_progress.progress_target(server)
+
+    # Assert
+    assert target is None
+
+
+def test_Should_return_the_token_as_sent_When_the_request_carries_token_zero():
+    # Arrange
+    server = _FakeServer(_Meta(0))
+
+    # Act
+    target = call_progress.progress_target(server)
+
+    # Assert
+    assert target is not None and target.token == 0
 
 
 def test_Should_complete_the_call_When_a_progress_send_fails():
@@ -214,9 +261,8 @@ def test_Should_never_send_a_queued_call_to_FreeCAD_When_the_client_cancels_it()
         async with anyio.create_task_group() as group:
             group.start_soon(dispatch_with_progress, registry, "query_object", {"doc": "A"}, None)
             await anyio.to_thread.run_sync(client.entered.wait, 5)
-            with anyio.move_on_after(0.2) as scope:
+            with anyio.move_on_after(0.2):
                 await dispatch_with_progress(registry, "query_object", {"doc": "B"}, target=None)
-            assert scope.cancelled_caught
             await anyio.sleep(0.3)
             client.gate.set()
             await anyio.sleep(0.4)
@@ -228,37 +274,84 @@ def test_Should_never_send_a_queued_call_to_FreeCAD_When_the_client_cancels_it()
     assert [params["doc"] for _method, params in client.calls] == ["A"]
 
 
-def test_Should_make_the_next_call_wait_When_a_running_call_is_cancelled():
+def test_Should_finish_the_sent_call_before_the_cancel_surfaces_When_a_running_call_is_cancelled():
     # Arrange
     client = _GatedClient()
     client.gate.clear()
     registry = _registry(client)
 
     async def scenario():
-        with anyio.move_on_after(0.2) as scope:
-            await dispatch_with_progress(registry, "query_object", {"doc": "A"}, target=None)
-        assert scope.cancelled_caught
-        async with anyio.create_task_group() as group:
-            second = {}
-
-            async def run_second():
-                second["envelope"] = await dispatch_with_progress(
-                    registry, "query_object", {"doc": "B"}, target=None
-                )
-
-            group.start_soon(run_second)
-            await anyio.sleep(0.3)
-            sent_while_held = len(client.calls)
+        async def release_later():
+            await anyio.sleep(0.4)
             client.gate.set()
-        return sent_while_held, second["envelope"]
+
+        async with anyio.create_task_group() as group:
+            group.start_soon(release_later)
+            started = time.monotonic()
+            with anyio.move_on_after(0.2):
+                await dispatch_with_progress(registry, "query_object", {"doc": "A"}, target=None)
+            cancelled_after_s = time.monotonic() - started
+        second = await dispatch_with_progress(registry, "query_object", {"doc": "B"}, target=None)
+        return cancelled_after_s, second
 
     # Act
-    sent_while_held, envelope = asyncio.run(scenario())
+    cancelled_after_s, second = asyncio.run(scenario())
 
     # Assert
-    assert sent_while_held == 1
-    assert envelope["status"] == "OK"
+    assert cancelled_after_s >= 0.35
+    assert second["status"] == "OK"
+    assert [params["doc"] for _method, params in client.calls] == ["A", "B"]
     assert client.max_active == 1
+
+
+def test_Should_answer_without_sending_When_the_before_send_check_refuses():
+    # Arrange
+    client = _GatedClient()
+    registry = _registry(client)
+    refusal = bridge_busy_envelope("refused at the turn")
+
+    # Act
+    envelope = asyncio.run(
+        dispatch_with_progress(
+            registry, "query_object", {"doc": "A"}, None, before_send=lambda: refusal
+        )
+    )
+
+    # Assert
+    assert envelope is refusal
+    assert client.calls == []
+
+
+def test_Should_write_the_audit_pair_When_a_running_headless_call_is_cancelled(tmp_path):
+    # Arrange
+    client = _GatedClient()
+    client.gate.clear()
+    registry = _registry(client, margin=0.0)
+    audit_path = tmp_path / "audit.jsonl"
+    server = build_server(registry, Capabilities(script_exec=True), AuditSink(audit_path))
+    handler = server.request_handlers[types.CallToolRequest]
+    request = types.CallToolRequest(
+        method="tools/call",
+        params=types.CallToolRequestParams(
+            name="script_exec", arguments={"doc": "A", "code": "pass"}
+        ),
+    )
+
+    async def scenario():
+        async def release_later():
+            await anyio.sleep(0.4)
+            client.gate.set()
+
+        async with anyio.create_task_group() as group:
+            group.start_soon(release_later)
+            with anyio.move_on_after(0.2):
+                await handler(request)
+
+    # Act
+    asyncio.run(scenario())
+
+    # Assert
+    assert len(audit_path.read_text(encoding="utf-8").splitlines()) == 2
 
 
 def test_Should_name_a_hung_FreeCAD_When_three_handshake_refusals_come_in_a_row():

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import types
+
 from freecad_buddy.hosts import rpc_proxy
 from freecad_buddy.hosts.gui_external import entry as gui_entry
 from freecad_buddy.hosts.headless import entry as headless_entry
@@ -39,7 +41,7 @@ def test_Should_pass_a_five_second_margin_When_the_gui_proxy_runs(monkeypatch):
     spy = _Spy()
     monkeypatch.setattr(gui_entry, "RpcClient", _NullClient)
     monkeypatch.setattr(gui_entry, "build_proxy_registry", spy)
-    monkeypatch.setattr(gui_entry.threading, "Thread", _NullThread)
+    monkeypatch.setattr(gui_entry, "threading", types.SimpleNamespace(Thread=_NullThread))
     monkeypatch.setattr(gui_entry.uvicorn.Server, "run", lambda self: None)
 
     # Act
@@ -64,7 +66,9 @@ def test_Should_pass_no_margin_When_the_headless_front_runs(monkeypatch, tmp_pat
     monkeypatch.setattr(headless_entry, "default_audit_path", lambda: tmp_path / "audit.jsonl")
     monkeypatch.setattr(headless_entry, "configure_stderr_logging", lambda: None)
     monkeypatch.setattr(headless_entry, "shut_down_worker", lambda worker, client: 0)
-    monkeypatch.setattr(headless_entry.asyncio, "run", lambda coroutine: coroutine.close())
+    monkeypatch.setattr(
+        headless_entry, "asyncio", types.SimpleNamespace(run=lambda coroutine: coroutine.close())
+    )
 
     # Act
     code = headless_entry.run()
