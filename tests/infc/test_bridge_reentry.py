@@ -190,20 +190,20 @@ class BridgeReentryTest(unittest.TestCase):
 
 
 class RealQtPumpTest(unittest.TestCase):
-    """The real ``QtMainThreadExecutor`` under FreeCAD's PySide defers a nested call event."""
+    """The real ``QtMainThreadExecutor`` and ``QEvent`` under FreeCAD's PySide defer a nested call.
 
-    def setUp(self):
-        from PySide import QtCore
+    No ``QCoreApplication`` is created: one left alive in the process crashes the offscreen render
+    tests that follow (exit 139). The nested delivery is therefore a direct ``customEvent`` call,
+    which is what Qt's ``processEvents`` does for a posted event.
+    """
 
+    def test_Should_defer_a_nested_call_until_the_outer_call_returns_When_an_event_is_delivered(
+        self,
+    ):
+        # Arrange
         from freecad_buddy.hosts.gui_addon import pump
 
-        self.QtCore = QtCore
-        self.pump = pump
-        self.app = QtCore.QCoreApplication.instance() or QtCore.QCoreApplication([])
-
-    def test_Should_defer_a_posted_call_until_the_outer_call_returns_When_events_are_pumped(self):
-        # Arrange
-        target = self.pump.QtMainThreadExecutor()
+        target = pump.QtMainThreadExecutor()
         order = []
 
         def inner():
@@ -211,14 +211,11 @@ class RealQtPumpTest(unittest.TestCase):
 
         def outer():
             order.append("outer-start")
-            target.submit(inner)
-            self.QtCore.QCoreApplication.processEvents()
+            target.customEvent(pump._CallEvent(inner))
             order.append("outer-end")
 
         # Act
-        target.submit(outer)
-        self.QtCore.QCoreApplication.processEvents()
-        self.QtCore.QCoreApplication.processEvents()
+        target.customEvent(pump._CallEvent(outer))
 
         # Assert
         self.assertEqual(order, ["outer-start", "outer-end", "inner"])
