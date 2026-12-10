@@ -2,7 +2,7 @@
 title: 'Story 14.7b: stale-shape warnings (stale.unverified, stale.frozen)'
 type: 'feature'
 created: '2026-12-11'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 2c0e40400369c8c0f979bd0b31653e682adeac46
@@ -73,3 +73,21 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+| Layer | Finding | Verdict | Route / evidence |
+|-------|---------|---------|------------------|
+| Blind | verify_export reads the live set, wrong time | medium | patched: warnings recorded at write (`entry["stale"]`), repeated at verify; 3 tests |
+| Blind, Edge | cyclic `OutListRecursive` raises | medium | patched: `_dependencies` swallows the error; infc and host test |
+| Blind, Edge | cross-document link collides by Name | low | patched: dependencies of another document skipped; host test |
+| Blind | façade `unverified` signature latent TypeError | low | patched: same signature as the real registry |
+| Blind | `with_stale_text` assumes stale shape | low | patched: filters stale ids, needs `detail.objects` |
+| Blind | verify_sketch/verify_recompute never `stale.unverified` | false | by design: the close runs first; noted in Implementation Notes |
+| Blind, Edge | frozen object in error gets no `stale.frozen` | false | AD-38 single detector `shim.is_frozen` |
+| Blind | anchor-frame object outside the scope | low | deferred: `deferred-work` candidate for the leader |
+| Blind | design docs say "planned" and omit query tools | medium | not patched: spec forbids design-doc edits; reported to the leader |
+| Blind | no skill or tool-description guidance on new ids | low | deferred, as 14.7a mismatch 6 |
+| Blind | overhead not measured | low | rejected: one graph walk per call; 14.10 owns the budget |
+| Blind | test names, AAA, ordering, private import, spec history | low | patched |
+| Edge | message says "not rebuilt yet" while a GUI recompute may have rebuilt | low | patched: message says no close verified it |
+| Gap | bracket silence tested only with a fake | medium | patched: infc test with `_ResolvedRegistry`; mutant dies |
+| Gap | mesh verify seam untested end to end | medium | patched: proxy and catalog host tests |
