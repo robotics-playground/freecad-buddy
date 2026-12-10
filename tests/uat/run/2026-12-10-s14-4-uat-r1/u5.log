@@ -1,0 +1,6 @@
+pid 10123
+[create] document_create 0.29s status=OK detail=null
+11:59:39
+killed 10123
+RETURNED 6.59 {"schema": "fcb.result-envelope/1", "status": "WORKER_CRASHED", "detail": {"code": "WORKER_CRASHED", "message": "listener connection dropped", "data": {"rpc": "unreachable"}}, "structured_content": {}, "text": ""}
+1 0 0 0 0 0 0 0 

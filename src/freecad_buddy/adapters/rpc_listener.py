@@ -36,6 +36,7 @@ from freecad_buddy.adapters.rpc_dispatch import (
 )
 from freecad_buddy.contracts import ResultEnvelope, mirror_text
 from freecad_buddy.usecases import confirm, view_fit
+from freecad_buddy.usecases.documents import ValidationError
 from freecad_buddy.usecases.process import pid_alive
 from freecad_buddy.contracts.rpc import (
     RPC_BUSY_MESSAGE,
@@ -483,9 +484,11 @@ class RpcListener:
         if before_first:
             self._audit_safe(audit.before, event, name, doc_str, params)
 
-        timeout_s = method.timeout_s if method is not None else 30.0
         try:
+            timeout_s = method.run_budget_s(params) if method is not None else 30.0
             env = self._marshal.call(lambda: self._registry.dispatch(name, params), timeout_s)
+        except ValidationError as exc:
+            env = _invalid_input(str(exc))
         except MarshalTimeout:
             env = self._timeout_envelope()
             if mutating:

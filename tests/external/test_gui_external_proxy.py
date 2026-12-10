@@ -6,8 +6,12 @@ import pytest
 
 from freecad_buddy.adapters import export_oracle, export_verdict
 from freecad_buddy.adapters.mcp_server import Capabilities, _to_call_result
-from freecad_buddy.hosts.gui_external.entry import build_proxy_registry
+from freecad_buddy.hosts.gui_external.entry import build_proxy_registry as _build_proxy_registry
 from freecad_buddy.usecases import shim
+
+
+def build_proxy_registry(client, caps):
+    return _build_proxy_registry(client, caps, read_margin_s=5.0, queue_limit_s=60.0)
 
 
 class _FakeClient:
@@ -16,7 +20,7 @@ class _FakeClient:
     def __init__(self, envelope: dict) -> None:
         self.envelope = envelope
 
-    def call(self, method: str, params: dict | None = None) -> dict:
+    def call(self, method: str, params: dict | None = None, *, read_timeout_s=None) -> dict:
         return dict(self.envelope)
 
 

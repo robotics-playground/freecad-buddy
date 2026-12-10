@@ -50,6 +50,8 @@ AUTO_START_MCP_KEY = "AutoStartMcp"
 MCP_COMMAND_KEY = "McpCommand"
 UV_PATH_KEY = "UvPath"
 AUDIT_LOG_PATH_KEY = "AuditLogPath"
+QUEUE_LIMIT_KEY = "QueueLimit"
+SCRIPT_EXEC_MAX_TIMEOUT_KEY = "ScriptExecMaxTimeout"
 
 # The (type_id, property) pairs the feature tools validate against a live enumeration. A caller
 # cannot know the legal set without reading it from the running build.
@@ -647,6 +649,10 @@ def read_operator_preferences() -> PreferenceValues:
             mcp_command=preferences.GetString(MCP_COMMAND_KEY, defaults.mcp_command),
             uv_path=preferences.GetString(UV_PATH_KEY, defaults.uv_path),
             audit_log_path=preferences.GetString(AUDIT_LOG_PATH_KEY, defaults.audit_log_path),
+            queue_limit_s=preferences.GetFloat(QUEUE_LIMIT_KEY, defaults.queue_limit_s),
+            script_exec_max_timeout_s=preferences.GetFloat(
+                SCRIPT_EXEC_MAX_TIMEOUT_KEY, defaults.script_exec_max_timeout_s
+            ),
         )
     except Exception:  # noqa: BLE001 - no FreeCAD or an unreadable group: run on the defaults
         return defaults

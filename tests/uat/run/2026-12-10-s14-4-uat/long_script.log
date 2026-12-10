@@ -1,0 +1,6 @@
+[create] document_create 0.24s status=OK detail=null
+[45s] script_exec 45.07s status=OK detail=null
+[timeout_s=601] script_exec 0.03s status=INVALID_INPUT detail={"code": "INVALID_INPUT", "message": "timeout_s 601 is above the operator maximum of 600 s (ScriptExecMaxTimeout)", "data": {"exception": "ValidationError", "traceback": "Traceback (most recent call last):\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/adapters/rpc_dispatch.py\", line 178, in _invoke\n    return method.handler(**params)\n           ~~~~~~~~
+[timeout_s=0] script_exec 0.02s status=INVALID_INPUT detail={"code": "INVALID_INPUT", "message": "timeout_s must be above 0", "data": {"exception": "ValidationError", "traceback": "Traceback (most recent call last):\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/adapters/rpc_dispatch.py\", line 178, in _invoke\n    return method.handler(**params)\n           ~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/home/cua/.local/share/
+[close] document_close 0.11s status=OK detail=null
+LONG PASS

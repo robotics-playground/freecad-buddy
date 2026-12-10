@@ -1,0 +1,6 @@
+[create] document_create 0.21s status=OK detail=null
+[schedule dialog] script_exec 0.48s status=OK detail=null
+[read 1 during dialog] document_list 35.04s status=TIMEOUT detail={"code": "TIMEOUT", "message": "listener read timed out. The call may still be running in FreeCAD. Do not re-send it until a query_* read shows the document state.", "data": {"marshal_timeout": false, "maybe_still_running": true}}
+doc fcb-doc:CmG28LOljXVjKW8bAWbO3w
+[read 2 during dialog] document_list 5.08s status=WORKER_CRASHED detail={"code": "WORKER_CRASHED", "message": "handshake rejected", "data": {"rpc": "unreachable"}}
+MODAL open DONE

@@ -12,6 +12,8 @@ Requires an explicit ``doc`` handle.
 from __future__ import annotations
 
 import io
+import math
+import os
 import traceback
 from contextlib import redirect_stdout
 from dataclasses import dataclass, field
@@ -20,6 +22,7 @@ from freecad_buddy.contracts import FingerprintRecord, ResultEnvelope, summary_t
 from freecad_buddy.usecases import result_projection, shim
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 from freecad_buddy.usecases.fingerprint import fingerprint
+from freecad_buddy.usecases.operator_settings import script_exec_max_timeout_s
 
 # A bytes-level hash of ``transaction.py`` pins the G2 ``run_mutation`` validator score
 # (``benchmarks/runner.py``), so the shared helper is reused under its private name instead of
@@ -60,16 +63,52 @@ class _CapturedOutput(io.StringIO):
         pass
 
 
+DEFAULT_TIMEOUT_S = 120.0
+
+
+def resolve_run_budget_s(timeout_s: object) -> float:
+    """The run budget of one ``script_exec`` call: ``timeout_s``, else the default (AD-4).
+
+    The default is 120 s, or the operator cap when that is lower. A value of 0 or less, or above
+    the cap, is refused and never clamped.
+    """
+    cap_s = script_exec_max_timeout_s(os.environ)
+    if timeout_s is None:
+        return min(DEFAULT_TIMEOUT_S, cap_s)
+    if isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float)):
+        raise ValidationError("timeout_s must be a number of seconds")
+    try:
+        seconds = float(timeout_s)
+    except OverflowError:
+        raise ValidationError(
+            f"timeout_s is above the operator maximum of {cap_s:g} s (ScriptExecMaxTimeout)"
+        ) from None
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ValidationError("timeout_s must be above 0")
+    if seconds > cap_s:
+        raise ValidationError(
+            f"timeout_s {seconds:g} is above the operator maximum of {cap_s:g} s "
+            "(ScriptExecMaxTimeout)"
+        )
+    return seconds
+
+
 def script_exec(
-    registry: DocumentRegistry, doc: str | None, code: str, recompute: bool = True
+    registry: DocumentRegistry,
+    doc: str | None,
+    code: str,
+    recompute: bool = True,
+    timeout_s: float | None = None,
 ) -> ResultEnvelope:
     """Execute the caller's ``code`` against the document named by ``doc``, inside the bracket.
 
     ``value_repr`` is the repr of a bound ``result`` variable when the code sets one. ``recompute``
     false skips the bracket's recompute, so an object the script touched stays ``Touched``.
+    ``timeout_s`` is checked here; the host that marshals the call enforces it.
     """
     if not code:
         raise ValidationError("script_exec requires 'code'")
+    resolve_run_budget_s(timeout_s)
 
     # Resolve and run under the registry lock so the handle cannot be closed mid-exec.
     return registry.with_document(

@@ -91,6 +91,9 @@ def configure_stderr_logging(level: int = logging.INFO) -> None:
     root.handlers.clear()
     root.addHandler(handler)
     root.setLevel(level)
+    # A library that logs through the module-level functions installs a root handler lazily; with
+    # propagation on, every record would then reach stderr a second time.
+    root.propagate = False
 
 
 def _tool_for(method: RpcMethod) -> types.Tool:

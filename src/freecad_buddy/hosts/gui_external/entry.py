@@ -38,6 +38,7 @@ from freecad_buddy.adapters.rpc_client import RpcClient
 from freecad_buddy.adapters.rpc_dispatch import MethodRegistry
 from freecad_buddy.contracts.rpc import MCP_PROXY_SERVICE
 from freecad_buddy.hosts.rpc_proxy import build_proxy_registry
+from freecad_buddy.usecases.operator_settings import queue_limit_s
 from freecad_buddy.usecases.process import pid_alive
 
 logger = logging.getLogger("freecad_buddy.hosts.gui_external")
@@ -49,6 +50,10 @@ _WATCHDOG_INTERVAL_S = 1.0
 # A call in flight when FreeCAD died fails at once with WORKER_CRASHED; this delay lets its HTTP
 # reply reach the client before the process ends.
 _EXIT_GRACE_S = 1.0
+# The listener's own marshal timeout answers at a call's run budget; the proxy reads this much
+# longer, so a listener that can answer does, and a listener that cannot (a GIL held across a
+# modal dialog) is still bounded.
+_READ_MARGIN_S = 5.0
 
 
 def build_proxy_server(registry: MethodRegistry, caps: Capabilities) -> Server:
@@ -153,7 +158,12 @@ def run(host: str = _HOST, port: int = _PORT) -> int:
         name="freecad-buddy-watchdog",
         daemon=True,
     ).start()
-    registry = build_proxy_registry(client, caps)
+    registry = build_proxy_registry(
+        client,
+        caps,
+        read_margin_s=_READ_MARGIN_S,
+        queue_limit_s=queue_limit_s(os.environ),
+    )
     server = build_proxy_server(registry, caps)
     app = build_app(server, client)
 

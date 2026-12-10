@@ -45,6 +45,13 @@ class RpcMethod:
     # and sends no ``structuredContent``, because a client that finds ``structuredContent`` (Claude
     # Code) shows the agent only that and drops every content block.
     structured_output: bool = True
+    # The run budget of one call, derived from its params. ``None``: ``timeout_s`` is the budget.
+    # Raises ``ValidationError`` for a value the call may not use.
+    budget: Callable[[dict], float] | None = None
+
+    def run_budget_s(self, params: dict) -> float:
+        """The seconds this call may run once sent."""
+        return self.timeout_s if self.budget is None else self.budget(params)
 
 
 # Tools whose calls are audited despite carrying ``mutating=False``. ``preview_dry_run`` mutates

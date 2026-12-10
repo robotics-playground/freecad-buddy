@@ -35,7 +35,6 @@ _HELLO_TIMEOUT_S = 5.0
 # listener answers only after its 0.2 s grace (rpc_listener._BUSY_GRACE_S), so the probe stays
 # pending and the quarantined call is refused after at most this wait.
 _PROBE_REASK_WAIT_S = 0.1
-_DEFAULT_READ_TIMEOUT_S = 130.0
 _MAX_FRAME_BYTES = 16 * 1024 * 1024
 
 
@@ -112,6 +111,30 @@ def _channel_error_envelope(error: object) -> ResultEnvelope:
     }
 
 
+_READ_TIMEOUT_MESSAGE = (
+    "listener read timed out. The call may still be running in FreeCAD. Do not re-send a "
+    "mutation until a query_* read shows the document state."
+)
+
+
+_HELLO_TIMEOUT_MESSAGE = (
+    "FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for "
+    "example by a modal dialog opened from a script. The call was not sent; send it again later."
+)
+
+
+def bridge_busy_envelope(message: str) -> ResultEnvelope:
+    """A ``TIMEOUT`` for a call that was never sent (AD-27): no quarantine, safe to send again."""
+    structured: dict = {}
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "TIMEOUT",
+        "detail": {"code": "bridge.busy", "message": message, "data": {"started": False}},
+        "structured_content": structured,
+        "text": mirror_text(structured),
+    }
+
+
 def _timeout_envelope(message: str) -> ResultEnvelope:
     structured: dict = {}
     return {
@@ -177,7 +200,7 @@ class RpcClient:
         appdata_dir: str | Path | None = None,
         contract_version: str = "1",
         client: str = "freecad-buddy-external",
-        read_timeout_s: float | None = _DEFAULT_READ_TIMEOUT_S,
+        read_timeout_s: float | None = None,
         endpoint: dict | None = None,
         pin: bool = False,
     ) -> None:
@@ -286,6 +309,8 @@ class RpcClient:
         self._send(self._hello_request(token))
         try:
             resp = self._read_frame()
+        except socket.timeout:
+            return _HELLO_TIMEOUT_MESSAGE
         except (ValueError, OSError):
             return "handshake rejected"
         if _is_hello_accepted(resp):
@@ -386,6 +411,8 @@ class RpcClient:
         try:
             if not self._ensure_connected():
                 # A busy bridge is reachable; only its session slot is taken.
+                if self._connect_error == _HELLO_TIMEOUT_MESSAGE:
+                    return bridge_busy_envelope(_HELLO_TIMEOUT_MESSAGE)
                 busy = self._connect_error == RPC_BUSY_MESSAGE
                 return _worker_crashed(self._connect_error or "unreachable", unreachable=not busy)
             assert self._sock is not None
@@ -402,7 +429,7 @@ class RpcClient:
             resp = self._read_frame()
         except socket.timeout:
             self._close()
-            return _timeout_envelope("listener read timed out")
+            return _timeout_envelope(_READ_TIMEOUT_MESSAGE)
         except (ValueError, OSError) as exc:
             self._close()
             logger.warning("listener connection dropped during %s: %s", method, exc)
@@ -476,4 +503,4 @@ def _is_busy(resp) -> bool:
     )
 
 
-__all__ = ["RpcClient", "discover"]
+__all__ = ["RpcClient", "bridge_busy_envelope", "discover"]

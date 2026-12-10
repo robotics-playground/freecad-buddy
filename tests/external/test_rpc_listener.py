@@ -1164,3 +1164,75 @@ def test_Should_not_raise_When_the_discovery_directory_cannot_be_listed(tmp_path
 
     # Assert
     act()
+
+
+def _budgeted_registry(handler):
+    registry = MethodRegistry()
+
+    def budget(params):
+        if params.get("timeout_s", 1) <= 0:
+            raise ValidationError("timeout_s must be above 0")
+        return float(params.get("timeout_s", 1))
+
+    registry.register(
+        RpcMethod(
+            name="script_exec",
+            handler=handler,
+            mutating=True,
+            audit_event="exec",
+            timeout_s=30.0,
+            budget=budget,
+        )
+    )
+    return registry
+
+
+def test_Should_wait_the_per_call_budget_When_the_method_derives_it_from_the_params(tmp_path):
+    # Arrange
+    listener, host, port = _start_listener(
+        _budgeted_registry(lambda **_p: _ok_envelope()), BlockingExecutor(), tmp_path
+    )
+    try:
+        conn = Conn(host, port)
+        conn.hello()
+        started = time.monotonic()
+
+        # Act
+        resp = conn.call("script_exec", {"doc": "fcb-doc:a", "code": "pass", "timeout_s": 0.2})
+        waited_s = time.monotonic() - started
+
+        # Assert
+        assert resp["result"]["status"] == "TIMEOUT"
+        assert waited_s < 3.0
+        conn.close()
+    finally:
+        listener.stop()
+
+
+def test_Should_refuse_without_marshaling_and_write_the_audit_pair_When_the_budget_is_invalid(
+    tmp_path,
+):
+    # Arrange
+    ran = []
+    audit = RecordingAudit()
+    listener, host, port = _start_listener(
+        _budgeted_registry(lambda **_p: ran.append(1) or _ok_envelope()),
+        ThreadedExecutor(),
+        tmp_path,
+        audit=audit,
+    )
+    try:
+        conn = Conn(host, port)
+        conn.hello()
+
+        # Act
+        resp = conn.call("script_exec", {"doc": "fcb-doc:a", "code": "pass", "timeout_s": 0})
+
+        # Assert
+        assert resp["result"]["status"] == "INVALID_INPUT"
+        assert ran == []
+        assert audit.before_calls == [("exec", "script_exec", "fcb-doc:a")]
+        assert audit.after_calls == [("exec", "script_exec", "fcb-doc:a", "INVALID_INPUT")]
+        conn.close()
+    finally:
+        listener.stop()

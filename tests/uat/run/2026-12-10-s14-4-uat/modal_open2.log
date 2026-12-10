@@ -1,0 +1,6 @@
+[create] document_create 0.58s status=OK detail=null
+[schedule dialog] script_exec 0.07s status=OK detail=null
+[read 1 during dialog] document_list 35.19s status=TIMEOUT detail={"code": "TIMEOUT", "message": "listener read timed out. The call may still be running in FreeCAD. Do not re-send a mutation until a query_* read shows the document state.", "data": {"marshal_timeout": false, "maybe_still_running": true}}
+doc fcb-doc:kWmL7pt6ejjvQEwxImwqug
+[read 2 during dialog] document_list 5.08s status=TIMEOUT detail={"code": "bridge.busy", "message": "FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.", "data": {"started": false}}
+MODAL open DONE

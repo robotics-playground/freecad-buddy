@@ -12,6 +12,7 @@ import importlib.util
 import json
 import logging
 import os
+import socket
 import subprocess
 import sys
 import threading
@@ -30,7 +31,6 @@ from freecad_buddy.adapters.rpc_listener import RpcListener
 from freecad_buddy.contracts import DEFAULT_DISPLAY_DECIMALS
 from freecad_buddy.contracts.rpc import RPC_BUSY_MESSAGE
 from freecad_buddy.hosts.headless.entry import WorkerClient, shut_down_worker
-from freecad_buddy.hosts.rpc_proxy import build_proxy_registry, call_budgets
 from freecad_buddy.hosts.tool_catalog import SCRIPT_EXEC_SPEC
 from freecad_buddy.usecases import shim
 
@@ -150,10 +150,10 @@ def test_should_refuse_the_call_when_the_endpoint_token_is_wrong(tmp_path):
 def test_should_return_the_restart_message_without_rpc_when_the_worker_has_exited():
     # Arrange
     client = _RecordingClient()
-    target = WorkerClient(client, _ExitedProcess(), {"query_object": 30.0})
+    target = WorkerClient(client, _ExitedProcess())
 
     # Act
-    envelope = target.call("query_object", {})
+    envelope = target.call("query_object", {}, read_timeout_s=30.0)
 
     # Assert
     assert envelope["status"] == "WORKER_CRASHED"
@@ -330,7 +330,7 @@ def gil_worker(tmp_path):
     rpc = RpcClient(
         endpoint={"host": "127.0.0.1", "port": port, "token": TOKEN}, read_timeout_s=None
     )
-    client = WorkerClient(rpc, process, BUDGETS)
+    client = WorkerClient(rpc, process)
     yield client, served
     shut_down_worker(process, client, grace_s=10.0)
 
@@ -352,8 +352,12 @@ def _wait_until_returned(client: WorkerClient, path: Path, name: str) -> None:
         time.sleep(0.05)
 
 
+def _call(client: WorkerClient, method: str, params: dict, budgets: dict = BUDGETS):
+    return client.call(method, params, read_timeout_s=budgets[method])
+
+
 def _forward(client: WorkerClient, name: str):
-    return lambda **params: client.call(name, params)
+    return lambda **params: _call(client, name, params)
 
 
 def _front_server(client: WorkerClient, audit_path: Path):
@@ -378,27 +382,13 @@ def _timed(fn):
     return result, time.monotonic() - started
 
 
-def test_should_give_each_forwarded_method_a_budget_when_the_budgets_are_built():
-    # Arrange
-    registry = build_proxy_registry(_RecordingClient(), Capabilities(script_exec=True))
-    self_read_legs = ["export_self_read_stl", "export_self_read_3mf"]
-
-    # Act
-    budgets = call_budgets()
-
-    # Assert
-    assert set(registry.names()) | set(self_read_legs) <= set(budgets)
-    assert budgets["export_self_read_stl"] == budgets["verify_export_stl"]
-    assert budgets["export_self_read_3mf"] == budgets["verify_export_3mf"]
-
-
 def test_should_return_the_worker_envelope_when_the_body_ends_within_its_budget(gil_worker):
     # Arrange
     target, served = gil_worker
     params = {"doc": DOC, "seconds": 0.1}
 
     # Act
-    envelope = target.call("slow_read", params)
+    envelope = _call(target, "slow_read", params)
 
     # Assert
     assert envelope["status"] == "OK"
@@ -411,7 +401,7 @@ def test_should_time_out_within_a_second_of_the_budget_when_a_body_holds_the_gil
     params = {"doc": DOC, "seconds": 3.0}
 
     # Act
-    envelope, elapsed_s = _timed(lambda: target.call("slow_read", params))
+    envelope, elapsed_s = _timed(lambda: _call(target, "slow_read", params))
 
     # Assert
     assert envelope["status"] == "TIMEOUT"
@@ -471,11 +461,11 @@ def test_should_refuse_mutations_until_a_read_clears_the_doc_when_a_mutation_ove
 def test_should_refuse_at_once_without_dispatch_when_an_abandoned_body_runs(gil_worker):
     # Arrange
     target, served = gil_worker
-    target.call("slow_read", {"doc": DOC, "seconds": 2.0})
+    _call(target, "slow_read", {"doc": DOC, "seconds": 2.0})
 
     # Act
-    same_doc, same_doc_s = _timed(lambda: target.call("read", {"doc": DOC}))
-    other_doc, other_doc_s = _timed(lambda: target.call("slow_mutate", {"doc": "fcb-doc:2"}))
+    same_doc, same_doc_s = _timed(lambda: _call(target, "read", {"doc": DOC}))
+    other_doc, other_doc_s = _timed(lambda: _call(target, "slow_mutate", {"doc": "fcb-doc:2"}))
 
     # Assert
     for refusal, elapsed_s in ((same_doc, same_doc_s), (other_doc, other_doc_s)):
@@ -489,11 +479,11 @@ def test_should_refuse_at_once_without_dispatch_when_an_abandoned_body_runs(gil_
 def test_should_serve_the_next_call_when_the_abandoned_body_has_returned(gil_worker):
     # Arrange
     target, served = gil_worker
-    target.call("slow_read", {"doc": DOC, "seconds": 1.5})
+    _call(target, "slow_read", {"doc": DOC, "seconds": 1.5})
     _wait_until_returned(target, served, "slow_read")
 
     # Act
-    envelope = target.call("read", {"doc": DOC})
+    envelope = _call(target, "read", {"doc": DOC})
 
     # Assert
     assert envelope["status"] == "OK"
@@ -507,16 +497,16 @@ def test_should_answer_busy_while_the_abandoned_body_runs_and_lift_the_quarantin
     front, served = gil_worker
     # Two busy answers (0.2 s grace each) and the probe's 0.1 s re-ask wait take at least 0.5 s
     # before the refusal; a 1.5 s budget keeps that refusal short of the 2x escalation.
-    target = WorkerClient(front._client, front._process, {**BUDGETS, "slow_read": 1.5})
-    target.call("slow_read", {"doc": DOC, "seconds": 4.0})
+    target = front
+    _call(target, "slow_read", {"doc": DOC, "seconds": 4.0}, {**BUDGETS, "slow_read": 1.5})
     second = RpcClient(endpoint=front._client._endpoint)
 
     # Act
     busy = second.call("read", {"doc": DOC})
     # The front's own probe has had its busy answer by now, so this refusal follows from it.
-    quarantined = target.call("read", {"doc": DOC})
+    quarantined = _call(target, "read", {"doc": DOC})
     _wait_until_returned(target, served, "slow_read")
-    after_return = target.call("read", {"doc": DOC})
+    after_return = _call(target, "read", {"doc": DOC})
     second.close()
 
     # Assert
@@ -534,13 +524,13 @@ def test_should_tell_the_operator_to_restart_the_host_when_the_body_runs_past_tw
 ):
     # Arrange
     target, served = gil_worker
-    target.call("slow_read", {"doc": DOC, "seconds": 3.0})
+    _call(target, "slow_read", {"doc": DOC, "seconds": 3.0})
     time.sleep(BUDGET_S + 0.2)
 
     # Act
-    escalated, escalated_s = _timed(lambda: target.call("read", {"doc": DOC}))
+    escalated, escalated_s = _timed(lambda: _call(target, "read", {"doc": DOC}))
     _wait_until_returned(target, served, "slow_read")
-    after_return = target.call("read", {"doc": DOC})
+    after_return = _call(target, "read", {"doc": DOC})
 
     # Assert
     assert escalated["status"] == "WORKER_CRASHED"
@@ -781,8 +771,8 @@ class Exited:
 
 caps = Capabilities.from_env({})
 rpc = RpcClient(endpoint={"host": "127.0.0.1", "port": 1, "token": "t"})
-client = WorkerClient(rpc, Exited(), {})
-registry = build_proxy_registry(client, caps)
+client = WorkerClient(rpc, Exited())
+registry = build_proxy_registry(client, caps, read_margin_s=0.0, queue_limit_s=60.0)
 build_server(registry, caps, AuditSink(sys.argv[1]))
 registry.dispatch("query_capabilities", {})
 registry.dispatch("no_such_tool", {})
@@ -838,3 +828,68 @@ def test_should_hold_no_mcp_when_the_worker_has_built_its_registry():
     # Assert
     assert "FreeCAD" in modules
     assert not [name for name in modules if name == "mcp" or name.startswith("mcp.")]
+
+
+class _AliveProcess:
+    def poll(self) -> None:
+        return None
+
+
+def _hello_silent_once_server():
+    """A server whose first connection never answers the hello and whose later ones do."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.bind(("127.0.0.1", 0))
+    sock.listen(2)
+
+    def _serve():
+        first, _ = sock.accept()
+        while True:
+            conn, _ = sock.accept()
+            reader = conn.makefile("rb")
+            reader.readline()
+            conn.sendall(b'{"jsonrpc": "2.0", "id": 1, "result": {}}\n')
+            request = json.loads(reader.readline())
+            reply = {"jsonrpc": "2.0", "id": request["id"], "result": _empty_ok_envelope()}
+            conn.sendall((json.dumps(reply) + "\n").encode())
+        first.close()
+
+    threading.Thread(target=_serve, daemon=True).start()
+    return sock
+
+
+def test_Should_return_bridge_busy_unchanged_and_not_quarantine_When_the_worker_hello_times_out(
+    monkeypatch,
+):
+    # Arrange
+    from freecad_buddy.adapters import rpc_client
+
+    monkeypatch.setattr(rpc_client, "_HELLO_TIMEOUT_S", 0.3)
+    server = _hello_silent_once_server()
+    host, port = server.getsockname()
+    rpc = RpcClient(endpoint={"host": host, "port": port, "token": TOKEN}, read_timeout_s=None)
+    target = WorkerClient(rpc, _AliveProcess())
+
+    try:
+        # Act
+        refused = target.call("read", {"doc": DOC}, read_timeout_s=5.0)
+        next_call = target.call("read", {"doc": DOC}, read_timeout_s=5.0)
+
+        # Assert
+        assert refused["status"] == "TIMEOUT"
+        assert refused["detail"]["code"] == "bridge.busy"
+        assert refused["detail"]["data"] == {"started": False}
+        assert target._abandoned is None
+        assert next_call["status"] == "OK"
+    finally:
+        target.close()
+        server.close()
+
+
+def _empty_ok_envelope() -> dict:
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "OK",
+        "detail": None,
+        "structured_content": {},
+        "text": "",
+    }
