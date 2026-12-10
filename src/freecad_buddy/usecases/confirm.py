@@ -350,6 +350,7 @@ def gate_mutation(
 
     exemption = _active_exemption()
     if exemption is not None:
+        exemption.args = args
         exemption.args_digest = args_digest(args)
         return {
             "mode": "preview_copy",
@@ -406,10 +407,12 @@ class preview_exemption:  # noqa: N801 - a context manager used as a statement, 
 
     :ivar args_digest: the digest the gated call computed, or ``None`` if the op never reached
         the gate.
+    :ivar args: the arguments that digest covers, or ``None`` if the op never reached the gate.
     """
 
     def __init__(self) -> None:
         self.args_digest: str | None = None
+        self.args: dict | None = None
 
     def __enter__(self) -> "preview_exemption":
         self._previous = _active_exemption()

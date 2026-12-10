@@ -46,7 +46,7 @@ READS_GEOMETRY: dict[str, bool] = {
     "feature_pattern": True,  # a direction or axis can name an edge
     "feature_mirror": True,  # a plane can name a face
     "feature_set_parameters": False,  # writes property values by name; no shape is read
-    "feature_set_expression": False,  # writes expression text; the recompute evaluates it
+    "feature_set_expression": True,  # the precheck evaluates the text, which can read a Shape value
     "feature_part_primitive": False,
     "feature_part_boolean": True,  # booleans read the shapes of their inputs
     "document_object_delete": False,  # removes objects by name; no shape is read

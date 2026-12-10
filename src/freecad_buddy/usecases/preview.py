@@ -25,7 +25,7 @@ from freecad_buddy.contracts import (
     TnpAuditBlock,
     massprops_equal,
 )
-from freecad_buddy.usecases import confirm, result_projection, shim
+from freecad_buddy.usecases import confirm, result_projection, shim, unverified
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
 from freecad_buddy.usecases.queries import shape_metrics
@@ -457,8 +457,21 @@ def preview_dry_run(
     params = {"doc": doc, "operation": {"tool": tool, "args": args}, "render": render}
     _audit(audit_sink, "before", tool, doc, params, None)
 
-    handle, live = registry.with_document(doc, lambda h, d: (h, d))
-    live_unverified = registry.with_document(doc, lambda h, _d: registry.unverified(h))
+    # An apply closes the unverified set before it takes its gate fingerprint, and the token
+    # binds that fingerprint. The preview closes first for the same reason, so both read the
+    # document as the close leaves it. An op with ``recompute: false`` that reads no geometry
+    # applies without a close, and so does its preview.
+    deferred_apply = args.get("recompute") is False
+    needs_close = unverified.needs_close(tool, not deferred_apply)
+
+    def prepare(h: str, d: object) -> tuple[str, object, ResultEnvelope | None, list[str]]:
+        refusal = unverified.close_unverified(registry, h, d) if needs_close else None
+        return h, d, refusal, registry.unverified(h)
+
+    handle, live, refusal, live_unverified = registry.with_document(doc, prepare)
+    if refusal is not None:
+        _audit(audit_sink, "after", tool, doc, params, refusal["status"])
+        return refusal
     fp_before = fingerprint(live)
     # The diff publishes this digest, and a later document_undo may name it as its expectation.
     result_projection.remember(fp_before)
@@ -492,9 +505,14 @@ def preview_dry_run(
             # throwaway copy, and it is what mints the token a live apply of the same op must
             # present. The exemption reports the argument digest the gate computed, which is what
             # the token is signed over.
+            # A deferred op is previewed with its recompute on, so the diff shows its real
+            # result; the token still covers the deferred arguments the apply will send.
+            run_args = {k: v for k, v in args.items() if k != "recompute"}
             with confirm.preview_exemption() as exemption:
-                op_envelope = op_fn(registry, doc=temp_handle, **args)
+                op_envelope = op_fn(registry, doc=temp_handle, **run_args)
             gated_args_digest = exemption.args_digest
+            if deferred_apply and exemption.args is not None:
+                gated_args_digest = confirm.args_digest({**exemption.args, "recompute": False})
 
             copy = registry.with_document(temp_handle, lambda h, d: d)
             after = document_metrics(copy)

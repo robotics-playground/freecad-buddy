@@ -15,6 +15,7 @@ import zipfile
 from unittest import mock
 
 import FreeCAD as App
+import Part
 
 from freecad_buddy.usecases import (
     confirm,
@@ -28,7 +29,7 @@ from freecad_buddy.usecases import (
     unverified,
     verify,
 )
-from freecad_buddy.usecases.documents import DocumentRegistry
+from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 from infc.test_feature_tools import _FeatureFixture, mm, sub
 
 CLOSE_NAME = unverified.CLOSE_TRANSACTION_NAME
@@ -297,35 +298,94 @@ class CloseSiteTest(_Fixture):
         self.assertEqual(self.members(), ["BoxA", "BoxB"])
 
 
-class PreviewTest(_Fixture):
-    def test_should_leave_the_live_set_and_undo_list_alone_when_a_preview_runs_on_a_deferred_set(
-        self,
-    ):
+class PreviewTest(_FeatureFixture):
+    """``preview_dry_run`` with a deferred set, under the confirm gate (auto-approve off)."""
+
+    TABLE = {"feature_part_primitive": features.feature_part_primitive}
+
+    def members(self):
+        return self.registry.with_document(self.handle, lambda h, _d: self.registry.unverified(h))
+
+    def operation(self):
+        args = {"kind": "box", "name": "BoxP", "length": mm(10), "width": mm(10), "height": mm(10)}
+        return {"tool": "feature_part_primitive", "args": args}
+
+    def apply(self, token):
+        return features.feature_part_primitive(
+            self.registry,
+            doc=self.handle,
+            kind="box",
+            name="BoxP",
+            length=mm(10),
+            width=mm(10),
+            height=mm(10),
+            confirm={"preview_id": token},
+        )
+
+    def defer_a_pad(self):
+        """A deferred pad: its shape is null until a close rebuilds it, so the digest moves."""
+        body = self.empty_body()
+        self.rect_sketch(body, "Sk", 0, 0, 10, 10)
+        features.feature_pad(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Sk",
+            name="PadA",
+            length=mm(5),
+            recompute=False,
+        )
+        confirm.set_auto_approve(False)
+        self.assertIn("PadA", self.members())
+
+    def preview(self):
+        return preview.preview_dry_run(
+            self.registry, self.TABLE, None, doc=self.handle, operation=self.operation()
+        )
+
+    def test_should_apply_the_previewed_op_when_the_set_was_not_empty_at_preview(self):
         # Arrange
-        _box(self.registry, self.handle, "BoxA", recompute=False)
-        undo_before = list(self.document().UndoNames)
-        operation = {
-            "tool": "feature_part_primitive",
-            "args": {
-                "kind": "box",
-                "name": "BoxB",
-                "length": mm(10),
-                "width": mm(10),
-                "height": mm(10),
-            },
-        }
-        table = {"feature_part_primitive": features.feature_part_primitive}
+        self.defer_a_pad()
+        envelope = self.preview()
 
         # Act
-        envelope = preview.preview_dry_run(
-            self.registry, table, None, doc=self.handle, operation=operation
-        )
+        applied = self.apply(envelope["structured_content"]["preview_id"])
 
         # Assert
         self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
-        self.assertEqual(self.members(), ["BoxA"])
-        self.assertEqual(list(self.document().UndoNames), undo_before)
-        self.assertIsNone(self.document().getObject("BoxB"))
+        self.assertEqual(applied["status"], "OK", applied.get("detail"))
+        self.assertEqual(self.members(), [])
+        self.assertIsNotNone(self.document().getObject("BoxP"))
+
+    def test_should_refuse_the_apply_when_the_document_changed_after_the_preview(self):
+        # Arrange
+        self.defer_a_pad()
+        token = self.preview()["structured_content"]["preview_id"]
+        self.document().getObject("Sk").addGeometry(
+            Part.LineSegment(App.Vector(20, 20, 0), App.Vector(30, 20, 0)), True
+        )
+        self.document().recompute()
+
+        # Act
+        act = lambda: self.apply(token)  # noqa: E731
+
+        # Assert
+        with self.assertRaises(ValidationError):
+            act()
+        self.assertIsNone(self.document().getObject("BoxP"))
+
+    def test_should_refuse_the_preview_and_leave_the_op_unapplied_when_the_close_fails(self):
+        # Arrange
+        self.defer_a_pad()
+        self.document().getObject("Sk").delGeometry(0)
+
+        # Act
+        envelope = self.preview()
+
+        # Assert
+        self.assertEqual(envelope["status"], "RECOMPUTE_ERROR")
+        self.assertEqual(envelope["detail"]["code"], "unverified.close_failed")
+        self.assertIsNone(self.document().getObject("BoxP"))
 
 
 class UndoAndOpenTest(_Fixture):
@@ -434,6 +494,39 @@ class FrozenTouchedTest(_Fixture):
         self.assertIsNone(refusal)
         self.assertEqual(self.members(), ["BoxA"])
         self.assertEqual(self.close_entries(), [])
+
+
+class PreviewDeferredPadTest(_FeatureFixture):
+    def setUp(self):
+        super().setUp()
+        confirm.set_auto_approve(False)
+
+    def test_should_show_the_real_result_and_accept_the_deferred_apply_when_the_op_defers(self):
+        # Arrange
+        body = self.empty_body()
+        self.rect_sketch(body, "Sk", 0, 0, 10, 10)
+        args = {"body": "Body", "profile": "Sk", "name": "PadP", "length": mm(5)}
+        operation = {"tool": "feature_pad", "args": {**args, "recompute": False}}
+        table = {"feature_pad": features.feature_pad}
+
+        # Act
+        envelope = preview.preview_dry_run(
+            self.registry, table, None, doc=self.handle, operation=operation
+        )
+        applied = features.feature_pad(
+            self.registry,
+            doc=self.handle,
+            confirm={"preview_id": envelope["structured_content"]["preview_id"]},
+            recompute=False,
+            **args,
+        )
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        volume = envelope["structured_content"]["diff"]["deltas"]["volume"]
+        self.assertAlmostEqual(volume["after"], 500.0, places=3)
+        self.assertEqual(applied["status"], "OK", applied.get("detail"))
+        self.assertTrue(applied["structured_content"]["mutation"]["post_verify"]["deferred"])
 
 
 class DeferredDressUpTest(_FeatureFixture):
