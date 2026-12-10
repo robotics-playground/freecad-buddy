@@ -8,13 +8,15 @@ proof and the ``document_undo`` check never read the link cache.
 
 import hashlib
 import os
+import shutil
 import tempfile
+import types
 import unittest
 from unittest import mock
 
 import FreeCAD as App
 
-from freecad_buddy.usecases import confirm, transaction
+from freecad_buddy.usecases import confirm, result_projection, transaction
 from freecad_buddy.usecases import fingerprint as fingerprint_module
 from freecad_buddy.usecases.documents import DocumentRegistry
 from freecad_buddy.usecases.fingerprint import fingerprint
@@ -103,15 +105,11 @@ class LinkReuseTest(_LinkFixture):
 
         # Act
         after = fingerprint(self.document)
-        differing = [
-            name
-            for name, old, new in _pairs(before, after)
-            if old["massprops"] != new["massprops"] or old["brep_sha256"] != new["brep_sha256"]
-        ]
+        changed = result_projection.changed_objects(before, after, failed=False)
 
         # Assert
-        self.assertEqual(differing, ["Link"])
-        self.assertEqual(after["objects"][1]["massprops"]["com"][0], 10.0)
+        self.assertEqual([entry["name"] for entry in changed], ["Link"])
+        self.assertEqual(_entry_of(after, "Link")["massprops"]["com"][0], 10.0)
 
     def test_Should_keep_mass_properties_on_a_reused_link_entry_When_the_link_is_unchanged(self):
         # Arrange
@@ -129,15 +127,20 @@ class LinkReuseTest(_LinkFixture):
 class LinkInputTest(_LinkFixture):
     """Each input of the link, changed alone, builds the link entry anew."""
 
-    def _assert_rebuilds(self, change):
-        fingerprint(self.document)
+    def _assert_rebuilds(self, change, moves_geometry=True):
+        # Arrange
+        before = fingerprint(self.document)
 
+        # Act
         change()
         self.document.recompute()
-        _, rebuilt = _rebuilt(self.document)
+        after, rebuilt = _rebuilt(self.document)
 
+        # Assert
         self.assertIn("Link", rebuilt)
         self.assertNotIn("Box", rebuilt)
+        if moves_geometry:
+            self.assertNotEqual(after["digest"], before["digest"])
 
     def test_Should_rebuild_the_link_When_Placement_changes(self):
         self._assert_rebuilds(lambda: setattr(self.link, "Placement", _moved(y=3.0)))
@@ -146,7 +149,7 @@ class LinkInputTest(_LinkFixture):
         self._assert_rebuilds(lambda: setattr(self.link, "ElementCount", 2))
 
     def test_Should_rebuild_the_link_When_LinkTransform_changes(self):
-        self._assert_rebuilds(lambda: setattr(self.link, "LinkTransform", True))
+        self._assert_rebuilds(lambda: setattr(self.link, "LinkTransform", True), False)
 
     def test_Should_rebuild_the_link_When_LinkPlacement_changes(self):
         self.link.LinkTransform = True
@@ -235,6 +238,7 @@ class CrossDocumentLinkTest(_LinkFixture):
     def test_Should_rebuild_the_link_every_pass_When_its_target_lives_in_another_document(self):
         # Arrange
         folder = tempfile.mkdtemp(prefix="FCB_TMP_link_cache_")
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
         other = App.newDocument("link_cache_other")
         outside = other.addObject("Part::Box", "Outside")
         other.recompute()
@@ -257,6 +261,52 @@ class CrossDocumentLinkTest(_LinkFixture):
         self.assertIn("Remote", second)
         self.assertNotIn("Link", second)
         self.assertEqual(after["objects"], fingerprint(self.document, fresh=True)["objects"])
+
+
+class ConservativePathTest(_LinkFixture):
+    def test_Should_rebuild_the_link_every_pass_When_a_property_cannot_be_read(self):
+        # Arrange
+        fingerprint(self.document)
+
+        # Act
+        with mock.patch.object(
+            fingerprint_module, "_property_content", side_effect=RuntimeError("unreadable")
+        ):
+            first, rebuilt_first = _rebuilt(self.document)
+            _, rebuilt_second = _rebuilt(self.document)
+
+        # Assert
+        self.assertIn("Link", rebuilt_first)
+        self.assertIn("Link", rebuilt_second)
+        self.assertEqual(first["objects"], fingerprint(self.document, fresh=True)["objects"])
+
+    def test_Should_rebuild_the_link_every_pass_When_its_target_has_no_entry(self):
+        # Arrange
+        plane = self.document.addObject("App::Plane", "Plane")
+        self.link.LinkedObject = plane
+        self.document.recompute()
+        fingerprint(self.document)
+
+        # Act
+        _, first = _rebuilt(self.document)
+        _, second = _rebuilt(self.document)
+
+        # Assert
+        self.assertIn("Link", first)
+        self.assertIn("Link", second)
+
+    def test_Should_not_key_a_link_When_it_names_a_sub_object(self):
+        # Arrange
+        usable = {"Body": {"brep_sha256": "0" * 64}}
+        document = types.SimpleNamespace(Name="D")
+        target = types.SimpleNamespace(Name="Body", Document=document)
+        names_sketch = types.SimpleNamespace(LinkedObject=(target, "Sketch."))
+
+        # Act
+        key = fingerprint_module._link_key(names_sketch, document, usable)
+
+        # Assert
+        self.assertIsNone(key)
 
 
 class BypassTest(_LinkFixture):
@@ -360,6 +410,28 @@ class UndoCheckTest(unittest.TestCase):
         # Assert
         self.assertEqual(structured["fingerprint_before"], true_digest)
 
+    def test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone(self):
+        # Arrange
+        def relabel(document):
+            document.getObject("Box").Label = "Renamed"
+            return ["Box"]
+
+        document, _ = transaction.run_mutation(self.document, self.handle, "relabel", relabel)
+        self.registry.rebind(self.handle, document)
+        calls = []
+        real = fingerprint_module.fingerprint
+
+        def spy(target, **options):
+            calls.append(options)
+            return real(target, **options)
+
+        # Act
+        with mock.patch.object(fingerprint_module, "fingerprint", spy):
+            self.registry.document_undo(doc=self.handle)
+
+        # Assert
+        self.assertEqual(calls, [{"link_cache": False}, {"link_cache": False}])
+
 
 class LinkFreeDigestTest(unittest.TestCase):
     def tearDown(self):
@@ -397,13 +469,6 @@ class LinkFreeDigestTest(unittest.TestCase):
 
 def _entry_of(record, name):
     return next(entry for entry in record["objects"] if entry["name"] == name)
-
-
-def _pairs(before, after):
-    return [
-        (old["name"], old, new)
-        for old, new in zip(before["objects"], after["objects"], strict=True)
-    ]
 
 
 if __name__ == "__main__":

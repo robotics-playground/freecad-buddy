@@ -404,9 +404,18 @@ def _null_entry(name: str) -> dict:
 
 
 def _is_link(obj: object) -> bool:
-    """Whether ``obj`` carries the link extension (``App::Link``, ``App::LinkElement``, ...)."""
+    """Whether ``obj`` is an ``App::Link``, an ``App::LinkElement`` or the like.
+
+    An object with the link extension that also stores a ``Shape`` property (a Draft link array)
+    keeps the ``isEqual`` path: its stored shape is cheap to compare, and its key would have to
+    dump the whole B-rep.
+    """
     has_extension = getattr(obj, "hasExtension", None)
-    return has_extension is not None and bool(has_extension(_LINK_EXTENSION))
+    return (
+        has_extension is not None
+        and bool(has_extension(_LINK_EXTENSION))
+        and "Shape" not in obj.PropertiesList
+    )
 
 
 def _property_content(obj: object, name: str) -> bytes:
@@ -421,9 +430,27 @@ def _property_content(obj: object, name: str) -> bytes:
 
 
 def _linked_object(member: object) -> object | None:
-    """The object ``member`` links to; a link to a sub-element reads as ``(object, [sub, ...])``."""
+    """The object ``member`` links to; a link to a sub-element reads as ``(object, sub)``."""
     linked = getattr(member, "LinkedObject", None)
     return linked[0] if isinstance(linked, tuple) else linked
+
+
+def _members(obj: object) -> list[object]:
+    """``obj`` and the array elements its shape is built from."""
+    return [obj, *(getattr(obj, "ElementList", None) or [])]
+
+
+def _names_sub_object(member: object) -> bool:
+    """Whether ``member`` links to a sub-object (``Sketch.``, ``Pad.Face1``), not an element.
+
+    The entry of the linked object does not cover a sub-object: it can change while the shape
+    of the linked object stays equal, such as a sketch of a Body whose Tip does not use it.
+    """
+    linked = getattr(member, "LinkedObject", None)
+    if not isinstance(linked, tuple):
+        return False
+    subs = [linked[1]] if isinstance(linked[1], str) else list(linked[1])
+    return any("." in sub for sub in subs)
 
 
 def _link_key(obj: object, doc: object, usable: dict[str, dict]) -> str | None:
@@ -434,13 +461,19 @@ def _link_key(obj: object, doc: object, usable: dict[str, dict]) -> str | None:
     and the content of every property that is not an ``Output``. ``Shape`` is not a property of a
     link; ``Label2`` and ``Visibility`` are outputs. ``None`` when a linked object is missing, is
     in another document (its changes are not seen here), has no entry in ``usable`` (a datum, a
-    null shape, an object without a ``Shape``), or when a property cannot be read.
+    null shape, an object without a ``Shape``), when the link names a sub-object
+    (``_names_sub_object``), or when a property cannot be read.
     """
     try:
         digest = hashlib.sha256()
-        for member in [obj, *(getattr(obj, "ElementList", None) or [])]:
+        for member in _members(obj):
             target = _linked_object(member)
-            if target is None or target.Document.Name != doc.Name or target.Name not in usable:
+            if (
+                target is None
+                or target.Document.Name != doc.Name
+                or target.Name not in usable
+                or _names_sub_object(member)
+            ):
                 return None
             digest.update(usable[target.Name]["brep_sha256"].encode("ascii"))
             for name in sorted(member.PropertiesList):
@@ -455,11 +488,16 @@ def _link_key(obj: object, doc: object, usable: dict[str, dict]) -> str | None:
 
 def _link_dependencies(obj: object, doc: object) -> list[object]:
     """The objects of ``doc`` whose entries ``obj``'s key reads: its linked objects and elements."""
-    members = [obj, *(getattr(obj, "ElementList", None) or [])]
-    targets = [_linked_object(member) for member in members]
-    return [
-        dep for dep in [*members[1:], *targets] if dep is not None and dep.Document.Name == doc.Name
-    ]
+    try:
+        members = _members(obj)
+        targets = [_linked_object(member) for member in members]
+        return [
+            dep
+            for dep in [*members[1:], *targets]
+            if dep is not None and dep.Document.Name == doc.Name
+        ]
+    except Exception:  # noqa: BLE001 - an unreadable link has no dependencies; its key is None
+        return []
 
 
 def fingerprint(doc: object, fresh: bool = False, link_cache: bool = True) -> FingerprintRecord:
@@ -516,18 +554,27 @@ def fingerprint(doc: object, fresh: bool = False, link_cache: bool = True) -> Fi
                 resolve_link(dependency)
         key = _link_key(obj, doc, usable)
         cached = previous.get(obj.Name)
-        if link_cache and key is not None and cached is not None and cached[0] == key:
+        if (
+            link_cache
+            and key is not None
+            and cached is not None
+            and isinstance(cached[0], str)
+            and cached[0] == key
+        ):
             entry = cached[1]
+            token = key
         else:
             shape = getattr(obj, "Shape", None)
             if shape is None:
                 return
-            if shape.isNull():
+            is_null = getattr(shape, "isNull", None)
+            if is_null is not None and is_null():
                 by_name[obj.Name] = _null_entry(obj.Name)
                 return
-            entry = _entry(obj.Name, shape, None)
-        if key is not None:
-            current[obj.Name] = (key, entry)
+            # Without a key the entry can only be reused through ``isEqual``, as for a plain object.
+            entry = _entry(obj.Name, shape, previous.get(obj.Name) if key is None else None)
+            token = key if key is not None else shape
+        current[obj.Name] = (token, entry)
         by_name[obj.Name] = usable[obj.Name] = entry
 
     for link in links.values():
