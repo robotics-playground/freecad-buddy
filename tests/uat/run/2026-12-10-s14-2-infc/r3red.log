@@ -1,0 +1,53 @@
+test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off (infc.test_fingerprint_link_cache.BypassTest.test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off) ... ok
+test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.BypassTest.test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned) ... ok
+test_Should_serve_the_poisoned_entry_When_the_link_cache_is_read (infc.test_fingerprint_link_cache.BypassTest.test_Should_serve_the_poisoned_entry_When_the_link_cache_is_read) ... ok
+test_Should_still_reuse_plain_entries_When_link_cache_is_off (infc.test_fingerprint_link_cache.BypassTest.test_Should_still_reuse_plain_entries_When_link_cache_is_off) ... ok
+test_Should_finish_with_the_fresh_record_When_the_target_of_a_link_is_removed (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_finish_with_the_fresh_record_When_the_target_of_a_link_is_removed) ... Link: Link broken!
+ok
+test_Should_not_class_a_link_extension_object_as_a_link_When_it_stores_a_Shape (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_not_class_a_link_extension_object_as_a_link_When_it_stores_a_Shape) ... ok
+test_Should_not_key_a_link_When_it_names_a_sub_object (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_not_key_a_link_When_it_names_a_sub_object) ... ok
+test_Should_rebuild_the_link_When_the_sketch_it_names_changes_inside_an_unchanged_body (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_When_the_sketch_it_names_changes_inside_an_unchanged_body) ... ok
+test_Should_rebuild_the_link_every_pass_When_a_property_cannot_be_read (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_every_pass_When_a_property_cannot_be_read) ... ok
+test_Should_rebuild_the_link_every_pass_When_its_target_has_no_entry (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_every_pass_When_its_target_has_no_entry) ... ok
+test_Should_rebuild_the_link_every_pass_When_its_target_lives_in_another_document (infc.test_fingerprint_link_cache.CrossDocumentLinkTest.test_Should_rebuild_the_link_every_pass_When_its_target_lives_in_another_document) ... ok
+test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves (infc.test_fingerprint_link_cache.LinkArrayTest.test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves) ... FAIL
+test_Should_rebuild_both_links_When_the_target_of_the_chain_changes (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_both_links_When_the_target_of_the_chain_changes) ... ok
+test_Should_rebuild_nothing_When_the_chain_is_unchanged (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_nothing_When_the_chain_is_unchanged) ... ok
+test_Should_rebuild_only_the_chain_When_only_the_chain_moves (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_only_the_chain_When_only_the_chain_moves) ... ok
+test_Should_keep_the_digest_format_When_the_document_has_no_link (infc.test_fingerprint_link_cache.LinkFreeDigestTest.test_Should_keep_the_digest_format_When_the_document_has_no_link) ... ok
+test_Should_rebuild_the_link_When_ElementCount_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_ElementCount_changes) ... ok
+test_Should_rebuild_the_link_When_LinkPlacement_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_LinkPlacement_changes) ... ok
+test_Should_rebuild_the_link_When_Placement_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_Placement_changes) ... ok
+test_Should_rebuild_the_link_When_Scale_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_Scale_changes) ... ok
+test_Should_rebuild_the_link_When_an_array_element_moves (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_an_array_element_moves) ... ok
+test_Should_rebuild_the_link_When_the_linked_sub_element_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_the_linked_sub_element_changes) ... ok
+test_Should_rebuild_the_link_and_keep_the_digest_When_LinkTransform_changes_alone (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_and_keep_the_digest_When_LinkTransform_changes_alone) ... ok
+test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes) ... ok
+test_Should_change_the_digest_When_the_link_moves_and_restore_it_When_it_moves_back (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_change_the_digest_When_the_link_moves_and_restore_it_When_it_moves_back) ... ok
+test_Should_equal_a_fresh_pass_When_the_link_entry_is_reused (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_equal_a_fresh_pass_When_the_link_entry_is_reused) ... ok
+test_Should_keep_mass_properties_on_a_reused_link_entry_When_the_link_is_unchanged (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_keep_mass_properties_on_a_reused_link_entry_When_the_link_is_unchanged) ... ok
+test_Should_list_the_moved_link_in_changed_When_only_the_link_moved (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_list_the_moved_link_in_changed_When_only_the_link_moved) ... ok
+test_Should_rebuild_no_entry_When_nothing_changed_between_two_passes (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_rebuild_no_entry_When_nothing_changed_between_two_passes) ... ok
+test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone) ... ok
+test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned) ... ok
+
+======================================================================
+FAIL: test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves (infc.test_fingerprint_link_cache.LinkArrayTest.test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_fingerprint_link_cache.py", line 409, in test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves
+    self.assertEqual(after["objects"], fingerprint(self.document, fresh=True)["objects"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'na[384 chars]6': '9e041829b991f14a9cd9c6a257508d73563098e8d[732 chars]06}}] != [{'na[384 chars]6': '82a9175e4df8da1722ce20e2f2f12e41bd3440929[732 chars]06}}]
+
+First differing element 1:
+{'nam[22 chars]6': '9e041829b991f14a9cd9c6a257508d73563098e8d[326 chars]-06}}
+{'nam[22 chars]6': '82a9175e4df8da1722ce20e2f2f12e41bd3440929[326 chars]-06}}
+
+Diff is 2076 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.741s
+
+FAILED (failures=1)
+exit=1
