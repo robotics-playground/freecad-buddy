@@ -75,3 +75,12 @@ Re-measurement after round 2 on the rebuilt image, same session, n=5: `sketch_cr
 - Fix e3f47350: `_is_link` is true only for `App::Link` and `App::LinkElement` (exact TypeIds); every other link-extension object, `Part::LinkArray*` included, keeps the `isEqual` path. The key hashes every property except `Label` and `Label2` (names, no geometry input); the `Output` filter is gone. Product change: 15 added, 16 removed lines in `fingerprint.py`.
 - Reference copy: 3 keyed links (`print_core_with_deck`, `print_sensor_option1`, `print_sensor_option2`), no other link-extension object, 0 entries rebuilt on the second pass (`hit-r3.json`): the hit rate holds at 3 of 3.
 - `sketch_create` n=5, container shared with the verifier at the time: 33.71 s @3e2142b0 (`sk-base4.json`) -> 3.07 s @e3f47350 (`sk-head5.json`), -90.9%.
+
+## Round 4 (verifier lows D1, D3; triage `triage-14-2-r4.md`; test-only)
+- R4-1: `test_Should_rebuild_the_link_When_an_array_element_moves` had no warm cache. The first two passes after `ElementCount = 2` rebuild `Link` (idle `_rebuilt` shows `['Link']` after one pass; `[]` after two). The test now fingerprints twice, asserts `"Link"` not in `rebuilt_idle`, and then moves `ElementList[0]`.
+- Proof in container copy `/tmp/fcb-infc-142r4` (export of a62105e6 plus the edited test; removed after the run), `test_fingerprint_link_cache` only:
+  - Old test, f8 (`_members` returns `[obj]`): `Ran 31 tests ... OK` (mutant survives).
+  - New test, f8: `FAIL ... array_element_moves`, `AssertionError: 'Link' not found in ['Link_i0']`; `Ran 31 tests`, `FAILED (failures=1)`.
+  - New test, head: `Ran 31 tests in 0.589s`, `OK`.
+- R4-2: TC-05-13 visual step now expects one shaded rectangle with two visibly different edge lengths (10 mm by 20 mm). The golden box opens in TOP view and looks down the 30 mm edge. Not checked through MCP on the fixture; reasoning from D3 (observed TOP view).
+- Gates: `ruff format` and `ruff check` on the test file clean; external suite in an export of a62105e6 plus the two edits: 15 failed (13 `test_fcb_cua_wrapper.py`, 2 `test_fcb_py_wrapper.py`, bash 3.2 `mapfile`, Appendix A) / 2146 passed / 6 skipped.

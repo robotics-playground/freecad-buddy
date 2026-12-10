@@ -172,6 +172,12 @@ class LinkInputTest(_LinkFixture):
     def test_Should_rebuild_the_link_When_an_array_element_moves(self):
         self.link.ElementCount = 2
         self.document.recompute()
+        # Two passes after ElementCount changes leave the link entry cached, so the element move
+        # below meets a warm cache and only the key can tell the link to rebuild.
+        fingerprint(self.document)
+        fingerprint(self.document)
+        _, rebuilt_idle = _rebuilt(self.document)
+        self.assertNotIn("Link", rebuilt_idle)
 
         self._assert_rebuilds_and_moves(
             lambda: setattr(self.link.ElementList[0], "Placement", _moved(y=7.0))
