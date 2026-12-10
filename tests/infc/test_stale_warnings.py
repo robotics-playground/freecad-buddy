@@ -504,5 +504,60 @@ class DependencyGraphTest(_StaleFixture):
         self.assertEqual(target, [])
 
 
+class ForeignDocumentTest(_StaleFixture):
+    def link_from_assembly(self):
+        """A tracked document holding an ``App::Link`` to ``BoxA`` of the part document.
+
+        Returns ``(assembly handle, the part document's Name)``.
+        """
+        part = self.document()
+        # FreeCAD links across documents only when both are saved.
+        self.registry.document_save(self.handle, self.path("part-linked.FCStd"))
+        created = self.registry.document_create("assembly", self.path("assembly.FCStd"))
+        assembly_handle = created["structured_content"]["doc"]
+        assembly = self.registry.with_document(assembly_handle, lambda _h, doc: doc)
+        link = assembly.addObject("App::Link", "Link")
+        link.LinkedObject = part.getObject("BoxA")
+        assembly.recompute()
+        return assembly_handle, part.Name
+
+    def test_should_warn_frozen_with_a_qualified_name_when_a_link_reaches_a_foreign_frozen_box(
+        self,
+    ):
+        # Arrange
+        self.recomputed_box("BoxA")
+        self.freeze_on_reopen("Part::Box", "BoxA")
+        assembly, part_name = self.link_from_assembly()
+
+        # Act
+        envelope = queries.query_object(self.registry, assembly, "Link")
+
+        # Assert
+        self.assertEqual(warned(envelope), [(FROZEN, [f"{part_name}#BoxA"])])
+
+    def test_should_warn_unverified_when_a_link_reaches_a_box_of_a_tracked_document(self):
+        # Arrange
+        self.recomputed_box("BoxA")
+        self.deferred_edit("BoxA")
+        assembly, part_name = self.link_from_assembly()
+
+        # Act
+        envelope = queries.query_object(self.registry, assembly, "Link")
+
+        # Assert
+        self.assertEqual(warned(envelope), [(UNVERIFIED, [f"{part_name}#BoxA"])])
+
+    def test_should_not_warn_when_the_linked_box_of_the_other_document_is_clean(self):
+        # Arrange
+        self.recomputed_box("BoxA")
+        assembly, _part_name = self.link_from_assembly()
+
+        # Act
+        envelope = queries.query_object(self.registry, assembly, "Link")
+
+        # Assert
+        self.assertEqual(warned(envelope), [])
+
+
 if __name__ == "__main__":
     unittest.main()

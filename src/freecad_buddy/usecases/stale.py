@@ -33,41 +33,62 @@ def stale_warnings(
 ) -> list[dict]:
     """One ``stale.unverified`` or ``stale.frozen`` check per stale object in scope.
 
-    The scope is ``objects`` plus every object in their ``OutListRecursive``; ``closure=False``
-    keeps ``objects`` alone, for a caller whose ``objects`` already hold the whole document.
-    Runs with the registry lock held. Ordered by object ``Name``; an object that is both
-    unverified and frozen gets both checks. ``[]`` when nothing in scope is stale.
+    The scope is ``objects`` plus every object they depend on (``OutList``, walked here);
+    ``closure=False`` keeps ``objects`` alone, for a caller whose ``objects`` already hold the
+    whole document. An object of another document that a link or binder reaches is in scope:
+    it is frozen-checked, and unverified-checked when the registry tracks its document. It is
+    named ``<document Name>#<object Name>``. Runs with the registry lock held. Ordered by
+    that name; an object that is both unverified and frozen gets both checks. ``[]`` when
+    nothing in scope is stale.
     """
-    in_scope: dict[str, object] = {}
-    for obj in objects:
-        if obj is None:
-            continue
-        in_scope[obj.Name] = obj
-        if closure:
-            for dependency in _dependencies(obj, document):
-                in_scope[dependency.Name] = dependency
-    unverified = set(registry.unverified(handle, document))
+    in_scope = _scope(objects, document, closure)
+    unverified = {}
     checks = []
-    for name in sorted(in_scope):
-        if name in unverified:
-            checks.append(_warning(UNVERIFIED_ID, name))
-        if shim.is_frozen(in_scope[name]):
-            checks.append(_warning(FROZEN_ID, name))
+    for label in sorted(in_scope):
+        obj, owner = in_scope[label]
+        if id(owner) not in unverified:
+            unverified[id(owner)] = set(_unverified_names(registry, handle, document, owner))
+        if obj.Name in unverified[id(owner)]:
+            checks.append(_warning(UNVERIFIED_ID, label))
+        if shim.is_frozen(obj):
+            checks.append(_warning(FROZEN_ID, label))
     return checks
 
 
-def _dependencies(obj: object, document: object) -> list[object]:
-    """The objects ``obj`` depends on in ``document``; none when FreeCAD cannot walk the graph.
+def _unverified_names(
+    registry: DocumentRegistry, handle: str, document: object, owner: object
+) -> list[str]:
+    if owner is document:
+        return registry.unverified(handle, document)
+    return registry.unverified_in(owner)
 
-    A cyclic graph raises ``Base::BadGraphError``; a warning never fails the measurement it
-    decorates. A link into another document is skipped: that document keeps its own set, and its
-    object Names are not this document's.
+
+def _scope(
+    objects: Iterable[object], document: object, closure: bool
+) -> dict[str, tuple[object, object]]:
+    """Scope objects by display name: ``(object, owning document)``.
+
+    The walk keeps its own visited set, so a cycle ends it and drops nothing. An object whose
+    ``OutList`` cannot be read still counts itself.
     """
-    try:
-        dependencies = list(getattr(obj, "OutListRecursive", None) or [])
-    except Exception:  # noqa: BLE001 - FreeCAD raises its own exception types for a bad graph
-        return []
-    return [dep for dep in dependencies if getattr(dep, "Document", document) is document]
+    scope: dict[str, tuple[object, object]] = {}
+    seen: set[tuple[int, str]] = set()
+    pending = [obj for obj in objects if obj is not None]
+    while pending:
+        obj = pending.pop()
+        owner = getattr(obj, "Document", None) or document
+        key = (id(owner), obj.Name)
+        if key in seen:
+            continue
+        seen.add(key)
+        label = obj.Name if owner is document else f"{owner.Name}#{obj.Name}"
+        scope[label] = (obj, owner)
+        if closure:
+            try:
+                pending.extend(getattr(obj, "OutList", None) or [])
+            except Exception:  # noqa: BLE001 - a warning never fails the call it decorates
+                continue
+    return scope
 
 
 def attach_stale_warnings(

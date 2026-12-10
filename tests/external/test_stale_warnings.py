@@ -30,7 +30,7 @@ def _facts(path: str) -> dict:
 class _Object:
     def __init__(self, name, dependencies=(), status="Valid"):
         self.Name = name
-        self.OutListRecursive = list(dependencies)
+        self.OutList = list(dependencies)
         self._status = status
 
     def getStatusString(self):
@@ -43,6 +43,11 @@ class _Registry:
 
     def unverified(self, _handle, _document=None):
         return sorted(self._members)
+
+    def unverified_in(self, document):
+        return sorted(self._foreign.get(id(document), []))
+
+    _foreign: dict = {}
 
 
 class _BracketRegistry(_Registry):
@@ -198,37 +203,112 @@ def test_Should_list_the_warnings_in_name_order_When_several_objects_are_stale()
     assert [w["detail"]["objects"] for w in target] == [["Alpha"], ["Zed"]]
 
 
-def test_Should_skip_a_dependency_of_another_document_When_the_scope_is_built():
+class _Document:
+    def __init__(self, name):
+        self.Name = name
+
+
+def test_Should_warn_frozen_with_a_qualified_name_When_a_link_reaches_a_foreign_frozen_object():
     # Arrange
-    document = object()
-    foreign = _Object("Box")
-    foreign.Document = object()
-    pad = _Object("Pad", [foreign])
-    pad.Document = document
+    document, other = _Document("Assembly"), _Document("Part")
+    foreign = _Object("Box", status="Freezed")
+    foreign.Document = other
+    link = _Object("Link", [foreign])
+    link.Document = document
 
     # Act
-    target = stale.stale_warnings(_Registry({"Box"}), "h", document, [pad])
+    target = stale.stale_warnings(_Registry(set()), "h", document, [link])
 
     # Assert
-    assert target == []
+    assert [(w["id"], w["detail"]["objects"]) for w in target] == [("stale.frozen", ["Part#Box"])]
+
+
+def test_Should_warn_unverified_When_the_other_document_is_tracked_and_holds_the_object():
+    # Arrange
+    document, other = _Document("Assembly"), _Document("Part")
+    foreign = _Object("Box")
+    foreign.Document = other
+    link = _Object("Link", [foreign])
+    link.Document = document
+    registry = _Registry(set())
+    registry._foreign = {id(other): ["Box"]}
+
+    # Act
+    target = stale.stale_warnings(registry, "h", document, [link])
+
+    # Assert
+    assert [(w["id"], w["detail"]["objects"]) for w in target] == [
+        ("stale.unverified", ["Part#Box"])
+    ]
+
+
+def test_Should_not_confuse_a_foreign_object_with_a_local_one_When_both_share_a_name():
+    # Arrange
+    document, other = _Document("Assembly"), _Document("Part")
+    foreign = _Object("Box")
+    foreign.Document = other
+    local = _Object("Box", [foreign])
+    local.Document = document
+
+    # Act
+    target = stale.stale_warnings(_Registry({"Box"}), "h", document, [local])
+
+    # Assert
+    assert [w["detail"]["objects"] for w in target] == [["Box"]]
+
+
+def test_Should_keep_the_acyclic_dependencies_When_the_measured_object_sits_on_a_cycle():
+    # Arrange
+    fusion, box = _Object("Fusion"), _Object("BoxB")
+    fusion.OutList = [box]
+    box.OutList = [fusion]
+
+    # Act
+    target = _warnings(_Registry({"BoxB"}), [fusion])
+
+    # Assert
+    assert [w["detail"]["objects"] for w in target] == [["BoxB"]]
 
 
 def test_Should_keep_the_measurement_When_the_out_list_raises():
     # Arrange
-    class Cyclic(_Object):
+    class Broken(_Object):
         @property
-        def OutListRecursive(self):
-            raise RuntimeError("cyclic dependency detected")
+        def OutList(self):
+            raise RuntimeError("graph unreadable")
 
-        @OutListRecursive.setter
-        def OutListRecursive(self, _value):
+        @OutList.setter
+        def OutList(self, _value):
             pass
 
     # Act
-    target = _warnings(_Registry({"Box"}), [Cyclic("Box")])
+    target = _warnings(_Registry({"Box"}), [Broken("Box")])
 
     # Assert
     assert [w["id"] for w in target] == ["stale.unverified"]
+
+
+def test_Should_round_the_text_numbers_When_a_generated_text_carries_the_stale_sentence():
+    # Arrange
+    from freecad_buddy.adapters.mcp_server import _to_call_result
+    from freecad_buddy.contracts import summary_text
+
+    structured = {"length": 10.123456789}
+    envelope = {
+        "status": "OK",
+        "structured_content": structured,
+        "text": summary_text(structured),
+        "display_decimals": 2,
+    }
+    stale.add_warnings(envelope, [stale._warning(stale.UNVERIFIED_ID, "Box")])
+
+    # Act
+    target = _to_call_result(envelope)
+
+    # Assert
+    assert target.structuredContent["structured_content"]["length"] == 10.12
+    assert target.structuredContent["text"].splitlines()[0] == "length: 10.12"
+    assert "Box (unverified)" in target.structuredContent["text"]
 
 
 def test_Should_leave_the_text_alone_When_a_warning_is_not_a_stale_one():

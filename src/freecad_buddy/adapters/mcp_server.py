@@ -31,7 +31,12 @@ from freecad_buddy.adapters.rpc_dispatch import (
     is_audited,
     wrote_own_audit,
 )
-from freecad_buddy.contracts import DEFAULT_DISPLAY_DECIMALS, round_floats, summary_text
+from freecad_buddy.contracts import (
+    DEFAULT_DISPLAY_DECIMALS,
+    round_floats,
+    summary_text,
+    with_stale_text,
+)
 from freecad_buddy.usecases import confirm, view_fit
 from freecad_buddy.usecases.capabilities import (
     AUTO_APPROVE_WARNING,
@@ -120,6 +125,26 @@ def registered_tools(registry: MethodRegistry, caps: Capabilities) -> list[types
     return tools
 
 
+def _generated_text(content: dict) -> str:
+    """``summary_text`` of ``content``, with the stale sentence a tool appended for its warnings.
+
+    The stale warnings are shown by that sentence, so the generic mirror leaves them out.
+    """
+    warnings = content.get("warnings") or []
+    stale = [w for w in warnings if str(w.get("id", "")).startswith("stale.")]
+    if not stale:
+        return summary_text(content)
+    others = [w for w in warnings if w not in stale]
+    rest = {key: value for key, value in content.items() if key != "warnings"}
+    if others:
+        rest["warnings"] = others
+    return with_stale_text(summary_text(rest), stale)
+
+
+def _is_generated_text(text: object, content: dict) -> bool:
+    return text == summary_text(content) or text == _generated_text(content)
+
+
 def _to_call_result(envelope: dict, *, structured: bool = True) -> types.CallToolResult:
     """Wrap a result envelope as a ``CallToolResult``, flagging non-OK statuses as errors.
 
@@ -136,10 +161,10 @@ def _to_call_result(envelope: dict, *, structured: bool = True) -> types.CallToo
     text_blocks = body.pop("text_blocks", None) or []
     decimals = body.pop("display_decimals", DEFAULT_DISPLAY_DECIMALS)
     content = body.get("structured_content")
-    generated = isinstance(content, dict) and body.get("text") == summary_text(content)
+    generated = isinstance(content, dict) and _is_generated_text(body.get("text"), content)
     body = round_floats(body, decimals)
     if generated:
-        body["text"] = summary_text(body["structured_content"])
+        body["text"] = _generated_text(body["structured_content"])
     is_error = envelope.get("status") != "OK"
     if not structured:
         return types.CallToolResult(
