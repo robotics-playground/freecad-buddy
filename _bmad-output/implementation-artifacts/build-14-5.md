@@ -1,6 +1,6 @@
 # Build 14.5: progress notifications while a call is queued or running
 
-Branch `feat/gui-responsiveness-14-5` from 59be8721. Commits: 7911aa4c (feature), dbe98e70 (review fixes), plus this record.
+Branch `feat/gui-responsiveness-14-5` from 59be8721. Commits: 7911aa4c (feature), dbe98e70 (review fixes), a suspect-window fix, and records.
 Spec: `spec-14-5-progress-notifications.md`. Quality bar: `quality-bar-14-5.md`.
 
 ## What changed
@@ -12,7 +12,7 @@ Spec: `spec-14-5-progress-notifications.md`. Quality bar: `quality-bar-14-5.md`.
 
 ## Behaviour to know
 - A call cancelled while RUNNING keeps running in FreeCAD, holds the queue until it ends, and may still apply. The thread is not abandoned (review lenses: abandoning lost the headless audit pair and suspect mark and let shutdown kill the worker mid-call). Test: next call waits, never overlaps.
-- Audit/suspect edge (headless): calls now overlap. The queue asks the suspect check again at its turn (`before_send`). Residual window: a mutation that takes its turn in the instant between an earlier call's timeout reply and that call's `suspect.mark` on the event loop. Not closed.
+- Audit/suspect edge (headless): calls now overlap. Closed: the queue runs `before_send` (suspect check) at a call's turn, and a call that ends in a marshal timeout records its suspect mark through `after_send` before it releases the queue lock. Test: a timed-out mutation followed by a queued mutation on the same document is refused as suspect and never sent.
 - RT-6: elapsed seconds in progress, plus the hung hint. Further escalation (for example an operator notice or auto-restart) left to the leader.
 - Queue limit clock starts when the call gets a worker thread (anyio default 40 threads); more than 40 concurrent calls could wait up to about 2x the limit. Not changed.
 

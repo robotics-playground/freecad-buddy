@@ -322,6 +322,53 @@ def test_Should_answer_without_sending_When_the_before_send_check_refuses():
     assert client.calls == []
 
 
+def test_Should_refuse_the_queued_mutation_as_suspect_When_the_call_before_it_timed_out():
+    # Arrange
+    timed_out = {
+        "schema": "fcb.result-envelope/1",
+        "status": "TIMEOUT",
+        "detail": {"code": "TIMEOUT", "message": "late", "data": {"marshal_timeout": True}},
+        "structured_content": {},
+        "text": "",
+    }
+
+    class _TimingOutClient(_GatedClient):
+        def call(self, method, params=None, *, read_timeout_s=None):
+            super().call(method, params, read_timeout_s=read_timeout_s)
+            return timed_out
+
+    client = _TimingOutClient()
+    client.gate.clear()
+    registry = _registry(client, margin=0.0)
+    server = build_server(registry, Capabilities(script_exec=True), AuditSink(_null_audit()))
+    handler = server.request_handlers[types.CallToolRequest]
+
+    def request(code):
+        return types.CallToolRequest(
+            method="tools/call",
+            params=types.CallToolRequestParams(
+                name="script_exec", arguments={"doc": "A", "code": code}
+            ),
+        )
+
+    async def scenario():
+        first = asyncio.ensure_future(handler(request("first")))
+        await anyio.to_thread.run_sync(client.entered.wait, 5)
+        second = asyncio.ensure_future(handler(request("second")))
+        await anyio.sleep(0.3)
+        client.gate.set()
+        await first
+        return (await second).root
+
+    # Act
+    refused = asyncio.run(scenario())
+
+    # Assert
+    assert refused.structuredContent["status"] == "INVALID_INPUT"
+    assert "document-suspect" in refused.structuredContent["detail"]["message"]
+    assert [params["code"] for _method, params in client.calls] == ["first"]
+
+
 def test_Should_write_the_audit_pair_When_a_running_headless_call_is_cancelled(tmp_path):
     # Arrange
     client = _GatedClient()

@@ -306,7 +306,8 @@ def build_server(
         if before_first:
             _audit_safe(audit.before, event, tool_name, doc, args)
         # Calls overlap, so a mutation that passed the check above may wait in the queue while an
-        # earlier call on the same document times out; the queue asks again at its turn.
+        # earlier call on the same document times out; the queue asks again at its turn, and the
+        # timed-out call records its mark before it frees the queue.
         envelope = await dispatch_tool_call(
             server,
             registry,
@@ -314,6 +315,9 @@ def build_server(
             args,
             before_send=lambda: (
                 _suspect_refusal() if mutating and suspect.is_suspect(doc) else None
+            ),
+            after_send=lambda answer: (
+                suspect.mark(doc) if mutating and _is_marshal_timeout(answer) else None
             ),
         )
         if _is_marshal_timeout(envelope):

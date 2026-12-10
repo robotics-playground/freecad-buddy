@@ -62,7 +62,10 @@ class CallQueue:
                 if refusal is not None:
                     return refusal
                 progress.mark_running()
-            return self._count_handshake_refusals(send())
+            envelope = self._count_handshake_refusals(send())
+            if progress is not None and progress.after_send is not None:
+                progress.after_send(envelope)
+            return envelope
         finally:
             self._lock.release()
 

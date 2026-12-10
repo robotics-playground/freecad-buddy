@@ -33,14 +33,20 @@ class CallProgress:
     """What the queue and the ticker share about one call: its state and its cancel flag.
 
     ``before_send`` is a last check the queue runs when the call's turn comes; an envelope it
-    returns answers the call without sending it.
+    returns answers the call without sending it. ``after_send`` sees the answer while the queue
+    is still held, so what it records is visible to the next call's ``before_send``.
     """
 
-    def __init__(self, before_send: Callable[[], ResultEnvelope | None] | None = None) -> None:
+    def __init__(
+        self,
+        before_send: Callable[[], ResultEnvelope | None] | None = None,
+        after_send: Callable[[ResultEnvelope], None] | None = None,
+    ) -> None:
         self._started = time.monotonic()
         self.state = QUEUED
         self.cancelled = threading.Event()
         self.before_send = before_send
+        self.after_send = after_send
 
     def mark_running(self) -> None:
         self.state = RUNNING
@@ -115,6 +121,7 @@ async def dispatch_with_progress(
     target: ProgressTarget | None = None,
     *,
     before_send: Callable[[], ResultEnvelope | None] | None = None,
+    after_send: Callable[[ResultEnvelope], None] | None = None,
 ) -> ResultEnvelope:
     """Run ``registry.dispatch`` in a thread; tick progress to ``target`` while it waits or runs.
 
@@ -123,7 +130,7 @@ async def dispatch_with_progress(
     the caller's bookkeeping after this function still runs when that call ends, and the queue
     stays held until then.
     """
-    progress = CallProgress(before_send)
+    progress = CallProgress(before_send, after_send)
     context_token = current_progress.set(progress)
     try:
         try:
@@ -152,8 +159,14 @@ async def dispatch_tool_call(
     args: dict,
     *,
     before_send: Callable[[], ResultEnvelope | None] | None = None,
+    after_send: Callable[[ResultEnvelope], None] | None = None,
 ) -> ResultEnvelope:
     """``dispatch_with_progress`` for the request ``server`` is handling now."""
     return await dispatch_with_progress(
-        registry, tool_name, args, progress_target(server), before_send=before_send
+        registry,
+        tool_name,
+        args,
+        progress_target(server),
+        before_send=before_send,
+        after_send=after_send,
     )
