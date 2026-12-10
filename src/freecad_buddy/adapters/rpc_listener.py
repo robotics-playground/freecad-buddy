@@ -490,8 +490,8 @@ class RpcListener:
             env = self._marshal.call(lambda: self._registry.dispatch(name, params), timeout_s)
         except ValidationError as exc:
             env = _invalid_input(str(exc))
-        except MarshalBusy:
-            env = busy_envelope()
+        except MarshalBusy as busy:
+            env = busy_envelope(busy.running_s, busy.budget_s)
         except MarshalTimeout:
             env = self._timeout_envelope()
             if mutating:

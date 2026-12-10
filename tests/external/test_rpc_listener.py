@@ -1271,7 +1271,12 @@ def test_Should_refuse_with_bridge_busy_and_write_audit_When_a_timed_out_call_st
         result = refused["result"]
         assert result["status"] == "TIMEOUT"
         assert result["detail"]["code"] == "bridge.busy"
-        assert result["detail"]["data"] == {"started": False, "earlier_call_running": True}
+        data = result["detail"]["data"]
+        assert data["started"] is False
+        assert data["earlier_call_running"] is True
+        assert data["budget_s"] == 0.5
+        assert data["running_s"] >= 0.5
+        assert "hung" not in result["detail"]["message"]
         assert "still running in FreeCAD" in result["detail"]["message"]
         assert executor.submitted == 1, "the refused call must never reach the executor"
         assert audit.before_calls[-1][1] == "document_recompute"
@@ -1318,6 +1323,37 @@ def test_Should_accept_calls_again_When_the_timed_out_call_has_finished(tmp_path
 
         # Assert
         assert reply["result"]["status"] == "OK"
+        conn.close()
+    finally:
+        listener.stop()
+
+
+def test_Should_name_a_hung_freecad_When_the_timed_out_call_has_run_past_twice_its_budget(
+    tmp_path,
+):
+    # Arrange
+    registry = _fake_registry()
+    registry.register(
+        RpcMethod(
+            name="document_create", handler=lambda **p: _ok_envelope(), mutating=True, timeout_s=0.1
+        )
+    )
+    executor = TimeoutThenRunExecutor()
+    listener, host, port = _start_listener(registry, executor, tmp_path)
+    try:
+        conn = Conn(host, port)
+        conn.hello()
+        conn.call("document_create", {"label": "x", "doc": "fcb-doc:A"})
+        time.sleep(0.15)
+
+        # Act
+        refused = conn.call("document_list", {})
+
+        # Assert
+        result = refused["result"]
+        assert result["detail"]["code"] == "bridge.busy"
+        assert "FreeCAD may be hung" in result["detail"]["message"]
+        assert result["detail"]["data"]["budget_s"] == 0.1
         conn.close()
     finally:
         listener.stop()

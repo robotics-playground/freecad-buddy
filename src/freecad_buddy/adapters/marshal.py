@@ -12,6 +12,7 @@ single Qt carve-out in this ring.
 from __future__ import annotations
 
 import threading
+import time
 from typing import Callable, Protocol, TypeVar
 
 T = TypeVar("T")
@@ -63,7 +64,16 @@ class MarshalBusy(Exception):
     ends. Submitting it would post a second event to the main thread; FreeCAD pumps Qt events
     inside long operations such as ``openDocument``, which would run the new call nested inside
     the earlier one.
+
+    ``running_s`` is how long the abandoned call has run in total (its budget plus the time since
+    it timed out) and ``budget_s`` is that budget, so a caller can tell a slow call from one that
+    never returns.
     """
+
+    def __init__(self, message: str, running_s: float, budget_s: float) -> None:
+        super().__init__(message)
+        self.running_s = running_s
+        self.budget_s = budget_s
 
 
 class Marshal:
@@ -79,12 +89,18 @@ class Marshal:
         self._executor = executor
         self._state_lock = threading.Lock()
         self._abandoned: threading.Event | None = None
+        self._abandoned_at = 0.0
+        self._abandoned_budget_s = 0.0
 
     def call(self, fn: Callable[[], T], timeout_s: float) -> T:
         with self._state_lock:
             if self._abandoned is not None:
                 if not self._abandoned.is_set():
-                    raise MarshalBusy("an earlier call is still running in FreeCAD")
+                    raise MarshalBusy(
+                        "an earlier call is still running in FreeCAD",
+                        running_s=self._abandoned_budget_s + time.monotonic() - self._abandoned_at,
+                        budget_s=self._abandoned_budget_s,
+                    )
                 self._abandoned = None
         result: list[T] = []
         error: list[BaseException] = []
@@ -102,6 +118,8 @@ class Marshal:
         if not done.wait(timeout_s):
             with self._state_lock:
                 self._abandoned = done
+                self._abandoned_at = time.monotonic()
+                self._abandoned_budget_s = timeout_s
             raise MarshalTimeout(f"marshaled call exceeded {timeout_s}s")
         if error:
             raise error[0]
