@@ -1,14 +1,14 @@
 # Epic 14 status
 
 Goal: GUI responsiveness and MCP call latency, per `_bmad-output/specs/spec-gui-responsiveness/SPEC.md` (CAP-1..CAP-8), 10 stories from its `stories.yaml`.
-Done: 14.3, 14.3b, 14.1, 14.2, 14.4, 14.5, 14.6 — merged into feat/gui-responsiveness (14.6 story head 6b175607)
-In progress: 14.7 next (recompute:false, unverified set, automatic close)
+Done: 14.3, 14.3b, 14.1, 14.2, 14.4, 14.5, 14.6, 14.7a — merged into feat/gui-responsiveness (14.7a story head 60192b92)
+In progress: H1 freeze investigation (decision 40), then 14.7b
 Pre-existing failures (do not chase): host `pytest tests/external` 18 failed / 2108 passed / 4 skipped, all host-environment (plan Appendix A). Host 26.3 infc numbers in plan Appendix B were taken before the no-host rule; treat as 14.3 hints only.
-Remaining: 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
-Branch / head: feat/gui-responsiveness @ 6b3055b7 (local; origin at 464549a8, CI green)
+Remaining: 14.7b stale warnings, 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
+Branch / head: feat/gui-responsiveness @ f57cd343 (local; origin at 464549a8, CI green)
 Blockers: none
 Open decisions: none (decisions 1-10 in epic-14-decisions.md)
-Open for the user to confirm: decision 9; every leader decision after decision 19; ACTION FOR THE USER: decide on reverting ~23 formatter-only files left unstaged by builder-14-1 (decision 26, list in build-14-1.md)
+Open for the user to confirm: decision 9; every leader decision after decision 19; formatter files reverted (decision 36)
 Agents alive: none
 Next: 14.6, then 14.7..14.10; push after 14.10 (decision 3).
 Updated: 2026-12-09 at e8aac7ea
@@ -26,7 +26,7 @@ Credentials: none needed. No push; remote `origin` is not touched.
 In use: container ports 18765 (MCP proxy relay), noVNC per compose; host 8765 belongs to a host FreeCAD if the user opens one. `litellm` containers are the user's, never touch them.
 Missing tools: none found.
 Shared resources: working tree — builder of the current Story; `fcb-desktop` container + `tests/uat/run/<run>` — verifier / UAT runner of the current Story, one at a time; `dist/addon` — whoever runs `build_addon.py`, only the current Story's agent.
-Known tree noise (decision 26): ~23 unstaged formatter-only files in the main tree (list in build-14-1.md); never stage/revert/format them; they make `tests/external` g2 leg-b fail in the main tree only — run external tests in a `git archive` export for the real result. Host pytest leaves `freecad-buddy-workdir/` in the repo root; delete it before committing.
+Tree noise (decision 26) cleared by decision 36: the 23 formatter-only files were reverted with the user's permission. Host pytest still leaves `freecad-buddy-workdir/` in the repo root; delete it before committing.
 Do not touch: `docs/references/FreeCAD` (leader's local clone, uncommitted), `tests/close-loop/check_harness.py` (user's uncommitted Rosetta fix), `CLAUDE.md`.
 UAT harness proven 2026-12-09 (`tests/uat/run/2026-12-09-epic14-closeloop/REPORT.md`): `check_harness.py` 6/0; journey create doc + box, tree read and screenshot via `cua-driver-docker` `get_window_state ... screenshot_out_file=/repo/tests/uat/run/<run>/...png`; red after `document_close`, green after restore. Leader decoded `02-red-after-close.png` (empty tree, Start page). Rule: `verify_state` returns `unknown` (never `unsatisfied`) for a missing element, so any status other than `satisfied` is a FAIL. A fresh profile shows the "Welcome to FreeCAD" first-run panel on the Start tab.
 Records: `_bmad-output/implementation-artifacts/epic-14-*.md`, per-story `quality-bar-14-<n>.md`, `findings-14-<n>.md`.
