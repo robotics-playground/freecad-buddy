@@ -278,6 +278,35 @@ def test_Should_not_send_When_the_cancel_lands_while_the_waiter_holds_the_turn()
     assert "cancelled" in envelope["detail"]["message"]
 
 
+def test_Should_not_send_When_the_cancel_lands_between_the_turn_and_the_send(monkeypatch):
+    # Arrange
+    from freecad_buddy.adapters.call_progress import CallProgress, current_progress
+    from freecad_buddy.hosts.rpc_proxy import CallQueue
+
+    queue = CallQueue(5.0)
+    sent: list[int] = []
+    progress = CallProgress()
+
+    def acquire_then_cancel(self, waiting_progress):
+        self._lock.acquire()
+        waiting_progress.cancelled.set()
+        return True
+
+    monkeypatch.setattr(CallQueue, "_wait_for_turn", acquire_then_cancel)
+    context_token = current_progress.set(progress)
+
+    # Act
+    try:
+        envelope = queue.run(lambda: sent.append(1) or _ok())
+    finally:
+        current_progress.reset(context_token)
+
+    # Assert
+    assert sent == []
+    assert envelope["detail"]["code"] == "bridge.busy"
+    assert "cancelled" in envelope["detail"]["message"]
+
+
 def test_Should_never_send_a_queued_call_to_FreeCAD_When_the_client_cancels_it():
     # Arrange
     client = _GatedClient()
@@ -631,8 +660,17 @@ class _CountingClient:
         return _ok()
 
 
-def _cancel_after_loop_turns(front: str, turns: int, tmp_path):
-    """Cancel a script_exec ``turns`` loop turns after it was sent, over a real SDK session."""
+_SCRIPT_EXEC_CALL = ("script_exec", {"doc": "A", "code": "1"})
+_NON_EXEC_MUTATION_CALL = ("document_object_delete", {"doc": "A", "objects": ["Box"]})
+
+
+def _cancel_after_loop_turns(front: str, turns: int, tmp_path, call_spec=_SCRIPT_EXEC_CALL):
+    """Cancel a call ``turns`` loop turns after it was sent, over a real SDK session.
+
+    Returns the sent count, the audit line count, the session state and the verdict of the last
+    audit record (``None`` when there is no record).
+    """
+    tool, arguments = call_spec
     client = _CountingClient()
     audit_path = tmp_path / f"audit-{front}-{turns}.jsonl"
     registry = _registry(client, margin=0.0)
@@ -645,9 +683,7 @@ def _cancel_after_loop_turns(front: str, turns: int, tmp_path):
     async def scenario():
         async with create_connected_server_and_client_session(server) as session:
             await session.list_tools()
-            call = asyncio.ensure_future(
-                session.call_tool("script_exec", {"doc": "A", "code": "1"})
-            )
+            call = asyncio.ensure_future(session.call_tool(tool, arguments))
             for _ in range(turns):
                 await asyncio.sleep(0)
             await session.send_notification(
@@ -672,23 +708,36 @@ def _cancel_after_loop_turns(front: str, turns: int, tmp_path):
     except BaseException:  # noqa: BLE001
         outcome["session"] = "dead"
     audit_lines = audit_path.read_text(encoding="utf-8").splitlines() if audit_path.exists() else []
-    return len(client.calls), len(audit_lines), outcome["session"]
+    last_verdict = json.loads(audit_lines[-1]).get("verify_verdict") if audit_lines else None
+    return len(client.calls), len(audit_lines), outcome["session"], last_verdict
 
 
-def test_Should_keep_the_audit_pair_of_a_sent_call_When_the_cancel_lands_at_any_loop_turn(tmp_path):
+@pytest.mark.parametrize("call_spec", [_SCRIPT_EXEC_CALL, _NON_EXEC_MUTATION_CALL])
+def test_Should_keep_the_audit_pair_of_a_sent_call_When_the_cancel_lands_at_any_loop_turn(
+    tmp_path, call_spec
+):
     # Arrange
     turns_to_try = range(30)
 
     # Act
-    results = {turn: _cancel_after_loop_turns("headless", turn, tmp_path) for turn in turns_to_try}
+    results = {
+        turn: _cancel_after_loop_turns("headless", turn, tmp_path, call_spec)
+        for turn in turns_to_try
+    }
 
     # Assert
-    sent_without_pair = [t for t, (sent, lines, _) in results.items() if sent == 1 and lines != 2]
+    sent_without_pair = [
+        t for t, (sent, lines, _, _) in results.items() if sent == 1 and lines != 2
+    ]
     unpaired_before = [
-        t for t, (sent, lines, _) in results.items() if sent == 0 and lines not in (0, 2)
+        t for t, (sent, lines, _, _) in results.items() if sent == 0 and lines not in (0, 2)
+    ]
+    sent_without_answer_verdict = [
+        t for t, (sent, _, _, verdict) in results.items() if sent == 1 and verdict != "OK"
     ]
     assert sent_without_pair == []
     assert unpaired_before == []
+    assert sent_without_answer_verdict == []
 
 
 def test_Should_end_the_gui_session_at_most_once_When_the_cancel_lands_at_any_loop_turn(tmp_path):
@@ -699,6 +748,6 @@ def test_Should_end_the_gui_session_at_most_once_When_the_cancel_lands_at_any_lo
     results = {turn: _cancel_after_loop_turns("gui", turn, tmp_path) for turn in turns_to_try}
 
     # Assert
-    dead_turns = [turn for turn, (_, _, session) in results.items() if session == "dead"]
-    assert all(sent <= 1 for sent, _, _ in results.values())
+    dead_turns = [turn for turn, (_, _, session, _) in results.items() if session == "dead"]
+    assert all(sent <= 1 for sent, _, _, _ in results.values())
     assert len(dead_turns) <= 1

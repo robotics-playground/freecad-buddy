@@ -44,3 +44,13 @@ Spec: `spec-14-5-progress-notifications.md`. Quality bar: `quality-bar-14-5.md`.
 
 ## Smell check
 Dead Code: removed unused `interval_s`/abandon option. Speculative Generality: `before_send` has one caller (needed for the suspect race). Message Chains, others: none.
+
+## Round 4 (test-only, `triage-14-5-r4.md`)
+- R4-1: `_cancel_after_loop_turns` in `tests/external/test_call_progress.py` takes a call spec and returns the last audit verdict. The headless sweep runs for `script_exec` and for `document_object_delete` `{"doc": "A", "objects": ["Box"]}`. For every turn where the call was sent, it asserts two audit lines and an `after` `verify_verdict` of `OK`.
+- R4-2: `test_Should_not_send_When_the_cancel_lands_between_the_turn_and_the_send` replaces `CallQueue._wait_for_turn` with a fake that takes the lock, sets the cancel flag and returns `True`. The call is never sent and the answer is the "cancelled" `bridge.busy`.
+- Proof in an export of 4408d600 (mutant applied in the export only; head: 27 passed):
+  - R1 (swallow removed): RED, both sweep params fail (2 failed, 25 passed).
+  - R1b (swallow always re-raises): RED, both sweep params fail (2 failed, 25 passed).
+  - M5c (post-acquire cancel check removed): RED, the new queue test fails (1 failed, 26 passed).
+- External suite in the export: 15 failed (mapfile, Appendix A), 2222 passed, 6 skipped.
+- No file under `src/` or `scripts/` changed.
