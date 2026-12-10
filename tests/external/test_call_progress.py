@@ -1,0 +1,398 @@
+"""Progress notifications, cancel-while-queued and async dispatch at the queue owner (AD-27)."""
+
+from __future__ import annotations
+
+import asyncio
+import socket
+import threading
+import time
+
+import anyio
+import pytest
+import uvicorn
+from mcp import types
+from mcp.client.session import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+from mcp.shared.memory import create_connected_server_and_client_session
+
+from freecad_buddy.adapters import call_progress
+from freecad_buddy.adapters.audit_log import AuditSink
+from freecad_buddy.adapters.call_progress import ProgressTarget, dispatch_with_progress
+from freecad_buddy.adapters.mcp_server import Capabilities, build_server
+from freecad_buddy.adapters.rpc_client import bridge_busy_envelope
+from freecad_buddy.hosts.gui_external.entry import build_app, build_proxy_server
+from freecad_buddy.hosts.rpc_proxy import build_proxy_registry
+from freecad_buddy.usecases.operator_settings import SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE
+
+INTERVAL_S = 0.05
+
+
+def _ok() -> dict:
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "OK",
+        "detail": None,
+        "structured_content": {},
+        "text": "",
+    }
+
+
+class _GatedClient:
+    """A listener client that holds each call open while ``gate`` is cleared."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict]] = []
+        self.gate = threading.Event()
+        self.gate.set()
+        self.entered = threading.Event()
+        self.active = 0
+        self.max_active = 0
+        self._lock = threading.Lock()
+
+    def call(self, method, params=None, *, read_timeout_s=None):
+        with self._lock:
+            self.calls.append((method, dict(params or {})))
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+        self.entered.set()
+        try:
+            self.gate.wait(10)
+            return _ok()
+        finally:
+            with self._lock:
+                self.active -= 1
+
+
+class _FakeSession:
+    def __init__(self, *, fail: bool = False) -> None:
+        self.sent: list[dict] = []
+        self.fail = fail
+
+    async def send_progress_notification(
+        self, progress_token, progress, total=None, message=None, related_request_id=None
+    ) -> None:
+        if self.fail:
+            raise RuntimeError("stream closed")
+        self.sent.append(
+            {
+                "token": progress_token,
+                "progress": progress,
+                "message": message,
+                "request_id": related_request_id,
+            }
+        )
+
+
+class _SlowRegistry:
+    def __init__(self, seconds: float) -> None:
+        self.seconds = seconds
+
+    def dispatch(self, name, args):
+        call_progress.current_progress.get().mark_running()
+        time.sleep(self.seconds)
+        return _ok()
+
+
+@pytest.fixture(autouse=True)
+def _fast_ticks(monkeypatch):
+    monkeypatch.setattr(call_progress, "PROGRESS_INTERVAL_S", INTERVAL_S)
+    monkeypatch.delenv(SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE, raising=False)
+
+
+def _registry(client, *, margin=5.0, queue_limit=60.0):
+    return build_proxy_registry(
+        client, Capabilities(script_exec=True), read_margin_s=margin, queue_limit_s=queue_limit
+    )
+
+
+def _target(session) -> ProgressTarget:
+    return ProgressTarget(session=session, request_id=7, token="tok")
+
+
+def test_Should_send_running_ticks_with_rising_elapsed_When_a_call_runs_with_a_token():
+    # Arrange
+    session = _FakeSession()
+    registry = _SlowRegistry(0.35)
+
+    # Act
+    envelope = asyncio.run(
+        dispatch_with_progress(registry, "query_object", {}, target=_target(session))
+    )
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert len(session.sent) >= 2
+    assert all(tick["token"] == "tok" and tick["request_id"] == 7 for tick in session.sent)
+    assert all(tick["message"].startswith("running, ") for tick in session.sent)
+    elapsed = [tick["progress"] for tick in session.sent]
+    assert elapsed == sorted(elapsed) and len(set(elapsed)) == len(elapsed)
+
+
+def test_Should_send_queued_ticks_then_running_When_a_call_waits_behind_another():
+    # Arrange
+    client = _GatedClient()
+    client.gate.clear()
+    registry = _registry(client)
+    session = _FakeSession()
+
+    async def scenario():
+        async with anyio.create_task_group() as group:
+            group.start_soon(dispatch_with_progress, registry, "query_object", {"doc": "d"}, None)
+            await anyio.to_thread.run_sync(client.entered.wait, 5)
+            second = {}
+
+            async def run_second():
+                second["envelope"] = await dispatch_with_progress(
+                    registry, "query_object", {"doc": "e"}, target=_target(session)
+                )
+
+            group.start_soon(run_second)
+            await anyio.sleep(0.3)
+            client.gate.set()
+        return second["envelope"]
+
+    # Act
+    envelope = asyncio.run(scenario())
+
+    # Assert
+    assert envelope["status"] == "OK"
+    messages = [tick["message"] for tick in session.sent]
+    assert messages and messages[0].startswith("queued, ")
+    assert "s elapsed" in messages[0]
+
+
+def test_Should_send_nothing_When_the_request_has_no_progress_token():
+    # Arrange
+    registry = _SlowRegistry(0.3)
+
+    # Act
+    envelope = asyncio.run(dispatch_with_progress(registry, "query_object", {}, target=None))
+
+    # Assert
+    assert envelope["status"] == "OK"
+
+
+def test_Should_stop_ticking_When_the_call_completes():
+    # Arrange
+    session = _FakeSession()
+    registry = _SlowRegistry(0.2)
+
+    async def scenario():
+        await dispatch_with_progress(registry, "query_object", {}, target=_target(session))
+        count = len(session.sent)
+        await anyio.sleep(0.3)
+        return count
+
+    # Act
+    count_at_completion = asyncio.run(scenario())
+
+    # Assert
+    assert len(session.sent) == count_at_completion
+
+
+def test_Should_complete_the_call_When_a_progress_send_fails():
+    # Arrange
+    session = _FakeSession(fail=True)
+    registry = _SlowRegistry(0.3)
+
+    # Act
+    envelope = asyncio.run(
+        dispatch_with_progress(registry, "query_object", {}, target=_target(session))
+    )
+
+    # Assert
+    assert envelope["status"] == "OK"
+
+
+def test_Should_never_send_a_queued_call_to_FreeCAD_When_the_client_cancels_it():
+    # Arrange
+    client = _GatedClient()
+    client.gate.clear()
+    registry = _registry(client)
+
+    async def scenario():
+        async with anyio.create_task_group() as group:
+            group.start_soon(dispatch_with_progress, registry, "query_object", {"doc": "A"}, None)
+            await anyio.to_thread.run_sync(client.entered.wait, 5)
+            with anyio.move_on_after(0.2) as scope:
+                await dispatch_with_progress(registry, "query_object", {"doc": "B"}, target=None)
+            assert scope.cancelled_caught
+            await anyio.sleep(0.3)
+            client.gate.set()
+            await anyio.sleep(0.4)
+
+    # Act
+    asyncio.run(scenario())
+
+    # Assert
+    assert [params["doc"] for _method, params in client.calls] == ["A"]
+
+
+def test_Should_make_the_next_call_wait_When_a_running_call_is_cancelled():
+    # Arrange
+    client = _GatedClient()
+    client.gate.clear()
+    registry = _registry(client)
+
+    async def scenario():
+        with anyio.move_on_after(0.2) as scope:
+            await dispatch_with_progress(registry, "query_object", {"doc": "A"}, target=None)
+        assert scope.cancelled_caught
+        async with anyio.create_task_group() as group:
+            second = {}
+
+            async def run_second():
+                second["envelope"] = await dispatch_with_progress(
+                    registry, "query_object", {"doc": "B"}, target=None
+                )
+
+            group.start_soon(run_second)
+            await anyio.sleep(0.3)
+            sent_while_held = len(client.calls)
+            client.gate.set()
+        return sent_while_held, second["envelope"]
+
+    # Act
+    sent_while_held, envelope = asyncio.run(scenario())
+
+    # Assert
+    assert sent_while_held == 1
+    assert envelope["status"] == "OK"
+    assert client.max_active == 1
+
+
+def test_Should_name_a_hung_FreeCAD_When_three_handshake_refusals_come_in_a_row():
+    # Arrange
+    class _HungClient:
+        def __init__(self) -> None:
+            self.answers = [bridge_busy_envelope("handshake timed out")] * 3 + [_ok()]
+            self.answers += [bridge_busy_envelope("handshake timed out")]
+
+        def call(self, method, params=None, *, read_timeout_s=None):
+            return dict(self.answers.pop(0))
+
+    registry = _registry(_HungClient())
+
+    # Act
+    envelopes = [registry.dispatch("query_object", {"doc": "d", "name": "A"}) for _ in range(5)]
+    messages = [(envelope.get("detail") or {}).get("message", "") for envelope in envelopes]
+
+    # Assert
+    assert "hung" not in messages[0] and "hung" not in messages[1]
+    assert "FreeCAD may be hung" in messages[2] and "restart" in messages[2]
+    assert "hung" not in messages[4]
+
+
+def test_Should_refuse_the_second_call_with_bridge_busy_When_the_headless_front_dispatches_async():
+    # Arrange
+    client = _GatedClient()
+    client.gate.clear()
+    registry = _registry(client, margin=0.0, queue_limit=0.3)
+    server = build_server(registry, Capabilities(script_exec=True), AuditSink(_null_audit()))
+    handler = server.request_handlers[types.CallToolRequest]
+
+    def request(name, arguments):
+        return types.CallToolRequest(
+            method="tools/call",
+            params=types.CallToolRequestParams(name=name, arguments=arguments),
+        )
+
+    async def scenario():
+        first = asyncio.ensure_future(handler(request("script_exec", {"doc": "A", "code": "pass"})))
+        await anyio.to_thread.run_sync(client.entered.wait, 5)
+        second = await handler(request("script_exec", {"doc": "B", "code": "pass"}))
+        client.gate.set()
+        await first
+        return second.root
+
+    # Act
+    refused = asyncio.run(scenario())
+
+    # Assert
+    assert refused.structuredContent["detail"]["code"] == "bridge.busy"
+    assert refused.structuredContent["detail"]["data"]["started"] is False
+
+
+def _null_audit():
+    import tempfile
+    from pathlib import Path
+
+    return Path(tempfile.mkdtemp()) / "audit.jsonl"
+
+
+def test_Should_relay_progress_to_a_client_When_the_proxy_serves_a_call_with_a_token():
+    # Arrange
+    client = _GatedClient()
+    client.gate.clear()
+    registry = _registry(client)
+    server = build_proxy_server(registry, Capabilities(script_exec=True))
+    received: list[tuple[float, str | None]] = []
+
+    async def on_progress(progress, total, message):
+        received.append((progress, message))
+        client.gate.set()
+
+    async def scenario():
+        async with create_connected_server_and_client_session(server) as session:
+            return await session.call_tool(
+                "query_tree_summary",
+                {"doc": "d"},
+                progress_callback=on_progress,
+            )
+
+    # Act
+    result = asyncio.run(scenario())
+
+    # Assert
+    assert result.isError is False
+    assert received
+    assert received[0][1].split(",")[0] in {"queued", "running"}
+
+
+def _free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def test_Should_deliver_progress_over_streamable_http_When_a_raw_client_sends_a_token():
+    # Arrange
+    client = _GatedClient()
+    client.gate.clear()
+    registry = _registry(client)
+    server = build_proxy_server(registry, Capabilities(script_exec=True))
+    app = build_app(server, client)  # type: ignore[arg-type]
+    port = _free_port()
+    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", log_config=None)
+    http_server = uvicorn.Server(config)
+    thread = threading.Thread(target=http_server.run, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 10
+    while not http_server.started and time.monotonic() < deadline:
+        time.sleep(0.05)
+    received: list[tuple[float, str | None]] = []
+
+    async def on_progress(progress, total, message):
+        received.append((progress, message))
+        client.gate.set()
+
+    async def scenario():
+        async with streamable_http_client(f"http://127.0.0.1:{port}/mcp") as streams:
+            read, write = streams[0], streams[1]
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                return await session.call_tool(
+                    "query_tree_summary", {"doc": "d"}, progress_callback=on_progress
+                )
+
+    # Act
+    try:
+        result = asyncio.run(asyncio.wait_for(scenario(), 30))
+    finally:
+        http_server.should_exit = True
+        thread.join(5)
+
+    # Assert
+    assert result.isError is False
+    assert received
+    assert received[0][1].startswith("running, ")

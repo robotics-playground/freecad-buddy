@@ -49,6 +49,20 @@ async def call_tool(request: types.CallToolRequest) -> types.ServerResult:
             count_file.write("executed" + chr(10))
         await asyncio.sleep(0.5)
         os._exit(1)
+    if name == "progress":
+        context = low_level.request_context
+        token = context.meta.progressToken if context.meta is not None else None
+        if token is not None:
+            for step in (1, 2):
+                await context.session.send_progress_notification(
+                    token, step, None, f"step {step}", related_request_id=context.request_id
+                )
+        return types.ServerResult(
+            types.CallToolResult(
+                content=[types.TextContent(type="text", text="done")],
+                structuredContent={"token_seen": token is not None},
+            )
+        )
     if name == "exit_soon":
         threading.Timer(0.2, lambda: os._exit(0)).start()
     if name == "fail":

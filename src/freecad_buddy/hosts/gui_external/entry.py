@@ -19,7 +19,6 @@ import os
 import threading
 import time
 
-import anyio
 import uvicorn
 from mcp import types
 from mcp.server.lowlevel import Server
@@ -28,6 +27,7 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from freecad_buddy.adapters.call_progress import dispatch_tool_call
 from freecad_buddy.adapters.mcp_server import (
     SERVER_INSTRUCTIONS,
     Capabilities,
@@ -67,7 +67,7 @@ def build_proxy_server(registry: MethodRegistry, caps: Capabilities) -> Server:
     @server.call_tool()
     async def _call_tool(tool_name: str, arguments: dict) -> types.CallToolResult:
         args = arguments if isinstance(arguments, dict) else {}
-        envelope = await anyio.to_thread.run_sync(lambda: registry.dispatch(tool_name, args))
+        envelope = await dispatch_tool_call(server, registry, tool_name, args)
         method = registry.get(tool_name)
         return _to_call_result(envelope, structured=method is None or method.structured_output)
 

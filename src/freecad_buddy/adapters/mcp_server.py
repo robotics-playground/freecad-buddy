@@ -22,6 +22,7 @@ from mcp import types
 from mcp.server.lowlevel import Server
 
 from freecad_buddy.adapters.audit_log import AuditSink
+from freecad_buddy.adapters.call_progress import dispatch_tool_call
 from freecad_buddy.adapters.rpc_dispatch import (
     MethodRegistry,
     RpcMethod,
@@ -308,7 +309,7 @@ def build_server(
         before_first = audited and (not mutating or event == "exec")
         if before_first:
             _audit_safe(audit.before, event, tool_name, doc, args)
-        envelope = registry.dispatch(tool_name, args)
+        envelope = await dispatch_tool_call(server, registry, tool_name, args)
         if _is_marshal_timeout(envelope):
             if mutating:
                 suspect.mark(doc)
