@@ -225,7 +225,7 @@ development_status:
   14-5-progress-notifications-while-queued-or-running: done
   14-6-readonlyhint-from-catalog-mutating-flag: done
   14-7-recompute-false-unverified-set-and-automatic-close: done
-  14-7b-stale-unverified-and-frozen-warnings: backlog
+  14-7b-stale-unverified-and-frozen-warnings: done
   14-8-document-batch-tool: backlog
   14-9-feature-freeze-and-feature-unfreeze: backlog
   14-10-bridge-overhead-budget-leg: backlog
