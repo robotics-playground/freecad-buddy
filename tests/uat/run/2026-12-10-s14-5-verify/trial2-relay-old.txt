@@ -1,0 +1,20 @@
+CMD CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT=30000 claude -p '<prompt>' --mcp-config <scratchpad>/cap2/mcp-relay-old.json --strict-mcp-config --allowedTools mcp__fcbvold --output-format stream-json --verbose --model sonnet
+INIT 2026-12-10T06:33:08.281+00:00 [{"name": "fcbvold", "status": "connected", "source": "dynamic"}] 2.1.318
+USE 2026-12-10T06:33:09.798+00:00 ToolSearch {"query": "select:mcp__fcbvold__document_create,mcp__fcbvold__script_exec,mcp__fcbvold__document_close", "max_results": 5}
+RES 2026-12-10T06:33:09.846+00:00 [{"type": "tool_reference", "tool_name": "mcp__fcbvold__document_create"}, {"type": "tool_reference", "tool_name": "mcp__fcbvold__script_exec"}, {"type": "tool_reference", "tool_name": "mcp__fcbvold__document_close"}]
+USE 2026-12-10T06:33:10.692+00:00 mcp__fcbvold__document_create {"label": "CapTwoVerify"}
+RES 2026-12-10T06:33:11.042+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:EP6_ejX4xzVoV0FhBMhb-g","name":"CapTwoVerify","label":"CapTwoVerify"},"text":"doc: fcb-doc:EP6_ejX4xzVoV0FhBMhb-g\nlabel: CapTwoVerify\nname: CapTwoVerify"}
+USE 2026-12-10T06:33:12.347+00:00 mcp__fcbvold__script_exec {"doc": "fcb-doc:EP6_ejX4xzVoV0FhBMhb-g", "code": "import time\ntime.sleep(40)", "timeout_s": 120}
+RES 2026-12-10T06:33:42.409+00:00 MCP server "fcbvold" tool "script_exec" sent no response or progress for 30s; aborting. If this server is configured in your MCP settings, set a per-server "timeout" (ms) to allow longer silent runs for just this server; otherwise set CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT (ms) globally (0 disables).
+USE 2026-12-10T06:33:43.950+00:00 mcp__fcbvold__document_close {"doc": "fcb-doc:EP6_ejX4xzVoV0FhBMhb-g"}
+RES 2026-12-10T06:33:52.572+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:EP6_ejX4xzVoV0FhBMhb-g","name":"CapTwoVerify","closed":true},"text":"Closed CapTwoVerify (doc=fcb-doc:EP6_ejX4xzVoV0FhBMhb-g)."}
+RESULT 2026-12-10T06:33:54.885+00:00 `script_exec` failed. This is the error text:
+
+`MCP server "fcbvold" tool "script_exec" sent no response or progress for 30s; aborting. If this server is configured in your MCP settings, set a per-server "timeout" (ms) to allow longer silent runs for just this server; otherwise set CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT (ms) globally (0 disables).`
+
+- Step 1 worked. The document `CapTwoVerify` was created.
+- Step 2 failed. The script sleeps 40 seconds, but the client gives up after 30 seconds of silence.
+- Step 3 worked. The document is closed.
+
+To fix it, raise the idle timeout. Set `CLAUDE_CODE_M
+EXIT 0 

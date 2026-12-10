@@ -1,0 +1,14 @@
+CMD CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT=30000 claude -p '<prompt>' --mcp-config <scratchpad>/cap2/mcp-http.json --strict-mcp-config --allowedTools mcp__fcbvhttp --output-format stream-json --verbose --model sonnet
+INIT 2026-12-10T06:22:38.991+00:00 [{"name": "fcbvhttp", "status": "connected", "source": "dynamic"}] 2.1.318
+USE 2026-12-10T06:22:42.486+00:00 ToolSearch {"query": "select:mcp__fcbvhttp__document_create,mcp__fcbvhttp__script_exec,mcp__fcbvhttp__document_close", "max_results": 3}
+RES 2026-12-10T06:22:42.585+00:00 [{"type": "tool_reference", "tool_name": "mcp__fcbvhttp__document_create"}, {"type": "tool_reference", "tool_name": "mcp__fcbvhttp__script_exec"}, {"type": "tool_reference", "tool_name": "mcp__fcbvhttp__document_close"}]
+USE 2026-12-10T06:22:44.150+00:00 mcp__fcbvhttp__document_create {"label": "CapTwoVerify"}
+RES 2026-12-10T06:22:44.739+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:BPDRpEdkNcKTrWEqjijp1Q","name":"CapTwoVerify","label":"CapTwoVerify"},"text":"doc: fcb-doc:BPDRpEdkNcKTrWEqjijp1Q\nlabel: CapTwoVerify\nname: CapTwoVerify"}
+USE 2026-12-10T06:22:46.645+00:00 mcp__fcbvhttp__script_exec {"doc": "fcb-doc:BPDRpEdkNcKTrWEqjijp1Q", "code": "import time\ntime.sleep(40)", "timeout_s": 120}
+RES 2026-12-10T06:23:26.797+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:BPDRpEdkNcKTrWEqjijp1Q","stdout":"","value_repr":null,"fingerprint_before":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","fingerprint_after":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","changed":[],"new_errors":[],"undo_steps":0},"text":"changed: [0 items]\
+USE 2026-12-10T06:23:28.392+00:00 mcp__fcbvhttp__document_close {"doc": "fcb-doc:BPDRpEdkNcKTrWEqjijp1Q"}
+RES 2026-12-10T06:23:28.512+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:BPDRpEdkNcKTrWEqjijp1Q","name":"CapTwoVerify","closed":true},"text":"Closed CapTwoVerify (doc=fcb-doc:BPDRpEdkNcKTrWEqjijp1Q)."}
+RESULT 2026-12-10T06:23:29.829+00:00 script_exec status: `OK`.
+
+All three steps worked. I made the document, ran the 40-second wait, and closed the document. No errors. Nothing to do now.
+EXIT 0 

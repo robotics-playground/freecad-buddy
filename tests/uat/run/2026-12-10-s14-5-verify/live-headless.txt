@@ -1,0 +1,28 @@
+2026-12-10 06:18:19,274 INFO freecad_buddy.hosts.headless.worker: session-start sweep removed 0 leftover temp artifact(s)
+2026-12-10 06:18:19,468 INFO freecad_buddy.hosts.headless: audit log: /tmp/fcb-verify-145/live/audit-headless.jsonl
+2026-12-10 06:18:19,470 WARNING freecad_buddy.mcp_server: SECURITY: script_exec ENABLED: any MCP client of this bridge can run Python with your user rights (to turn it off, clear Allow script_exec in Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_SCRIPT_EXEC=0)
+2026-12-10 06:18:19,470 WARNING freecad_buddy.mcp_server: SECURITY: mutation auto-approve ENABLED (to require preview_id, clear Auto-approve mutations in the FreeCAD GUI: Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_AUTO_APPROVE=0)
+2026-12-10 06:18:19,471 INFO freecad_buddy.hosts.headless: freecad-buddy headless MCP server starting (stdio)
+   1.2s connected (headless), queue limit 8.0 s
+   1.3s document_create: fcb-doc:l6Hg4auyRt2GY7Ts74Herw
+   1.3s A start script_exec sleep 24 s (token)
+   2.8s B start document_list (token) while A runs
+   2.8s C start document_list (no token) while A runs
+   6.3s tick A: progress=5.0 message='running, 5 s elapsed'
+   7.8s tick B: progress=5.0 message='queued, 5 s elapsed'
+  10.8s B done: {"status": "TIMEOUT", "code": "bridge.busy", "started": false, "message": "the bridge is busy: this call waited 8 s behind an earlier call and was not sent. Nothing ran; send it again later.", "text": null}
+  10.8s C done: {"status": "TIMEOUT", "code": "bridge.busy", "started": false, "message": "the bridge is busy: this call waited 8 s behind an earlier call and was not sent. Nothing ran; send it again later.", "text": null}
+  11.3s tick A: progress=10.0 message='running, 10 s elapsed'
+  16.3s tick A: progress=15.0 message='running, 15 s elapsed'
+  21.3s tick A: progress=20.0 message='running, 20 s elapsed'
+  25.3s A done: {"status": "OK", "code": null, "started": null, "message": null, "text": null}
+  25.3s A start script_exec sleep 12 s
+  26.8s B start script_exec canary (request id 7) while A runs
+  28.8s B cancel (notifications/cancelled requestId=7)
+  28.8s B raised: McpError: Request cancelled
+  37.4s A done: {"status": "OK", "code": null, "started": null, "message": null, "text": null}
+  40.4s canary exists check: {"schema": "fcb.result-envelope/1", "status": "OK", "detail": null, "structured_content": {"doc": "fcb-doc:l6Hg4auyRt2GY7Ts74Herw", "stdout": "", "value_repr": "False", "fingerprint_before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "fingerprint_after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "changed": [], "new_errors": [], "undo_steps": 0}, "
+  40.4s session alive: tools/list returned 56 tools
+  40.4s document_close: {"status": "OK", "code": null, "started": null, "message": null, "text": null}
+2026-12-10 06:18:58,728 INFO freecad_buddy.hosts.headless: MCP client closed stdin; stopping the headless worker
+2026-12-10 06:18:58,729 INFO freecad_buddy.rpc_listener: client closed the connection

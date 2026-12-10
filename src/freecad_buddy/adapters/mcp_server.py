@@ -18,10 +18,12 @@ import logging
 import sys
 from pathlib import Path
 
+import anyio
 from mcp import types
 from mcp.server.lowlevel import Server
 
 from freecad_buddy.adapters.audit_log import AuditSink
+from freecad_buddy.adapters.call_progress import dispatch_tool_call, surface_cancel
 from freecad_buddy.adapters.rpc_dispatch import (
     MethodRegistry,
     RpcMethod,
@@ -182,8 +184,9 @@ def _framing_line(framing: dict) -> str:
 class _SuspectDocuments:
     """Document handles whose state is unknown because a call on them timed out.
 
-    A ``doc``-less call gets its own slot so it cannot be confused with a handle. The tool-call
-    boundary processes one call at a time, so this needs no lock.
+    A ``doc``-less call gets its own slot so it cannot be confused with a handle. The event loop
+    and the queue's worker threads both read and change it; set add, discard and lookup are atomic
+    under the GIL.
     """
 
     def __init__(self) -> None:
@@ -293,11 +296,7 @@ def build_server(
 
         if mutating and suspect.is_suspect(doc):
             _audit_safe(audit.before, event, tool_name, doc, args)
-            envelope = _invalid_input_envelope(
-                "document-suspect: a prior call timed out on this document and its body may "
-                "still be running; run a query_* read to confirm the document still responds "
-                "before mutating"
-            )
+            envelope = _suspect_refusal()
             _audit_safe(audit.after, event, tool_name, doc, args, envelope.get("status"))
             return _to_call_result(envelope, structured=structured)
 
@@ -308,7 +307,25 @@ def build_server(
         before_first = audited and (not mutating or event == "exec")
         if before_first:
             _audit_safe(audit.before, event, tool_name, doc, args)
-        envelope = registry.dispatch(tool_name, args)
+        # Calls overlap, so a mutation that passed the check above may wait in the queue while an
+        # earlier call on the same document times out; the queue asks again at its turn, and the
+        # timed-out call records its mark before it frees the queue.
+        try:
+            envelope = await dispatch_tool_call(
+                server,
+                registry,
+                tool_name,
+                args,
+                before_send=lambda: (
+                    _suspect_refusal() if mutating and suspect.is_suspect(doc) else None
+                ),
+                after_send=lambda answer: _note_answer(suspect, doc, mutating, answer),
+            )
+        except anyio.get_cancelled_exc_class():
+            # No answer came back, so the call was never sent; close the pair that was opened.
+            if before_first:
+                _audit_safe(audit.after, event, tool_name, doc, args, None)
+            raise
         if _is_marshal_timeout(envelope):
             if mutating:
                 suspect.mark(doc)
@@ -320,6 +337,7 @@ def build_server(
                 _audit_safe(audit.before, event, tool_name, doc, args)
             digests = exec_digests(envelope) if event == "exec" else (None, None)
             _audit_safe(audit.after, event, tool_name, doc, args, envelope.get("status"), *digests)
+        await surface_cancel()
         return _to_call_result(envelope, structured=structured)
 
     return server
@@ -335,6 +353,26 @@ def _audit_safe(fn, *args) -> None:
         fn(*args)
     except Exception:  # noqa: BLE001 - audit failure must not break the tool-call boundary
         logger.exception("audit write failed")
+
+
+def _note_answer(suspect: _SuspectDocuments, doc, mutating: bool, answer: dict) -> None:
+    """Record a call's effect on the suspect set while the queue is still held.
+
+    The same two rules run again after the dispatch returns, for a registry without a queue.
+    """
+    if _is_marshal_timeout(answer):
+        if mutating:
+            suspect.mark(doc)
+    elif not mutating and answer.get("status") == "OK":
+        suspect.clear(doc)
+
+
+def _suspect_refusal() -> dict:
+    return _invalid_input_envelope(
+        "document-suspect: a prior call timed out on this document and its body may "
+        "still be running; run a query_* read to confirm the document still responds "
+        "before mutating"
+    )
 
 
 def _invalid_input_envelope(message: str) -> dict:

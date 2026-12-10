@@ -1,0 +1,20 @@
+CMD CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT=30000 claude -p '<prompt>' --mcp-config <scratchpad>/cap2/mcp-relay-fixed.json --strict-mcp-config --allowedTools mcp__fcbvfixed --output-format stream-json --verbose --model sonnet
+INIT 2026-12-10T06:20:51.816+00:00 [{"name": "fcbvfixed", "status": "connected", "source": "dynamic"}] 2.1.318
+USE 2026-12-10T06:20:53.410+00:00 ToolSearch {"query": "fcbvfixed", "max_results": 20}
+RES 2026-12-10T06:20:53.434+00:00 [{"type": "tool_reference", "tool_name": "mcp__fcbvfixed__document_close"}, {"type": "tool_reference", "tool_name": "mcp__fcbvfixed__document_create"}, {"type": "tool_reference", "tool_name": "mcp__fcbvfixed__document_list"}, {"type": "tool_reference", "tool_name": "mcp__fcbvfixed__document_object_delete"}, {"type": "tool_reference", "tool_name": "mcp__fcbvfixed__document_open"}, {"type": "tool_re
+USE 2026-12-10T06:20:54.507+00:00 mcp__fcbvfixed__document_create {"label": "CapTwoVerify"}
+USE 2026-12-10T06:20:54.823+00:00 ToolSearch {"query": "select:mcp__fcbvfixed__script_exec", "max_results": 1}
+RES 2026-12-10T06:20:55.143+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:gZdMDfi6e9_POV-lGcVREw","name":"CapTwoVerify","label":"CapTwoVerify"},"text":"doc: fcb-doc:gZdMDfi6e9_POV-lGcVREw\nlabel: CapTwoVerify\nname: CapTwoVerify"}
+RES 2026-12-10T06:20:55.148+00:00 [{"type": "tool_reference", "tool_name": "mcp__fcbvfixed__script_exec"}]
+USE 2026-12-10T06:20:56.402+00:00 mcp__fcbvfixed__script_exec {"doc": "fcb-doc:gZdMDfi6e9_POV-lGcVREw", "code": "import time\ntime.sleep(40)", "timeout_s": 120}
+RES 2026-12-10T06:21:36.541+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:gZdMDfi6e9_POV-lGcVREw","stdout":"","value_repr":null,"fingerprint_before":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","fingerprint_after":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","changed":[],"new_errors":[],"undo_steps":0},"text":"changed: [0 items]\
+USE 2026-12-10T06:21:37.665+00:00 mcp__fcbvfixed__document_close {"doc": "fcb-doc:gZdMDfi6e9_POV-lGcVREw"}
+RES 2026-12-10T06:21:37.850+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:gZdMDfi6e9_POV-lGcVREw","name":"CapTwoVerify","closed":true},"text":"Closed CapTwoVerify (doc=fcb-doc:gZdMDfi6e9_POV-lGcVREw)."}
+RESULT 2026-12-10T06:21:39.094+00:00 `script_exec` status: **OK**.
+
+The 40-second sleep finished with no error and no timeout. The script changed nothing in the document.
+
+All three steps worked: the document was created, the script ran, and the document was closed.
+
+You have nothing to do now.
+EXIT 0 

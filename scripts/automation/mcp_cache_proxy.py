@@ -35,6 +35,7 @@ from mcp.server.lowlevel import NotificationOptions, Server
 from mcp.server.session import ServerSession
 from mcp.server.stdio import stdio_server
 from mcp.shared.exceptions import McpError
+from mcp.shared.session import ProgressFnT
 
 LOGGER = logging.getLogger("mcp_cache_proxy")
 
@@ -286,8 +287,17 @@ class Upstream:
         self._last_used = time.monotonic()
         return [tool.model_dump(mode="json", by_alias=True, exclude_none=True) for tool in tools]
 
-    async def call_tool(self, name: str, arguments: dict[str, Any] | None) -> types.CallToolResult:
-        """Forward one call. Retries once only when the request provably was not delivered."""
+    async def call_tool(
+        self,
+        name: str,
+        arguments: dict[str, Any] | None,
+        on_progress: ProgressFnT | None = None,
+    ) -> types.CallToolResult:
+        """Forward one call. Retries once only when the request provably was not delivered.
+
+        ``on_progress`` receives the upstream's progress notifications; the SDK gives the upstream
+        request its own token, so the caller's token never reaches the upstream.
+        """
         connection = await self._ensure()
         if self._spec.probe is not None and await self._probe() != connection.identity:
             await self._retire(connection)
@@ -297,18 +307,22 @@ class Upstream:
                 await self._retire(connection)
                 connection = await self._ensure()
         try:
-            return await self._send(connection, name, arguments)
+            return await self._send(connection, name, arguments, on_progress)
         except _NotDelivered:
             await self._retire(connection)
         connection = await self._ensure()
         try:
-            return await self._send(connection, name, arguments)
+            return await self._send(connection, name, arguments, on_progress)
         except _NotDelivered as error:
             await self._retire(connection)
             raise UpstreamUnavailable(f"session lost twice: {error}") from error
 
     async def _send(
-        self, connection: _Connection, name: str, arguments: dict[str, Any] | None
+        self,
+        connection: _Connection,
+        name: str,
+        arguments: dict[str, Any] | None,
+        on_progress: ProgressFnT | None,
     ) -> types.CallToolResult:
         # `send_request` skips the client's own output-schema validation, so the upstream result
         # reaches Claude Code exactly as the upstream built it.
@@ -319,7 +333,7 @@ class Upstream:
         )
         connection.in_flight += 1
         try:
-            result = await self._answer_or_connection_end(connection, request)
+            result = await self._answer_or_connection_end(connection, request, on_progress)
         except _ConnectionEnded as error:
             await self._retire(connection)
             raise OutcomeUnknown(str(error)) from error
@@ -341,10 +355,15 @@ class Upstream:
         return result
 
     async def _answer_or_connection_end(
-        self, connection: _Connection, request: types.ClientRequest
+        self,
+        connection: _Connection,
+        request: types.ClientRequest,
+        on_progress: ProgressFnT | None,
     ) -> types.CallToolResult:
         request_task = asyncio.ensure_future(
-            connection.session.send_request(request, types.CallToolResult)
+            connection.session.send_request(
+                request, types.CallToolResult, progress_callback=on_progress
+            )
         )
         watcher = asyncio.ensure_future(self._watch(connection))
         try:
@@ -452,12 +471,31 @@ class CacheProxy:
         self._client_session = self.server.request_context.session
         params = request.params
         try:
-            result = await self._upstream.call_tool(params.name, params.arguments)
+            result = await self._upstream.call_tool(
+                params.name, params.arguments, self._progress_relay(params)
+            )
         except UpstreamUnavailable as error:
             result = _error_result(_unavailable_text(self._server_name, str(error)))
         except OutcomeUnknown as error:
             result = _error_result(_unknown_outcome_text(self._server_name, str(error)))
         return types.ServerResult(result)
+
+    def _progress_relay(self, params: types.CallToolRequestParams) -> ProgressFnT | None:
+        """Forward upstream progress to Claude Code under its own token; none without a token."""
+        token = params.meta.progressToken if params.meta is not None else None
+        if token is None:
+            return None
+        context = self.server.request_context
+
+        async def relay(progress: float, total: float | None, message: str | None) -> None:
+            try:
+                await context.session.send_progress_notification(
+                    token, progress, total, message, related_request_id=context.request_id
+                )
+            except Exception:  # noqa: BLE001 - a lost notification must not fail the call
+                LOGGER.warning("could not relay a progress notification", exc_info=True)
+
+        return relay
 
     def _cache_instructions(self) -> None:
         instructions = self._upstream.instructions

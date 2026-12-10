@@ -252,6 +252,77 @@ def test_should_pass_structured_content_and_is_error_through_when_upstream_answe
     assert failed.structuredContent == {"error": "boom"}
 
 
+def test_Should_relay_upstream_progress_with_the_client_token_When_the_client_sent_a_token(
+    tools_file: Path, marker: Path, cache_path: Path
+) -> None:
+    # Arrange
+    tools_file.write_text(json.dumps(["progress"]), encoding="utf-8")
+    target = CacheProxy(Upstream(_stdio_spec(tools_file, marker)), "fake", cache_path)
+    received: list[tuple[float, str | None]] = []
+
+    async def on_progress(progress, total, message):
+        received.append((progress, message))
+
+    async def act() -> types.CallToolResult:
+        async with _client(target) as client:
+            return await client.call_tool("progress", {}, progress_callback=on_progress)
+
+    # Act
+    result = _run_and_close(target, act)
+
+    # Assert
+    assert result.structuredContent == {"token_seen": True}
+    assert received == [(1, "step 1"), (2, "step 2")]
+
+
+def test_Should_return_the_result_When_relaying_a_progress_notification_fails(
+    tools_file: Path, marker: Path, cache_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    tools_file.write_text(json.dumps(["progress"]), encoding="utf-8")
+    target = CacheProxy(Upstream(_stdio_spec(tools_file, marker)), "fake", cache_path)
+
+    attempts: list[dict] = []
+
+    async def failing_send(self, *args, **kwargs):
+        attempts.append(kwargs)
+        raise RuntimeError("downstream stream closed")
+
+    monkeypatch.setattr(proxy_module.ServerSession, "send_progress_notification", failing_send)
+
+    async def on_progress(progress, total, message):
+        pass
+
+    async def act() -> types.CallToolResult:
+        async with _client(target) as client:
+            return await client.call_tool("progress", {}, progress_callback=on_progress)
+
+    # Act
+    result = _run_and_close(target, act)
+
+    # Assert
+    assert result.structuredContent == {"token_seen": True}
+    assert attempts and all(call.get("related_request_id") is not None for call in attempts)
+
+
+def test_Should_send_no_token_upstream_When_the_client_sent_none(
+    tools_file: Path, marker: Path, cache_path: Path
+) -> None:
+    # Arrange
+    tools_file.write_text(json.dumps(["progress"]), encoding="utf-8")
+    target = CacheProxy(Upstream(_stdio_spec(tools_file, marker)), "fake", cache_path)
+
+    async def act() -> types.CallToolResult:
+        async with _client(target) as client:
+            return await client.call_tool("progress", {})
+
+    # Act
+    result = _run_and_close(target, act)
+
+    # Assert
+    assert result.structuredContent == {"token_seen": False}
+
+
 def test_should_rewrite_cache_and_send_list_changed_when_upstream_list_changes(
     tools_file: Path, marker: Path, cache_path: Path
 ) -> None:

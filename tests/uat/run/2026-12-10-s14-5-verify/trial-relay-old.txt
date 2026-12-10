@@ -1,0 +1,20 @@
+CMD CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT=30000 claude -p '<prompt>' --mcp-config <scratchpad>/cap2/mcp-relay-old.json --strict-mcp-config --allowedTools mcp__fcbvold --output-format stream-json --verbose --model sonnet
+INIT 2026-12-10T06:21:45.307+00:00 [{"name": "fcbvold", "status": "connected", "source": "dynamic"}] 2.1.318
+USE 2026-12-10T06:21:46.732+00:00 ToolSearch {"query": "fcbvold document_create script_exec document_close", "max_results": 10}
+RES 2026-12-10T06:21:46.745+00:00 [{"type": "tool_reference", "tool_name": "mcp__fcbvold__script_exec"}, {"type": "tool_reference", "tool_name": "mcp__fcbvold__document_close"}, {"type": "tool_reference", "tool_name": "mcp__fcbvold__document_create"}, {"type": "tool_reference", "tool_name": "mcp__fcbvold__document_list"}, {"type": "tool_reference", "tool_name": "mcp__fcbvold__document_object_delete"}, {"type": "tool_reference", "t
+USE 2026-12-10T06:21:47.643+00:00 mcp__fcbvold__document_create {"label": "CapTwoVerify"}
+RES 2026-12-10T06:21:47.914+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:9tUoTfkRRi6GJPVt7hG5qQ","name":"CapTwoVerify","label":"CapTwoVerify"},"text":"doc: fcb-doc:9tUoTfkRRi6GJPVt7hG5qQ\nlabel: CapTwoVerify\nname: CapTwoVerify"}
+USE 2026-12-10T06:21:49.250+00:00 mcp__fcbvold__script_exec {"doc": "fcb-doc:9tUoTfkRRi6GJPVt7hG5qQ", "code": "import time\ntime.sleep(40)", "timeout_s": 120}
+RES 2026-12-10T06:22:19.288+00:00 MCP server "fcbvold" tool "script_exec" sent no response or progress for 30s; aborting. If this server is configured in your MCP settings, set a per-server "timeout" (ms) to allow longer silent runs for just this server; otherwise set CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT (ms) globally (0 disables).
+USE 2026-12-10T06:22:20.510+00:00 mcp__fcbvold__document_close {"doc": "fcb-doc:9tUoTfkRRi6GJPVt7hG5qQ"}
+RES 2026-12-10T06:22:29.675+00:00 {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:9tUoTfkRRi6GJPVt7hG5qQ","name":"CapTwoVerify","closed":true},"text":"Closed CapTwoVerify (doc=fcb-doc:9tUoTfkRRi6GJPVt7hG5qQ)."}
+RESULT 2026-12-10T06:22:31.479+00:00 `script_exec` failed. This is the exact error text:
+
+```
+MCP server "fcbvold" tool "script_exec" sent no response or progress for 30s; aborting. If this server is configured in your MCP settings, set a per-server "timeout" (ms) to allow longer silent runs for just this server; otherwise set CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT (ms) globally (0 disables).
+```
+
+Steps 1 and 3 worked. The document `CapTwoVerify` was created and then closed.
+
+The script may still have run in FreeCAD after the abort. I did not check.
+EXIT 0 
