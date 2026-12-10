@@ -462,8 +462,9 @@ def preview_dry_run(
     # digest it read before that close, which is the digest bound here.
     deferred_apply = args.get("recompute") is False
     needs_close = unverified.needs_close(tool, not deferred_apply)
-    handle, live = registry.with_document(doc, lambda h, d: (h, d))
-    live_unverified = registry.with_document(doc, lambda h, _d: registry.unverified(h))
+    handle, live, live_unverified = registry.with_document(
+        doc, lambda h, d: (h, d, registry.unverified(h))
+    )
     fp_before = fingerprint(live)
     # The diff publishes this digest, and a later document_undo may name it as its expectation.
     result_projection.remember(fp_before)

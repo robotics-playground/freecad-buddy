@@ -12,11 +12,11 @@ from __future__ import annotations
 from freecad_buddy.contracts import ResultEnvelope
 from freecad_buddy.usecases import shim, tnp_guard, transaction
 from freecad_buddy.usecases.transaction import _invalid_objects as invalid_objects
-from freecad_buddy.usecases.documents import DocumentRegistry, touched_objects
+from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, touched_objects
 
 CLOSE_TRANSACTION_NAME = "close unverified"
 CLOSE_FAILED_CODE = "unverified.close_failed"
-# A refusal names at most this many objects; the message carries the count.
+# ``detail.objects`` names at most this many objects; ``detail.data.objects`` lists them all.
 _LISTED_OBJECTS = 20
 
 # Whether a typed mutating tool reads the geometry of an object other than the one it creates, in
@@ -79,6 +79,7 @@ def close_unverified(
     if not members:
         return None
     refs_before = tnp_guard.snapshot_references(document)
+    pending: list[str] = []
     document.openTransaction(CLOSE_TRANSACTION_NAME)
     try:
         document.recompute()
@@ -100,7 +101,7 @@ def close_unverified(
     if report["passed"]:
         registry.clear_unverified(handle, members)
         return None
-    return _refusal(document, members, report["explanation"], _still_touched(document, members))
+    return _refusal(document, members, report["explanation"], pending)
 
 
 def _still_touched(document: object, members: list[str]) -> list[str]:
@@ -114,29 +115,34 @@ def _still_touched(document: object, members: list[str]) -> list[str]:
 
 
 def close_before_gate(
-    registry: DocumentRegistry, handle: str, document: object, tool: str, recompute: bool
+    registry: DocumentRegistry,
+    handle: str,
+    document: object,
+    tool: str,
+    recompute: bool,
+    params: dict,
 ) -> tuple[ResultEnvelope | None, str | None]:
     """Close the set before a mutation's gate; return ``(refusal, token_digest)``.
 
-    ``token_digest`` is the document's digest before the close, taken only when a close will run
-    on a non-empty set: a preview token binds what the previewer saw, and the close rebuilds
-    shapes before the gate reads its own fingerprint.
+    ``token_digest`` is the document's digest before the close, taken only when the call carries
+    a confirm and a close will run on a non-empty set: a preview token binds what the previewer
+    saw, and the close rebuilds shapes before the gate reads its own fingerprint.
+
+    :raises ValidationError: the call carries a confirm and the pre-close state cannot be read.
     """
-    if not unverified_needs_close(registry, handle, tool, recompute):
+    if not (needs_close(tool, recompute) and registry.unverified(handle)):
         return None, None
-    from freecad_buddy.usecases.fingerprint import fingerprint
+    token_digest = None
+    if params.get("confirm") is not None:
+        from freecad_buddy.usecases.fingerprint import fingerprint
 
-    try:
-        token_digest = fingerprint(document)["digest"]
-    except Exception:  # noqa: BLE001 - the gate reports an unreadable state itself
-        token_digest = None
+        try:
+            token_digest = fingerprint(document)["digest"]
+        except Exception as exc:  # noqa: BLE001 - any unreadable state is a refusal
+            raise ValidationError(
+                f"cannot read the state of {handle} before the close to check confirm: {exc}"
+            ) from exc
     return close_unverified(registry, handle, document), token_digest
-
-
-def unverified_needs_close(
-    registry: DocumentRegistry, handle: str, tool: str, recompute: bool
-) -> bool:
-    return needs_close(tool, recompute) and bool(registry.unverified(handle))
 
 
 def _is_frozen(document: object, name: str) -> bool:

@@ -422,7 +422,7 @@ def _feature_mutation(
         # The close runs before the gate fingerprint: a recomputing bracket would otherwise
         # rebuild the unverified objects and break its own rollback proof.
         refusal, token_digest = unverified.close_before_gate(
-            registry, handle, document, tool, recompute
+            registry, handle, document, tool, recompute, params
         )
         if refusal is not None:
             return document, refusal

@@ -530,7 +530,23 @@ def touch_objects(document: object, names: Iterable[str]) -> None:
 
 # Property types whose value is a shape or a derived mesh: reading them is slow and the shape
 # fingerprint already covers them.
-_SKIPPED_PROPERTY_TYPES = ("PropertyPartShape", "PropertyShapeHistory", "PropertyMeshKernel")
+_SKIPPED_PROPERTY_TYPES = (
+    "PropertyPartShape",
+    "PropertyShapeHistory",
+    "PropertyMeshKernel",
+    # Their text carries an object address that changes on every read or reopen.
+    "PropertyMaterial",
+    "PropertyPythonObject",
+)
+
+
+def _property_text(value: object) -> str:
+    """Text for a property value; a linked object reads by ``Name``, since its repr is the type."""
+    if hasattr(value, "TypeId") and hasattr(value, "Name"):
+        return f"<{value.TypeId} {value.Name}>"
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_property_text(item) for item in value) + "]"
+    return repr(value)
 
 
 def properties_snapshot(document: object) -> dict[str, dict[str, str]]:
@@ -548,7 +564,7 @@ def properties_snapshot(document: object) -> dict[str, dict[str, str]]:
             try:
                 if any(kind in obj.getTypeIdOfProperty(name) for kind in _SKIPPED_PROPERTY_TYPES):
                     continue
-                values[name] = repr(getattr(obj, name))
+                values[name] = _property_text(getattr(obj, name))
             except Exception:  # noqa: BLE001 - an unreadable property compares equal to itself
                 values[name] = "<unreadable>"
         snapshot[obj.Name] = values

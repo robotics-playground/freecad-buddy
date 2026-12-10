@@ -477,9 +477,14 @@ class AdoptTest(_Fixture):
 
 
 class FrozenTouchedTest(_Fixture):
-    def frozen_fixture(self):
-        """Reopen a saved document whose ``BoxA`` carries ``Freeze="1"`` and is ``Touched``."""
+    def frozen_fixture(self, clean_box=None):
+        """Reopen a saved document whose ``BoxA`` carries ``Freeze="1"`` and is ``Touched``.
+
+        ``clean_box`` names a recomputed box saved beside it.
+        """
         path = os.path.join(self._scratch, "frozen.FCStd")
+        if clean_box is not None:
+            _box(self.registry, self.handle, clean_box, recompute=True)
         _box(self.registry, self.handle, "BoxA", recompute=False)
         self.registry.document_save(self.handle, path)
         self.registry.document_close(self.handle)
@@ -549,6 +554,25 @@ class FrozenTouchedTest(_Fixture):
         # Assert
         self.assertEqual(swept, [])
         self.assertFalse(dirty)
+
+    def test_should_accept_a_frozen_touched_input_when_a_boolean_checks_its_inputs(self):
+        # Arrange
+        self.frozen_fixture(clean_box="BoxB")
+        confirm.set_auto_approve(True)
+
+        # Act
+        envelope = features.feature_part_boolean(
+            self.registry,
+            doc=self.handle,
+            operation="fuse",
+            base="BoxB",
+            tools=["BoxA"],
+            name="Fused",
+        )
+
+        # Assert
+        code = (envelope.get("detail") or {}).get("code")
+        self.assertNotEqual(code, "part_boolean.untrusted_shape")
 
     def test_should_skip_a_frozen_member_when_the_close_runs(self):
         # Arrange
@@ -639,13 +663,13 @@ class StillTouchedTest(_Fixture):
     def test_should_refuse_and_keep_the_member_when_the_close_recompute_rebuilds_nothing(self):
         # Arrange
         _box(self.registry, self.handle, "BoxA", recompute=False)
-        self.document().RecomputesFrozen = True
+        document = self.document()
+        document.RecomputesFrozen = True
 
         # Act
         envelope = _box(self.registry, self.handle, "BoxB", recompute=True)
 
         # Assert
-        self.document().RecomputesFrozen = False
         self.assertEqual(envelope["status"], "RECOMPUTE_ERROR")
         self.assertEqual(envelope["detail"]["code"], "unverified.close_failed")
         self.assertIs(envelope["detail"]["data"]["started"], False)
@@ -656,7 +680,7 @@ class StillTouchedTest(_Fixture):
 class DeferredFilletReopenTest(_FeatureFixture):
     def test_should_keep_a_deferred_fillet_unverified_when_the_document_is_reopened(self):
         # Arrange
-        body, base = self.block()
+        _, base = self.block()
         shape = self.document().getObject(base).Shape
         vertical = [
             f"Edge{i}"
@@ -674,20 +698,27 @@ class DeferredFilletReopenTest(_FeatureFixture):
             recompute=False,
         )
         scratch = tempfile.mkdtemp(prefix="fcb-fillet-")
+        self.addCleanup(shutil.rmtree, scratch, True)
         path = os.path.join(scratch, "fillet.FCStd")
+        touched = "Touched" in self.document().getObject("Corners").State
 
         # Act
-        touched = "Touched" in self.document().getObject("Corners").State
         self.registry.document_save(self.handle, path)
         self.registry.document_close(self.handle)
         opened = self.registry.document_open(path)
-        reopened = opened["structured_content"]["doc"]
-        members = self.registry.with_document(reopened, lambda h, _d: self.registry.unverified(h))
-        shutil.rmtree(scratch, ignore_errors=True)
+        self.handle = opened["structured_content"]["doc"]
+        members = self.registry.with_document(
+            self.handle, lambda h, _d: self.registry.unverified(h)
+        )
+        closed = _box(self.registry, self.handle, "BoxAfter", recompute=True)
+        after = self.registry.with_document(self.handle, lambda h, _d: self.registry.unverified(h))
 
         # Assert
         self.assertTrue(touched)
         self.assertIn("Corners", members)
+        self.assertEqual(closed["status"], "OK", closed.get("detail"))
+        self.assertNotIn("Corners", after)
+        self.assertIn(unverified.CLOSE_TRANSACTION_NAME, list(self.document().UndoNames))
 
 
 class DeferredPropertyRollbackTest(_Fixture):
@@ -702,13 +733,39 @@ class DeferredPropertyRollbackTest(_Fixture):
         # Act
         with abort_restores_nothing(self.registry, self.handle):
             wrapped = self.document()
-            _, envelope = transaction.run_mutation(
+            restored, envelope = transaction.run_mutation(
                 wrapped, self.handle, "planted", op, recompute=False
             )
 
         # Assert
         block = envelope["structured_content"]["mutation"]
-        self.assertNotEqual(block["rollback_proven"], "rolled_back_verified")
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        self.assertEqual(restored.BoxA.Label, "BoxA")
+
+    def test_should_rejoin_a_restored_touched_object_to_the_set_when_a_deferred_edit_rolls_back(
+        self,
+    ):
+        # Arrange
+        _box(self.registry, self.handle, "BoxA", recompute=False)
+        self.registry.with_document(
+            self.handle, lambda h, _d: self.registry.clear_unverified(h, ["BoxA"])
+        )
+        calls = []
+        real = features._part_primitive_values
+
+        def fail_in_the_op(kind, given):
+            calls.append(kind)
+            if len(calls) > 1:
+                raise RuntimeError("planted op failure")
+            return real(kind, given)
+
+        # Act
+        with mock.patch.object(features, "_part_primitive_values", fail_in_the_op):
+            envelope = _box(self.registry, self.handle, "BoxB", recompute=False)
+
+        # Assert
+        self.assertTrue(envelope["structured_content"]["mutation"]["rolled_back"])
+        self.assertEqual(self.members(), ["BoxA"])
 
 
 class GateOrderTest(_Fixture):

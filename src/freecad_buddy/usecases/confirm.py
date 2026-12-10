@@ -330,7 +330,8 @@ def gate_mutation(
     The confirm is taken from ``params``, and the arguments the token is compared against are
     ``params`` minus the two fields the token never covered: the document handle, which is
     compared on its own, and the confirm itself. The live fingerprint is read on every approving
-    path: the token compares against it, and the approval record carries it either way. The caller
+    path: the token compares against it (or against ``token_digest``), and the approval record
+    carries it either way. The caller
     passes the returned record to ``run_mutation`` as its pre-mutation fingerprint, so the document
     is hashed once before the bracket and the approval line names the same ``fingerprint_before``
     as the mutation lines. The record is ``None`` on a preview's copy, which is not fingerprinted
