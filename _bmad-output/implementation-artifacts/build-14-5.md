@@ -1,6 +1,6 @@
 # Build 14.5: progress notifications while a call is queued or running
 
-Branch `feat/gui-responsiveness-14-5` from 59be8721. Commits: 7911aa4c (feature), dbe98e70 (review fixes), a suspect-window fix, and records.
+Branch `feat/gui-responsiveness-14-5` from 59be8721. Commits: 7911aa4c (feature), dbe98e70 (review fixes), 816c28c9 (suspect mark inside the queue lock), e4eedd1e (cancel fix from round 2), and records.
 Spec: `spec-14-5-progress-notifications.md`. Quality bar: `quality-bar-14-5.md`.
 
 ## What changed
@@ -28,6 +28,13 @@ Spec: `spec-14-5-progress-notifications.md`. Quality bar: `quality-bar-14-5.md`.
   - Raw MCP client with a token, two concurrent calls (`raw-ticks.txt`): A `running, 5 s` at 5.0 s and 10.0 s; B `queued, 5 s` at 6.0 s and 10 s; both OK at 12.1 s; the call without a token got no tick.
   - Captures: `tests/uat/run/2026-12-10-s14-5-capture/` (no key, token or secret in any config or log). MCP configs lived in the scratchpad only.
 - Review lenses (Blind Hunter opus high, Edge Cases Hunter opus high, Verification Gap Finder sonnet medium): fixed headless cancel bookkeeping, suspect race, unwrapped dispatch errors, ContextVar reset, unused parameter, test isolation, softened hung text; added tests for the token guard, 5 s default, relay send failure, fail-fast stop test.
+
+## Round 2 (new lenses on 7911aa4c..816c28c9: Blind Hunter opus high, Edge Cases Hunter opus high, Verification Gap Finder sonnet medium)
+- CRITICAL, found by Edge Cases Hunter in my round-1 fix: a client cancel made the handler return normally after the SDK had already answered, so the SDK asserted "Request already responded to" and ended the session. Fixed in e4eedd1e: `surface_cancel()` raises the cancel after the bookkeeping in both fronts. Tests cancel a queued and a running call through a real SDK session (`CancelledNotification`) for both servers and check the session stays alive. Live on the container: a cancelled queued call never ran, the long call finished OK, the session stayed alive.
+- Suspect mark and clear now run under the queue lock (`after_send`/`_note_answer`); test: timed-out mutation then queued mutation is refused, never sent.
+- Added tests: send attempts stop after one failure, relay passes `related_request_id`, queue cancel at the turn, strengthened audit test, fail-fast stop test.
+- Accepted: shutdown of the headless front waits up to a running call's budget (not abandoned); `after_send` exceptions are not caught (the hooks are trivial); the post-acquire cancel race is best effort.
+- Final gates at e4eedd1e: external export 15 failed (mapfile, known) / 2218 passed; infc 1604 OK; e2e 29/29; edge 14/14; ruff and 5 scripts OK.
 
 ## Not fixed (reported)
 - Relay does not send `notifications/cancelled` upstream (SDK `send_request` does not), so through the UAT relay a client cancel of a queued call still reaches FreeCAD later. Direct clients are covered. Relay is test tooling.
