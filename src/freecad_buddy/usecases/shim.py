@@ -492,6 +492,85 @@ def property_enums() -> dict[str, dict[str, list[str]]]:
     return found
 
 
+def is_frozen(obj: object) -> bool:
+    """Whether FreeCAD skips ``obj`` on recompute because the object is frozen.
+
+    ``getStatusString`` reports an error text before ``"Freezed"``, so an object that is both
+    frozen and in error reads as in error and is not reported frozen.
+    """
+    getter = getattr(obj, "getStatusString", None)
+    if not callable(getter):
+        return False
+    try:
+        return getter() == "Freezed"
+    except Exception:  # noqa: BLE001 - a dead object reports nothing
+        return False
+
+
+def frozen_objects(document: object) -> list[str]:
+    """Names of the frozen objects of ``document``, sorted."""
+    return sorted(obj.Name for obj in document.Objects if is_frozen(obj))
+
+
+def touch_objects(document: object, names: Iterable[str]) -> None:
+    """Mark each unfrozen object in ``names`` ``Touched``, so a saved file carries it.
+
+    An op that recomputes inside its bracket purges the flag, and the file records only that
+    flag, so a member the open-time seed could not find would leave the unverified set.
+    """
+    for name in names:
+        obj = document.getObject(name)
+        if obj is None or is_frozen(obj):
+            continue
+        try:
+            obj.touch()
+        except Exception:  # noqa: BLE001 - an object that cannot be touched has no flag to save
+            continue
+
+
+# Property types whose value is a shape or a derived mesh: reading them is slow and the shape
+# fingerprint already covers them.
+_SKIPPED_PROPERTY_TYPES = (
+    "PropertyPartShape",
+    "PropertyShapeHistory",
+    "PropertyMeshKernel",
+    # Their text carries an object address that changes on every read or reopen.
+    "PropertyMaterial",
+    "PropertyPythonObject",
+)
+
+
+def _property_text(value: object) -> str:
+    """Text for a property value; a linked object reads by ``Name``, since its repr is the type."""
+    if hasattr(value, "TypeId") and hasattr(value, "Name"):
+        return f"<{value.TypeId} {value.Name}>"
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_property_text(item) for item in value) + "]"
+    return repr(value)
+
+
+def properties_snapshot(document: object) -> dict[str, dict[str, str]]:
+    """Every object's property values as text, shapes left out.
+
+    A rollback proof that rests on the shape fingerprint alone cannot see a property write that
+    changes no shape, as a ``recompute: false`` edit does not. A mismatch only sends the proof to
+    the snapshot restore, so a text form that is not stable across a reopen costs time, not
+    correctness.
+    """
+    snapshot: dict[str, dict[str, str]] = {}
+    for obj in document.Objects:
+        values: dict[str, str] = {}
+        for name in obj.PropertiesList:
+            try:
+                if any(kind in obj.getTypeIdOfProperty(name) for kind in _SKIPPED_PROPERTY_TYPES):
+                    continue
+                values[name] = _property_text(getattr(obj, name))
+            except Exception:  # noqa: BLE001 - an unreadable property compares equal to itself
+                values[name] = "<unreadable>"
+        snapshot[obj.Name] = values
+    return snapshot
+
+
 def close_pending_transaction(name: str) -> None:
     """Close the application-level transaction ``name`` that a commit or abort left open.
 

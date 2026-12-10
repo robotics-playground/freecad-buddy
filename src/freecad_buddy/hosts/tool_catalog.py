@@ -304,6 +304,18 @@ _SUBELEMENT_SELECTOR_SCHEMA = {
     "required": ["kind", "object"],
     "additionalProperties": False,
 }
+_RECOMPUTE_SCHEMA = {
+    "type": "boolean",
+    "default": True,
+    "description": (
+        "false commits the edit without a recompute and without checking it; its objects join "
+        "the document's unverified set, which the bridge checks in one 'close unverified' "
+        "transaction before the next recomputing call (AD-5). The result's post_verify then "
+        "carries deferred: true, so passed states no check result. A tool that reads existing "
+        "geometry (a face, edge or shape reference, a profile, a base solid) closes the set "
+        "first even with recompute false, so it reads no stale shape."
+    ),
+}
 # The confirm gate's wire shape. `autoApprove` is deliberately absent: the posture is an
 # operator-set environment flag carried on the capability record, and a client that could ask for
 # it on the wire would be self-approving its own mutation.
@@ -414,7 +426,12 @@ def _sketch_schema(properties, required):
     """
     return {
         "type": "object",
-        "properties": {"doc": _DOC_SCHEMA, **properties, "confirm": _CONFIRM_SCHEMA},
+        "properties": {
+            "doc": _DOC_SCHEMA,
+            **properties,
+            "recompute": _RECOMPUTE_SCHEMA,
+            "confirm": _CONFIRM_SCHEMA,
+        },
         "required": ["doc", *required],
         "additionalProperties": False,
     }
@@ -597,7 +614,12 @@ def _feature_schema(properties, required, conditional=None):
     """
     schema = {
         "type": "object",
-        "properties": {"doc": _DOC_SCHEMA, **properties, "confirm": _CONFIRM_SCHEMA},
+        "properties": {
+            "doc": _DOC_SCHEMA,
+            **properties,
+            "recompute": _RECOMPUTE_SCHEMA,
+            "confirm": _CONFIRM_SCHEMA,
+        },
         "required": ["doc", *required],
         "additionalProperties": False,
     }
@@ -1374,7 +1396,9 @@ def _preview_spec():
         input_schema=_PREVIEW_INPUT_SCHEMA,
         description="Run a proposed sketch_, feature_ or document_object_delete mutation on a "
         "throwaway copy of the document and return a structured geometry diff plus a "
-        "preview_id. The live document is never mutated.",
+        "preview_id. The live document and its unverified set are never changed. When the "
+        "document holds unverified edits (recompute false), the throwaway copy settles them "
+        "first, as an apply would on the live document.",
         timeout_s=180.0,
         mutating=False,
         audit_event="preview",

@@ -26,16 +26,11 @@ from freecad_buddy.contracts import (
     summary_text,
 )
 from freecad_buddy.usecases import assertions, shim
-from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
-
-# FreeCAD marks a failed object with "Invalid"/"Error" in obj.State; an object still "Touched"
-# after a full recompute was silently skipped (dependencies unresolved) — also an error state.
-_RECOMPUTE_ERROR_STATES = frozenset({"Invalid", "Error", "Touched"})
-
-
-def _recompute_error_state(state: list) -> bool:
-    """Whether an object's post-recompute ``State`` indicates it did not compute cleanly."""
-    return any(token in _RECOMPUTE_ERROR_STATES for token in state)
+from freecad_buddy.usecases.documents import (
+    DocumentRegistry,
+    ValidationError,
+    recompute_error_state,
+)
 
 
 def _banner() -> dict:
@@ -422,7 +417,14 @@ def verify_sketch(
     constraints are WARN only. No constraint is ever auto-removed. A non-sketch object raises
     ``ValidationError``.
     """
-    return registry.with_document(doc, lambda _h, document: read_sketch(document, sketch))
+
+    def read(handle: str, document: object) -> ResultEnvelope:
+        from freecad_buddy.usecases import unverified
+
+        refusal = unverified.close_unverified(registry, handle, document)
+        return refusal if refusal is not None else read_sketch(document, sketch)
+
+    return registry.with_document(doc, read)
 
 
 def _geometry_signature(obj: object) -> tuple | None:
@@ -561,13 +563,18 @@ def verify_recompute(registry: DocumentRegistry, doc: str | None = None) -> Resu
     ``RECOMPUTE_ERROR``. A clean document yields a single passed check.
     """
 
-    def read(_handle: str, document: object) -> ResultEnvelope:
+    def read(handle: str, document: object) -> ResultEnvelope:
+        from freecad_buddy.usecases import unverified
+
+        refusal = unverified.close_unverified(registry, handle, document)
+        if refusal is not None:
+            return refusal
         document.recompute()
 
         failing = [
             {"name": obj.Name, "status": _status_string(obj)}
             for obj in document.Objects
-            if _recompute_error_state(list(getattr(obj, "State", None) or []))
+            if recompute_error_state(obj)
         ]
 
         if failing:

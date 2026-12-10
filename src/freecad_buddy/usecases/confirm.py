@@ -322,7 +322,7 @@ def _is_display_state(tool: str, params: dict) -> bool:
 
 
 def gate_mutation(
-    document: object, handle: str, tool: str, params: dict
+    document: object, handle: str, tool: str, params: dict, token_digest: str | None = None
 ) -> tuple[ApprovalRecord, FingerprintRecord | None]:
     """Authorize the mutation ``tool`` is about to run on ``document``; return the approval and
     the fingerprint it was taken against.
@@ -330,11 +330,17 @@ def gate_mutation(
     The confirm is taken from ``params``, and the arguments the token is compared against are
     ``params`` minus the two fields the token never covered: the document handle, which is
     compared on its own, and the confirm itself. The live fingerprint is read on every approving
-    path: the token compares against it, and the approval record carries it either way. The caller
+    path: the token compares against it (or against ``token_digest``), and the approval record
+    carries it either way. The caller
     passes the returned record to ``run_mutation`` as its pre-mutation fingerprint, so the document
     is hashed once before the bracket and the approval line names the same ``fingerprint_before``
     as the mutation lines. The record is ``None`` on a preview's copy, which is not fingerprinted
     here.
+
+    ``token_digest`` is the digest a preview token is compared against when it differs from the
+    live reading: a close of the unverified set runs before the gate fingerprint and rebuilds
+    shapes, while the token binds the digest the previewer saw before that close. The approval
+    and the returned record still carry the post-close reading.
 
     A display-state call is approved in either posture; its value is still validated by the
     tool's own precheck, which runs after this gate.
@@ -350,6 +356,7 @@ def gate_mutation(
 
     exemption = _active_exemption()
     if exemption is not None:
+        exemption.args = args
         exemption.args_digest = args_digest(args)
         return {
             "mode": "preview_copy",
@@ -384,9 +391,10 @@ def gate_mutation(
         tool=tool,
         args=args,
         doc_handle=handle,
-        fingerprint_now=record["digest"],
+        fingerprint_now=token_digest or record["digest"],
         auto_approve=auto_approve(),
     )
+    approval["fingerprint_before"] = record["digest"]
     return approval, record
 
 
@@ -406,10 +414,12 @@ class preview_exemption:  # noqa: N801 - a context manager used as a statement, 
 
     :ivar args_digest: the digest the gated call computed, or ``None`` if the op never reached
         the gate.
+    :ivar args: the arguments that digest covers, or ``None`` if the op never reached the gate.
     """
 
     def __init__(self) -> None:
         self.args_digest: str | None = None
+        self.args: dict | None = None
 
     def __enter__(self) -> "preview_exemption":
         self._previous = _active_exemption()

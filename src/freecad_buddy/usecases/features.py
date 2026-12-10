@@ -23,7 +23,14 @@ from collections.abc import Collection
 from typing import Callable
 
 from freecad_buddy.contracts import ResultEnvelope
-from freecad_buddy.usecases import confirm, shape_trust, shim, transaction, verify
+from freecad_buddy.usecases import (
+    confirm,
+    shape_trust,
+    shim,
+    transaction,
+    unverified,
+    verify,
+)
 from freecad_buddy.usecases.documents import (
     CodedValidationError,
     DocumentRegistry,
@@ -379,6 +386,7 @@ def _feature_mutation(
     recompute_check: Callable[[object], None] | None = None,
     removed_bindings: Collection[tuple[str, str]] = (),
     keep_state: bool = False,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Run ``op`` through the mutation bracket and attach the post-op ``feature_state``.
 
@@ -400,14 +408,25 @@ def _feature_mutation(
     :param removed_bindings: the expression bindings ``op`` removes; passed to ``run_mutation``.
     :param keep_state: with ``report``, add ``feature`` and ``feature_state`` to every result and
         let ``report`` add its fields to an ``OK`` one, instead of replacing them.
+    :param recompute: ``False`` commits the edit without a recompute or check; its objects join
+        the unverified set (AD-5).
     :raises ValidationError: the call carries no confirm authorizing it, or the request is
         malformed; neither writes a snapshot nor opens a transaction.
     """
 
     rebound: list = []
+    if not recompute:
+        params = {**params, "recompute": False}
 
     def call(handle: str, document: object):
-        approval, fp_before = confirm.gate_mutation(document, handle, tool, params)
+        # The close runs before the gate fingerprint: a recomputing bracket would otherwise
+        # rebuild the unverified objects and break its own rollback proof.
+        refusal, token_digest = unverified.close_before_gate(
+            registry, handle, document, tool, recompute, params
+        )
+        if refusal is not None:
+            return document, refusal
+        approval, fp_before = confirm.gate_mutation(document, handle, tool, params, token_digest)
         if precheck is not None:
             precheck(document)
         confirm.spend_confirm(approval, params)
@@ -426,8 +445,10 @@ def _feature_mutation(
             deleted=frozenset(deleted or ()),
             recompute_check=recompute_check,
             removed_bindings=removed_bindings,
+            recompute=recompute,
         )
         rebound.append(result[0])
+        unverified.record_result(registry, handle, result[0], result[1], recompute)
         # The reported state is read here, in the window that produced it: reading it after this
         # one closed would let a concurrent mutation land in between and leave `feature_state`
         # describing a document generation the `mutation` block did not create. `run_mutation`
@@ -438,7 +459,10 @@ def _feature_mutation(
             result[1]["structured_content"] = content
         if report is None or keep_state:
             content["feature"] = feature
-            content["feature_state"] = _feature_state(result[0], feature)
+            # A deferred edit rebuilt nothing, so the shape on the object may predate it.
+            content["feature_state"] = (
+                _feature_state(result[0], feature) if recompute else _unreadable_state(feature)
+            )
         if report is not None and result[1]["status"] == "OK":
             content.update(report(result[0]))
         return result
@@ -538,6 +562,7 @@ def _extrude_tool(
     taper_angle: dict | None,
     confirm: dict | None,
     audit_sink: object,
+    recompute: bool,
 ) -> ResultEnvelope:
     """Create one extrude feature (Pad or Pocket) through the mutation bracket."""
     _require_partdesign()
@@ -592,7 +617,16 @@ def _extrude_tool(
         "confirm": confirm,
     }
     return _feature_mutation(
-        registry, doc, name, f"{tool} {name}", tool, params, op, audit_sink, precheck
+        registry,
+        doc,
+        name,
+        f"{tool} {name}",
+        tool,
+        params,
+        op,
+        audit_sink,
+        precheck,
+        recompute=recompute,
     )
 
 
@@ -611,6 +645,7 @@ def feature_pad(
     taper_angle: dict | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Pad a sketch profile into the target Body, advancing its ``Tip``.
 
@@ -641,6 +676,7 @@ def feature_pad(
         taper_angle,
         confirm,
         audit_sink,
+        recompute,
     )
 
 
@@ -659,6 +695,7 @@ def feature_pocket(
     taper_angle: dict | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Cut a pocket from a sketch profile into the target Body, advancing its ``Tip``.
 
@@ -689,6 +726,7 @@ def feature_pocket(
         taper_angle,
         confirm,
         audit_sink,
+        recompute,
     )
 
 
@@ -763,6 +801,7 @@ def feature_revolve(
     midplane: bool = False,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Revolve a sketch profile about an axis into the target Body.
 
@@ -837,6 +876,7 @@ def feature_revolve(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -1088,6 +1128,7 @@ def feature_loft(
     subtractive: bool = False,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Loft through the profile sketch and the section sketches, in the order given.
 
@@ -1159,6 +1200,7 @@ def feature_loft(
         recompute_check=_solid_result_check(
             name, subtractive, "loft.invalid_result", [profile, *sections]
         ),
+        recompute=recompute,
     )
 
 
@@ -1271,6 +1313,7 @@ def feature_sweep(
     subtractive: bool = False,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Sweep the profile sketch along a spine.
 
@@ -1350,6 +1393,7 @@ def feature_sweep(
         recompute_check=_solid_result_check(
             name, subtractive, "sweep.invalid_result", [profile, _spine_name(spine)]
         ),
+        recompute=recompute,
     )
 
 
@@ -1400,6 +1444,7 @@ def feature_hole(
     reversed: bool = False,  # noqa: A002 - the wire field name
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Drill a PartDesign Hole from a sketch profile into the target Body.
 
@@ -1486,7 +1531,16 @@ def feature_hole(
         "confirm": confirm,
     }
     return _feature_mutation(
-        registry, doc, name, f"hole {name}", "feature_hole", params, op, audit_sink, precheck
+        registry,
+        doc,
+        name,
+        f"hole {name}",
+        "feature_hole",
+        params,
+        op,
+        audit_sink,
+        precheck,
+        recompute=recompute,
     )
 
 
@@ -1661,6 +1715,7 @@ def _dressup_tool(
     validate_sizes: Callable[[object], None],
     params: dict,
     audit_sink: object,
+    recompute: bool,
 ) -> ResultEnvelope:
     """Create one dress-up feature (Fillet or Chamfer) through the mutation bracket."""
     _require_partdesign()
@@ -1684,7 +1739,16 @@ def _dressup_tool(
         return [feature.Name, body_obj.Name]
 
     return _feature_mutation(
-        registry, doc, name, f"{tool} {name}", tool, params, op, audit_sink, precheck
+        registry,
+        doc,
+        name,
+        f"{tool} {name}",
+        tool,
+        params,
+        op,
+        audit_sink,
+        precheck,
+        recompute=recompute,
     )
 
 
@@ -1698,6 +1762,7 @@ def feature_fillet(
     radius: dict | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Fillet the named edges of a feature already in the Body.
 
@@ -1740,6 +1805,7 @@ def feature_fillet(
         validate_sizes,
         params,
         audit_sink,
+        recompute,
     )
 
 
@@ -1756,6 +1822,7 @@ def feature_chamfer(
     chamfer_type: str | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Chamfer the named edges of a feature already in the Body.
 
@@ -1815,6 +1882,7 @@ def feature_chamfer(
         validate_sizes,
         params,
         audit_sink,
+        recompute,
     )
 
 
@@ -1917,6 +1985,7 @@ def feature_pattern(
     reversed: bool = False,  # noqa: A002 - the wire field name
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Repeat features linearly along a direction or polarly about an axis.
 
@@ -2045,6 +2114,7 @@ def feature_pattern(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -2057,6 +2127,7 @@ def feature_mirror(
     originals: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Mirror features across a plane into the target Body.
 
@@ -2092,7 +2163,16 @@ def feature_mirror(
         "confirm": confirm,
     }
     return _feature_mutation(
-        registry, doc, name, f"mirror {name}", "feature_mirror", params, op, audit_sink, precheck
+        registry,
+        doc,
+        name,
+        f"mirror {name}",
+        "feature_mirror",
+        params,
+        op,
+        audit_sink,
+        precheck,
+        recompute=recompute,
     )
 
 
@@ -2133,6 +2213,7 @@ def feature_datum(
     offset: dict | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Create a datum plane, axis, point or coordinate system attached to existing geometry.
 
@@ -2184,7 +2265,16 @@ def feature_datum(
         "confirm": confirm,
     }
     return _feature_mutation(
-        registry, doc, name, f"datum {name}", "feature_datum", params, op, audit_sink, precheck
+        registry,
+        doc,
+        name,
+        f"datum {name}",
+        "feature_datum",
+        params,
+        op,
+        audit_sink,
+        precheck,
+        recompute=recompute,
     )
 
 
@@ -2218,6 +2308,7 @@ def feature_body_create(
     base_feature: str | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Create an empty PartDesign Body, the container every feature tool builds into.
 
@@ -2259,6 +2350,7 @@ def feature_body_create(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -2662,6 +2754,7 @@ def feature_set_parameters(
     parameters: dict | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Edit an object's properties and re-verify the solid inside the same transaction.
 
@@ -2774,6 +2867,7 @@ def feature_set_parameters(
         _written_state(feature, parameters),
         recompute_check=recompute_check,
         keep_state=True,
+        recompute=recompute,
     )
 
 
@@ -3155,6 +3249,7 @@ def feature_parameters_define(
     parameters: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Create the VarSet ``varset`` when missing, then add or update typed parameters on it.
 
@@ -3223,6 +3318,7 @@ def feature_parameters_define(
         precheck,
         report,
         _varset_state(varset),
+        recompute=recompute,
     )
 
 
@@ -3617,6 +3713,7 @@ def feature_set_expression(
     expressions: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Bind or clear expressions on property paths, all in one transaction.
 
@@ -3740,6 +3837,7 @@ def feature_set_expression(
         _expression_state,
         recompute_check=recompute_check,
         removed_bindings=removed,
+        recompute=recompute,
     )
 
 
@@ -3927,6 +4025,7 @@ def document_object_delete(
     with_dependents: bool = False,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Delete objects, and with them what a Body, Part or link array owns, inside the AD-5 bracket.
 
@@ -4000,6 +4099,7 @@ def document_object_delete(
         report,
         _object_state,
         deleted,
+        recompute=recompute,
     )
 
 
@@ -4113,6 +4213,7 @@ def feature_part_primitive(
     placement: dict | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Create one ``Part::`` solid (box, cylinder, cone, sphere or torus) at document level.
 
@@ -4167,6 +4268,7 @@ def feature_part_primitive(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -4286,7 +4388,7 @@ def _check_part_boolean_inputs(base_obj: object, tool_objs: list[object]) -> Non
         # State proves nothing: the whole dependency closure is read.
         for upstream in (obj, *obj.OutListRecursive):
             stale = _FAILED_STATES & set(upstream.State)
-            if stale:
+            if stale and not shim.is_frozen(upstream):
                 subject = (
                     obj.Name if upstream is obj else f"{upstream.Name} (a dependency of {obj.Name})"
                 )
@@ -4377,6 +4479,7 @@ def feature_part_boolean(
     refine: bool = True,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Cut, fuse or common of top-level solids, as ``Part::Cut``, ``Fuse`` or ``Common`` objects.
 
@@ -4452,4 +4555,5 @@ def feature_part_boolean(
         recompute_check=_part_boolean_result_check(
             name, str(operation), [base, *(tools if isinstance(tools, list) else [])]
         ),
+        recompute=recompute,
     )

@@ -19,8 +19,8 @@ from contextlib import redirect_stdout
 from dataclasses import dataclass, field
 
 from freecad_buddy.contracts import FingerprintRecord, ResultEnvelope, summary_text
-from freecad_buddy.usecases import result_projection, shim
-from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
+from freecad_buddy.usecases import result_projection, shim, unverified
+from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, touched_objects
 from freecad_buddy.usecases.fingerprint import fingerprint
 from freecad_buddy.usecases.operator_settings import script_exec_max_timeout_s
 
@@ -111,9 +111,40 @@ def script_exec(
     resolve_run_budget_s(timeout_s)
 
     # Resolve and run under the registry lock so the handle cannot be closed mid-exec.
-    return registry.with_document(
-        doc, lambda handle, document: _run_bracket(handle, document, code, recompute)
-    )
+    def run(handle: str, document: object) -> ResultEnvelope:
+        # A recomputing script would rebuild the unverified objects, so the set closes first.
+        if recompute:
+            refusal = unverified.close_unverified(registry, handle, document)
+            if refusal is not None:
+                return refusal
+        envelope = _run_bracket(handle, document, code, recompute)
+        return _with_unverified(registry, handle, document, envelope, recompute)
+
+    return registry.with_document(doc, run)
+
+
+def _with_unverified(
+    registry: DocumentRegistry,
+    handle: str,
+    document: object,
+    envelope: ResultEnvelope,
+    recompute: bool,
+) -> ResultEnvelope:
+    """Add ``unverified`` and ``frozen`` to a result of a script that ran (AD-5, AD-38).
+
+    A script that left its objects ``Touched`` (``recompute`` false) joins them to the set: nothing
+    checked them. A setup failure ran nothing and carries neither field; a script that closed its
+    own document reports both empty.
+    """
+    structured = envelope["structured_content"]
+    if "fingerprint_before" not in structured:
+        return envelope
+    gone = _is_dead(document)
+    if not gone and not recompute:
+        registry.mark_unverified(handle, touched_objects(document))
+    structured["unverified"] = [] if gone else registry.unverified(handle)
+    structured["frozen"] = [] if gone else shim.frozen_objects(document)
+    return envelope
 
 
 def _transaction_name(code: str) -> str:

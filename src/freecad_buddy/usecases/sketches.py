@@ -20,7 +20,7 @@ import math
 from typing import Callable
 
 from freecad_buddy.contracts import ResultEnvelope
-from freecad_buddy.usecases import confirm, shim, transaction, verify
+from freecad_buddy.usecases import confirm, shim, transaction, unverified, verify
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 
 # Sketcher GeoEnum: -1 is the horizontal axis (pos=none) and the root point (pos=start),
@@ -516,6 +516,10 @@ def _resolve_constraint_index(sketch_obj: object, reference: object) -> int:
     raise ValidationError(f"constraint must be a 1-based id or a name, got {reference!r}")
 
 
+def _unreadable_sketch_state(sketch: str) -> dict:
+    return {"schema": "fcb.sketch-state/1", "sketch": sketch, "readable": False}
+
+
 def _sketch_state(document: object, sketch: str) -> dict:
     """Read the post-op sketch summary through ``verify.read_sketch``.
 
@@ -526,7 +530,7 @@ def _sketch_state(document: object, sketch: str) -> dict:
     subject the verify path could not populate reports ``False`` rather than an empty grade.
     ``schema``, ``sketch`` and ``readable`` are present on both paths.
     """
-    unreadable = {"schema": "fcb.sketch-state/1", "sketch": sketch, "readable": False}
+    unreadable = _unreadable_sketch_state(sketch)
     try:
         envelope = verify.read_sketch(document, sketch)
     except ValidationError:
@@ -582,6 +586,7 @@ def _sketch_mutation(
     op: Callable[[object], list[str]],
     audit_sink: object = None,
     precheck: Callable[[object], None] | None = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Run ``op`` through the mutation bracket and attach the post-op ``sketch_state``.
 
@@ -594,14 +599,25 @@ def _sketch_mutation(
     :param op: applies the typed operation and returns the names of the objects it touched.
     :param precheck: validates the request against the resolved document before the bracket
         opens, so a malformed request raises ``ValidationError`` without writing a snapshot.
+    :param recompute: ``False`` commits the edit without a recompute or check; its objects join
+        the unverified set (AD-5), and ``sketch_state`` is unread because grading recomputes.
     :raises ValidationError: the call carries no confirm authorizing it, or the request is
         malformed; neither writes a snapshot nor opens a transaction.
     """
 
     rebound: list = []
+    if not recompute:
+        params = {**params, "recompute": False}
 
     def call(handle: str, document: object):
-        approval, fp_before = confirm.gate_mutation(document, handle, tool, params)
+        # The close runs before the gate fingerprint: a recomputing bracket would otherwise
+        # rebuild the unverified objects and break its own rollback proof.
+        refusal, token_digest = unverified.close_before_gate(
+            registry, handle, document, tool, recompute, params
+        )
+        if refusal is not None:
+            return document, refusal
+        approval, fp_before = confirm.gate_mutation(document, handle, tool, params, token_digest)
         if precheck is not None:
             precheck(document)
         confirm.spend_confirm(approval, params)
@@ -615,15 +631,19 @@ def _sketch_mutation(
             tool=tool,
             params=params,
             fp_before=fp_before,
+            recompute=recompute,
         )
         rebound.append(result[0])
+        unverified.record_result(registry, handle, result[0], result[1], recompute)
         # The reported state is read here, in the window that produced it: reading it after this
         # one closed would let a concurrent mutation land in between and leave `sketch_state`
         # describing a document generation the `mutation` block did not create. `run_mutation`
         # may have reopened the document, so the state is read off what it returned.
         envelope = result[1]
         envelope["structured_content"]["sketch"] = sketch
-        envelope["structured_content"]["sketch_state"] = _sketch_state(result[0], sketch)
+        envelope["structured_content"]["sketch_state"] = (
+            _sketch_state(result[0], sketch) if recompute else _unreadable_sketch_state(sketch)
+        )
         return result
 
     try:
@@ -659,6 +679,7 @@ def sketch_create(
     body: str | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Create a sketch on a base plane or attached to a planar face.
 
@@ -733,6 +754,7 @@ def sketch_create(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -830,6 +852,7 @@ def sketch_add_geometry(
     constraints: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Add typed geometry to a sketch, returning the new 0-based ``geo_ids``.
 
@@ -882,6 +905,7 @@ def sketch_add_geometry(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
     # A non-committed add leaves none of its geometry addressable, so reporting the ids it held
     # mid-transaction would name geometry a caller cannot reach.
@@ -898,6 +922,7 @@ def sketch_remove_geometry(
     geo_ids: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Remove sketch geometry by 0-based ``geo_id``; FreeCAD drops its dependent constraints.
 
@@ -939,6 +964,7 @@ def sketch_remove_geometry(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -949,6 +975,7 @@ def sketch_add_constraint(
     constraints: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Add typed constraints to a sketch, returning their 1-based solver ids.
 
@@ -984,6 +1011,7 @@ def sketch_add_constraint(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
     # A non-committed add leaves none of its constraints in the sketch, so reporting the solver
     # ids it held mid-transaction would name constraints a caller cannot address.
@@ -1000,6 +1028,7 @@ def sketch_remove_constraint(
     constraints: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Remove constraints named by 1-based solver id or by name.
 
@@ -1035,6 +1064,7 @@ def sketch_remove_constraint(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -1047,6 +1077,7 @@ def sketch_set_datum(
     sense: str | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Change a dimensional constraint's value, named by 1-based solver id or by name.
 
@@ -1120,6 +1151,7 @@ def sketch_set_datum(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -1130,6 +1162,7 @@ def sketch_toggle_construction(
     geo_ids: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Toggle construction mode on the named 0-based sketch geometry.
 
@@ -1171,6 +1204,7 @@ def sketch_toggle_construction(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -1181,6 +1215,7 @@ def sketch_add_external_geometry(
     edge: dict | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Project a model edge into a sketch as external geometry, addressed by a ``Selector``.
 
@@ -1231,4 +1266,5 @@ def sketch_add_external_geometry(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )

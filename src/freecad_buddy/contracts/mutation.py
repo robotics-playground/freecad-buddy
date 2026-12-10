@@ -65,6 +65,9 @@ class _PostVerifyRequired(TypedDict):
 
 class PostVerifyBlock(_PostVerifyRequired, total=False):
     explanation: str | None
+    # True ⇔ the mutation ran with ``recompute: false`` and no check ran, so ``passed`` states no
+    # check result. Absent ⇔ False (AD-5, AD-28).
+    deferred: bool
 
 
 class WireFingerprint(TypedDict):
@@ -99,3 +102,7 @@ class MutationBlock(_MutationRequired, total=False):
     schema: Literal["fcb.mutation/2"]
     snapshot_path: str  # present only when a snapshot was kept or restored from
     touched: list[str]  # Names the op reported creating or modifying
+    # Names in the document's unverified set after the call, and every frozen object of the
+    # document (AD-5, AD-38). Absent ⇔ [].
+    unverified: list[str]
+    frozen: list[str]

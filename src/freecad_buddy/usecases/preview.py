@@ -25,7 +25,7 @@ from freecad_buddy.contracts import (
     TnpAuditBlock,
     massprops_equal,
 )
-from freecad_buddy.usecases import confirm, result_projection, shim
+from freecad_buddy.usecases import confirm, result_projection, shim, unverified
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
 from freecad_buddy.usecases.queries import shape_metrics
@@ -203,7 +203,7 @@ def _error_sweep(document: object) -> list[dict]:
     errors = []
     for obj in document.Objects:
         state = list(getattr(obj, "State", None) or [])
-        if not _ERROR_STATES.intersection(state):
+        if not _ERROR_STATES.intersection(state) or shim.is_frozen(obj):
             continue
         getter = getattr(obj, "getStatusString", None)
         message = str(getter()) if callable(getter) else "; ".join(state)
@@ -457,7 +457,14 @@ def preview_dry_run(
     params = {"doc": doc, "operation": {"tool": tool, "args": args}, "render": render}
     _audit(audit_sink, "before", tool, doc, params, None)
 
-    handle, live = registry.with_document(doc, lambda h, d: (h, d))
+    # The preview never closes the live set: it reads only, as its read-only hint promises. The
+    # copy closes it instead. An apply closes the live set first and compares the token with the
+    # digest it read before that close, which is the digest bound here.
+    deferred_apply = args.get("recompute") is False
+    needs_close = unverified.needs_close(tool, not deferred_apply)
+    handle, live, live_unverified = registry.with_document(
+        doc, lambda h, d: (h, d, registry.unverified(h))
+    )
     fp_before = fingerprint(live)
     # The diff publishes this digest, and a later document_undo may name it as its expectation.
     result_projection.remember(fp_before)
@@ -476,8 +483,18 @@ def preview_dry_run(
         with shim.notifications_muted():
             opened = registry.document_open(path)
             temp_handle = opened["structured_content"]["doc"]
+            # The copy answers as the live document would: opening it seeded the set from its
+            # Touched objects, which is not what the live document holds.
+            registry.with_document(
+                temp_handle,
+                lambda h, _d: registry.set_unverified(h, live_unverified if needs_close else []),
+            )
             copy = registry.with_document(temp_handle, lambda h, d: d)
             copy.recompute()
+            if live_unverified:
+                # The copy's recompute rebuilds the unverified objects, so the diff must not
+                # charge that rebuild to the op: it measures from the rebuilt copy.
+                before = document_metrics(copy)
 
             # The op runs OUTSIDE registry.with_document: the registry lock is non-reentrant, so
             # calling a mutation use case (which resolves its own document) from inside a
@@ -486,9 +503,18 @@ def preview_dry_run(
             # throwaway copy, and it is what mints the token a live apply of the same op must
             # present. The exemption reports the argument digest the gate computed, which is what
             # the token is signed over.
+            # A deferred op is previewed with its recompute on, so the diff shows its real
+            # result; the token still covers the deferred arguments the apply will send.
+            run_args = {k: v for k, v in args.items() if k != "recompute"}
             with confirm.preview_exemption() as exemption:
-                op_envelope = op_fn(registry, doc=temp_handle, **args)
+                op_envelope = op_fn(registry, doc=temp_handle, **run_args)
             gated_args_digest = exemption.args_digest
+            refused = (op_envelope.get("detail") or {}).get("code") == unverified.CLOSE_FAILED_CODE
+            if refused:
+                _audit(audit_sink, "after", tool, doc, params, op_envelope["status"])
+                return op_envelope
+            if deferred_apply and exemption.args is not None:
+                gated_args_digest = confirm.args_digest({**exemption.args, "recompute": False})
 
             copy = registry.with_document(temp_handle, lambda h, d: d)
             after = document_metrics(copy)
