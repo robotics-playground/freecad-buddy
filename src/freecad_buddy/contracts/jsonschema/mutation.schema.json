@@ -117,6 +117,9 @@
     "PostVerifyBlock": {
       "additionalProperties": false,
       "properties": {
+        "deferred": {
+          "type": "boolean"
+        },
         "explanation": {
           "anyOf": [
             {
@@ -318,6 +321,12 @@
         }
       ]
     },
+    "frozen": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "post_verify": {
       "$ref": "#/$defs/PostVerifyBlock"
     },
@@ -344,6 +353,12 @@
       "type": "string"
     },
     "touched": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "unverified": {
       "items": {
         "type": "string"
       },

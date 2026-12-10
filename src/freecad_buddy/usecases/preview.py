@@ -458,6 +458,7 @@ def preview_dry_run(
     _audit(audit_sink, "before", tool, doc, params, None)
 
     handle, live = registry.with_document(doc, lambda h, d: (h, d))
+    live_unverified = registry.with_document(doc, lambda h, _d: registry.unverified(h))
     fp_before = fingerprint(live)
     # The diff publishes this digest, and a later document_undo may name it as its expectation.
     result_projection.remember(fp_before)
@@ -476,6 +477,11 @@ def preview_dry_run(
         with shim.notifications_muted():
             opened = registry.document_open(path)
             temp_handle = opened["structured_content"]["doc"]
+            # The copy answers as the live document would: opening it seeded the set from its
+            # Touched objects, which is not what the live document holds.
+            registry.with_document(
+                temp_handle, lambda h, _d: registry.set_unverified(h, live_unverified)
+            )
             copy = registry.with_document(temp_handle, lambda h, d: d)
             copy.recompute()
 

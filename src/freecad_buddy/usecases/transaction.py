@@ -106,6 +106,10 @@ class _ResolvedRegistry:
     def with_document(self, _doc: str | None, fn: Callable[[str, object], object]) -> object:
         return fn(self._handle, self._document)
 
+    def unverified(self, _handle: str) -> list[str]:
+        """No members: a check that runs inside a bracket or a close never closes the set."""
+        return []
+
 
 def temp_snapshot_path(doc: object) -> str:
     """Return a reserved-prefix temp path for ``doc``'s pre-mutation ``saveCopy`` snapshot.
@@ -223,6 +227,17 @@ def _block(
         "passed": passed,
         "explanation": explanation,
     }
+
+
+def _deferred_block() -> PostVerifyBlock:
+    """The block of a ``recompute: false`` edit: no check ran, so a reader checks ``deferred``.
+
+    ``passed`` is true only because nothing was measured; the objects the edit touched join the
+    unverified set, and a later close runs the checks.
+    """
+    block = _block(True, NOT_MEASURED, NOT_MEASURED, _unrun_tnp_audit(), True, None)
+    block["deferred"] = True
+    return block
 
 
 def _unrun_tnp_audit() -> TnpAuditBlock:
@@ -367,6 +382,7 @@ def _prove_rollback(
     undo_enabled: bool,
     state_probe: Callable[[object], object] | None = None,
     state_before: object = None,
+    recompute: bool = True,
 ) -> tuple[object, RollbackProof, FingerprintRecord]:
     """Prove the document is back at ``fp_before``; return the document, proof path and record.
 
@@ -394,6 +410,9 @@ def _prove_rollback(
     The returned record is the fingerprint the proof compared, so the caller reports it as the
     after-fingerprint rather than hashing the document again.
 
+    A ``recompute: false`` bracket restores without a recompute too, so the unverified objects the
+    snapshot carries stay as they were when ``fp_before`` was taken.
+
     :raises RollbackNotProven: the restored document still does not match ``fp_before`` or
         ``state_before``.
     :raises ValueError: the fingerprints carry differing serializer tags.
@@ -415,7 +434,8 @@ def _prove_rollback(
         return document, "rolled_back_verified", record
 
     restored = _restore_from_snapshot(document, snapshot_path)
-    restored.recompute()
+    if recompute:
+        restored.recompute()
     record = fingerprint(restored, fresh=True)
     if not massprops_equal(record, fp_before) or not state_restored(restored):
         raise RollbackNotProven(
@@ -542,7 +562,8 @@ def summarize_mutation(block: dict) -> str:
     if not block["post_verify"]["passed"]:
         snapshot_path = block.get("snapshot_path") or "snapshot path unknown"
         return f"Mutation failed and its rollback could not be proven: {snapshot_path}."
-    return f"Mutation committed; fingerprint {block['fingerprint_after']['digest'][:12]}."
+    deferred = " without a check (recompute: false)" if block["post_verify"].get("deferred") else ""
+    return f"Mutation committed{deferred}; fingerprint {block['fingerprint_after']['digest'][:12]}."
 
 
 def _rollback_record(block: dict) -> dict:
@@ -612,6 +633,7 @@ def run_mutation(
     deleted: frozenset[str] = frozenset(),
     recompute_check: Callable[[object], None] | None = None,
     removed_bindings: Collection[tuple[str, str]] = (),
+    recompute: bool = True,
 ) -> tuple[object, ResultEnvelope]:
     """Execute ``op`` on ``document`` inside the mutation bracket; return the document + envelope.
 
@@ -656,6 +678,10 @@ def run_mutation(
     :param removed_bindings: filled by ``op`` with the ``(owner, record prop)`` of each expression
         binding it removes; read after ``op`` returns, so the op fills a collection passed by
         reference.
+    :param recompute: ``False`` runs the short bracket: no recompute and no ``post_verify`` after
+        ``op``, and the block says so (``deferred``). A failed op aborts without a recompute, since
+        a recompute would rebuild the other unverified objects and break the proof, which is then
+        digest equality on the unrecomputed document.
     :raises ValueError: two fingerprints carry differing serializer tags.
     """
     params = params or {}
@@ -673,6 +699,7 @@ def run_mutation(
         deleted,
         recompute_check,
         removed_bindings,
+        recompute,
     )
     full_block = envelope["structured_content"]["mutation"]
     _audit_after(sink, tool, handle, params, full_block)
@@ -693,6 +720,7 @@ def _bracket(
     deleted: frozenset[str] = frozenset(),
     recompute_check: Callable[[object], None] | None = None,
     removed_bindings: Collection[tuple[str, str]] = (),
+    recompute: bool = True,
 ) -> tuple[object, ResultEnvelope]:
     """The bracket ``run_mutation`` wraps; it writes the ``before`` line, not the ``after``."""
     params_digest = _params_digest(params)
@@ -730,12 +758,15 @@ def _bracket(
         # Read the references the op leaves behind before recompute runs, so the audit can tell
         # what the op wrote from what FreeCAD changed underneath it.
         refs_written = tnp_guard.snapshot_references(document)
-        document.recompute()
-        if recompute_check is not None:
-            recompute_check(document)
-        report = post_verify(
-            document, handle, touched, refs_before, refs_written, deleted, removed_bindings
-        )
+        if recompute:
+            document.recompute()
+            if recompute_check is not None:
+                recompute_check(document)
+            report = post_verify(
+                document, handle, touched, refs_before, refs_written, deleted, removed_bindings
+            )
+        else:
+            report = _deferred_block()
     except RecomputeFailure as exc:
         failure_code = exc.code
         report = _block(False, NOT_MEASURED, None, _unrun_tnp_audit(), False, str(exc))
@@ -753,7 +784,8 @@ def _bracket(
             # enough to close one or not.
             document.abortTransaction()
             shim.close_pending_transaction(transaction_name)
-            document.recompute()
+            if recompute:
+                document.recompute()
             return document, _commit_failed_envelope(
                 exc, fp_before, report["tnp_audit"], snapshot_path, params_digest, touched
             )
@@ -777,20 +809,28 @@ def _bracket(
     present_before_abort = {obj.Name for obj in document.Objects}
     document.abortTransaction()
     shim.close_pending_transaction(transaction_name)
-    document.recompute()
+    if recompute:
+        document.recompute()
     # An object the abort brought back has its expression text but not its dependency on the bound
     # object; the rollback proof below reads that dependency (``state_probe``).
     restored = [obj.Name for obj in document.Objects if obj.Name not in present_before_abort]
     if restored:
         shim.relink_expressions(document, restored)
-        document.recompute()
+        if recompute:
+            document.recompute()
     if not undo_enabled:
         # Undo could not be turned on, so abort restores nothing and the snapshot path below is
         # expected. Recorded so it is not misread as the #6031 undo-boundary defect.
         report["explanation"] = f"{report['explanation']}; undo unavailable on this document"
     try:
         document, proof, fp_after = _prove_rollback(
-            document, fp_before, snapshot_path, undo_enabled, state_probe, state_before
+            document,
+            fp_before,
+            snapshot_path,
+            undo_enabled,
+            state_probe,
+            state_before,
+            recompute,
         )
     except RollbackNotProven as exc:
         # R6: the snapshot is deleted only after commit or PROVEN rollback. An unproven rollback

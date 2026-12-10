@@ -492,6 +492,26 @@ def property_enums() -> dict[str, dict[str, list[str]]]:
     return found
 
 
+def is_frozen(obj: object) -> bool:
+    """Whether FreeCAD skips ``obj`` on recompute because the object is frozen.
+
+    ``getStatusString`` reports an error text before ``"Freezed"``, so an object that is both
+    frozen and in error reads as in error and is not reported frozen.
+    """
+    getter = getattr(obj, "getStatusString", None)
+    if not callable(getter):
+        return False
+    try:
+        return getter() == "Freezed"
+    except Exception:  # noqa: BLE001 - a dead object reports nothing
+        return False
+
+
+def frozen_objects(document: object) -> list[str]:
+    """Names of the frozen objects of ``document``, sorted."""
+    return sorted(obj.Name for obj in document.Objects if is_frozen(obj))
+
+
 def close_pending_transaction(name: str) -> None:
     """Close the application-level transaction ``name`` that a commit or abort left open.
 

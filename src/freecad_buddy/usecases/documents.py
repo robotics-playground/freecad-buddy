@@ -16,6 +16,7 @@ import re
 import secrets
 import shutil
 import threading
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Callable, TypeVar
 
@@ -25,7 +26,7 @@ from freecad_buddy.contracts import (
     massprops_equal,
     summary_text,
 )
-from freecad_buddy.usecases import result_projection
+from freecad_buddy.usecases import result_projection, shim
 from freecad_buddy.usecases.process import pid_alive
 
 T = TypeVar("T")
@@ -206,9 +207,29 @@ def summarize_document_recompute(sc: dict) -> str:
 _RECOMPUTE_ERROR_STATES = frozenset({"Invalid", "Error", "Touched"})
 
 
-def _recompute_error_state(state: list) -> bool:
-    """Whether an object's post-recompute ``State`` list indicates it did not compute cleanly."""
+def recompute_error_state(obj: object) -> bool:
+    """Whether ``obj`` did not compute cleanly in the recompute that just ran.
+
+    A frozen object is never rebuilt, so FreeCAD leaves it ``Touched`` for good; that is not an
+    error. A frozen object that is also in error reports its error first (``shim.is_frozen``), so
+    it still counts.
+    """
+    state = list(getattr(obj, "State", None) or [])
+    if shim.is_frozen(obj):
+        return False
     return any(token in _RECOMPUTE_ERROR_STATES for token in state)
+
+
+def touched_objects(document: object) -> list[str]:
+    """Names of the unfrozen objects FreeCAD marks ``Touched``, sorted.
+
+    Frozen objects are left out: they never join the unverified set (AD-5).
+    """
+    return sorted(
+        obj.Name
+        for obj in document.Objects
+        if "Touched" in list(getattr(obj, "State", None) or []) and not shim.is_frozen(obj)
+    )
 
 
 def _matches_pre_op(after: dict, expected: str | dict | None) -> bool | None:
@@ -386,6 +407,8 @@ class DocumentRegistry:
         self._lock = threading.Lock()
         self._by_handle: dict[str, object] = {}
         self._transient: dict[str, bool] = {}
+        # Names of the objects an edit committed without a check (AD-5), per handle.
+        self._unverified: dict[str, set[str]] = {}
 
     # -- handle helpers -----------------------------------------------------------------
 
@@ -424,6 +447,7 @@ class DocumentRegistry:
         for alias in [h for h, d in self._by_handle.items() if d is document]:
             del self._by_handle[alias]
             self._transient.pop(alias, None)
+            self._unverified.pop(alias, None)
 
     def with_document(self, doc: str | None, fn: Callable[[str, object], T]) -> T:
         """Resolve ``doc`` and run ``fn(handle, document)`` while holding the registry lock."""
@@ -449,6 +473,45 @@ class DocumentRegistry:
                 return
             for alias in [h for h, d in self._by_handle.items() if d is existing]:
                 self._by_handle[alias] = document
+
+    # -- unverified set (AD-5); every method here runs with the registry lock held ------------
+
+    def unverified(self, handle: str, document: object | None = None) -> list[str]:
+        """The unverified Names of ``handle``'s document, sorted.
+
+        A name whose object a later edit deleted is dropped here, so the set never names an
+        object that is gone. ``document`` is the one a mutation just returned: after a snapshot
+        restore the handle still binds the closed original until the call site rebinds it.
+        """
+        document = document if document is not None else self._by_handle.get(handle)
+        members = self._unverified.get(handle)
+        if document is None or not members:
+            return []
+        members.intersection_update(obj.Name for obj in document.Objects)
+        return sorted(members)
+
+    def mark_unverified(
+        self, handle: str, names: Iterable[str], document: object | None = None
+    ) -> None:
+        """Add ``names`` to the set; a frozen object never joins it."""
+        document = document if document is not None else self._by_handle[handle]
+        members = self._unverified.setdefault(handle, set())
+        for name in names:
+            obj = document.getObject(name)
+            if obj is not None and not shim.is_frozen(obj):
+                members.add(name)
+
+    def clear_unverified(self, handle: str, names: Iterable[str]) -> None:
+        """Remove ``names`` from the set: a close passed for them."""
+        self._unverified.setdefault(handle, set()).difference_update(names)
+
+    def set_unverified(self, handle: str, names: Iterable[str]) -> None:
+        """Replace the set with ``names``."""
+        self._unverified[handle] = set(names)
+
+    def reseed_unverified(self, handle: str) -> None:
+        """Replace the set with the unfrozen objects FreeCAD leaves ``Touched``."""
+        self.set_unverified(handle, touched_objects(self._by_handle[handle]))
 
     def _handle_for(self, document: object) -> str | None:
         """Return an existing handle already bound to ``document``, or ``None``."""
@@ -518,6 +581,7 @@ class DocumentRegistry:
                 handle = self._mint_handle()
                 self._by_handle[handle] = document
                 self._transient[handle] = False
+                self.reseed_unverified(handle)
             structured = {
                 "doc": handle,
                 "name": document.Name,
@@ -574,21 +638,35 @@ class DocumentRegistry:
         An object left in an error state ("Invalid"/"Error" in ``State``, or still "Touched"
         after the recompute — a silent skip) is reported. When any error is present the envelope
         status is ``RECOMPUTE_ERROR``; a clean recompute is ``OK``.
+
+        The unverified set closes first (AD-5): its objects are rebuilt and checked in a
+        ``close unverified`` transaction that nothing rolls back. A member the close fails stays in
+        the set and is reported as an error.
         """
+        from freecad_buddy.usecases import unverified
+
         with self._lock:
             handle, document = self._resolve(doc)
+            refusal = unverified.close_unverified(self, handle, document)
             touched = document.recompute()
             errors = [
                 {"name": obj.Name, "error": state}
                 for obj in document.Objects
                 for state in [list(getattr(obj, "State", None) or [])]
-                if _recompute_error_state(state)
+                if recompute_error_state(obj)
             ]
+            if refusal is not None and not errors:
+                errors = [
+                    {"name": entry["name"], "error": [entry["status"]]}
+                    for entry in refusal["detail"]["data"]["objects"]
+                ]
             structured = {
                 "doc": handle,
                 "name": document.Name,
                 "touched": int(touched) if touched is not None else 0,
                 "errors": errors,
+                "unverified": self.unverified(handle),
+                "frozen": shim.frozen_objects(document),
             }
             if errors:
                 return _recompute_error_envelope(structured, errors)
@@ -637,7 +715,6 @@ class DocumentRegistry:
             build's fingerprint, undo is unavailable on the document, or there is nothing to
             undo.
         """
-        from freecad_buddy.usecases import shim
         from freecad_buddy.usecases.fingerprint import fingerprint
 
         if expect_fingerprint is not None:
@@ -675,6 +752,7 @@ class DocumentRegistry:
             restored = [obj.Name for obj in document.Objects if obj.Name not in present_before_undo]
             relink_failures = shim.relink_expressions(document, restored)
             document.recompute()
+            self.reseed_unverified(handle)
             after = fingerprint(document, link_cache=False)
             # Resolved before remembering: a full cache would otherwise evict the expected record.
             expected = _resolve_expectation(expect_fingerprint)
@@ -689,7 +767,7 @@ class DocumentRegistry:
                 {"name": obj.Name, "error": state}
                 for obj in document.Objects
                 for state in [list(getattr(obj, "State", None) or [])]
-                if _recompute_error_state(state)
+                if recompute_error_state(obj)
             ]
             errors.extend(
                 {
@@ -713,6 +791,8 @@ class DocumentRegistry:
                 "restored_objects": [obj.Name for obj in document.Objects],
                 "undo_count": int(getattr(document, "UndoCount", 0) or 0),
                 "errors": errors,
+                "unverified": self.unverified(handle),
+                "frozen": shim.frozen_objects(document),
             }
             if errors:
                 return _recompute_error_envelope(structured, errors)
@@ -737,6 +817,7 @@ class DocumentRegistry:
                     handle = self._mint_handle()
                     self._by_handle[handle] = document
                     self._transient[handle] = False
+                    self.reseed_unverified(handle)
             documents = [
                 {
                     "doc": handle,
@@ -757,3 +838,4 @@ class DocumentRegistry:
         for handle in [h for h, d in self._by_handle.items() if d not in live]:
             self._by_handle.pop(handle, None)
             self._transient.pop(handle, None)
+            self._unverified.pop(handle, None)
