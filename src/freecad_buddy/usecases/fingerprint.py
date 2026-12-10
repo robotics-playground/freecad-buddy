@@ -15,8 +15,10 @@ shape, so its TShape cannot be freed and its address reused by a different shape
 computes every entry anew; the rollback proofs use it.
 
 An ``App::Link`` builds a new shape on every read, so ``isEqual`` never matches it. Its entry is
-keyed instead (``_link_key``) and reused while the key matches; ``link_cache=False`` computes link
-entries anew while plain objects keep their cache, which the ``document_undo`` check uses.
+keyed instead (``_link_key``) and reused while the key matches; a link that cannot be keyed is
+computed anew on every pass. ``link_cache=False`` computes every link entry anew while plain
+objects keep their cache, which the ``document_undo`` check uses. An object that has the link
+extension and also stores a ``Shape`` property (a Draft link array) is a plain object here.
 
 Mass properties of a shape that has solids come from its solids, combined with the parallel-axis
 rule, because a ``Compound`` exposes no centre of mass, inertia matrix or principal moments. The
@@ -379,6 +381,7 @@ def _is_datum(obj: object) -> bool:
 
 # Per document ``Name``: the last entry of each object and what it was computed from: the shape
 # (compared with ``isEqual``) for a plain object, the link key (a ``str``) for an ``App::Link``.
+# A link without a key has no cache entry.
 # Bounded to the four most recently fingerprinted documents, least recently used first out: each
 # held shape keeps its B-rep in memory.
 _ENTRY_CACHE: OrderedDict[str, dict[str, tuple[object, dict]]] = OrderedDict()
@@ -562,7 +565,6 @@ def fingerprint(doc: object, fresh: bool = False, link_cache: bool = True) -> Fi
             and cached[0] == key
         ):
             entry = cached[1]
-            token = key
         else:
             shape = getattr(obj, "Shape", None)
             if shape is None:
@@ -571,10 +573,9 @@ def fingerprint(doc: object, fresh: bool = False, link_cache: bool = True) -> Fi
             if is_null is not None and is_null():
                 by_name[obj.Name] = _null_entry(obj.Name)
                 return
-            # Without a key the entry can only be reused through ``isEqual``, as for a plain object.
-            entry = _entry(obj.Name, shape, previous.get(obj.Name) if key is None else None)
-            token = key if key is not None else shape
-        current[obj.Name] = (token, entry)
+            entry = _entry(obj.Name, shape, None)
+        if key is not None:
+            current[obj.Name] = (key, entry)
         by_name[obj.Name] = usable[obj.Name] = entry
 
     for link in links.values():

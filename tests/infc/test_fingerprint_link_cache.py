@@ -110,6 +110,7 @@ class LinkReuseTest(_LinkFixture):
         # Assert
         self.assertEqual([entry["name"] for entry in changed], ["Link"])
         self.assertEqual(_entry_of(after, "Link")["massprops"]["com"][0], 10.0)
+        self.assertEqual(_entry_of(after, "Box"), _entry_of(before, "Box"))
 
     def test_Should_keep_mass_properties_on_a_reused_link_entry_When_the_link_is_unchanged(self):
         # Arrange
@@ -127,7 +128,8 @@ class LinkReuseTest(_LinkFixture):
 class LinkInputTest(_LinkFixture):
     """Each input of the link, changed alone, builds the link entry anew."""
 
-    def _assert_rebuilds(self, change, moves_geometry=True):
+    def _rebuild_after(self, change):
+        """Apply ``change``; assert the link, not the box, is rebuilt; return both records."""
         # Arrange
         before = fingerprint(self.document)
 
@@ -139,38 +141,47 @@ class LinkInputTest(_LinkFixture):
         # Assert
         self.assertIn("Link", rebuilt)
         self.assertNotIn("Box", rebuilt)
-        if moves_geometry:
-            self.assertNotEqual(after["digest"], before["digest"])
+        return before, after
+
+    def _assert_rebuilds_and_moves(self, change):
+        before, after = self._rebuild_after(change)
+
+        self.assertNotEqual(after["digest"], before["digest"])
 
     def test_Should_rebuild_the_link_When_Placement_changes(self):
-        self._assert_rebuilds(lambda: setattr(self.link, "Placement", _moved(y=3.0)))
+        self._assert_rebuilds_and_moves(lambda: setattr(self.link, "Placement", _moved(y=3.0)))
 
     def test_Should_rebuild_the_link_When_ElementCount_changes(self):
-        self._assert_rebuilds(lambda: setattr(self.link, "ElementCount", 2))
+        self._assert_rebuilds_and_moves(lambda: setattr(self.link, "ElementCount", 2))
 
-    def test_Should_rebuild_the_link_When_LinkTransform_changes(self):
-        self._assert_rebuilds(lambda: setattr(self.link, "LinkTransform", True), False)
+    def test_Should_rebuild_the_link_and_keep_the_digest_When_LinkTransform_changes_alone(self):
+        # The box sits at the origin and LinkPlacement is the identity: the shape does not move.
+        before, after = self._rebuild_after(lambda: setattr(self.link, "LinkTransform", True))
+
+        self.assertEqual(after["digest"], before["digest"])
 
     def test_Should_rebuild_the_link_When_LinkPlacement_changes(self):
         self.link.LinkTransform = True
         self.document.recompute()
 
-        self._assert_rebuilds(lambda: setattr(self.link, "LinkPlacement", _moved(z=3.0)))
+        self._assert_rebuilds_and_moves(lambda: setattr(self.link, "LinkPlacement", _moved(z=3.0)))
 
     def test_Should_rebuild_the_link_When_Scale_changes(self):
-        self._assert_rebuilds(lambda: setattr(self.link, "Scale", 2.0))
+        self._assert_rebuilds_and_moves(lambda: setattr(self.link, "Scale", 2.0))
 
     def test_Should_rebuild_the_link_When_an_array_element_moves(self):
         self.link.ElementCount = 2
         self.document.recompute()
 
-        self._assert_rebuilds(lambda: setattr(self.link.ElementList[0], "Placement", _moved(y=7.0)))
+        self._assert_rebuilds_and_moves(
+            lambda: setattr(self.link.ElementList[0], "Placement", _moved(y=7.0))
+        )
 
     def test_Should_rebuild_the_link_When_the_linked_sub_element_changes(self):
         self.link.setLink(self.box, "Face1")
         self.document.recompute()
 
-        self._assert_rebuilds(lambda: self.link.setLink(self.box, "Face2"))
+        self._assert_rebuilds_and_moves(lambda: self.link.setLink(self.box, "Face2"))
 
     def test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes(self):
         # Arrange
@@ -260,6 +271,7 @@ class CrossDocumentLinkTest(_LinkFixture):
         self.assertIn("Remote", first)
         self.assertIn("Remote", second)
         self.assertNotIn("Link", second)
+        self.assertNotIn("Remote", fingerprint_module._ENTRY_CACHE[self.document.Name])
         self.assertEqual(after["objects"], fingerprint(self.document, fresh=True)["objects"])
 
 
@@ -300,13 +312,78 @@ class ConservativePathTest(_LinkFixture):
         usable = {"Body": {"brep_sha256": "0" * 64}}
         document = types.SimpleNamespace(Name="D")
         target = types.SimpleNamespace(Name="Body", Document=document)
-        names_sketch = types.SimpleNamespace(LinkedObject=(target, "Sketch."))
+        stub = dict(PropertiesList=[], getPropertyStatus=lambda name: [])
+        names_sketch = types.SimpleNamespace(LinkedObject=(target, "Sketch."), **stub)
+        names_sketch_in_list = types.SimpleNamespace(LinkedObject=(target, ["Sketch."]), **stub)
+        names_face = types.SimpleNamespace(LinkedObject=(target, "Face1"), **stub)
 
         # Act
-        key = fingerprint_module._link_key(names_sketch, document, usable)
+        keys = [
+            fingerprint_module._link_key(link, document, usable)
+            for link in (names_sketch, names_sketch_in_list, names_face)
+        ]
 
         # Assert
-        self.assertIsNone(key)
+        self.assertIsNone(keys[0])
+        self.assertIsNone(keys[1])
+        self.assertIsNotNone(keys[2])
+
+    def test_Should_rebuild_the_link_When_the_sketch_it_names_changes_inside_an_unchanged_body(
+        self,
+    ):
+        # Arrange
+        import Part
+
+        body = self.document.addObject("PartDesign::Body", "Body")
+        sketch = body.newObject("Sketcher::SketchObject", "Used")
+        sketch.addGeometry(Part.LineSegment(App.Vector(0, 0, 0), App.Vector(10, 0, 0)))
+        sketch.addGeometry(Part.LineSegment(App.Vector(10, 0, 0), App.Vector(10, 10, 0)))
+        sketch.addGeometry(Part.LineSegment(App.Vector(10, 10, 0), App.Vector(0, 10, 0)))
+        sketch.addGeometry(Part.LineSegment(App.Vector(0, 10, 0), App.Vector(0, 0, 0)))
+        pad = body.newObject("PartDesign::Pad", "Pad")
+        pad.Profile = sketch
+        unused = body.newObject("Sketcher::SketchObject", "Unused")
+        unused.addGeometry(Part.LineSegment(App.Vector(0, 0, 0), App.Vector(5, 0, 0)))
+        self.link.setLink(body, "Unused.")
+        self.document.recompute()
+        fingerprint(self.document)
+        unused.addGeometry(Part.LineSegment(App.Vector(0, 0, 0), App.Vector(0, 20, 0)))
+        self.document.recompute()
+
+        # Act
+        after, rebuilt = _rebuilt(self.document)
+
+        # Assert
+        self.assertIn("Link", rebuilt)
+        self.assertEqual(after["objects"], fingerprint(self.document, fresh=True)["objects"])
+
+    def test_Should_not_class_a_link_extension_object_as_a_link_When_it_stores_a_Shape(self):
+        # Arrange
+        draft_array = types.SimpleNamespace(
+            hasExtension=lambda name: True, PropertiesList=["Shape", "LinkedObject"]
+        )
+        plain_link = types.SimpleNamespace(hasExtension=lambda name: True, PropertiesList=[])
+
+        # Act
+        classes = [
+            fingerprint_module._is_link(draft_array),
+            fingerprint_module._is_link(plain_link),
+        ]
+
+        # Assert
+        self.assertEqual(classes, [False, True])
+
+    def test_Should_finish_with_the_fresh_record_When_the_target_of_a_link_is_removed(self):
+        # Arrange
+        fingerprint(self.document)
+        self.document.removeObject("Box")
+        self.document.recompute()
+
+        # Act
+        record = fingerprint(self.document)
+
+        # Assert
+        self.assertEqual(record["objects"], fingerprint(self.document, fresh=True)["objects"])
 
 
 class BypassTest(_LinkFixture):
@@ -418,19 +495,19 @@ class UndoCheckTest(unittest.TestCase):
 
         document, _ = transaction.run_mutation(self.document, self.handle, "relabel", relabel)
         self.registry.rebind(self.handle, document)
-        calls = []
+        link_cache_flags = []
         real = fingerprint_module.fingerprint
 
-        def spy(target, **options):
-            calls.append(options)
-            return real(target, **options)
+        def spy(target, fresh=False, link_cache=True):
+            link_cache_flags.append(link_cache)
+            return real(target, fresh, link_cache)
 
         # Act
         with mock.patch.object(fingerprint_module, "fingerprint", spy):
             self.registry.document_undo(doc=self.handle)
 
         # Assert
-        self.assertEqual(calls, [{"link_cache": False}, {"link_cache": False}])
+        self.assertEqual(link_cache_flags, [False, False])
 
 
 class LinkFreeDigestTest(unittest.TestCase):
