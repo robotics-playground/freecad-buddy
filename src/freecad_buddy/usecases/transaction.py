@@ -229,6 +229,21 @@ def _block(
     }
 
 
+def _with_properties(
+    probe: Callable[[object], object] | None,
+) -> Callable[[object], object]:
+    """A state probe that also reads every property, for a bracket that recomputes nothing.
+
+    With no recompute after the abort, a property write that changes no shape leaves the digest
+    equal whether or not the abort restored it, so the proof reads the properties back too.
+    """
+
+    def read(document: object) -> tuple[object, dict]:
+        return (probe(document) if probe is not None else None), shim.properties_snapshot(document)
+
+    return read
+
+
 def _deferred_block() -> PostVerifyBlock:
     """The block of a ``recompute: false`` edit: no check ran, so a reader checks ``deferred``.
 
@@ -725,6 +740,8 @@ def _bracket(
     """The bracket ``run_mutation`` wraps; it writes the ``before`` line, not the ``after``."""
     params_digest = _params_digest(params)
     undo_enabled = shim.enable_undo(document)
+    if not recompute:
+        state_probe = _with_properties(state_probe)
 
     # Setup runs before any transaction is open, so a failure here has mutated nothing. It still
     # has to return an envelope rather than escape: `fingerprint` raises SerializerUnavailable on
@@ -766,6 +783,9 @@ def _bracket(
                 document, handle, touched, refs_before, refs_written, deleted, removed_bindings
             )
         else:
+            # The flag survives a save, so a reopen seeds the unverified set with this edit even
+            # when the op recomputed (a dress-up does) and purged it.
+            shim.touch_objects(document, touched)
             report = _deferred_block()
     except RecomputeFailure as exc:
         failure_code = exc.code

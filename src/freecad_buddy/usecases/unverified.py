@@ -12,10 +12,12 @@ from __future__ import annotations
 from freecad_buddy.contracts import ResultEnvelope
 from freecad_buddy.usecases import shim, tnp_guard, transaction
 from freecad_buddy.usecases.transaction import _invalid_objects as invalid_objects
-from freecad_buddy.usecases.documents import DocumentRegistry
+from freecad_buddy.usecases.documents import DocumentRegistry, touched_objects
 
 CLOSE_TRANSACTION_NAME = "close unverified"
 CLOSE_FAILED_CODE = "unverified.close_failed"
+# A refusal names at most this many objects; the message carries the count.
+_LISTED_OBJECTS = 20
 
 # Whether a typed mutating tool reads the geometry of an object other than the one it creates, in
 # any of its parameter forms: a face or edge selector, a shape reference, an up-to reference, a
@@ -81,6 +83,15 @@ def close_unverified(
     try:
         document.recompute()
         report = transaction.post_verify(document, handle, members, refs_before)
+        pending = _still_touched(document, members)
+        if report["passed"] and pending:
+            # A recompute that rebuilt nothing (skipped or aborted) proves nothing about a member.
+            report = {
+                "passed": False,
+                "explanation": "recompute left "
+                f"{len(pending)} object(s) Touched: {', '.join(pending)}; the document may "
+                "skip recomputes (RecomputesFrozen) or a recompute was aborted",
+            }
     except Exception as exc:  # noqa: BLE001 - a failed check is a failed close, never a raw error
         report = {"passed": False, "explanation": f"{type(exc).__name__}: {exc}"}
     finally:
@@ -89,7 +100,43 @@ def close_unverified(
     if report["passed"]:
         registry.clear_unverified(handle, members)
         return None
-    return _refusal(document, members, report["explanation"])
+    return _refusal(document, members, report["explanation"], _still_touched(document, members))
+
+
+def _still_touched(document: object, members: list[str]) -> list[str]:
+    """The unfrozen members whose ``State`` still holds ``Touched``."""
+    pending = []
+    for name in members:
+        obj = document.getObject(name)
+        if obj is not None and "Touched" in list(obj.State) and not shim.is_frozen(obj):
+            pending.append(name)
+    return pending
+
+
+def close_before_gate(
+    registry: DocumentRegistry, handle: str, document: object, tool: str, recompute: bool
+) -> tuple[ResultEnvelope | None, str | None]:
+    """Close the set before a mutation's gate; return ``(refusal, token_digest)``.
+
+    ``token_digest`` is the document's digest before the close, taken only when a close will run
+    on a non-empty set: a preview token binds what the previewer saw, and the close rebuilds
+    shapes before the gate reads its own fingerprint.
+    """
+    if not unverified_needs_close(registry, handle, tool, recompute):
+        return None, None
+    from freecad_buddy.usecases.fingerprint import fingerprint
+
+    try:
+        token_digest = fingerprint(document)["digest"]
+    except Exception:  # noqa: BLE001 - the gate reports an unreadable state itself
+        token_digest = None
+    return close_unverified(registry, handle, document), token_digest
+
+
+def unverified_needs_close(
+    registry: DocumentRegistry, handle: str, tool: str, recompute: bool
+) -> bool:
+    return needs_close(tool, recompute) and bool(registry.unverified(handle))
 
 
 def _is_frozen(document: object, name: str) -> bool:
@@ -97,11 +144,18 @@ def _is_frozen(document: object, name: str) -> bool:
     return obj is not None and shim.is_frozen(obj)
 
 
-def _refusal(document: object, members: list[str], explanation: str | None) -> ResultEnvelope:
+def _refusal(
+    document: object, members: list[str], explanation: str | None, pending: list[str]
+) -> ResultEnvelope:
     """The ``unverified.close_failed`` refusal: the requested call never started."""
     failing = [{"name": name, "status": status} for name, status in invalid_objects(document)]
+    failing += [
+        {"name": name, "status": "Touched"}
+        for name in pending
+        if name not in {entry["name"] for entry in failing}
+    ]
     objects = failing or [{"name": name, "status": explanation or ""} for name in members]
-    names = [entry["name"] for entry in objects]
+    names = [entry["name"] for entry in objects][:_LISTED_OBJECTS]
     message = f"the close of the unverified set ran and failed: {explanation}"
     return {
         "schema": "fcb.result-envelope/1",
@@ -139,5 +193,9 @@ def record_result(
         return
     if not recompute and not block["rolled_back"]:
         registry.mark_unverified(handle, block.get("touched") or [], document)
+    elif not recompute:
+        # The abort restored objects without a recompute, so an object that was Touched stays
+        # Touched; the next bracket would rebuild it inside its own transaction.
+        registry.mark_unverified(handle, touched_objects(document), document)
     block["unverified"] = registry.unverified(handle, document)
     block["frozen"] = shim.frozen_objects(document)

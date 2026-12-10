@@ -15,7 +15,6 @@ import zipfile
 from unittest import mock
 
 import FreeCAD as App
-import Part
 
 from freecad_buddy.usecases import (
     confirm,
@@ -30,6 +29,9 @@ from freecad_buddy.usecases import (
     verify,
 )
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
+from freecad_buddy.usecases import preview as preview_module
+from freecad_buddy.usecases import screenshot, transaction
+from infc.rollback_plant import abort_restores_nothing
 from infc.test_feature_tools import _FeatureFixture, mm, sub
 
 CLOSE_NAME = unverified.CLOSE_TRANSACTION_NAME
@@ -373,9 +375,7 @@ class PreviewTest(_FeatureFixture):
         # Arrange
         self.defer_a_pad()
         token = self.preview()["structured_content"]["preview_id"]
-        self.document().getObject("Sk").addGeometry(
-            Part.LineSegment(App.Vector(20, 20, 0), App.Vector(30, 20, 0)), True
-        )
+        self.document().getObject("PadA").Length = 8
         self.document().recompute()
 
         # Act
@@ -385,6 +385,21 @@ class PreviewTest(_FeatureFixture):
         with self.assertRaises(ValidationError):
             act()
         self.assertIsNone(self.document().getObject("BoxP"))
+
+    def test_should_leave_the_live_document_and_set_unchanged_when_a_preview_runs(self):
+        # Arrange
+        self.defer_a_pad()
+        undo_before = list(self.document().UndoNames)
+        members_before = self.members()
+
+        # Act
+        envelope = self.preview()
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(list(self.document().UndoNames), undo_before)
+        self.assertEqual(self.members(), members_before)
+        self.assertIn("Touched", self.document().getObject("PadA").State)
 
     def test_should_not_charge_the_unverified_rebuild_to_the_op_when_a_deferred_op_is_previewed(
         self,
@@ -522,6 +537,19 @@ class FrozenTouchedTest(_Fixture):
         self.assertEqual(recomputed["structured_content"]["frozen"], ["BoxA"])
         self.assertEqual(verified["status"], "OK")
 
+    def test_should_not_list_a_frozen_touched_object_when_the_preview_or_render_sweeps(self):
+        # Arrange
+        self.frozen_fixture()
+        document = self.document()
+
+        # Act
+        swept = preview_module._error_sweep(document)
+        dirty = screenshot._document_is_dirty(document)
+
+        # Assert
+        self.assertEqual(swept, [])
+        self.assertFalse(dirty)
+
     def test_should_skip_a_frozen_member_when_the_close_runs(self):
         # Arrange
         self.frozen_fixture()
@@ -605,6 +633,178 @@ class DeferredDressUpTest(_FeatureFixture):
         self.assertEqual(block["rollback_proven"], "rolled_back_verified")
         self.assertEqual(block["fingerprint_after"]["digest"], before["digest"])
         self.assertIsNone(self.document().getObject("TooBig"))
+
+
+class StillTouchedTest(_Fixture):
+    def test_should_refuse_and_keep_the_member_when_the_close_recompute_rebuilds_nothing(self):
+        # Arrange
+        _box(self.registry, self.handle, "BoxA", recompute=False)
+        self.document().RecomputesFrozen = True
+
+        # Act
+        envelope = _box(self.registry, self.handle, "BoxB", recompute=True)
+
+        # Assert
+        self.document().RecomputesFrozen = False
+        self.assertEqual(envelope["status"], "RECOMPUTE_ERROR")
+        self.assertEqual(envelope["detail"]["code"], "unverified.close_failed")
+        self.assertIs(envelope["detail"]["data"]["started"], False)
+        self.assertEqual(self.members(), ["BoxA"])
+        self.assertIsNone(self.document().getObject("BoxB"))
+
+
+class DeferredFilletReopenTest(_FeatureFixture):
+    def test_should_keep_a_deferred_fillet_unverified_when_the_document_is_reopened(self):
+        # Arrange
+        body, base = self.block()
+        shape = self.document().getObject(base).Shape
+        vertical = [
+            f"Edge{i}"
+            for i, edge in enumerate(shape.Edges, 1)
+            if abs(edge.Vertexes[0].Point.z - edge.Vertexes[-1].Point.z) > 1e-9
+        ]
+        features.feature_fillet(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            base=base,
+            name="Corners",
+            edges=[sub(base, name) for name in vertical],
+            radius=mm(2.0),
+            recompute=False,
+        )
+        scratch = tempfile.mkdtemp(prefix="fcb-fillet-")
+        path = os.path.join(scratch, "fillet.FCStd")
+
+        # Act
+        touched = "Touched" in self.document().getObject("Corners").State
+        self.registry.document_save(self.handle, path)
+        self.registry.document_close(self.handle)
+        opened = self.registry.document_open(path)
+        reopened = opened["structured_content"]["doc"]
+        members = self.registry.with_document(reopened, lambda h, _d: self.registry.unverified(h))
+        shutil.rmtree(scratch, ignore_errors=True)
+
+        # Assert
+        self.assertTrue(touched)
+        self.assertIn("Corners", members)
+
+
+class DeferredPropertyRollbackTest(_Fixture):
+    def test_should_not_report_a_verified_rollback_when_the_abort_restored_nothing(self):
+        # Arrange
+        _box(self.registry, self.handle, "BoxA", recompute=True)
+
+        def op(document):
+            document.BoxA.Label = "Renamed"
+            raise RuntimeError("planted op failure")
+
+        # Act
+        with abort_restores_nothing(self.registry, self.handle):
+            wrapped = self.document()
+            _, envelope = transaction.run_mutation(
+                wrapped, self.handle, "planted", op, recompute=False
+            )
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertNotEqual(block["rollback_proven"], "rolled_back_verified")
+
+
+class GateOrderTest(_Fixture):
+    def test_should_take_the_rollback_baseline_after_the_close_when_a_recomputing_edit_fails(self):
+        # Arrange
+        features.feature_part_primitive(
+            self.registry,
+            doc=self.handle,
+            kind="sphere",
+            name="SphA",
+            radius=mm(5),
+            recompute=False,
+        )
+        calls = []
+        real = features._part_primitive_values
+
+        def fail_in_the_op(kind, given):
+            calls.append(kind)
+            if len(calls) > 1:
+                raise RuntimeError("planted op failure")
+            return real(kind, given)
+
+        # Act
+        with mock.patch.object(features, "_part_primitive_values", fail_in_the_op):
+            envelope = _box(self.registry, self.handle, "BoxB", recompute=True)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(block["rollback_proven"], "rolled_back_verified")
+        self.assertEqual(
+            block["fingerprint_before"]["digest"], block["fingerprint_after"]["digest"]
+        )
+
+
+class PadFixtureTest(_FeatureFixture):
+    def defer_a_pad(self):
+        body = self.empty_body()
+        self.rect_sketch(body, "Sk", 0, 0, 10, 10)
+        features.feature_pad(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Sk",
+            name="PadA",
+            length=mm(5),
+            recompute=False,
+        )
+
+    def members(self):
+        return self.registry.with_document(self.handle, lambda h, _d: self.registry.unverified(h))
+
+    def test_should_commit_the_close_transaction_when_the_checks_fail(self):
+        # Arrange
+        self.defer_a_pad()
+        features.feature_part_primitive(
+            self.registry,
+            doc=self.handle,
+            kind="box",
+            name="BoxE",
+            length=mm(10),
+            width=mm(10),
+            height=mm(10),
+            recompute=False,
+        )
+        self.document().getObject("BoxE").Length = 0
+
+        # Act
+        refusal = self.registry.with_document(
+            self.handle, lambda h, d: unverified.close_unverified(self.registry, h, d)
+        )
+
+        # Assert
+        self.assertEqual(refusal["detail"]["code"], "unverified.close_failed")
+        self.assertIn(unverified.CLOSE_TRANSACTION_NAME, list(self.document().UndoNames))
+
+    def test_should_empty_the_set_when_the_undo_recompute_rebuilds_every_member_clean(self):
+        # Arrange
+        self.defer_a_pad()
+        features.feature_part_primitive(
+            self.registry,
+            doc=self.handle,
+            kind="box",
+            name="BoxB",
+            length=mm(10),
+            width=mm(10),
+            height=mm(10),
+            recompute=False,
+        )
+
+        # Act
+        envelope = self.registry.document_undo(self.handle)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(envelope["structured_content"]["unverified"], [])
+        self.assertEqual(self.members(), [])
 
 
 if __name__ == "__main__":

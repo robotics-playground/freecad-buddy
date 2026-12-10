@@ -322,7 +322,7 @@ def _is_display_state(tool: str, params: dict) -> bool:
 
 
 def gate_mutation(
-    document: object, handle: str, tool: str, params: dict
+    document: object, handle: str, tool: str, params: dict, token_digest: str | None = None
 ) -> tuple[ApprovalRecord, FingerprintRecord | None]:
     """Authorize the mutation ``tool`` is about to run on ``document``; return the approval and
     the fingerprint it was taken against.
@@ -335,6 +335,11 @@ def gate_mutation(
     is hashed once before the bracket and the approval line names the same ``fingerprint_before``
     as the mutation lines. The record is ``None`` on a preview's copy, which is not fingerprinted
     here.
+
+    ``token_digest`` is the digest a preview token is compared against when it differs from the
+    live reading: a close of the unverified set runs before the gate fingerprint and rebuilds
+    shapes, while the token binds the digest the previewer saw before that close. The approval
+    and the returned record still carry the post-close reading.
 
     A display-state call is approved in either posture; its value is still validated by the
     tool's own precheck, which runs after this gate.
@@ -385,9 +390,10 @@ def gate_mutation(
         tool=tool,
         args=args,
         doc_handle=handle,
-        fingerprint_now=record["digest"],
+        fingerprint_now=token_digest or record["digest"],
         auto_approve=auto_approve(),
     )
+    approval["fingerprint_before"] = record["digest"]
     return approval, record
 
 

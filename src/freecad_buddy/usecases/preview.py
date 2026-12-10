@@ -203,7 +203,7 @@ def _error_sweep(document: object) -> list[dict]:
     errors = []
     for obj in document.Objects:
         state = list(getattr(obj, "State", None) or [])
-        if not _ERROR_STATES.intersection(state):
+        if not _ERROR_STATES.intersection(state) or shim.is_frozen(obj):
             continue
         getter = getattr(obj, "getStatusString", None)
         message = str(getter()) if callable(getter) else "; ".join(state)
@@ -457,21 +457,13 @@ def preview_dry_run(
     params = {"doc": doc, "operation": {"tool": tool, "args": args}, "render": render}
     _audit(audit_sink, "before", tool, doc, params, None)
 
-    # An apply closes the unverified set before it takes its gate fingerprint, and the token
-    # binds that fingerprint. The preview closes first for the same reason, so both read the
-    # document as the close leaves it. An op with ``recompute: false`` that reads no geometry
-    # applies without a close, and so does its preview.
+    # The preview never closes the live set: it reads only, as its read-only hint promises. The
+    # copy closes it instead. An apply closes the live set first and compares the token with the
+    # digest it read before that close, which is the digest bound here.
     deferred_apply = args.get("recompute") is False
     needs_close = unverified.needs_close(tool, not deferred_apply)
-
-    def prepare(h: str, d: object) -> tuple[str, object, ResultEnvelope | None, list[str]]:
-        refusal = unverified.close_unverified(registry, h, d) if needs_close else None
-        return h, d, refusal, registry.unverified(h)
-
-    handle, live, refusal, live_unverified = registry.with_document(doc, prepare)
-    if refusal is not None:
-        _audit(audit_sink, "after", tool, doc, params, refusal["status"])
-        return refusal
+    handle, live = registry.with_document(doc, lambda h, d: (h, d))
+    live_unverified = registry.with_document(doc, lambda h, _d: registry.unverified(h))
     fp_before = fingerprint(live)
     # The diff publishes this digest, and a later document_undo may name it as its expectation.
     result_projection.remember(fp_before)
@@ -498,9 +490,9 @@ def preview_dry_run(
             )
             copy = registry.with_document(temp_handle, lambda h, d: d)
             copy.recompute()
-            if live_unverified and not needs_close:
-                # The apply leaves the unverified objects as they are, so the diff must not charge
-                # their rebuild to the op: it measures from the rebuilt copy.
+            if live_unverified:
+                # The copy's recompute rebuilds the unverified objects, so the diff must not
+                # charge that rebuild to the op: it measures from the rebuilt copy.
                 before = document_metrics(copy)
 
             # The op runs OUTSIDE registry.with_document: the registry lock is non-reentrant, so
@@ -516,6 +508,10 @@ def preview_dry_run(
             with confirm.preview_exemption() as exemption:
                 op_envelope = op_fn(registry, doc=temp_handle, **run_args)
             gated_args_digest = exemption.args_digest
+            refused = (op_envelope.get("detail") or {}).get("code") == unverified.CLOSE_FAILED_CODE
+            if refused:
+                _audit(audit_sink, "after", tool, doc, params, op_envelope["status"])
+                return op_envelope
             if deferred_apply and exemption.args is not None:
                 gated_args_digest = confirm.args_digest({**exemption.args, "recompute": False})
 

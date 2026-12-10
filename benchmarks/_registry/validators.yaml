@@ -126,7 +126,7 @@ fingerprint:
 
 run_mutation:
   suite: g2/fault-injection/
-  validator_sha: "22531fa475cb8de1664c30f718dfd523051a866e9c8c2990658b6e78efc85f45"
+  validator_sha: "6c9b2ed96e8ccdc7c858ab8a63d2c7e56d2e11f8d4c3fa69585f6fa87691fc21"
   last_run:
     run_id: g2-2026-12-10-1
     sensitivity: 0.0

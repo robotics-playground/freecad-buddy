@@ -421,11 +421,12 @@ def _feature_mutation(
     def call(handle: str, document: object):
         # The close runs before the gate fingerprint: a recomputing bracket would otherwise
         # rebuild the unverified objects and break its own rollback proof.
-        if unverified.needs_close(tool, recompute):
-            refusal = unverified.close_unverified(registry, handle, document)
-            if refusal is not None:
-                return document, refusal
-        approval, fp_before = confirm.gate_mutation(document, handle, tool, params)
+        refusal, token_digest = unverified.close_before_gate(
+            registry, handle, document, tool, recompute
+        )
+        if refusal is not None:
+            return document, refusal
+        approval, fp_before = confirm.gate_mutation(document, handle, tool, params, token_digest)
         if precheck is not None:
             precheck(document)
         confirm.spend_confirm(approval, params)
@@ -4387,7 +4388,7 @@ def _check_part_boolean_inputs(base_obj: object, tool_objs: list[object]) -> Non
         # State proves nothing: the whole dependency closure is read.
         for upstream in (obj, *obj.OutListRecursive):
             stale = _FAILED_STATES & set(upstream.State)
-            if stale:
+            if stale and not shim.is_frozen(upstream):
                 subject = (
                     obj.Name if upstream is obj else f"{upstream.Name} (a dependency of {obj.Name})"
                 )
