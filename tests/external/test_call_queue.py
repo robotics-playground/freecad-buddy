@@ -279,11 +279,11 @@ def test_Should_not_mark_the_document_suspect_When_a_mutating_call_is_refused_as
 
 def test_Should_name_a_hung_freecad_When_the_listener_refuses_three_calls_as_busy():
     # Arrange
-    from freecad_buddy.adapters.rpc_listener import _busy_envelope
+    from freecad_buddy.adapters.rpc_dispatch import busy_envelope
 
     class _BusyClient:
         def call(self, method, params=None, *, read_timeout_s=None):
-            return _busy_envelope()
+            return busy_envelope()
 
     target = _registry(_BusyClient())
 

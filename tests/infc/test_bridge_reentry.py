@@ -187,5 +187,40 @@ class BridgeReentryTest(unittest.TestCase):
         self.assertEqual(replies["third"]["status"], "OK")
 
 
+class RealQtPumpTest(unittest.TestCase):
+    """The real ``QtMainThreadExecutor`` under FreeCAD's PySide defers a nested call event."""
+
+    def setUp(self):
+        from PySide import QtCore
+
+        from freecad_buddy.hosts.gui_addon import pump
+
+        self.QtCore = QtCore
+        self.pump = pump
+        self.app = QtCore.QCoreApplication.instance() or QtCore.QCoreApplication([])
+
+    def test_Should_defer_a_posted_call_until_the_outer_call_returns_When_events_are_pumped(self):
+        # Arrange
+        target = self.pump.QtMainThreadExecutor()
+        order = []
+
+        def inner():
+            order.append("inner")
+
+        def outer():
+            order.append("outer-start")
+            target.submit(inner)
+            self.QtCore.QCoreApplication.processEvents()
+            order.append("outer-end")
+
+        # Act
+        target.submit(outer)
+        self.QtCore.QCoreApplication.processEvents()
+        self.QtCore.QCoreApplication.processEvents()
+
+        # Assert
+        self.assertEqual(order, ["outer-start", "outer-end", "inner"])
+
+
 if __name__ == "__main__":
     unittest.main()

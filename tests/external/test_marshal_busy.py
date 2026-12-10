@@ -96,3 +96,23 @@ def test_Should_not_refuse_When_the_earlier_call_finished_within_its_budget():
 
     # Assert
     assert result == "second"
+
+
+def test_Should_return_bridge_busy_When_a_handler_marshal_refuses_inside_dispatch():
+    # Arrange
+    from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod
+
+    inner, executor = _timed_out_marshal()
+    registry = MethodRegistry()
+    registry.register(
+        RpcMethod(name="script_exec", handler=lambda **_p: inner.call(lambda: "again", 0.05))
+    )
+
+    # Act
+    envelope = registry.dispatch("script_exec", {})
+
+    # Assert
+    assert envelope["status"] == "TIMEOUT"
+    assert envelope["detail"]["code"] == "bridge.busy"
+    assert envelope["detail"]["data"] == {"started": False}
+    assert executor.submitted == 1

@@ -15,7 +15,7 @@ import traceback
 from dataclasses import dataclass, field
 from typing import Callable
 
-from freecad_buddy.adapters.marshal import MarshalTimeout
+from freecad_buddy.adapters.marshal import MarshalBusy, MarshalTimeout
 from freecad_buddy.contracts import ResultEnvelope, mirror_text
 from freecad_buddy.usecases import shim
 from freecad_buddy.usecases.documents import CodedValidationError, ValidationError
@@ -115,6 +115,25 @@ def _refusal_code(exc: BaseException) -> str | None:
     return None
 
 
+def busy_envelope() -> ResultEnvelope:
+    """A ``TIMEOUT`` for a call that never ran (AD-27): safe to send again, no suspect mark."""
+    structured: dict = {}
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "TIMEOUT",
+        "detail": {
+            "code": "bridge.busy",
+            "message": (
+                "An earlier call is still running in FreeCAD. This call was not started. "
+                "Send it again after the earlier call ends."
+            ),
+            "data": {"started": False},
+        },
+        "structured_content": structured,
+        "text": mirror_text(structured),
+    }
+
+
 def _error_envelope(status: str, exc: BaseException, *, unexpected: bool = False) -> ResultEnvelope:
     tb = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
     # A client error (INVALID_INPUT — unknown handle/object/path, bad param) is expected traffic,
@@ -178,6 +197,8 @@ class MethodRegistry:
             return method.handler(**params)
         except ValidationError as exc:
             return _error_envelope("INVALID_INPUT", exc)
+        except MarshalBusy:
+            return busy_envelope()
         except MarshalTimeout as exc:
             # A timed-out call may still be running, so the session stays document-suspect until
             # a fingerprint check confirms state.
