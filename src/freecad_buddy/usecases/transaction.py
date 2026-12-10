@@ -111,7 +111,7 @@ class _ResolvedRegistry:
     def with_document(self, _doc: str | None, fn: Callable[[str, object], object]) -> object:
         return fn(self._handle, self._document)
 
-    def unverified(self, _handle: str) -> list[str]:
+    def unverified(self, _handle: str, _document: object | None = None) -> list[str]:
         """No members: a check that runs inside a bracket or a close never closes the set."""
         return []
 

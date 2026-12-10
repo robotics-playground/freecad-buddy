@@ -158,7 +158,11 @@ def test_Should_carry_the_self_read_warnings_into_the_verdict_When_the_oracles_a
         export_oracle.stl_oracle(path, BOX_VOLUME, BAND),
         export_oracle.StdlibStlOracle().check(path),
     ]
-    warning = stale._warning(stale.UNVERIFIED_ID, "Box")
+    warning = {
+        "id": "stale.unverified",
+        "passed": False,
+        "detail": {"message": "Box is stale", "objects": ["Box"]},
+    }
     facts = {**_facts(path), "warnings": [warning]}
 
     # Act
@@ -181,3 +185,58 @@ def test_Should_add_no_warnings_key_When_the_self_read_carries_none():
 
     # Assert
     assert "warnings" not in target["structured_content"]
+
+
+def test_Should_list_the_warnings_in_name_order_When_several_objects_are_stale():
+    # Arrange
+    scope = [_Object("Zed"), _Object("Alpha"), _Object("Mid")]
+
+    # Act
+    target = _warnings(_Registry({"Zed", "Alpha"}), scope)
+
+    # Assert
+    assert [w["detail"]["objects"] for w in target] == [["Alpha"], ["Zed"]]
+
+
+def test_Should_skip_a_dependency_of_another_document_When_the_scope_is_built():
+    # Arrange
+    document = object()
+    foreign = _Object("Box")
+    foreign.Document = object()
+    pad = _Object("Pad", [foreign])
+    pad.Document = document
+
+    # Act
+    target = stale.stale_warnings(_Registry({"Box"}), "h", document, [pad])
+
+    # Assert
+    assert target == []
+
+
+def test_Should_keep_the_measurement_When_the_out_list_raises():
+    # Arrange
+    class Cyclic(_Object):
+        @property
+        def OutListRecursive(self):
+            raise RuntimeError("cyclic dependency detected")
+
+        @OutListRecursive.setter
+        def OutListRecursive(self, _value):
+            pass
+
+    # Act
+    target = _warnings(_Registry({"Box"}), [Cyclic("Box")])
+
+    # Assert
+    assert [w["id"] for w in target] == ["stale.unverified"]
+
+
+def test_Should_leave_the_text_alone_When_a_warning_is_not_a_stale_one():
+    # Arrange
+    other = {"id": "sketch.partially_redundant", "passed": False}
+
+    # Act
+    target = with_stale_text("ok", [other])
+
+    # Assert
+    assert target == "ok"

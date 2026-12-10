@@ -1659,6 +1659,85 @@ def test_Should_pass_the_facet_counts_to_both_oracles_When_the_proxy_verifies_an
     assert seen["stdlib_counts"] == [12, 12]
 
 
+def _stale_self_read():
+    warning = {
+        "id": "stale.unverified",
+        "passed": False,
+        "detail": {"message": "Box was edited", "objects": ["Box"]},
+    }
+    structured = {
+        "source": {"volume": 1000.0, "is_mm": True},
+        "volume_band": 0.5,
+        "path": "part.file",
+        "banner": {},
+        "self_read": {"readable": True, "facets": 12, "vertices": 8, "bbox": [10.0, 10.0, 10.0]},
+        "recorded": {"facets": 12, "vertices": 8},
+        "tess": {"linear": 0.1, "angular": 0.5},
+        "warnings": [warning],
+    }
+    return warning, structured
+
+
+def _agreeing_oracles(monkeypatch):
+    from freecad_buddy.adapters import export_oracle
+
+    def leg(name):
+        return lambda *_a, **_k: {"oracle": name, "checks": [], "ok": True}
+
+    monkeypatch.setattr(export_oracle, "mesh3mf_oracle", leg("lib3mf"))
+    monkeypatch.setattr(export_oracle, "stl_oracle", leg("trimesh_stl"))
+    monkeypatch.setattr(
+        export_oracle.StdlibStlOracle, "check", lambda *_a, **_k: leg("stdlib_stl")()
+    )
+
+
+@pytest.mark.parametrize("tool", ["verify_export_stl", "verify_export_3mf"])
+def test_Should_carry_the_stale_warning_into_the_report_When_the_proxy_verifies_a_mesh(
+    monkeypatch, tool
+):
+    # Arrange
+    from freecad_buddy.hosts import rpc_proxy
+
+    warning, structured = _stale_self_read()
+    _agreeing_oracles(monkeypatch)
+    target = rpc_proxy._mesh_verify_proxy_handler(
+        _SelfReadClient(structured), rpc_proxy.CallQueue(1.0), _tool_spec(tool), 0.0
+    )
+
+    # Act
+    envelope = target(doc="fcb-doc:D", export_id="e1")
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert envelope["structured_content"]["warnings"] == [warning]
+    assert "Box (unverified)" in envelope["text"]
+
+
+@pytest.mark.parametrize("fmt", ["stl", "3mf"])
+def test_Should_carry_the_stale_warning_into_the_report_When_the_catalog_verifies_a_mesh(
+    monkeypatch, fmt
+):
+    # Arrange
+    from freecad_buddy.hosts import tool_catalog
+
+    warning, structured = _stale_self_read()
+    _agreeing_oracles(monkeypatch)
+    name = f"export_self_read_{fmt}"
+    monkeypatch.setattr(
+        tool_catalog.exports,
+        name,
+        lambda *_a, **_k: {"status": "OK", "structured_content": structured},
+    )
+    target = tool_catalog._mesh_verify_handler(DocumentRegistry(), None, None, fmt)
+
+    # Act
+    envelope = target(doc="fcb-doc:D", export_id="e1")
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert envelope["structured_content"]["warnings"] == [warning]
+
+
 def test_Should_write_both_digests_on_the_after_line_When_script_exec_returns_them(tmp_path):
     # Arrange
     audit_path = tmp_path / "audit.jsonl"

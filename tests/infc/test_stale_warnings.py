@@ -15,7 +15,7 @@ import FreeCAD as App
 import Part
 import Sketcher
 
-from freecad_buddy.usecases import exports, features, queries, stale, verify
+from freecad_buddy.usecases import exports, features, queries, stale, transaction, verify
 from freecad_buddy.usecases.exports import ExportRegistry
 from infc.test_feature_tools import mm
 from infc.test_unverified_close import _Fixture, _box
@@ -186,44 +186,80 @@ class ExportWarningTest(_StaleFixture):
 
 
 class VerifyExportWarningTest(_StaleFixture):
-    def export_deferred(self, fmt):
-        self.recomputed_box("BoxA")
-        self.deferred_edit("BoxA")
+    def write_export(self, fmt, name):
         write = {"step": exports.export_step, "stl": exports.export_stl, "3mf": exports.export_3mf}
-        written = write[fmt](self.registry, self.exports, self.handle, self.path(f"a.{fmt}"))
+        written = write[fmt](self.registry, self.exports, self.handle, self.path(f"{name}.{fmt}"))
         return written["structured_content"]["export_id"]
 
-    def test_should_warn_on_the_recorded_objects_when_a_step_export_is_verified(self):
+    def verify_step(self, export_id):
+        return exports.verify_export_step(self.registry, self.exports, self.handle, export_id)
+
+    def test_should_repeat_the_write_time_warning_when_a_step_export_is_verified(self):
         # Arrange
-        export_id = self.export_deferred("step")
+        self.recomputed_box("BoxA")
+        self.deferred_edit("BoxA")
+        export_id = self.write_export("step", "a")
 
         # Act
-        envelope = exports.verify_export_step(self.registry, self.exports, self.handle, export_id)
+        envelope = self.verify_step(export_id)
 
         # Assert
         self.assertEqual(warned(envelope), [(UNVERIFIED, ["BoxA"])])
 
-    def test_should_not_change_the_verdict_when_a_step_export_is_verified_with_a_warning(self):
+    def test_should_still_warn_when_the_set_closed_after_the_stale_export_was_written(self):
         # Arrange
-        export_id = self.export_deferred("step")
-        before = exports.verify_export_step(self.registry, self.exports, self.handle, export_id)
+        self.recomputed_box("BoxA")
+        self.deferred_edit("BoxA")
+        export_id = self.write_export("step", "a")
         self.registry.document_recompute(self.handle)
 
         # Act
-        after = exports.verify_export_step(self.registry, self.exports, self.handle, export_id)
+        envelope = self.verify_step(export_id)
 
         # Assert
-        self.assertNotIn("warnings", after["structured_content"])
-        self.assertEqual(before["status"], after["status"])
+        self.assertEqual(self.members(), [])
+        self.assertEqual(warned(envelope), [(UNVERIFIED, ["BoxA"])])
+
+    def test_should_not_warn_when_a_clean_export_is_verified_after_a_later_deferred_edit(self):
+        # Arrange
+        self.recomputed_box("BoxA")
+        export_id = self.write_export("step", "a")
+        self.deferred_edit("BoxA")
+
+        # Act
+        envelope = self.verify_step(export_id)
+
+        # Assert
+        self.assertNotIn("warnings", envelope["structured_content"])
+
+    def test_should_grade_the_same_when_a_stale_and_a_clean_export_are_verified(self):
+        # Arrange
+        self.recomputed_box("BoxA")
+        clean_id = self.write_export("step", "clean")
+        self.deferred_edit("BoxA")
+        stale_id = self.write_export("step", "stale")
+
+        # Act
+        clean = self.verify_step(clean_id)
+        warned_report = self.verify_step(stale_id)
+
+        # Assert
+        self.assertEqual(clean["status"], warned_report["status"])
         self.assertEqual(
-            [check["passed"] for check in before["structured_content"]["checks"]],
-            [check["passed"] for check in after["structured_content"]["checks"]],
+            [check["id"] for check in clean["structured_content"]["checks"]],
+            [check["id"] for check in warned_report["structured_content"]["checks"]],
+        )
+        self.assertEqual(
+            [check["passed"] for check in clean["structured_content"]["checks"]],
+            [check["passed"] for check in warned_report["structured_content"]["checks"]],
         )
 
-    def test_should_carry_the_warning_in_the_self_read_facts_when_a_mesh_export_is_verified(self):
+    def test_should_carry_the_write_time_warning_in_the_self_read_facts_of_a_mesh_export(self):
         # Arrange
-        stl_id = self.export_deferred("stl")
-        mf_id = self.export_deferred_second()
+        self.recomputed_box("BoxA")
+        self.deferred_edit("BoxA")
+        stl_id = self.write_export("stl", "a")
+        mf_id = self.write_export("3mf", "a")
 
         # Act
         stl = exports.export_self_read_stl(self.registry, self.exports, self.handle, stl_id)
@@ -232,10 +268,6 @@ class VerifyExportWarningTest(_StaleFixture):
         # Assert
         self.assertEqual(warned(stl), [(UNVERIFIED, ["BoxA"])])
         self.assertEqual(warned(mf), [(UNVERIFIED, ["BoxA"])])
-
-    def export_deferred_second(self):
-        written = exports.export_3mf(self.registry, self.exports, self.handle, self.path("b.3mf"))
-        return written["structured_content"]["export_id"]
 
 
 class VerifyWarningTest(_StaleFixture):
@@ -269,6 +301,21 @@ class VerifyWarningTest(_StaleFixture):
         # Assert
         self.assertEqual(envelope["status"], "OK")
         self.assertEqual(warned(envelope), [(FROZEN, ["BoxA"])])
+
+    def test_should_stay_silent_when_the_bracket_grades_with_its_own_registry(self):
+        # Arrange
+        self.recomputed_box("BoxA")
+        self.freeze_on_reopen("Part::Box", "BoxA")
+        document = self.document()
+        bracket_registry = transaction._ResolvedRegistry(self.handle, document)
+
+        # Act
+        bracket = verify.verify_shape(bracket_registry, self.handle, "BoxA")
+        live = verify.verify_shape(self.registry, self.handle, "BoxA")
+
+        # Assert
+        self.assertNotIn("warnings", bracket["structured_content"])
+        self.assertEqual(warned(live), [(FROZEN, ["BoxA"])])
 
     def test_should_not_warn_when_an_unrelated_object_is_unverified(self):
         # Arrange
@@ -322,7 +369,7 @@ class VerifyWarningTest(_StaleFixture):
         # Assert
         self.assertEqual(warned(envelope), [(FROZEN, ["Sk"])])
 
-    def test_should_not_warn_when_a_sketch_was_closed_before_it_is_verified(self):
+    def test_should_not_warn_when_a_plain_sketch_is_verified(self):
         # Arrange
         document = self.document()
         sketch = document.addObject("Sketcher::SketchObject", "Sk")
@@ -344,21 +391,55 @@ class QueryWarningTest(_StaleFixture):
         self.deferred_edit("BoxA")
 
     def test_should_warn_when_mass_properties_read_a_deferred_edit(self):
+        # Arrange
+        name = "BoxA"
+
         # Act
-        single = queries.query_mass_properties(self.registry, self.handle, object="BoxA")
-        several = queries.query_mass_properties(
-            self.registry, self.handle, objects=["BoxA", "BoxB"]
-        )
-        other = queries.query_mass_properties(self.registry, self.handle, object="BoxB")
+        envelope = queries.query_mass_properties(self.registry, self.handle, object=name)
 
         # Assert
-        self.assertEqual(warned(single), [(UNVERIFIED, ["BoxA"])])
-        self.assertEqual(warned(several), [(UNVERIFIED, ["BoxA"])])
-        self.assertNotIn("warnings", other["structured_content"])
+        self.assertEqual(warned(envelope), [(UNVERIFIED, ["BoxA"])])
+
+    def test_should_warn_once_per_stale_object_in_name_order_when_several_are_measured(self):
+        # Arrange
+        self.registry.with_document(
+            self.handle, lambda h, _d: self.registry.mark_unverified(h, ["BoxB"])
+        )
+        names = ["BoxB", "BoxA"]
+
+        # Act
+        envelope = queries.query_mass_properties(self.registry, self.handle, objects=names)
+
+        # Assert
+        self.assertEqual(warned(envelope), [(UNVERIFIED, ["BoxA"]), (UNVERIFIED, ["BoxB"])])
+
+    def test_should_not_warn_when_mass_properties_read_an_unrelated_object(self):
+        # Arrange
+        name = "BoxB"
+
+        # Act
+        envelope = queries.query_mass_properties(self.registry, self.handle, object=name)
+
+        # Assert
+        self.assertNotIn("warnings", envelope["structured_content"])
+
+    def test_should_warn_for_the_dependency_when_a_cut_of_a_deferred_edit_is_measured(self):
+        # Arrange
+        self.cut_of("BoxB", "BoxA")
+        self.deferred_edit("BoxA")
+
+        # Act
+        envelope = queries.query_mass_properties(self.registry, self.handle, object="Cut")
+
+        # Assert
+        self.assertEqual(warned(envelope), [(UNVERIFIED, ["BoxA"])])
 
     def test_should_warn_when_an_object_is_queried(self):
+        # Arrange
+        name = "BoxA"
+
         # Act
-        envelope = queries.query_object(self.registry, self.handle, "BoxA")
+        envelope = queries.query_object(self.registry, self.handle, name)
 
         # Assert
         self.assertEqual(warned(envelope), [(UNVERIFIED, ["BoxA"])])
@@ -375,21 +456,52 @@ class QueryWarningTest(_StaleFixture):
         self.assertEqual(warned(envelope), [(UNVERIFIED, ["BoxA"])])
 
     def test_should_warn_when_a_pair_with_a_deferred_edit_is_measured(self):
+        # Arrange
+        names = ["BoxA", "BoxB"]
+
         # Act
-        envelope = queries.query_interference(self.registry, self.handle, objects=["BoxA", "BoxB"])
+        envelope = queries.query_interference(self.registry, self.handle, objects=names)
 
         # Assert
         self.assertEqual(envelope["status"], "OK")
         self.assertEqual(warned(envelope), [(UNVERIFIED, ["BoxA"])])
 
     def test_should_not_warn_when_the_tools_that_read_no_geometry_run(self):
+        # Arrange
+        name = "BoxA"
+
         # Act
-        placement = queries.query_placement(self.registry, self.handle, "BoxA")
-        dependencies = queries.query_dependencies(self.registry, self.handle, "BoxA")
+        placement = queries.query_placement(self.registry, self.handle, name)
+        dependencies = queries.query_dependencies(self.registry, self.handle, name)
 
         # Assert
         self.assertEqual(warned(placement), [])
         self.assertEqual(warned(dependencies), [])
+
+
+class DependencyGraphTest(_StaleFixture):
+    def test_should_still_measure_when_the_dependency_graph_is_cyclic(self):
+        # Arrange
+        self.recomputed_box("BoxA")
+        obj = self.document().getObject("BoxA")
+        document = self.document()
+
+        class Cyclic:
+            Name = obj.Name
+            Document = document
+
+            @property
+            def OutListRecursive(self):
+                raise RuntimeError("cyclic dependency detected")
+
+        # Act
+        target = self.registry.with_document(
+            self.handle,
+            lambda handle, doc: stale.stale_warnings(self.registry, handle, doc, [Cyclic()]),
+        )
+
+        # Assert
+        self.assertEqual(target, [])
 
 
 if __name__ == "__main__":

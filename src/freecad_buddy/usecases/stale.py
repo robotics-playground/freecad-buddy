@@ -19,7 +19,7 @@ UNVERIFIED_ID = "stale.unverified"
 FROZEN_ID = "stale.frozen"
 
 _REASONS = {
-    UNVERIFIED_ID: "was edited with recompute false and is not rebuilt yet",
+    UNVERIFIED_ID: "was edited with recompute false and no close has verified it",
     FROZEN_ID: "is frozen and FreeCAD never rebuilds it",
 }
 
@@ -44,7 +44,7 @@ def stale_warnings(
             continue
         in_scope[obj.Name] = obj
         if closure:
-            for dependency in getattr(obj, "OutListRecursive", None) or []:
+            for dependency in _dependencies(obj, document):
                 in_scope[dependency.Name] = dependency
     unverified = set(registry.unverified(handle, document))
     checks = []
@@ -54,6 +54,20 @@ def stale_warnings(
         if shim.is_frozen(in_scope[name]):
             checks.append(_warning(FROZEN_ID, name))
     return checks
+
+
+def _dependencies(obj: object, document: object) -> list[object]:
+    """The objects ``obj`` depends on in ``document``; none when FreeCAD cannot walk the graph.
+
+    A cyclic graph raises ``Base::BadGraphError``; a warning never fails the measurement it
+    decorates. A link into another document is skipped: that document keeps its own set, and its
+    object Names are not this document's.
+    """
+    try:
+        dependencies = list(getattr(obj, "OutListRecursive", None) or [])
+    except Exception:  # noqa: BLE001 - FreeCAD raises its own exception types for a bad graph
+        return []
+    return [dep for dep in dependencies if getattr(dep, "Document", document) is document]
 
 
 def attach_stale_warnings(
@@ -70,15 +84,15 @@ def attach_stale_warnings(
     envelope without a structured result (a refusal) is left as it is, and so is the result of a
     registry that sets ``reports_stale`` to ``False`` (the bracket's own checks).
     """
-    structured = envelope.get("structured_content")
-    if (
-        not isinstance(structured, dict)
-        or not structured
-        or not getattr(registry, "reports_stale", True)
-    ):
+    if not getattr(registry, "reports_stale", True):
         return envelope
-    warnings = stale_warnings(registry, handle, document, objects, closure)
-    if warnings:
+    return add_warnings(envelope, stale_warnings(registry, handle, document, objects, closure))
+
+
+def add_warnings(envelope: ResultEnvelope, warnings: list[dict]) -> ResultEnvelope:
+    """Append ``warnings`` to ``envelope`` in place and name their objects in the text."""
+    structured = envelope.get("structured_content")
+    if warnings and isinstance(structured, dict) and structured:
         structured["warnings"] = [*structured.get("warnings", []), *warnings]
         envelope["text"] = with_stale_text(envelope["text"], warnings)
     return envelope
