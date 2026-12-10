@@ -1,10 +1,10 @@
 # Build report: Story 14.2 (reuse App::Link entries in the fingerprint cache)
 
 Branch `feat/gui-responsiveness-14-2` from `feat/gui-responsiveness` @ 37f81816. Spec `spec-14-2-link-aware-fingerprint-cache.md`. Quality bar `quality-bar-14-2.md`.
-Commits: d1671238 (link key, `link_cache`, undo bypass, tests), 25118e08 (validator hashes), 8e659b1d (review patch), 69ae1440 (validator hashes after the patch), plus the records commit.
+Commits: d1671238 (link key, `link_cache`, undo bypass, tests), 25118e08 (validator hashes), 8e659b1d (round 1 patch), 69ae1440 (hashes), 50cc144e (records), 7897809a (round 2 patch), df7c6fc5 (hashes; head before this records update).
 
 ## Change
-- `usecases/fingerprint.py`: `fingerprint(doc, fresh=False, link_cache=True)`. A link (`App::Link`, `App::LinkElement`, no stored `Shape` property) is resolved after the objects it reads. Key = SHA-256 over, for the link and each `ElementList` element: the `brep_sha256` of the linked object's entry from the same pass, and `dumpPropertyContent` (unzipped, full precision) of every property without the `Output` status. Computed anew: link to another document, target with no entry, link naming a sub-object (`Sketch.`), unreadable property. Without a key the entry keeps the `isEqual` reuse.
+- `usecases/fingerprint.py`: `fingerprint(doc, fresh=False, link_cache=True)`. A link (`App::Link`, `App::LinkElement`, no stored `Shape` property) is resolved after the objects it reads. Key = SHA-256 over, for the link and each `ElementList` element: the `brep_sha256` of the linked object's entry from the same pass, and `dumpPropertyContent` (unzipped, full precision) of every property without the `Output` status. Computed anew on every pass and not stored in the cache: link to another document, target with no entry, link naming a sub-object (`Sketch.`), unreadable property.
 - `usecases/documents.py:670,678`: the `document_undo` before and after fingerprints use `link_cache=False`. Rollback proofs already use `fresh=True` (`transaction.py:410,419`).
 - `benchmarks/_registry/validators.yaml`: `verify_shape` re-scored on 26.3 (11/11 detected, false_alarm 0); `fingerprint` hash refreshed (no fault case targets it).
 - Not touched: the 23 unstaged formatter files, `contracts/`, schemas.
@@ -51,3 +51,21 @@ Method: baseline src exported with `git archive 3e2142b0 src` into `/tmp/fcb-bas
 
 ## Left for the leader
 Containers: `fcb-desktop` up, FreeCAD pid listed by `fcb-freecad status`, no open document. `dist/addon` holds the 69ae1440 build.
+
+## Round 2 (three new lenses on d1671238..69ae1440: Blind Hunter opus high, Edge Cases Hunter opus high, Verification Gap Finder sonnet medium)
+Product patch 7897809a: 15 changed lines in `fingerprint.py` (under the 60-line bar), so no round 3.
+| # | Finding | Verdict | Route |
+| --- | --- | --- | --- |
+| R2-1 | A link without a key still read the `isEqual` cache, so `link_cache=False` and the cross-document rule did not hold for it (Blind, Edge) | medium, real | patched: a keyless link is computed anew and not stored; test asserts `Remote` is absent from the cache |
+| R2-2 | The sub-object stub test passed without the fix (`PropertiesList` missing, the `except` returned `None`) (Blind, Edge, Gap) | high for the test, real | patched: stub carries the properties, string and list forms, a `Face1` control that gets a key. Mutant M1 (guard removed): 2 tests fail |
+| R2-3 | No real-FreeCAD test for the sub-object bug (Blind, Gap) | medium | patched: Body with a Pad, an unused sketch, link to `Unused.`; the sketch changes, the link is rebuilt and equals a fresh pass |
+| R2-4 | `_is_link` Shape carve-out and removed target untested (Blind, Gap) | medium | patched: stub test for the carve-out; removed-target test (record equals a fresh pass) |
+| R2-5 | Comments and docstrings stale after round 1 (Blind) | low | patched |
+| R2-6 | LinkTransform case asserted nothing about the digest; positional flag (Blind, Edge, Gap) | low | patched: test asserts the digest stays equal (box at origin, identity `LinkPlacement`); helpers renamed, no flag |
+| R2-7 | Old `changed` test compared `brep_sha256` of other objects; the new one did not (Edge) | low | patched: `Box` entry equal before and after |
+| R2-8 | Undo "after" bypass checked by a call spy only (Blind, Gap) | low | accepted: the `before` call has a poisoned-cache test; the `after` pass runs right after the `before` pass rewrote the cache, so a poison cannot survive between them; the spy now records the `link_cache` value and tolerates positional calls |
+| R2-9 | `validators.yaml` hash bump has no run evidence (Blind, Gap) | low | patched for `verify_shape`: scorer log `2026-12-10-s14-2-infc/score_verify_shape.log` (11/11, false_alarm 0). `fingerprint`: no fault case exists (`not_scored`); hash refresh only, accepted |
+| R2-10 | Cross-document rebuild relies on FreeCAD's getter breaking `isEqual` (Edge, low confidence) | low | closed by R2-1: a keyless link no longer reads the cache |
+Mutants run in a container copy (`/tmp/mut14-2`): M1 drop the sub-object guard (2 tests fail), M2 drop the target hash from the key (2 fail), M3 ignore `link_cache` (3 fail).
+Round 2 evidence: full infc `Ran 1598 tests ... OK (skipped=1)` (`full3.log`); 30 tests in the new file; external in an export 15 failed (wrapper tests only) / 2146 passed; ruff clean; 5 scripts checks exit 0.
+Re-measurement after round 2 on the rebuilt image, same session, n=5: `sketch_create` 25.18 s @3e2142b0 (`sk-base3.json`) -> 2.10 s @df7c6fc5 (`sk-head3.json`), -91.7%; cached fingerprint 0.004 s, digest 5115aea5e285 (`fp-head3.json`). The container is up, FreeCAD running, no open document; `dist/addon` holds the df7c6fc5 build.
