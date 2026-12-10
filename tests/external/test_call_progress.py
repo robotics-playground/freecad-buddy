@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import socket
 import threading
 import time
@@ -69,10 +70,12 @@ class _FakeSession:
     def __init__(self, *, fail: bool = False) -> None:
         self.sent: list[dict] = []
         self.fail = fail
+        self.attempts = 0
 
     async def send_progress_notification(
         self, progress_token, progress, total=None, message=None, related_request_id=None
     ) -> None:
+        self.attempts += 1
         if self.fail:
             raise RuntimeError("stream closed")
         self.sent.append(
@@ -240,7 +243,7 @@ def test_Should_return_the_token_as_sent_When_the_request_carries_token_zero():
 def test_Should_complete_the_call_When_a_progress_send_fails():
     # Arrange
     session = _FakeSession(fail=True)
-    registry = _SlowRegistry(0.3)
+    registry = _SlowRegistry(0.4)
 
     # Act
     envelope = asyncio.run(
@@ -249,6 +252,30 @@ def test_Should_complete_the_call_When_a_progress_send_fails():
 
     # Assert
     assert envelope["status"] == "OK"
+    assert session.attempts == 1
+
+
+def test_Should_not_send_When_the_cancel_lands_while_the_waiter_holds_the_turn():
+    # Arrange
+    from freecad_buddy.adapters.call_progress import CallProgress, current_progress
+    from freecad_buddy.hosts.rpc_proxy import CallQueue
+
+    queue = CallQueue(5.0)
+    sent: list[int] = []
+    progress = CallProgress()
+    context_token = current_progress.set(progress)
+    progress.cancelled.set()
+
+    # Act
+    try:
+        envelope = queue.run(lambda: sent.append(1) or _ok())
+    finally:
+        current_progress.reset(context_token)
+
+    # Assert
+    assert sent == []
+    assert envelope["detail"]["code"] == "bridge.busy"
+    assert "cancelled" in envelope["detail"]["message"]
 
 
 def test_Should_never_send_a_queued_call_to_FreeCAD_When_the_client_cancels_it():
@@ -369,6 +396,60 @@ def test_Should_refuse_the_queued_mutation_as_suspect_When_the_call_before_it_ti
     assert [params["code"] for _method, params in client.calls] == ["first"]
 
 
+def _serve_headless(registry, tmp_path):
+    return build_server(registry, Capabilities(script_exec=True), AuditSink(tmp_path / "a.jsonl"))
+
+
+def _serve_gui(registry, _tmp_path):
+    return build_proxy_server(registry, Capabilities(script_exec=True))
+
+
+@pytest.mark.parametrize("serve", [_serve_headless, _serve_gui])
+@pytest.mark.parametrize("cancel_while", ["running", "queued"])
+def test_Should_keep_the_session_alive_When_a_client_cancels_a_call(tmp_path, serve, cancel_while):
+    # Arrange
+    client = _GatedClient()
+    client.gate.clear()
+    registry = _registry(client, margin=0.0)
+    server = serve(registry, tmp_path)
+    from mcp.shared.exceptions import McpError
+
+    async def scenario():
+        async with create_connected_server_and_client_session(server) as session:
+            holder = None
+            if cancel_while == "queued":
+                holder = asyncio.ensure_future(
+                    session.call_tool("script_exec", {"doc": "H", "code": "pass"})
+                )
+                await anyio.to_thread.run_sync(client.entered.wait, 5)
+            call = asyncio.ensure_future(
+                session.call_tool("script_exec", {"doc": "A", "code": "pass"})
+            )
+            await anyio.sleep(0.3)
+            request_id = 2 if cancel_while == "queued" else 1
+            await session.send_notification(
+                types.ClientNotification(
+                    types.CancelledNotification(
+                        method="notifications/cancelled",
+                        params=types.CancelledNotificationParams(requestId=request_id),
+                    )
+                )
+            )
+            await anyio.sleep(0.3)
+            client.gate.set()
+            with pytest.raises(McpError):
+                await call
+            if holder is not None:
+                await holder
+            return await session.list_tools()
+
+    # Act
+    listed = asyncio.run(asyncio.wait_for(scenario(), 20))
+
+    # Assert
+    assert listed.tools
+
+
 def test_Should_write_the_audit_pair_When_a_running_headless_call_is_cancelled(tmp_path):
     # Arrange
     client = _GatedClient()
@@ -398,7 +479,10 @@ def test_Should_write_the_audit_pair_When_a_running_headless_call_is_cancelled(t
     asyncio.run(scenario())
 
     # Assert
-    assert len(audit_path.read_text(encoding="utf-8").splitlines()) == 2
+    records = [json.loads(line) for line in audit_path.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 2
+    assert [call_params["doc"] for _method, call_params in client.calls] == ["A"]
+    assert records[1]["verify_verdict"] == "OK"
 
 
 def test_Should_name_a_hung_FreeCAD_When_three_handshake_refusals_come_in_a_row():

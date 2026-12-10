@@ -22,7 +22,7 @@ from mcp import types
 from mcp.server.lowlevel import Server
 
 from freecad_buddy.adapters.audit_log import AuditSink
-from freecad_buddy.adapters.call_progress import dispatch_tool_call
+from freecad_buddy.adapters.call_progress import dispatch_tool_call, surface_cancel
 from freecad_buddy.adapters.rpc_dispatch import (
     MethodRegistry,
     RpcMethod,
@@ -183,8 +183,9 @@ def _framing_line(framing: dict) -> str:
 class _SuspectDocuments:
     """Document handles whose state is unknown because a call on them timed out.
 
-    A ``doc``-less call gets its own slot so it cannot be confused with a handle. Both the event
-    loop and the queue's worker threads read it; a set lookup needs no lock under the GIL.
+    A ``doc``-less call gets its own slot so it cannot be confused with a handle. The event loop
+    and the queue's worker threads both read and change it; set add, discard and lookup are atomic
+    under the GIL.
     """
 
     def __init__(self) -> None:
@@ -316,9 +317,7 @@ def build_server(
             before_send=lambda: (
                 _suspect_refusal() if mutating and suspect.is_suspect(doc) else None
             ),
-            after_send=lambda answer: (
-                suspect.mark(doc) if mutating and _is_marshal_timeout(answer) else None
-            ),
+            after_send=lambda answer: _note_answer(suspect, doc, mutating, answer),
         )
         if _is_marshal_timeout(envelope):
             if mutating:
@@ -331,6 +330,7 @@ def build_server(
                 _audit_safe(audit.before, event, tool_name, doc, args)
             digests = exec_digests(envelope) if event == "exec" else (None, None)
             _audit_safe(audit.after, event, tool_name, doc, args, envelope.get("status"), *digests)
+        await surface_cancel()
         return _to_call_result(envelope, structured=structured)
 
     return server
@@ -346,6 +346,18 @@ def _audit_safe(fn, *args) -> None:
         fn(*args)
     except Exception:  # noqa: BLE001 - audit failure must not break the tool-call boundary
         logger.exception("audit write failed")
+
+
+def _note_answer(suspect: _SuspectDocuments, doc, mutating: bool, answer: dict) -> None:
+    """Record a call's effect on the suspect set while the queue is still held.
+
+    The same two rules run again after the dispatch returns, for a registry without a queue.
+    """
+    if _is_marshal_timeout(answer):
+        if mutating:
+            suspect.mark(doc)
+    elif not mutating and answer.get("status") == "OK":
+        suspect.clear(doc)
 
 
 def _suspect_refusal() -> dict:

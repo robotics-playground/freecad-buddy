@@ -107,7 +107,10 @@ async def _tick(progress: CallProgress, target: ProgressTarget, interval_s: floa
 
 
 async def _flag_cancel(progress: CallProgress) -> None:
-    """Set the cancel flag when the call's scope is cancelled, even while the call is shielded."""
+    """Set the cancel flag when this scope ends, even while the call is shielded.
+
+    The scope also ends when the call completes; the flag matters only while the call is queued.
+    """
     try:
         await anyio.sleep_forever()
     finally:
@@ -137,8 +140,7 @@ async def dispatch_with_progress(
             async with anyio.create_task_group() as group:
                 group.start_soon(_flag_cancel, progress)
                 if target is not None:
-                    interval_s = PROGRESS_INTERVAL_S
-                    group.start_soon(_tick, progress, target, interval_s)
+                    group.start_soon(_tick, progress, target, PROGRESS_INTERVAL_S)
                 envelope = await anyio.to_thread.run_sync(
                     lambda: registry.dispatch(tool_name, args)
                 )
@@ -150,6 +152,15 @@ async def dispatch_with_progress(
         return envelope
     finally:
         current_progress.reset(context_token)
+
+
+async def surface_cancel() -> None:
+    """Raise the client's cancel once the caller's bookkeeping is done.
+
+    The SDK has already answered a cancelled request; a handler that then returns normally makes
+    it answer twice and end the session. The cancel must leave the handler as an exception.
+    """
+    await anyio.lowlevel.checkpoint_if_cancelled()
 
 
 async def dispatch_tool_call(

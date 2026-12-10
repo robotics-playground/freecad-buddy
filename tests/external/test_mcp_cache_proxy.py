@@ -282,7 +282,10 @@ def test_Should_return_the_result_When_relaying_a_progress_notification_fails(
     tools_file.write_text(json.dumps(["progress"]), encoding="utf-8")
     target = CacheProxy(Upstream(_stdio_spec(tools_file, marker)), "fake", cache_path)
 
+    attempts: list[dict] = []
+
     async def failing_send(self, *args, **kwargs):
+        attempts.append(kwargs)
         raise RuntimeError("downstream stream closed")
 
     monkeypatch.setattr(proxy_module.ServerSession, "send_progress_notification", failing_send)
@@ -299,6 +302,7 @@ def test_Should_return_the_result_When_relaying_a_progress_notification_fails(
 
     # Assert
     assert result.structuredContent == {"token_seen": True}
+    assert attempts and all(call.get("related_request_id") is not None for call in attempts)
 
 
 def test_Should_send_no_token_upstream_When_the_client_sent_none(
