@@ -4,12 +4,12 @@
 
 verify_shape:
   suite: g0/fault-injection/
-  validator_sha: "d3e2aab22f9648333e8ded535d689086015b7ec3730415ee299996d4911df403"
+  validator_sha: "574cdd5724ff936fd36a2de3e7915890cb7733a44d66cb4bac0ef11ea30c06ab"
   last_run:
-    run_id: fr-2026-12-09-1
+    run_id: fr-2026-12-10-1
     sensitivity: 1.0
     false_alarm: 0.0
-    date: 2026-12-09
+    date: 2026-12-10
     wilson_ci:
       rate: 1.0
       low: 0.7412
@@ -110,7 +110,7 @@ audit_references:
 
 fingerprint:
   suite: g2/fault-injection/
-  validator_sha: "a80e01b3702bd6a493890f957c3d6dfdff3eed4c14050e697c08b0d9a9598096"
+  validator_sha: "adef4df22c6c6d7d888018990173824ce24a40d69ad719f17f7c47de596c410c"
   last_run:
     run_id: g2-2026-12-09-1
     sensitivity: 0.0

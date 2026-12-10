@@ -2472,3 +2472,10 @@ resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole
   blocker: Story 14.9 (AD-38) builds the human-selection restore; the same GUI-state restore (selection, modified flag) should wrap rollback.
   unblock: Story 14.9 — extend its selection restore to the rollback path and clear the modified flag when the proof shows the document unchanged; UAT TC-16-04 re-run.
   status: open
+
+- source_spec: `_bmad-output/implementation-artifacts/verify-14-2.md` (defect D2)
+  summary: The plain-object `isEqual` fingerprint cache keeps the serialization a shape had when it was first cached; a box's serialization changes once an array links it, so on such documents the cached digest differs from a fresh one and `document_undo` matches by invariants, not byte-exact.
+  evidence: headless App::Link array (`Base` cached `9f7120af` vs fresh `07c26b95`) and GUI `Part::LinkArrayPolar` (`e7bedae4` vs `0440e789`); identical numbers on base 37f81816, so not added by Story 14.2. Direction is safe: a false "changed", never a false "unchanged".
+  blocker: needs a decision whether byte-exact digests on linked documents are a requirement (AD-6 does not say).
+  unblock: Story 14.10 (overhead/fingerprint harness) or a later fingerprint story: key the plain cache on the serialization inputs too, or refresh the entry when a new link targets it; test cached == fresh on a box before and after an array links it.
+  status: open

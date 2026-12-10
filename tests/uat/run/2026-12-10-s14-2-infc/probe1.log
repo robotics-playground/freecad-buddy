@@ -1,0 +1,36 @@
+Exception while processing file: /repo/tests/uat/run/2026-12-10-s14-2-probe/probe.py [Linked document not saved]
+/repo/src/freecad_buddy/usecases/fingerprint.py
+first ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 3)
+second ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 0)
+fresh ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 3)
+nolink ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 2)
+moved ('7e782771ebe9d94c7cd391b47789e07027f761128a0fb7821bce5c0518c0b5ca', 2)
+back ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 2)
+count ('1bec430333f7f535a5e5c0f4c46cd6e75cc9617266249942e68e95618586c4a1', 4)
+['Box', 'Lnk', 'Chain', 'Lnk_i0', 'Lnk_i1']
+elem ('6e673b45d98be213b5c5ef5887d6dd10ee1e54946a679cc3a3bdee1610433a52', 3)
+count0 ('26492452a8a60bf63b2716b24f7f7b4f06bacacd34e7268dce01015ee4aa032d', 2)
+transform ('26492452a8a60bf63b2716b24f7f7b4f06bacacd34e7268dce01015ee4aa032d', 1)
+linkplacement ('862c87566dfe19ea84f6282b7fe2c4b3873017cdb675083f6d614b6dadebb37f', 2)
+scale ('68fe7c239e5c139f3d058fbfea834daa1d0b8585c7834491dc146b618b99b0fc', 2)
+target ('90f1e0f529760e0aa1d4867cc4ad74530bfa25323182642aad81a6be1fbc15e9', 3)
+/repo/src/freecad_buddy/usecases/fingerprint.py
+first ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 3)
+second ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 0)
+fresh ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 3)
+nolink ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 2)
+moved ('7e782771ebe9d94c7cd391b47789e07027f761128a0fb7821bce5c0518c0b5ca', 2)
+back ('54054ae29664fd750d80c5092a24ac77c5d977ca5133dfa71b941faba7bee7c0', 2)
+count ('1bec430333f7f535a5e5c0f4c46cd6e75cc9617266249942e68e95618586c4a1', 4)
+['Box', 'Lnk', 'Chain', 'Lnk_i0', 'Lnk_i1']
+elem ('6e673b45d98be213b5c5ef5887d6dd10ee1e54946a679cc3a3bdee1610433a52', 3)
+count0 ('26492452a8a60bf63b2716b24f7f7b4f06bacacd34e7268dce01015ee4aa032d', 2)
+transform ('26492452a8a60bf63b2716b24f7f7b4f06bacacd34e7268dce01015ee4aa032d', 1)
+linkplacement ('862c87566dfe19ea84f6282b7fe2c4b3873017cdb675083f6d614b6dadebb37f', 2)
+scale ('68fe7c239e5c139f3d058fbfea834daa1d0b8585c7834491dc146b618b99b0fc', 2)
+target ('90f1e0f529760e0aa1d4867cc4ad74530bfa25323182642aad81a6be1fbc15e9', 3)
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+exit=0

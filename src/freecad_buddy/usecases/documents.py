@@ -667,7 +667,7 @@ class DocumentRegistry:
                     f"nothing to undo on {document.Name}: the undo stack is empty"
                 )
 
-            before = fingerprint(document)
+            before = fingerprint(document, link_cache=False)
             present_before_undo = {obj.Name for obj in document.Objects}
             document.undo()
             # An object the undo brought back has its expression text but not its dependency on
@@ -675,7 +675,7 @@ class DocumentRegistry:
             restored = [obj.Name for obj in document.Objects if obj.Name not in present_before_undo]
             relink_failures = shim.relink_expressions(document, restored)
             document.recompute()
-            after = fingerprint(document)
+            after = fingerprint(document, link_cache=False)
             # Resolved before remembering: a full cache would otherwise evict the expected record.
             expected = _resolve_expectation(expect_fingerprint)
             result_projection.remember(before)

@@ -14,6 +14,12 @@ current shape ``isEqual`` that one (same TShape, location and orientation). The 
 shape, so its TShape cannot be freed and its address reused by a different shape. ``fresh=True``
 computes every entry anew; the rollback proofs use it.
 
+An ``App::Link`` builds a new shape on every read, so ``isEqual`` never matches it. Its entry is
+keyed instead (``_link_key``) and reused while the key matches; a link that cannot be keyed is
+computed anew on every pass. ``link_cache=False`` computes every link entry anew while plain
+objects keep their cache, which the ``document_undo`` check uses. Only ``App::Link`` and
+``App::LinkElement`` are keyed (``_is_link``); every other object is a plain object here.
+
 Mass properties of a shape that has solids come from its solids, combined with the parallel-axis
 rule, because a ``Compound`` exposes no centre of mass, inertia matrix or principal moments. The
 record carries the inertia tensor as well as its eigenvalues: the principal moments of a solid
@@ -33,6 +39,7 @@ import io
 import math
 import os
 import tempfile
+import zipfile
 from collections import OrderedDict
 
 from freecad_buddy.contracts import FingerprintRecord, MassProps
@@ -372,16 +379,23 @@ def _is_datum(obj: object) -> bool:
     return str(getattr(obj, "TypeId", "")).startswith(_DATUM_TYPE_PREFIXES)
 
 
-# Per document ``Name``: the last entry of each object and the shape it was computed from. Bounded
-# to the four most recently fingerprinted documents, least recently used first out: each held shape
-# keeps its B-rep in memory.
+# Per document ``Name``: the last entry of each object and what it was computed from: the shape
+# (compared with ``isEqual``) for a plain object, the link key (a ``str``) for an ``App::Link``.
+# A link without a key has no cache entry.
+# Bounded to the four most recently fingerprinted documents, least recently used first out: each
+# held shape keeps its B-rep in memory.
 _ENTRY_CACHE: OrderedDict[str, dict[str, tuple[object, dict]]] = OrderedDict()
 _CACHED_DOCUMENTS = 4
+
+_LINK_TYPES = ("App::Link", "App::LinkElement")
+
+# Properties left out of a link key. A name is no geometry input.
+_KEY_EXCLUDED_PROPERTIES = ("Label", "Label2")
 
 
 def _entry(name: str, shape: object, cached: tuple[object, dict] | None) -> dict:
     """Return ``name``'s entry, reusing ``cached`` when its shape ``isEqual`` ``shape``."""
-    if cached is not None and cached[0].isEqual(shape):
+    if cached is not None and not isinstance(cached[0], str) and cached[0].isEqual(shape):
         return cached[1]
     raw = _serialize(shape)
     return {
@@ -391,7 +405,104 @@ def _entry(name: str, shape: object, cached: tuple[object, dict] | None) -> dict
     }
 
 
-def fingerprint(doc: object, fresh: bool = False) -> FingerprintRecord:
+def _null_entry(name: str) -> dict:
+    return {"name": name, "brep_sha256": _NULL_SHAPE_SHA256, "massprops": _null_massprops()}
+
+
+def _is_link(obj: object) -> bool:
+    """Whether the inputs of ``obj`` fully determine its placement: an ``App::Link`` or element.
+
+    A subclass is not a link here. ``Part::LinkArray*`` marks ``PlacementList``, ``ScaleList``,
+    ``ElementCount`` and ``ElementList`` as ``Output`` and recomputes them from a datum axis or a
+    path that no property of the array holds, so its key would not see that axis move. Every
+    other object keeps the ``isEqual`` path.
+    """
+    return getattr(obj, "TypeId", "") in _LINK_TYPES
+
+
+def _property_content(obj: object, name: str) -> bytes:
+    """The saved content of one property: full precision and the same bytes for the same value.
+
+    ``dumpPropertyContent`` returns a zip whose entry headers carry a time stamp, so the entries'
+    contents are read, not the archive's bytes. A property saved to a side file (``PlacementList``)
+    has its own entry.
+    """
+    archive = zipfile.ZipFile(io.BytesIO(bytes(obj.dumpPropertyContent(name))))
+    return b"".join(archive.read(entry) for entry in archive.namelist())
+
+
+def _linked_object(member: object) -> object | None:
+    """The object ``member`` links to; a link to a sub-element reads as ``(object, sub)``."""
+    linked = getattr(member, "LinkedObject", None)
+    return linked[0] if isinstance(linked, tuple) else linked
+
+
+def _members(obj: object) -> list[object]:
+    """``obj`` and the array elements its shape is built from."""
+    return [obj, *(getattr(obj, "ElementList", None) or [])]
+
+
+def _names_sub_object(member: object) -> bool:
+    """Whether ``member`` links to a sub-object (``Sketch.``, ``Pad.Face1``), not an element.
+
+    The entry of the linked object does not cover a sub-object: it can change while the shape
+    of the linked object stays equal, such as a sketch of a Body whose Tip does not use it.
+    """
+    linked = getattr(member, "LinkedObject", None)
+    if not isinstance(linked, tuple):
+        return False
+    subs = [linked[1]] if isinstance(linked[1], str) else list(linked[1])
+    return any("." in sub for sub in subs)
+
+
+def _link_key(obj: object, doc: object, usable: dict[str, dict]) -> str | None:
+    """The cache key of link ``obj``, or ``None`` when its entry must be computed anew.
+
+    The key is a SHA-256 over, for ``obj`` and each object in its ``ElementList`` (an array element
+    carries its own placement): the ``brep_sha256`` of the linked object's entry from this pass
+    and the content of every property but ``_KEY_EXCLUDED_PROPERTIES``. ``Shape`` is not a property
+    of a link. ``None`` when a linked object is missing, is
+    in another document (its changes are not seen here), has no entry in ``usable`` (a datum, a
+    null shape, an object without a ``Shape``), when the link names a sub-object
+    (``_names_sub_object``), or when a property cannot be read.
+    """
+    try:
+        digest = hashlib.sha256()
+        for member in _members(obj):
+            target = _linked_object(member)
+            if (
+                target is None
+                or target.Document.Name != doc.Name
+                or target.Name not in usable
+                or _names_sub_object(member)
+            ):
+                return None
+            digest.update(usable[target.Name]["brep_sha256"].encode("ascii"))
+            for name in sorted(member.PropertiesList):
+                if name in _KEY_EXCLUDED_PROPERTIES:
+                    continue
+                content = _property_content(member, name)
+                digest.update(f"{name}\0{len(content)}\0".encode() + content)
+    except Exception:  # noqa: BLE001 - any unreadable property means the entry is built anew
+        return None
+    return digest.hexdigest()
+
+
+def _link_dependencies(obj: object, doc: object) -> list[object]:
+    """The objects of ``doc`` whose entries ``obj``'s key reads: its linked objects and elements."""
+    try:
+        members = _members(obj)
+        targets = [_linked_object(member) for member in members]
+        return [
+            dep
+            for dep in [*members[1:], *targets]
+            if dep is not None and dep.Document.Name == doc.Name
+        ]
+    except Exception:  # noqa: BLE001 - an unreadable link has no dependencies; its key is None
+        return []
+
+
+def fingerprint(doc: object, fresh: bool = False, link_cache: bool = True) -> FingerprintRecord:
     """Return the ``FingerprintRecord`` for ``doc``.
 
     Iterates ``doc.Objects`` in immutable ``Name`` order, skipping objects with no ``Shape`` and
@@ -405,33 +516,71 @@ def fingerprint(doc: object, fresh: bool = False) -> FingerprintRecord:
     would be proven. A null shape is never cached.
 
     A non-null shape reuses the entry cached for the object when the cached shape ``isEqual`` the
-    current one. The cache for ``doc`` is replaced by this call's entries, so a removed object
-    drops out of it.
+    current one. A link reuses its entry when its ``_link_key`` matches; links are resolved after
+    the objects their key reads, so their entries are from this pass. The cache for ``doc`` is
+    replaced by this call's entries, so a removed object drops out of it.
 
     :param fresh: compute every entry anew, without reading the cache.
+    :param link_cache: when false, compute link entries anew; plain objects still use the cache.
     """
     previous = {} if fresh else _ENTRY_CACHE.get(doc.Name, {})
     current: dict[str, tuple[object, dict]] = {}
-    entries: list[dict] = []
+    by_name: dict[str, dict] = {}
+    usable: dict[str, dict] = {}
+    links: dict[str, object] = {}
     for obj in sorted(doc.Objects, key=lambda o: o.Name):
         if _is_datum(obj):
+            continue
+        if _is_link(obj):
+            links[obj.Name] = obj
             continue
         shape = getattr(obj, "Shape", None)
         if shape is None:
             continue
         is_null = getattr(shape, "isNull", None)
         if is_null is not None and is_null():
-            entries.append(
-                {
-                    "name": obj.Name,
-                    "brep_sha256": _NULL_SHAPE_SHA256,
-                    "massprops": _null_massprops(),
-                }
-            )
+            by_name[obj.Name] = _null_entry(obj.Name)
             continue
         entry = _entry(obj.Name, shape, previous.get(obj.Name))
         current[obj.Name] = (shape, entry)
-        entries.append(entry)
+        by_name[obj.Name] = usable[obj.Name] = entry
+
+    resolving: set[str] = set()
+
+    def resolve_link(obj: object) -> None:
+        if obj.Name in by_name or obj.Name in resolving:
+            return
+        resolving.add(obj.Name)
+        for dependency in _link_dependencies(obj, doc):
+            if dependency.Name in links:
+                resolve_link(dependency)
+        key = _link_key(obj, doc, usable)
+        cached = previous.get(obj.Name)
+        if (
+            link_cache
+            and key is not None
+            and cached is not None
+            and isinstance(cached[0], str)
+            and cached[0] == key
+        ):
+            entry = cached[1]
+        else:
+            shape = getattr(obj, "Shape", None)
+            if shape is None:
+                return
+            is_null = getattr(shape, "isNull", None)
+            if is_null is not None and is_null():
+                by_name[obj.Name] = _null_entry(obj.Name)
+                return
+            entry = _entry(obj.Name, shape, None)
+        if key is not None:
+            current[obj.Name] = (key, entry)
+        by_name[obj.Name] = usable[obj.Name] = entry
+
+    for link in links.values():
+        resolve_link(link)
+
+    entries = [by_name[name] for name in sorted(by_name)]
     _ENTRY_CACHE[doc.Name] = current
     _ENTRY_CACHE.move_to_end(doc.Name)
     while len(_ENTRY_CACHE) > _CACHED_DOCUMENTS:

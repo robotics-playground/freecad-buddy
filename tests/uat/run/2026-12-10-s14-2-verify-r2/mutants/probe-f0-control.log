@@ -1,0 +1,4 @@
+OUTPUT App::Link ['Label2', 'Visibility']
+OUTPUT App::LinkElement ['Label2', 'Visibility']
+F8 Link cached com [5.5, 8.5, 5.0] fresh com [5.5, 8.5, 5.0]
+F8 equal
