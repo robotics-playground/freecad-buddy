@@ -984,7 +984,7 @@ def _catalog_with_short_exec(monkeypatch, exec_body):
     monkeypatch.setattr(
         tool_catalog,
         "SCRIPT_EXEC_SPEC",
-        dataclasses.replace(tool_catalog.SCRIPT_EXEC_SPEC, timeout_s=_BUDGET),
+        dataclasses.replace(tool_catalog.SCRIPT_EXEC_SPEC, timeout_s=_BUDGET, budget=None),
     )
     monkeypatch.setattr(tool_catalog.script_exec_uc, "script_exec", exec_body)
     return tool_catalog.build_inline_handlers(
@@ -998,7 +998,7 @@ def _catalog_with_short_exec(monkeypatch, exec_body):
 
 def test_script_exec_overrunning_its_budget_times_out_via_the_real_catalog(monkeypatch, release):
     registry = _catalog_with_short_exec(
-        monkeypatch, lambda _registry, _doc, _code, _recompute: release.wait(30.0)
+        monkeypatch, lambda _registry, _doc, _code, _recompute, _timeout_s: release.wait(30.0)
     )
     started = time.monotonic()
 
@@ -1009,6 +1009,34 @@ def test_script_exec_overrunning_its_budget_times_out_via_the_real_catalog(monke
     assert envelope["detail"]["data"]["marshal_timeout"] is True
     assert elapsed < _BUDGET * 5, f"timeout took {elapsed}s for a {_BUDGET}s budget"
     assert not release.is_set(), "exec body finished on its own; the test proves nothing"
+
+
+def test_Should_time_out_at_the_call_timeout_s_When_script_exec_overruns_it(monkeypatch, release):
+    # Arrange
+    from freecad_buddy.hosts import tool_catalog
+
+    monkeypatch.setattr(
+        tool_catalog.script_exec_uc,
+        "script_exec",
+        lambda _registry, _doc, _code, _recompute, _timeout_s: release.wait(30.0),
+    )
+    registry = tool_catalog.build_inline_handlers(
+        DocumentRegistry(),
+        tool_catalog.ExportRegistry(),
+        Capabilities(script_exec=True),
+        Marshal(InlineExecutor()),
+        render_port=object(),
+    )
+    started = time.monotonic()
+
+    # Act
+    envelope = registry.dispatch(
+        "script_exec", {"doc": "fcb-doc:D", "code": "pass", "timeout_s": _BUDGET}
+    )
+
+    # Assert
+    assert envelope["status"] == "TIMEOUT"
+    assert time.monotonic() - started < _BUDGET * 5
 
 
 def test_only_script_exec_runs_off_the_main_thread(monkeypatch):
@@ -1023,7 +1051,7 @@ def test_only_script_exec_runs_off_the_main_thread(monkeypatch):
     )
     registry = _catalog_with_short_exec(
         monkeypatch,
-        lambda _registry, _doc, _code, _recompute: {
+        lambda _registry, _doc, _code, _recompute, _timeout_s: {
             "thread": seen.setdefault("script_exec", threading.get_ident())
         },
     )
@@ -1578,27 +1606,31 @@ def test_Should_pass_no_objects_to_the_oracle_When_a_single_object_3mf_is_verifi
     assert seen["objects"] is None
 
 
+def _tool_spec(name):
+    return next(spec for spec in tool_specs() if spec.name == name)
+
+
 class _SelfReadClient:
     """A stand-in RPC client that answers the self-read call with a fixed envelope."""
 
     def __init__(self, structured):
         self._structured = structured
 
-    def call(self, _method, _params):
+    def call(self, _method, _params, *, read_timeout_s=None):
         return {"status": "OK", "structured_content": self._structured}
 
 
 def test_Should_pass_the_recorded_objects_to_the_oracle_When_the_proxy_verifies_a_3mf(monkeypatch):
     # Arrange
-    import threading
-
     from freecad_buddy.hosts import rpc_proxy
 
     seen = {}
     objects = [{"name": "A", "label": "Alpha", "volume": 1000.0, "band": 0.5}]
     client = _SelfReadClient(_mesh_self_read(objects=objects)["structured_content"])
     _stub_oracles(monkeypatch, seen)
-    target = rpc_proxy._mesh_verify_proxy_handler(client, threading.Lock(), "verify_export_3mf")
+    target = rpc_proxy._mesh_verify_proxy_handler(
+        client, rpc_proxy.CallQueue(1.0), _tool_spec("verify_export_3mf"), 0.0
+    )
 
     # Act
     target(doc="fcb-doc:D", export_id="e1")
@@ -1609,14 +1641,14 @@ def test_Should_pass_the_recorded_objects_to_the_oracle_When_the_proxy_verifies_
 
 def test_Should_pass_the_facet_counts_to_both_oracles_When_the_proxy_verifies_an_stl(monkeypatch):
     # Arrange
-    import threading
-
     from freecad_buddy.hosts import rpc_proxy
 
     seen = {}
     client = _SelfReadClient(_mesh_self_read(facet_counts=[12, 12])["structured_content"])
     _stub_oracles(monkeypatch, seen)
-    target = rpc_proxy._mesh_verify_proxy_handler(client, threading.Lock(), "verify_export_stl")
+    target = rpc_proxy._mesh_verify_proxy_handler(
+        client, rpc_proxy.CallQueue(1.0), _tool_spec("verify_export_stl"), 0.0
+    )
 
     # Act
     target(doc="fcb-doc:D", export_id="e1")
