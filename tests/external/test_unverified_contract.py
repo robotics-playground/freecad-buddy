@@ -5,8 +5,10 @@ in-FreeCAD in ``tests/infc/test_unverified_close.py``.
 
 from __future__ import annotations
 
+import ast
 import inspect
 import sys
+import textwrap
 from pathlib import Path
 from typing import get_type_hints
 
@@ -99,23 +101,29 @@ def test_should_accept_a_boolean_recompute_defaulting_to_true_when_a_typed_tool_
     [
         ("feature_fillet", True, True),
         ("feature_fillet", False, True),
-        ("feature_set_parameters", True, True),
-        ("feature_set_parameters", False, False),
+        ("feature_part_primitive", True, True),
+        ("feature_part_primitive", False, False),
     ],
 )
 def test_should_close_the_set_when_the_call_recomputes_or_the_tool_reads_geometry(
     tool, recompute, expected
 ):
-    # Arrange / Act
-    actual = unverified.needs_close(tool, recompute)
+    # Arrange
+    declared_tool = tool
+
+    # Act
+    actual = unverified.needs_close(declared_tool, recompute)
 
     # Assert
     assert actual is expected
 
 
 def test_should_mark_a_deferred_block_not_measured_when_no_check_ran():
-    # Arrange / Act
-    block = transaction._deferred_block()
+    # Arrange
+    build = transaction._deferred_block
+
+    # Act
+    block = build()
 
     # Assert
     assert block["deferred"] is True
@@ -128,9 +136,12 @@ def test_should_mark_a_deferred_block_not_measured_when_no_check_ran():
 
 
 def test_should_declare_the_additive_wire_fields_when_the_contract_types_are_read():
-    # Arrange / Act
-    post_verify = get_type_hints(PostVerifyBlock)
-    mutation = get_type_hints(MutationBlock)
+    # Arrange
+    post_verify_type, mutation_type = PostVerifyBlock, MutationBlock
+
+    # Act
+    post_verify = get_type_hints(post_verify_type)
+    mutation = get_type_hints(mutation_type)
 
     # Assert
     assert "deferred" in post_verify
@@ -183,10 +194,15 @@ def test_should_report_frozen_only_when_the_status_string_reads_freezed():
     frozen = _FakeObject("A", status="Freezed")
     in_error = _FakeObject("B", status="Cyclic dependency")
 
-    # Act / Assert
-    assert shim.is_frozen(frozen) is True
-    assert shim.is_frozen(in_error) is False
-    assert shim.frozen_objects(_FakeDocument(frozen, in_error)) == ["A"]
+    # Act
+    frozen_reading = shim.is_frozen(frozen)
+    error_reading = shim.is_frozen(in_error)
+    listed = shim.frozen_objects(_FakeDocument(frozen, in_error))
+
+    # Assert
+    assert frozen_reading is True
+    assert error_reading is False
+    assert listed == ["A"]
 
 
 def _tool_functions() -> dict:
@@ -201,11 +217,34 @@ def _tool_functions() -> dict:
 
 
 def test_should_find_a_use_case_function_for_every_declared_tool_when_the_table_is_read():
-    # Arrange / Act
+    # Arrange
+    declared = set(unverified.READS_GEOMETRY)
+
+    # Act
     functions = _tool_functions()
 
     # Assert
-    assert set(functions) == set(unverified.READS_GEOMETRY)
+    assert set(functions) == declared
+
+
+_MUTATION_ENTRY_POINTS = {"_feature_mutation", "_sketch_mutation", "_extrude_tool", "_dressup_tool"}
+
+
+def _forwards_recompute(function) -> bool:
+    """Whether ``function`` hands its own ``recompute`` argument to a bracket entry point."""
+    tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        callee = node.func.id if isinstance(node.func, ast.Name) else None
+        if callee not in _MUTATION_ENTRY_POINTS:
+            continue
+        values = [arg for arg in node.args] + [
+            kw.value for kw in node.keywords if kw.arg == "recompute"
+        ]
+        if any(isinstance(value, ast.Name) and value.id == "recompute" for value in values):
+            return True
+    return False
 
 
 def test_should_take_and_forward_recompute_when_a_typed_tool_function_is_read():
@@ -216,14 +255,41 @@ def test_should_take_and_forward_recompute_when_a_typed_tool_function_is_read():
     missing = []
     for name, function in functions.items():
         parameters = inspect.signature(function).parameters
-        source = inspect.getsource(function)
         declared = "recompute" in parameters and parameters["recompute"].default is True
-        forwarded = source.count("recompute") >= 2
-        if not (declared and forwarded):
+        if not (declared and _forwards_recompute(function)):
             missing.append(name)
 
     # Assert
     assert missing == []
+
+
+def test_should_pin_the_reads_geometry_value_of_every_tool_when_the_table_is_read():
+    # Arrange
+    expected_true = {
+        "sketch_create",
+        "sketch_add_external_geometry",
+        "feature_body_create",
+        "feature_datum",
+        "feature_pad",
+        "feature_pocket",
+        "feature_revolve",
+        "feature_loft",
+        "feature_sweep",
+        "feature_hole",
+        "feature_fillet",
+        "feature_chamfer",
+        "feature_pattern",
+        "feature_mirror",
+        "feature_set_expression",
+        "feature_set_parameters",
+        "feature_part_boolean",
+    }
+
+    # Act
+    actual_true = {tool for tool, reads in unverified.READS_GEOMETRY.items() if reads}
+
+    # Assert
+    assert actual_true == expected_true
 
 
 def test_should_drop_the_set_when_the_handle_is_released():

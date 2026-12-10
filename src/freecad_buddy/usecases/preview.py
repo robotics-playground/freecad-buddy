@@ -493,10 +493,15 @@ def preview_dry_run(
             # The copy answers as the live document would: opening it seeded the set from its
             # Touched objects, which is not what the live document holds.
             registry.with_document(
-                temp_handle, lambda h, _d: registry.set_unverified(h, live_unverified)
+                temp_handle,
+                lambda h, _d: registry.set_unverified(h, live_unverified if needs_close else []),
             )
             copy = registry.with_document(temp_handle, lambda h, d: d)
             copy.recompute()
+            if live_unverified and not needs_close:
+                # The apply leaves the unverified objects as they are, so the diff must not charge
+                # their rebuild to the op: it measures from the rebuilt copy.
+                before = document_metrics(copy)
 
             # The op runs OUTSIDE registry.with_document: the registry lock is non-reentrant, so
             # calling a mutation use case (which resolves its own document) from inside a

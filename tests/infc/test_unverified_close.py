@@ -78,8 +78,11 @@ class _Fixture(unittest.TestCase):
 
 class DeferredEditTest(_Fixture):
     def test_should_commit_a_deferred_block_and_join_the_set_when_an_edit_skips_recompute(self):
-        # Arrange / Act
-        envelope = _box(self.registry, self.handle, "BoxA", recompute=False)
+        # Arrange
+        name = "BoxA"
+
+        # Act
+        envelope = _box(self.registry, self.handle, name, recompute=False)
 
         # Assert
         block = envelope["structured_content"]["mutation"]
@@ -92,8 +95,11 @@ class DeferredEditTest(_Fixture):
         self.assertIn("Touched", self.document().getObject("BoxA").State)
 
     def test_should_report_an_empty_set_and_no_deferred_flag_when_an_edit_recomputes(self):
-        # Arrange / Act
-        envelope = _box(self.registry, self.handle, "BoxA", recompute=True)
+        # Arrange
+        name = "BoxA"
+
+        # Act
+        envelope = _box(self.registry, self.handle, name, recompute=True)
 
         # Assert
         block = envelope["structured_content"]["mutation"]
@@ -167,9 +173,12 @@ class DeferredEditTest(_Fixture):
 
 class DeferredSketchTest(_Fixture):
     def test_should_leave_the_sketch_state_unread_and_join_the_set_when_a_sketch_edit_defers(self):
-        # Arrange / Act
+        # Arrange
+        name = "Sk"
+
+        # Act
         envelope = sketches.sketch_create(
-            self.registry, doc=self.handle, name="Sk", plane="XY", recompute=False
+            self.registry, doc=self.handle, name=name, plane="XY", recompute=False
         )
 
         # Assert
@@ -338,10 +347,13 @@ class PreviewTest(_FeatureFixture):
         confirm.set_auto_approve(False)
         self.assertIn("PadA", self.members())
 
-    def preview(self):
+    def preview_of(self, operation):
         return preview.preview_dry_run(
-            self.registry, self.TABLE, None, doc=self.handle, operation=self.operation()
+            self.registry, self.TABLE, None, doc=self.handle, operation=operation
         )
+
+    def preview(self):
+        return self.preview_of(self.operation())
 
     def test_should_apply_the_previewed_op_when_the_set_was_not_empty_at_preview(self):
         # Arrange
@@ -373,6 +385,21 @@ class PreviewTest(_FeatureFixture):
         with self.assertRaises(ValidationError):
             act()
         self.assertIsNone(self.document().getObject("BoxP"))
+
+    def test_should_not_charge_the_unverified_rebuild_to_the_op_when_a_deferred_op_is_previewed(
+        self,
+    ):
+        # Arrange
+        self.defer_a_pad()
+        operation = self.operation()
+        operation["args"]["recompute"] = False
+
+        # Act
+        envelope = self.preview_of(operation)
+
+        # Assert
+        volume = envelope["structured_content"]["diff"]["deltas"]["volume"]
+        self.assertAlmostEqual(volume["delta"], 1000.0, places=3)
 
     def test_should_refuse_the_preview_and_leave_the_op_unapplied_when_the_close_fails(self):
         # Arrange
@@ -419,6 +446,21 @@ class UndoAndOpenTest(_Fixture):
         self.assertEqual(self.members(), ["BoxA"])
 
 
+class AdoptTest(_Fixture):
+    def test_should_seed_the_set_when_document_list_adopts_a_document_opened_elsewhere(self):
+        # Arrange
+        outside = App.newDocument("adopted_outside")
+        outside.addObject("Part::Box", "Loose")
+
+        # Act
+        self.registry.document_list()
+
+        # Assert
+        handle = self.registry._handle_for(outside)
+        self.assertIsNotNone(handle)
+        self.assertEqual(self.registry._unverified[handle], {"Loose"})
+
+
 class FrozenTouchedTest(_Fixture):
     def frozen_fixture(self):
         """Reopen a saved document whose ``BoxA`` carries ``Freeze="1"`` and is ``Touched``."""
@@ -440,8 +482,10 @@ class FrozenTouchedTest(_Fixture):
         self.handle = opened["structured_content"]["doc"]
 
     def test_should_read_the_object_as_frozen_and_not_unverified_when_the_file_freezes_it(self):
-        # Arrange / Act
+        # Arrange
         self.frozen_fixture()
+
+        # Act
         obj = self.document().getObject("BoxA")
 
         # Assert

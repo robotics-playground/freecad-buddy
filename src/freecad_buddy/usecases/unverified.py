@@ -32,7 +32,7 @@ READS_GEOMETRY: dict[str, bool] = {
     "sketch_remove_constraint": False,
     "sketch_set_datum": False,
     "sketch_toggle_construction": False,
-    "feature_body_create": False,
+    "feature_body_create": True,  # base_feature reads the shape of the object it adopts
     "feature_datum": True,  # a plane or line can attach to a face or edge
     "feature_parameters_define": False,
     "feature_pad": True,  # `up_to_face` reads a face
@@ -45,7 +45,7 @@ READS_GEOMETRY: dict[str, bool] = {
     "feature_chamfer": True,  # edges of the base shape
     "feature_pattern": True,  # a direction or axis can name an edge
     "feature_mirror": True,  # a plane can name a face
-    "feature_set_parameters": False,  # writes property values by name; no shape is read
+    "feature_set_parameters": True,  # AttachmentOffset and MapReversed re-read the support shape
     "feature_set_expression": True,  # the precheck evaluates the text, which can read a Shape value
     "feature_part_primitive": False,
     "feature_part_boolean": True,  # booleans read the shapes of their inputs

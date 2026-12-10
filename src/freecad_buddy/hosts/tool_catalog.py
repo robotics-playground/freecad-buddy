@@ -1396,7 +1396,9 @@ def _preview_spec():
         input_schema=_PREVIEW_INPUT_SCHEMA,
         description="Run a proposed sketch_, feature_ or document_object_delete mutation on a "
         "throwaway copy of the document and return a structured geometry diff plus a "
-        "preview_id. The live document is never mutated.",
+        "preview_id. The live document's geometry is never changed. When it holds unverified "
+        "edits (recompute false), the preview first settles them in one 'close unverified' "
+        "step, as an apply would.",
         timeout_s=180.0,
         mutating=False,
         audit_event="preview",
