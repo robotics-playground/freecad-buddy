@@ -1,0 +1,194 @@
+### verify_export_step {"doc":"fcb-doc:7zNhzYgiCt_WkFS3jroFVQ","export_id":"fcb-export:fxwT-Dl5TnjjN6hA4McuLg"}
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "subject": {
+   "export_id": "fcb-export:fxwT-Dl5TnjjN6hA4McuLg",
+   "path": "/repo/tests/uat/run/2026-12-11-s14-7b-uat/out.step"
+  },
+  "checks": [
+   {
+    "id": "export_step.volume",
+    "measured": 3000.0,
+    "expected": 3000.0,
+    "tolerance": {
+     "rel": 0.001
+    },
+    "passed": true,
+    "detail": {
+     "message": "|3000.0 - 3000.0| = 0.0 <= 3"
+    }
+   },
+   {
+    "id": "export_step.valid",
+    "measured": true,
+    "expected": true,
+    "tolerance": null,
+    "passed": true,
+    "detail": {
+     "message": "isValid() True"
+    }
+   },
+   {
+    "id": "export_step.topology_counts",
+    "measured": {
+     "faces": 6,
+     "edges": 12,
+     "solids": 1
+    },
+    "expected": {
+     "faces": 6,
+     "edges": 12,
+     "solids": 1
+    },
+    "tolerance": null,
+    "passed": true,
+    "detail": {
+     "message": "faces 6 vs 6, edges 12 vs 12, solids 1 vs 1"
+    }
+   },
+   {
+    "id": "export_step.schema",
+    "measured": "AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF",
+    "expected": "AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF",
+    "tolerance": null,
+    "passed": true,
+    "detail": {
+     "message": "FILE_SCHEMA AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF vs AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF for AP242"
+    }
+   }
+  ],
+  "format": "step",
+  "schema": "fcb.validation-report/1",
+  "banner": {
+   "freecad_version": "26.3.0",
+   "element_map_version": 15
+  },
+  "verdict": "OK",
+  "warnings": [
+   {
+    "id": "stale.unverified",
+    "passed": false,
+    "detail": {
+     "message": "BoxA was edited with recompute false and no close has verified it",
+     "objects": [
+      "BoxA"
+     ]
+    }
+   }
+  ]
+ },
+ "text": "STEP export OK -> /repo/tests/uat/run/2026-12-11-s14-7b-uat/out.step.\n\nWarning: the shape of these objects can be out of date: BoxA (unverified).\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+ "framing": {
+  "fits": false,
+  "ratio": null,
+  "checked": "cached",
+  "stale_reason": "served from cache; unverified key component(s): geometry"
+ }
+}
+### document_recompute {"doc":"fcb-doc:7zNhzYgiCt_WkFS3jroFVQ"}
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "doc": "fcb-doc:7zNhzYgiCt_WkFS3jroFVQ",
+  "name": "uat14_7b",
+  "touched": 0,
+  "errors": [],
+  "unverified": [],
+  "frozen": []
+ },
+ "text": "Recompute uat14_7b: clean, 0 object(s) touched.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+ "framing": {
+  "fits": false,
+  "ratio": null,
+  "checked": "cached",
+  "stale_reason": "served from cache; unverified key component(s): geometry"
+ }
+}
+### verify_shape {"doc":"fcb-doc:7zNhzYgiCt_WkFS3jroFVQ","object":"BoxA"}
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "subject": {
+   "object": "BoxA"
+  },
+  "checks": [
+   {
+    "id": "shape.volume",
+    "measured": 3000.0,
+    "passed": true
+   },
+   {
+    "id": "shape.bbox",
+    "measured": [
+     30.0,
+     10.0,
+     10.0
+    ],
+    "passed": true
+   },
+   {
+    "id": "shape.solid_count",
+    "measured": 1,
+    "passed": true
+   },
+   {
+    "id": "shape.valid",
+    "measured": true,
+    "passed": true
+   },
+   {
+    "id": "shape.watertight",
+    "measured": true,
+    "passed": true
+   }
+  ],
+  "schema": "fcb.validation-report/1",
+  "banner": {
+   "freecad_version": "26.3.0",
+   "element_map_version": 15,
+   "anchor_frame": {
+    "kind": "global",
+    "ref": null,
+    "entity": null,
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axes": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "units": "mm"
+   }
+  },
+  "verdict": "OK"
+ },
+ "text": "BoxA: shape checks passed (OK).\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+ "framing": {
+  "fits": false,
+  "ratio": null,
+  "checked": "cached",
+  "stale_reason": "served from cache; unverified key component(s): geometry"
+ }
+}

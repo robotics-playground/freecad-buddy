@@ -34,7 +34,7 @@ from freecad_buddy.contracts import (
     displayed_deviation,
     summary_text,
 )
-from freecad_buddy.usecases import shim
+from freecad_buddy.usecases import shim, stale
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 
 _STEP_VOLUME_REL = 0.001
@@ -298,6 +298,8 @@ def export_step(
         if len(objs) > 1:
             for entry, name in zip(facts["objects"], step_names):
                 entry["step_name"] = name
+        # Taken when the file is written: a later close does not make the written shape fresh.
+        warnings = stale.stale_warnings(registry, handle, document, objs)
         export_id = export_registry.record(
             {
                 "path": path,
@@ -305,6 +307,7 @@ def export_step(
                 "format": "step",
                 "ap": ap,
                 "source": facts,
+                "stale": warnings,
             }
         )
         structured = {
@@ -314,9 +317,10 @@ def export_step(
             "verified": False,
             "objects": [obj.Name for obj in objs],
         }
-        return _ok_envelope(
+        envelope = _ok_envelope(
             structured, summarize_export({"format": "STEP", "verdict": "written", "path": path})
         )
+        return stale.add_warnings(envelope, warnings)
 
     return registry.with_document(doc, write)
 
@@ -384,6 +388,7 @@ def _mesh_export(
             counts = [int(tessellate(shape).CountFacets) for shape in shapes]
             facet_counts = counts if sum(counts) == facets else None
         facts = _selection_facts(objs, shapes, _is_mm(document))
+        warnings = stale.stale_warnings(registry, handle, document, objs)
         export_id = export_registry.record(
             {
                 "path": path,
@@ -394,6 +399,7 @@ def _mesh_export(
                 "vertices": vertices,
                 "facet_counts": facet_counts,
                 "source": facts,
+                "stale": warnings,
             }
         )
         structured = {
@@ -404,10 +410,11 @@ def _mesh_export(
             "verified": False,
             "objects": [obj.Name for obj in objs],
         }
-        return _ok_envelope(
+        envelope = _ok_envelope(
             structured,
             summarize_export({"format": fmt.upper(), "verdict": "written", "path": path}),
         )
+        return stale.add_warnings(envelope, warnings)
 
     return registry.with_document(doc, write)
 
@@ -571,7 +578,7 @@ def verify_export_step(
             "checks": checks,
             "format": "step",
         }
-        return _finish(report)
+        return stale.add_warnings(_finish(report), entry["stale"])
 
     return registry.with_document(doc, read)
 
@@ -808,7 +815,7 @@ def _self_read(
                 }
                 for obj in source["objects"]
             ]
-        return _ok_envelope(structured)
+        return stale.add_warnings(_ok_envelope(structured), entry["stale"])
 
     return registry.with_document(doc, read)
 

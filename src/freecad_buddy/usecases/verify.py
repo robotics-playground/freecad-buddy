@@ -25,7 +25,7 @@ from freecad_buddy.contracts import (
     derive_verdict,
     summary_text,
 )
-from freecad_buddy.usecases import assertions, shim
+from freecad_buddy.usecases import assertions, shim, stale
 from freecad_buddy.usecases.documents import (
     DocumentRegistry,
     ValidationError,
@@ -294,9 +294,15 @@ def verify_shape(
     refused, naming them. The banner records the resolved frame. Never recomputes. An unknown
     object, a null ``Shape``, or a malformed check or frame raises ``ValidationError``.
     """
-    return registry.with_document(
-        doc, lambda _h, document: read_shape(document, object, checks, anchor_frame)
-    )
+
+    def read(handle: str, document: object) -> ResultEnvelope:
+        envelope = read_shape(document, object, checks, anchor_frame)
+        measured = envelope["structured_content"].get("subject", {}).get("object")
+        return stale.attach_stale_warnings(
+            envelope, registry, handle, document, stale.objects_named(document, [measured])
+        )
+
+    return registry.with_document(doc, read)
 
 
 def read_shape(
@@ -422,7 +428,13 @@ def verify_sketch(
         from freecad_buddy.usecases import unverified
 
         refusal = unverified.close_unverified(registry, handle, document)
-        return refusal if refusal is not None else read_sketch(document, sketch)
+        if refusal is not None:
+            return refusal
+        envelope = read_sketch(document, sketch)
+        measured = envelope["structured_content"].get("subject", {}).get("sketch")
+        return stale.attach_stale_warnings(
+            envelope, registry, handle, document, stale.objects_named(document, [measured])
+        )
 
     return registry.with_document(doc, read)
 
@@ -610,7 +622,10 @@ def verify_recompute(registry: DocumentRegistry, doc: str | None = None) -> Resu
         report["schema"] = "fcb.validation-report/1"
         report["banner"] = _banner()
         report["verdict"] = derive_verdict(report)
-        return _report_envelope(report, summarize_recompute(report))
+        envelope = _report_envelope(report, summarize_recompute(report))
+        return stale.attach_stale_warnings(
+            envelope, registry, handle, document, document.Objects, closure=False
+        )
 
     return registry.with_document(doc, read)
 

@@ -490,6 +490,11 @@ class DocumentRegistry:
         members.intersection_update(obj.Name for obj in document.Objects)
         return sorted(members)
 
+    def unverified_in(self, document: object) -> list[str]:
+        """The unverified Names of ``document`` when this registry tracks it, else ``[]``."""
+        handle = self._handle_for(document)
+        return [] if handle is None else self.unverified(handle, document)
+
     def mark_unverified(
         self, handle: str, names: Iterable[str], document: object | None = None
     ) -> None:

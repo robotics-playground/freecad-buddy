@@ -1,0 +1,277 @@
+### feature_part_primitive {"doc":"fcb-doc:7zNhzYgiCt_WkFS3jroFVQ","kind":"box","name":"BoxA","length":{"value":10,"u
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "mutation": {
+   "schema": "fcb.mutation/2",
+   "fingerprint_before": {
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "serializer": "exportBinary"
+   },
+   "fingerprint_after": {
+    "digest": "c0c5bac57aeed1781b2c1ac4b30389607faa00ab866f0ecb809a44c5eb4241da",
+    "serializer": "exportBinary"
+   },
+   "changed": [
+    {
+     "name": "BoxA",
+     "volume": 1000.0,
+     "area": 600.0,
+     "com": [
+      5.0,
+      5.0,
+      5.0
+     ]
+    }
+   ],
+   "post_verify": {
+    "recompute_clean": true,
+    "is_valid": true,
+    "fully_constrained": null,
+    "tnp_audit": {
+     "status": "CLEAN",
+     "element_map_version": "15.70200.5",
+     "counts": {},
+     "findings": []
+    },
+    "passed": true,
+    "explanation": null
+   },
+   "rolled_back": false,
+   "rollback_proven": null,
+   "touched": [
+    "BoxA"
+   ],
+   "unverified": [],
+   "frozen": []
+  },
+  "feature": "BoxA",
+  "feature_state": {
+   "schema": "fcb.feature-state/1",
+   "feature": "BoxA",
+   "readable": true,
+   "body": "",
+   "is_tip": false,
+   "shape_summary": {
+    "solid_count": 1,
+    "face_count": 6,
+    "edge_count": 12,
+    "vertex_count": 8,
+    "is_valid": true,
+    "volume": 1000.0,
+    "area": 600.0,
+    "bbox": [
+     10.0,
+     10.0,
+     10.0
+    ]
+   }
+  }
+ },
+ "text": "Mutation committed; fingerprint c0c5bac57aee.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+ "framing": {
+  "fits": false,
+  "ratio": 2.41,
+  "checked": "computed",
+  "stale_reason": null
+ }
+}
+### feature_set_parameters {"doc":"fcb-doc:7zNhzYgiCt_WkFS3jroFVQ","feature":"BoxA","parameters":{"Length":{"value":3
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "mutation": {
+   "schema": "fcb.mutation/2",
+   "fingerprint_before": {
+    "digest": "c0c5bac57aeed1781b2c1ac4b30389607faa00ab866f0ecb809a44c5eb4241da",
+    "serializer": "exportBinary"
+   },
+   "fingerprint_after": {
+    "digest": "72b73381cae12d62a9b0503e43e089b9af115556b3913b4d20005cb4f20dbd5d",
+    "serializer": "exportBinary"
+   },
+   "changed": [
+    {
+     "name": "BoxA",
+     "volume": 3000.0,
+     "area": 1400.0,
+     "com": [
+      15.0,
+      5.0,
+      5.0
+     ]
+    }
+   ],
+   "post_verify": {
+    "recompute_clean": true,
+    "is_valid": "not_measured",
+    "fully_constrained": "not_measured",
+    "tnp_audit": {
+     "status": "UNSUPPORTED",
+     "element_map_version": "15.70200.5",
+     "counts": {},
+     "findings": []
+    },
+    "passed": true,
+    "explanation": null,
+    "deferred": true
+   },
+   "rolled_back": false,
+   "rollback_proven": null,
+   "touched": [
+    "BoxA"
+   ],
+   "unverified": [
+    "BoxA"
+   ],
+   "frozen": []
+  },
+  "feature": "BoxA",
+  "feature_state": {
+   "schema": "fcb.feature-state/1",
+   "feature": "BoxA",
+   "readable": false
+  },
+  "undo_steps": 1
+ },
+ "text": "Mutation committed without a check (recompute: false); fingerprint 72b73381cae1.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+ "framing": {
+  "fits": false,
+  "ratio": null,
+  "checked": "computed",
+  "stale_reason": null
+ }
+}
+### export_step {"doc":"fcb-doc:7zNhzYgiCt_WkFS3jroFVQ","path":"/repo/tests/uat/run/2026-12-11-s14-7b-uat/
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "export_id": "fcb-export:fxwT-Dl5TnjjN6hA4McuLg",
+  "path": "/repo/tests/uat/run/2026-12-11-s14-7b-uat/out.step",
+  "bytes": 6889,
+  "verified": false,
+  "objects": [
+   "BoxA"
+  ],
+  "warnings": [
+   {
+    "id": "stale.unverified",
+    "passed": false,
+    "detail": {
+     "message": "BoxA was edited with recompute false and no close has verified it",
+     "objects": [
+      "BoxA"
+     ]
+    }
+   }
+  ]
+ },
+ "text": "STEP export written -> /repo/tests/uat/run/2026-12-11-s14-7b-uat/out.step.\n\nWarning: the shape of these objects can be out of date: BoxA (unverified).\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+ "framing": {
+  "fits": false,
+  "ratio": null,
+  "checked": "computed",
+  "stale_reason": null
+ }
+}
+### verify_shape {"doc":"fcb-doc:7zNhzYgiCt_WkFS3jroFVQ","object":"BoxA"}
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "subject": {
+   "object": "BoxA"
+  },
+  "checks": [
+   {
+    "id": "shape.volume",
+    "measured": 3000.0,
+    "passed": true
+   },
+   {
+    "id": "shape.bbox",
+    "measured": [
+     30.0,
+     10.0,
+     10.0
+    ],
+    "passed": true
+   },
+   {
+    "id": "shape.solid_count",
+    "measured": 1,
+    "passed": true
+   },
+   {
+    "id": "shape.valid",
+    "measured": true,
+    "passed": true
+   },
+   {
+    "id": "shape.watertight",
+    "measured": true,
+    "passed": true
+   }
+  ],
+  "schema": "fcb.validation-report/1",
+  "banner": {
+   "freecad_version": "26.3.0",
+   "element_map_version": 15,
+   "anchor_frame": {
+    "kind": "global",
+    "ref": null,
+    "entity": null,
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axes": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "units": "mm"
+   }
+  },
+  "verdict": "OK",
+  "warnings": [
+   {
+    "id": "stale.unverified",
+    "passed": false,
+    "detail": {
+     "message": "BoxA was edited with recompute false and no close has verified it",
+     "objects": [
+      "BoxA"
+     ]
+    }
+   }
+  ]
+ },
+ "text": "BoxA: shape checks passed (OK).\n\nWarning: the shape of these objects can be out of date: BoxA (unverified).\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+ "framing": {
+  "fits": false,
+  "ratio": null,
+  "checked": "computed",
+  "stale_reason": null
+ }
+}

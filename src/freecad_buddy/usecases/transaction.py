@@ -97,7 +97,12 @@ class _ResolvedRegistry:
     ``verify_shape``/``verify_sketch`` take a registry and call ``with_document``; the real
     registry's lock is already held by the caller that resolved this document, so re-entering it
     would deadlock. This runs the callback directly on the resolved document instead.
+
+    A check run for the bracket's own grading reads its result for ``passed`` and nothing else,
+    so it adds no stale-shape warnings (``reports_stale``).
     """
+
+    reports_stale = False
 
     def __init__(self, handle: str, document: object) -> None:
         self._handle = handle
@@ -106,7 +111,7 @@ class _ResolvedRegistry:
     def with_document(self, _doc: str | None, fn: Callable[[str, object], object]) -> object:
         return fn(self._handle, self._document)
 
-    def unverified(self, _handle: str) -> list[str]:
+    def unverified(self, _handle: str, _document: object | None = None) -> list[str]:
         """No members: a check that runs inside a bracket or a close never closes the set."""
         return []
 

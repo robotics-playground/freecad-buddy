@@ -44,6 +44,7 @@ from freecad_buddy.contracts.envelope import (
     mirror_text,
     summary_text,
     with_framing_text,
+    with_stale_text,
 )
 from freecad_buddy.contracts.feature import (
     DatumKind,
@@ -219,4 +220,5 @@ __all__ = [
     "round_floats",
     "summary_text",
     "with_framing_text",
+    "with_stale_text",
 ]

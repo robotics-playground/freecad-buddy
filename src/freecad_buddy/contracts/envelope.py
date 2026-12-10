@@ -139,3 +139,23 @@ def with_framing_text(text: str, framing: FramingVerdict | None) -> str:
     """
     sentence = framing_warning(framing)
     return f"{text}\n\n{sentence}" if sentence else text
+
+
+_STALE_IDS = frozenset({"stale.unverified", "stale.frozen"})
+
+
+def with_stale_text(text: str, warnings: list[dict]) -> str:
+    """``text`` with one sentence naming the objects whose shape can be out of date.
+
+    Appended to the finished string for the same reason as ``with_framing_text``: each tool
+    hand-writes its own summary. Only the ``stale.unverified`` and ``stale.frozen`` checks count;
+    each names one object in ``detail.objects``. Any other warning is left out of the sentence.
+    """
+    named = ", ".join(
+        f"{warning['detail']['objects'][0]} ({warning['id'].removeprefix('stale.')})"
+        for warning in warnings
+        if warning.get("id") in _STALE_IDS and (warning.get("detail") or {}).get("objects")
+    )
+    if not named:
+        return text
+    return f"{text}\n\nWarning: the shape of these objects can be out of date: {named}."
