@@ -1,0 +1,39 @@
+# Build 14.5: progress notifications while a call is queued or running
+
+Branch `feat/gui-responsiveness-14-5` from 59be8721. Commits: 7911aa4c (feature), dbe98e70 (review fixes), plus this record.
+Spec: `spec-14-5-progress-notifications.md`. Quality bar: `quality-bar-14-5.md`.
+
+## What changed
+- `adapters/call_progress.py` (new): `CallProgress`, `dispatch_with_progress`, `dispatch_tool_call`, `progress_target`, `PROGRESS_INTERVAL_S = 5.0`. Ticks `"queued, N s elapsed"` / `"running, N s elapsed"` only with a `progressToken`; `related_request_id` set; a failed send is logged and the ticker stops.
+- `hosts/rpc_proxy.py` `CallQueue`: wait in 0.1 s slices, cancel flag checked while waiting and after the turn (RT-4); `before_send` check at the turn; marks `running`; after 3 handshake `bridge.busy` results in a row the message adds "FreeCAD may be hung, or busy with an earlier call; restart it if this continues" (RT-6, no new status or code; reset on any other result).
+- `gui_external/entry.py` and `adapters/mcp_server.py` (headless `build_server`): both use `dispatch_tool_call`. Headless is now async through the 14.4 queue: a second call is refused `bridge.busy` `started: false`.
+- `scripts/automation/mcp_cache_proxy.py`: forwards progress with the downstream token; no token, nothing forwarded.
+- Tests: `test_call_progress.py`, `test_run_read_margin.py` (GUI 5.0, headless 0.0), additions to `test_mcp_cache_proxy.py`, `fake_mcp_upstream.py`.
+
+## Behaviour to know
+- A call cancelled while RUNNING keeps running in FreeCAD, holds the queue until it ends, and may still apply. The thread is not abandoned (review lenses: abandoning lost the headless audit pair and suspect mark and let shutdown kill the worker mid-call). Test: next call waits, never overlaps.
+- Audit/suspect edge (headless): calls now overlap. The queue asks the suspect check again at its turn (`before_send`). Residual window: a mutation that takes its turn in the instant between an earlier call's timeout reply and that call's `suspect.mark` on the event loop. Not closed.
+- RT-6: elapsed seconds in progress, plus the hung hint. Further escalation (for example an operator notice or auto-restart) left to the leader.
+- Queue limit clock starts when the call gets a worker thread (anyio default 40 threads); more than 40 concurrent calls could wait up to about 2x the limit. Not changed.
+
+## Evidence
+- External in `git archive` export: 15 failed (all `test_fcb_cua_wrapper`/`test_fcb_py_wrapper` mapfile, host-only), 2212 passed, 6 skipped. ruff clean on my files; check_imports, check_status_vocab, gen_schemas --check, check_provenance, check_skill_shape OK.
+- infc in container: 1604 tests OK (skipped=1), twice (before and after review fixes).
+- `run_mcp_e2e.py` 29/29, `run_mcp_edge_cases.py` 14/14 (after final rebuild).
+- CAP-2 UAT, real Claude Code 2.1.318 `claude -p`, container FreeCAD 26.3, 40 s `script_exec`. Claude Code 2.1.318 aborts silent calls only when `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT=30000` is set (default run: no abort, with or without progress). With it set:
+  - Old relay (59be8721) to the proxy: aborted at 30 s, `sent no response or progress for 30s` (`idle-relay-old.txt`).
+  - Fixed relay to the proxy: `OK` after 40 s (`idle-relay-fixed2.txt`).
+  - Claude Code straight to the container proxy URL: `OK` after 40 s (`idle-http2.txt`).
+  - Fake HTTP server control: no progress aborts at 30 s, progress every 5 s completes.
+  - Raw MCP client with a token, two concurrent calls (`raw-ticks.txt`): A `running, 5 s` at 5.0 s and 10.0 s; B `queued, 5 s` at 6.0 s and 10 s; both OK at 12.1 s; the call without a token got no tick.
+  - Captures: `tests/uat/run/2026-12-10-s14-5-capture/` (no key, token or secret in any config or log). MCP configs lived in the scratchpad only.
+- Review lenses (Blind Hunter opus high, Edge Cases Hunter opus high, Verification Gap Finder sonnet medium): fixed headless cancel bookkeeping, suspect race, unwrapped dispatch errors, ContextVar reset, unused parameter, test isolation, softened hung text; added tests for the token guard, 5 s default, relay send failure, fail-fast stop test.
+
+## Not fixed (reported)
+- Relay does not send `notifications/cancelled` upstream (SDK `send_request` does not), so through the UAT relay a client cancel of a queued call still reaches FreeCAD later. Direct clients are covered. Relay is test tooling.
+- Relay progress callback blocks the upstream receive loop while the downstream write blocks; relay sends no tick while it connects or retries (up to about 20 s).
+- Counter for the hung hint has no time window.
+- Design docs not edited. Doc mismatch: none found; integration §2.4 matches the code.
+
+## Smell check
+Dead Code: removed unused `interval_s`/abandon option. Speculative Generality: `before_send` has one caller (needed for the suspect race). Message Chains, others: none.
