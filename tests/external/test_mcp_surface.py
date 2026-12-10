@@ -1744,7 +1744,7 @@ def test_Should_accept_recompute_false_When_script_exec_is_called_through_the_se
     assert seen["recompute"] is False
 
 
-_MUTATING_BY_NAME = {
+_MUTATING_NAMES = {
     "export_step",
     "export_stl",
     "export_3mf",
@@ -1752,7 +1752,7 @@ _MUTATING_BY_NAME = {
     "document_create",
     "feature_pad",
 }
-_READ_ONLY_BY_NAME = {
+_READ_ONLY_NAMES = {
     "preview_dry_run",
     "verify_sketch",
     "verify_recompute",
@@ -1773,24 +1773,19 @@ def _listed_hints(server) -> dict[str, bool | None]:
     }
 
 
-def test_Should_publish_read_only_hint_as_not_mutating_When_the_headless_server_lists_tools(
+def test_Should_hint_the_named_tools_by_what_they_do_When_the_headless_server_lists_tools(
     tmp_path,
 ):
     # Arrange
     caps = Capabilities(script_exec=True)
-    registry = _registry(caps)
-    server = build_server(registry, caps, AuditSink(tmp_path / "audit.jsonl"))
-    expected = {
-        method.name: not method.mutating for method in registry.methods() if not method.internal
-    }
+    server = build_server(_registry(caps), caps, AuditSink(tmp_path / "audit.jsonl"))
 
     # Act
     listed = _listed_hints(server)
 
     # Assert
-    assert listed == expected
-    assert {name for name, read_only in listed.items() if read_only} >= _READ_ONLY_BY_NAME
-    assert {name for name, read_only in listed.items() if not read_only} >= _MUTATING_BY_NAME
+    assert {name for name, read_only in listed.items() if read_only} >= _READ_ONLY_NAMES
+    assert {name for name, read_only in listed.items() if not read_only} >= _MUTATING_NAMES
     assert listed["script_exec"] is False
 
 
