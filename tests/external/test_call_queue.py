@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import time
 
 import pytest
 
@@ -37,6 +38,11 @@ class _RecordingClient:
         self.entered.set()
         self.gate.wait(10)
         return _ok()
+
+
+@pytest.fixture(autouse=True)
+def _no_operator_cap(monkeypatch):
+    monkeypatch.delenv(SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE, raising=False)
 
 
 def _registry(client, *, margin=GUI_MARGIN_S, queue_limit=60.0, exec_on=True):
@@ -154,7 +160,7 @@ def test_Should_read_for_the_script_budget_plus_the_margin_When_script_exec_is_c
     assert client.calls[0][2] == expected_s
 
 
-@pytest.mark.parametrize("timeout_s", [601, 0, -5])
+@pytest.mark.parametrize("timeout_s", [601, 0, -5, 10**400, True, "9"])
 def test_Should_refuse_with_invalid_input_When_the_script_budget_is_over_the_cap_or_not_positive(
     timeout_s,
 ):
@@ -198,3 +204,74 @@ def test_Should_give_a_mesh_self_read_the_verify_tool_budget_When_a_mesh_verifie
     # Assert
     assert client.calls[0][0] == "export_self_read_stl"
     assert client.calls[0][2] == verify_budget_s + GUI_MARGIN_S
+
+
+def test_Should_cap_the_default_budget_When_the_operator_cap_is_below_120(monkeypatch):
+    # Arrange
+    monkeypatch.setenv(SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE, "60")
+    client = _RecordingClient()
+    target = _registry(client, margin=0.0)
+
+    # Act
+    target.dispatch("script_exec", {"doc": "d", "code": "pass"})
+
+    # Assert
+    assert client.calls[0][2] == 60.0
+
+
+def test_Should_refuse_an_invalid_budget_at_once_When_the_queue_is_held():
+    # Arrange
+    client = _RecordingClient()
+    client.gate.clear()
+    target = _registry(client, queue_limit=30.0)
+    running, _ = _in_thread(lambda: target.dispatch("query_object", {"doc": "d", "name": "A"}))
+    assert client.entered.wait(5)
+    started = time.monotonic()
+
+    # Act
+    result = target.dispatch("script_exec", {"doc": "d", "code": "pass", "timeout_s": 0})
+
+    # Assert
+    elapsed_s = time.monotonic() - started
+    client.gate.set()
+    running.join(5)
+    assert result["status"] == "INVALID_INPUT"
+    assert elapsed_s < 2.0
+
+
+def test_Should_not_mark_the_document_suspect_When_a_mutating_call_is_refused_as_busy(tmp_path):
+    # Arrange
+    import asyncio
+
+    from mcp import types
+
+    from freecad_buddy.adapters.audit_log import AuditSink
+    from freecad_buddy.adapters.mcp_server import build_server
+
+    client = _RecordingClient()
+    client.gate.clear()
+    caps = Capabilities(script_exec=True)
+    registry = _registry(client, queue_limit=0.2)
+    server = build_server(registry, caps, AuditSink(tmp_path / "audit.jsonl"))
+    handler = server.request_handlers[types.CallToolRequest]
+
+    def call(name, arguments):
+        request = types.CallToolRequest(
+            method="tools/call",
+            params=types.CallToolRequestParams(name=name, arguments=arguments),
+        )
+        return asyncio.run(handler(request)).root
+
+    running, _ = _in_thread(lambda: call("script_exec", {"doc": "d", "code": "pass"}))
+    assert client.entered.wait(5)
+    refused = call("script_exec", {"doc": "d", "code": "again"})
+    client.gate.set()
+    running.join(5)
+
+    # Act
+    resent = call("script_exec", {"doc": "d", "code": "again"})
+
+    # Assert
+    assert refused.structuredContent["detail"]["code"] == "bridge.busy"
+    assert resent.structuredContent["status"] == "OK"
+    assert [params["code"] for _method, params, _timeout in client.calls] == ["pass", "again"]

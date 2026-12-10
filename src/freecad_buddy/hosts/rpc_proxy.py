@@ -77,10 +77,9 @@ def _mesh_verify_proxy_handler(
     self_read_method = _MESH_VERIFY_SELF_READ[tool_name]
 
     def handler(**params):
+        read_timeout_s = spec.run_budget_s(params) + read_margin_s
         self_read = queue.run(
-            lambda: client.call(
-                self_read_method, params, read_timeout_s=spec.run_budget_s(params) + read_margin_s
-            )
+            lambda: client.call(self_read_method, params, read_timeout_s=read_timeout_s)
         )
         if self_read.get("status") != "OK":
             return self_read

@@ -23,3 +23,4 @@ def test_Should_write_a_record_once_When_a_library_installs_a_root_handler():
 
     # Assert
     assert completed.stderr.count("FreeCAD pid 7 has exited") == 1
+    assert completed.stderr.count("a library calls the module-level logger") == 1

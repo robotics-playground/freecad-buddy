@@ -590,7 +590,7 @@ def test_Should_return_a_timeout_that_warns_against_a_blind_resend_When_the_read
         assert envelope["status"] == "TIMEOUT"
         assert envelope["detail"]["data"]["maybe_still_running"] is True
         assert envelope["detail"]["data"].get("started") is not False
-        assert "Do not re-send" in envelope["detail"]["message"]
+        assert "Do not re-send a mutation" in envelope["detail"]["message"]
     finally:
         release.set()
         target.close()

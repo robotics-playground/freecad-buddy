@@ -67,23 +67,30 @@ DEFAULT_TIMEOUT_S = 120.0
 
 
 def resolve_run_budget_s(timeout_s: object) -> float:
-    """The run budget of one ``script_exec`` call: ``timeout_s``, else the 120 s default (AD-4).
+    """The run budget of one ``script_exec`` call: ``timeout_s``, else the default (AD-4).
 
-    A value of 0 or less, or above the operator cap, is refused and never clamped.
+    The default is 120 s, or the operator cap when that is lower. A value of 0 or less, or above
+    the cap, is refused and never clamped.
     """
+    cap_s = script_exec_max_timeout_s(os.environ)
     if timeout_s is None:
-        return DEFAULT_TIMEOUT_S
+        return min(DEFAULT_TIMEOUT_S, cap_s)
     if isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float)):
         raise ValidationError("timeout_s must be a number of seconds")
-    if not math.isfinite(timeout_s) or timeout_s <= 0:
-        raise ValidationError("timeout_s must be above 0")
-    cap_s = script_exec_max_timeout_s(os.environ)
-    if timeout_s > cap_s:
+    try:
+        seconds = float(timeout_s)
+    except OverflowError:
         raise ValidationError(
-            f"timeout_s {timeout_s:g} is above the operator maximum of {cap_s:g} s "
+            f"timeout_s is above the operator maximum of {cap_s:g} s (ScriptExecMaxTimeout)"
+        ) from None
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ValidationError("timeout_s must be above 0")
+    if seconds > cap_s:
+        raise ValidationError(
+            f"timeout_s {seconds:g} is above the operator maximum of {cap_s:g} s "
             "(ScriptExecMaxTimeout)"
         )
-    return float(timeout_s)
+    return seconds
 
 
 def script_exec(

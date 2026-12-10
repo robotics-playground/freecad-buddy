@@ -112,8 +112,8 @@ def _channel_error_envelope(error: object) -> ResultEnvelope:
 
 
 _READ_TIMEOUT_MESSAGE = (
-    "listener read timed out. The call may still be running in FreeCAD. Do not re-send it until "
-    "a query_* read shows the document state."
+    "listener read timed out. The call may still be running in FreeCAD. Do not re-send a "
+    "mutation until a query_* read shows the document state."
 )
 
 
