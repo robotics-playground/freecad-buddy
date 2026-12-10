@@ -27,6 +27,8 @@ from freecad_buddy.usecases.documents import DocumentRegistry
 from infc.rollback_plant import abort_proof_mismatch
 
 TOKEN = "reentry-token"
+# Longest wait for any step. The healthy run finishes in about 1 s (container, FreeCAD 26.3); 20 s
+# leaves 20x headroom for a loaded container while a freeze still fails the test in under 30 s.
 FREEZE_LIMIT_S = 20.0
 
 

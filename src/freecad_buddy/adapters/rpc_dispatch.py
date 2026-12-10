@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from freecad_buddy.adapters.marshal import MarshalBusy, MarshalTimeout
+from freecad_buddy.adapters.rpc_client import bridge_busy_envelope
 from freecad_buddy.contracts import ResultEnvelope, mirror_text
 from freecad_buddy.usecases import shim
 from freecad_buddy.usecases.documents import CodedValidationError, ValidationError
@@ -116,22 +117,17 @@ def _refusal_code(exc: BaseException) -> str | None:
 
 
 def busy_envelope() -> ResultEnvelope:
-    """A ``TIMEOUT`` for a call that never ran (AD-27): safe to send again, no suspect mark."""
-    structured: dict = {}
-    return {
-        "schema": "fcb.result-envelope/1",
-        "status": "TIMEOUT",
-        "detail": {
-            "code": "bridge.busy",
-            "message": (
-                "An earlier call is still running in FreeCAD. This call was not started. "
-                "Send it again after the earlier call ends."
-            ),
-            "data": {"started": False},
-        },
-        "structured_content": structured,
-        "text": mirror_text(structured),
-    }
+    """A ``TIMEOUT`` for a call that never ran because an earlier call still runs (AD-27).
+
+    ``earlier_call_running`` tells the proxy that FreeCAD answered, so this is not a handshake
+    refusal and does not count toward the hung-FreeCAD hint.
+    """
+    envelope = bridge_busy_envelope(
+        "An earlier call is still running in FreeCAD. This call was not started. "
+        "Send it again after the earlier call ends."
+    )
+    envelope["detail"]["data"]["earlier_call_running"] = True  # type: ignore[index]
+    return envelope
 
 
 def _error_envelope(status: str, exc: BaseException, *, unexpected: bool = False) -> ResultEnvelope:

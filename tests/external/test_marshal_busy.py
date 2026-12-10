@@ -114,5 +114,5 @@ def test_Should_return_bridge_busy_When_a_handler_marshal_refuses_inside_dispatc
     # Assert
     assert envelope["status"] == "TIMEOUT"
     assert envelope["detail"]["code"] == "bridge.busy"
-    assert envelope["detail"]["data"] == {"started": False}
+    assert envelope["detail"]["data"] == {"started": False, "earlier_call_running": True}
     assert executor.submitted == 1

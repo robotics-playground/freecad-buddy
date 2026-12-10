@@ -108,7 +108,24 @@ def test_Should_run_a_later_event_at_once_When_no_call_is_running(pump):
     assert order == ["first", "second"]
 
 
-def test_Should_reset_the_running_flag_When_a_call_raises(pump):
+def test_Should_run_the_queued_calls_and_reset_the_flag_When_the_outer_call_raises(pump):
+    # Arrange
+    target = pump.QtMainThreadExecutor()
+    order: list[str] = []
+
+    def failing() -> None:
+        target.customEvent(pump._CallEvent(lambda: order.append("queued")))
+        raise RuntimeError("boom")
+
+    # Act
+    target.customEvent(pump._CallEvent(failing))
+    target.customEvent(pump._CallEvent(lambda: order.append("after")))
+
+    # Assert
+    assert order == ["queued", "after"]
+
+
+def test_Should_run_the_next_queued_call_When_a_queued_call_raises(pump):
     # Arrange
     target = pump.QtMainThreadExecutor()
     order: list[str] = []
@@ -116,10 +133,12 @@ def test_Should_reset_the_running_flag_When_a_call_raises(pump):
     def failing() -> None:
         raise RuntimeError("boom")
 
-    # Act
-    with pytest.raises(RuntimeError):
+    def outer() -> None:
         target.customEvent(pump._CallEvent(failing))
-    target.customEvent(pump._CallEvent(lambda: order.append("after")))
+        target.customEvent(pump._CallEvent(lambda: order.append("third")))
+
+    # Act
+    target.customEvent(pump._CallEvent(outer))
 
     # Assert
-    assert order == ["after"]
+    assert order == ["third"]

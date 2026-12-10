@@ -8,10 +8,13 @@ lives only in the host per the ring rules.
 
 from __future__ import annotations
 
+import logging
 from collections import deque
 from typing import Callable
 
 from PySide import QtCore
+
+logger = logging.getLogger("freecad_buddy.pump")
 
 _CALL_EVENT_TYPE = QtCore.QEvent.Type(QtCore.QEvent.registerEventType())
 
@@ -41,13 +44,22 @@ class QtMainThreadExecutor(QtCore.QObject):
         # FreeCAD pumps Qt events inside long calls (openDocument), which delivers a posted
         # call here while another still runs. Running it nested would mutate the document
         # inside the outer call's transaction and block on the registry lock the outer call holds.
+        # The marshal already refuses to post during a timed-out call, so this queue is the second
+        # guard. It covers only nesting inside a bridge call: a pump run by the user's own GUI
+        # action (File > Open, a GUI recompute) is not tracked here.
         if self._running:
             self._deferred.append(event.fn)
             return
         self._running = True
         try:
-            event.fn()
-            while self._deferred:
-                self._deferred.popleft()()
+            run = event.fn
+            while True:
+                try:
+                    run()
+                except Exception:  # noqa: BLE001 - one failed call must not strand the queued ones
+                    logger.exception("a bridge call raised on the main thread")
+                if not self._deferred:
+                    return
+                run = self._deferred.popleft()
         finally:
             self._running = False

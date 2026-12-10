@@ -277,7 +277,7 @@ def test_Should_not_mark_the_document_suspect_When_a_mutating_call_is_refused_as
     assert [params["code"] for _method, params, _timeout in client.calls] == ["pass", "again"]
 
 
-def test_Should_name_a_hung_freecad_When_the_listener_refuses_three_calls_as_busy():
+def test_Should_not_name_a_hung_freecad_When_the_listener_refuses_calls_as_busy():
     # Arrange
     from freecad_buddy.adapters.rpc_dispatch import busy_envelope
 
@@ -288,10 +288,10 @@ def test_Should_name_a_hung_freecad_When_the_listener_refuses_three_calls_as_bus
     target = _registry(_BusyClient())
 
     # Act
-    replies = [target.dispatch("query_object", {"doc": "d", "name": "A"}) for _ in range(3)]
+    replies = [target.dispatch("query_object", {"doc": "d", "name": "A"}) for _ in range(4)]
 
     # Assert
-    assert [reply["detail"]["code"] for reply in replies] == ["bridge.busy"] * 3
+    assert [reply["detail"]["code"] for reply in replies] == ["bridge.busy"] * 4
     assert all(reply["detail"]["data"]["started"] is False for reply in replies)
-    assert "still running in FreeCAD" in replies[0]["detail"]["message"]
-    assert "FreeCAD may be hung, or busy with an earlier call" in replies[2]["detail"]["message"]
+    assert all("hung" not in reply["detail"]["message"] for reply in replies)
+    assert "still running in FreeCAD" in replies[3]["detail"]["message"]

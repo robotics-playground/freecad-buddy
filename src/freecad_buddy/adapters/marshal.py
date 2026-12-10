@@ -51,7 +51,8 @@ class MarshalTimeout(Exception):
     """Raised when a marshaled call does not complete within its budget.
 
     The wrapped callable may still execute later, so the session is document-suspect until a
-    read confirms the document still responds; do not blind-retry a mutation after this.
+    read confirms the document still responds; do not blind-retry a mutation after this. That
+    read is refused with ``MarshalBusy`` until the abandoned call finishes.
     """
 
 
@@ -70,7 +71,8 @@ class Marshal:
 
     With ``InlineExecutor`` the callable runs synchronously and the wait never blocks, so the
     budget is not enforced; the timeout is real only with an executor whose ``submit`` hands
-    off to another thread (``ThreadExecutor``) or to a Qt pump.
+    off to another thread (``ThreadExecutor``) or to a Qt pump. A call that timed out stays
+    abandoned until it finishes; ``call`` refuses with ``MarshalBusy`` meanwhile.
     """
 
     def __init__(self, executor: Executor) -> None:

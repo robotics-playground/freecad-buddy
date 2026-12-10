@@ -354,8 +354,10 @@ class TimeoutThenRunExecutor:
         self._live = SingleThreadExecutor()
         self._held = None
         self._first = True
+        self.submitted = 0
 
     def submit(self, fn):
+        self.submitted += 1
         if self._first:
             self._first = False
             self._held = fn
@@ -1269,9 +1271,9 @@ def test_Should_refuse_with_bridge_busy_and_write_audit_When_a_timed_out_call_st
         result = refused["result"]
         assert result["status"] == "TIMEOUT"
         assert result["detail"]["code"] == "bridge.busy"
-        assert result["detail"]["data"] == {"started": False}
+        assert result["detail"]["data"] == {"started": False, "earlier_call_running": True}
         assert "still running in FreeCAD" in result["detail"]["message"]
-        assert executor._live._q.empty(), "the refused call must never reach the executor"
+        assert executor.submitted == 1, "the refused call must never reach the executor"
         assert audit.before_calls[-1][1] == "document_recompute"
         assert audit.after_calls[-1][3] == "TIMEOUT"
         conn.close()
