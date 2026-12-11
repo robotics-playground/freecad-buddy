@@ -37,6 +37,7 @@ _REPO_ROOT = BENCHMARKS_ROOT.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from benchmarks.harness import overhead  # noqa: E402
 from benchmarks.harness.evidence import collect_g0_2, ingest_report  # noqa: E402
 from benchmarks.harness.report_build import (  # noqa: E402
     build_report,
@@ -68,6 +69,9 @@ _EXIT_FAIL = 1
 _EXIT_OK = 0
 
 _REGISTRY_YAML = BENCHMARKS_ROOT / "_registry" / "validators.yaml"
+_BUDGET_YAML = overhead.BUDGET_PATH
+# The gates whose run carries the bridge overhead samples the headless leg measures (leg e).
+_OVERHEAD_GATES = frozenset({"G0"})
 _SUBCOMMANDS = {"run", "verdict", "ci-check", "attest", "faults", "seal"}
 
 # The unseal key is read ONLY from this env var — never committed, never a CI secret. `seal` and
@@ -653,11 +657,15 @@ def verdict_command(gate: str, run_id: str) -> int:
 
     validators = _load_validators()
     try:
-        result = compute_verdict(run_dir, gate_def, validators, _validator_src_hasher)
+        result = compute_verdict(
+            run_dir, gate_def, validators, _validator_src_hasher, _overhead_budget(gate)
+        )
     except ArtifactError as exc:
         raise UsageError(str(exc)) from exc
 
     print(f"verdict {gate} --run {run_id}:")
+    for line in result.banner:
+        print(f"  {line}")
     for criterion_id in sorted(result.per_criterion):
         print(f"  {criterion_id}: {result.per_criterion[criterion_id]}")
     for failure in result.failures:
@@ -671,9 +679,23 @@ def verdict_command(gate: str, run_id: str) -> int:
 _CI_CHECK_CRITERIA = {"G0": ("G0.4",)}
 
 
+def _overhead_budget(gate: str) -> overhead.Budget | None:
+    """The bridge overhead budget leg (e) checks ``gate`` against, or ``None`` when it has none.
+
+    :raises UsageError: ``budget.yaml`` cannot be read or parsed.
+    """
+    if gate not in _OVERHEAD_GATES:
+        return None
+    try:
+        return overhead.load_budget(_BUDGET_YAML)
+    except overhead.BudgetError as exc:
+        raise UsageError(str(exc)) from exc
+
+
 def ci_check_command(gate: str, run_id: str) -> int:
     """Check the CI-producible part of ``gate``: its CI criteria re-derive OK, its validators are
-    current. Exit 0 (PASS) / 1 (FAIL), printing each failure.
+    current, its bridge overhead is within budget (leg e, report-only while the budget is not
+    fixed). Exit 0 (PASS) / 1 (FAIL), printing the overhead banner and each failure.
 
     This is a subset of ``verdict``, never a replacement: a gate exit still runs the full verdict.
     """
@@ -699,7 +721,16 @@ def ci_check_command(gate: str, run_id: str) -> int:
         if verdict != "OK":
             failures.append(f"{criterion_id} (verdict {verdict})")
     failures += check_validator_currency(gate_def, _load_validators(), _validator_src_hasher)
+    banner: tuple[str, ...] = ()
+    budget = _overhead_budget(gate)
+    if budget is not None:
+        leg = overhead.evaluate(budget, run_dir)
+        banner = leg.banner
+        if leg.failure is not None:
+            failures.append(f"leg-e: {leg.failure}")
     print(f"ci-check {gate} --run {run_id}:")
+    for line in banner:
+        print(f"  {line}")
     for failure in failures:
         print(f"  FAILURE {failure}")
     print(f"gate {gate} ci-check: {'PASS' if not failures else 'FAIL'}")

@@ -19,8 +19,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BENCHMARKS = REPO_ROOT / "benchmarks"
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(BENCHMARKS / "g0" / "export-fault-injection"))
+sys.path.insert(0, str(BENCHMARKS / "g0" / "render-fault-injection"))
 
 import score_export_verify  # noqa: E402
+import score_render_tone  # noqa: E402
 
 from benchmarks import runner  # noqa: E402
 from benchmarks.harness.report_build import evidence_report  # noqa: E402
@@ -71,6 +73,15 @@ def _arrange_run(tmp_path, monkeypatch, *, g0_4_report: str | None = None) -> No
     registry_path = tmp_path / "validators.yaml"
     registry_path.write_text(yaml.safe_dump(registry), encoding="utf-8")
     monkeypatch.setattr(runner, "_REGISTRY_YAML", registry_path)
+    # Under a null budget the overhead leg only reports, so these cases do not depend on whether
+    # the committed budget is fixed; tests/external/test_overhead_leg.py covers the leg.
+    budget_path = tmp_path / "budget.yaml"
+    budget_path.write_text(
+        "budget_ms: null\nfixture: overhead/reference.FCStd\nfixture_sha256: x\n"
+        "host: ci.yml/headless\nop: sketch_create\nn: 20\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(runner, "_BUDGET_YAML", budget_path)
 
 
 def _cited_validators() -> set[str]:
@@ -98,15 +109,46 @@ def test_should_have_a_source_set_when_a_validator_is_cited_by_a_gate():
     )
 
 
-def test_should_hash_the_scorer_sources_in_order_when_the_validator_is_verify_export_step():
+@pytest.mark.parametrize(
+    "validator", ["verify_export_step", "verify_export_stl", "verify_export_3mf"]
+)
+def test_should_hash_the_scorer_sources_in_order_when_the_validator_is_an_export_verifier(
+    validator,
+):
     # Arrange
     expected = tuple(path.resolve() for path in score_export_verify.VALIDATOR_SOURCES)
 
     # Act
-    actual = tuple(path.resolve() for path in runner._VALIDATOR_SOURCES["verify_export_step"])
+    actual = tuple(path.resolve() for path in runner._VALIDATOR_SOURCES[validator])
 
     # Assert
     assert actual == expected
+
+
+def test_should_hash_the_scorer_sources_when_the_validator_is_verify_render_tone():
+    # Arrange
+    expected = tuple(path.resolve() for path in score_render_tone.VALIDATOR_SOURCES)
+
+    # Act
+    actual = tuple(path.resolve() for path in runner._VALIDATOR_SOURCES["verify_render_tone"])
+
+    # Assert
+    assert actual == expected
+
+
+def test_should_equal_the_registry_sha_when_any_registered_validator_is_hashed():
+    # Arrange
+    registry = yaml.safe_load((BENCHMARKS / "_registry" / "validators.yaml").read_text("utf-8"))
+
+    # Act
+    stale = {
+        name: (entry["validator_sha"], runner._validator_src_hasher(name))
+        for name, entry in registry.items()
+        if runner._validator_src_hasher(name) != entry["validator_sha"]
+    }
+
+    # Assert
+    assert stale == {}, f"registry sha != runner hasher (re-run the scorer): {stale}"
 
 
 def test_should_exit_0_when_g0_4_passes_and_every_cited_validator_is_current(

@@ -1,0 +1,7 @@
+artifact: overhead/reference
+kind: golden-model
+source:
+  kind: hand-authored
+  license: n/a-hand-authored
+real_world_basis: "Synthetic bridge overhead fixture built by benchmarks/overhead/build_reference.py: a PartDesign Body (40 x 20 x 10 mm plate with a 4 mm radius hole) and one App::Link to it (AD-24, validation-harness-design §3.3)"
+license_checked: {by: claude-agent (not the operator), date: 2026-12-11}

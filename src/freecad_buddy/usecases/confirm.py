@@ -38,6 +38,7 @@ import time
 
 from freecad_buddy.contracts import FingerprintRecord
 from freecad_buddy.contracts.confirm import ApprovalRecord, Confirm, PreviewTokenPayload
+from freecad_buddy.usecases import phase_clock
 from freecad_buddy.usecases.capabilities import AUTO_APPROVE_VARIABLE
 from freecad_buddy.usecases.documents import ValidationError
 
@@ -371,7 +372,8 @@ def gate_mutation(
     # B-rep) would otherwise leave the gate as an unexpected RECOMPUTE_ERROR instead of the
     # refusal every other gate failure produces.
     try:
-        record = fingerprint(document)
+        with phase_clock.phase("gate_fingerprint"):
+            record = fingerprint(document)
     except Exception as exc:  # noqa: BLE001 - any unreadable state is a refusal, not a crash
         raise ValidationError(
             f"cannot read the state of {handle} to authorize the mutation: {exc}"
