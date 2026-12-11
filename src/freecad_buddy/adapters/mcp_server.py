@@ -75,7 +75,8 @@ SERVER_INSTRUCTIONS = "\n".join(
         "- sketch_: create sketches; add, remove and constrain geometry.",
         "- feature_: PartDesign bodies and features (pad, pocket, revolve, loft, sweep, hole, "
         "fillet, chamfer, pattern, mirror, datum) and their parameters; Part primitives (box, "
-        "cylinder, cone, sphere, torus) and Part booleans (cut, fuse, common).",
+        "cylinder, cone, sphere, torus) and Part booleans (cut, fuse, common); freeze and "
+        "unfreeze (GUI only).",
         "- preview_: dry-run a mutation before it is applied.",
         "- view_: fit the 3D viewport.",
         "",

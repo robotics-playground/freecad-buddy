@@ -1,0 +1,105 @@
+[
+ {
+  "step": "document_open",
+  "tool": "document_open",
+  "args": {
+   "path": "/tmp/fcb-149/drawer-uat.FCStd"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+   "name": "drawer_uat",
+   "label": "drawer-uat",
+   "path": "/tmp/fcb-149/drawer-uat.FCStd"
+  },
+  "text": "Opened drawer-uat -> fcb-doc:2FUXaAId_ZeEggdxIZaoPQ."
+ },
+ {
+  "step": "view_fit_viewport",
+  "tool": "view_fit_viewport",
+  "args": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "fitted": true,
+   "document": "drawer_uat",
+   "camera_recorded": true
+  },
+  "text": "fitted the live viewport to 'drawer_uat'"
+ },
+ {
+  "step": "select duct_cover",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+   "code": "# select duct_cover as the human\nimport FreeCADGui as Gui\nGui.Selection.clearSelection()\nGui.Selection.addSelection(doc.Name, 'duct_cover')\nGui.getDocument(doc.Name).Modified = False\nresult = 1",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+   "stdout": "",
+   "value_repr": "1",
+   "fingerprint_before": "91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a",
+   "fingerprint_after": "91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:2FUXaAId_ZeEggdxIZaoPQ\nfingerprint_after: 91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a\nfingerprint_before: 91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 1\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step"
+ },
+ {
+  "step": "sel before",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+   "code": "import FreeCADGui as Gui\nresult = [(s.DocumentName, s.ObjectName, list(s.SubElementNames)) for s in Gui.Selection.getCompleteSelection(0)]",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+   "stdout": "",
+   "value_repr": "[('drawer_uat', 'duct_cover', [''])]",
+   "fingerprint_before": "91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a",
+   "fingerprint_after": "91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:2FUXaAId_ZeEggdxIZaoPQ\nfingerprint_after: 91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a\nfingerprint_before: 91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: [('drawer_uat', 'duct_cover', [''])]\nundo_steps 0: this call recorded no undo step, so document_undo would revert an ea"
+ },
+ {
+  "step": "Modified before",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+   "code": "import FreeCADGui as Gui\nresult = Gui.getDocument(doc.Name).Modified",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+   "stdout": "",
+   "value_repr": "False",
+   "fingerprint_before": "91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a",
+   "fingerprint_after": "91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:2FUXaAId_ZeEggdxIZaoPQ\nfingerprint_after: 91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a\nfingerprint_before: 91b23db8f2cd092910d65d35e224202efa47688c9eba47a2fc98bd796aea572a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: False\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step"
+ }
+]

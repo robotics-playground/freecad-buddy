@@ -1,0 +1,176 @@
+{
+ "frozen": {
+  "frzprobe": {
+   "undo": [
+    "script_exec # rebuild C, D, fuse F and schedule probe p2"
+   ],
+   "modified": true,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Freezed"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Up-to-date"
+    ]
+   }
+  }
+ },
+ "vol_before": 1494.8008429403926,
+ "write_frozen": "accepted",
+ "after_input_change": {
+  "frzprobe": {
+   "undo": [
+    "edit C",
+    "script_exec # rebuild C, D, fuse F and schedule probe p2"
+   ],
+   "modified": true,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Freezed"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Up-to-date"
+    ]
+   }
+  }
+ },
+ "vol_after": 1494.8008429403926,
+ "after_undo_of_edit": {
+  "frzprobe": {
+   "undo": [
+    "script_exec # rebuild C, D, fuse F and schedule probe p2"
+   ],
+   "modified": true,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Freezed"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Up-to-date"
+    ]
+   }
+  }
+ },
+ "after_abort": {
+  "frzprobe": {
+   "undo": [
+    "script_exec # rebuild C, D, fuse F and schedule probe p2"
+   ],
+   "modified": true,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Freezed"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Up-to-date"
+    ]
+   }
+  }
+ },
+ "after_unfreeze_F": {
+  "frzprobe": {
+   "undo": [
+    "script_exec # rebuild C, D, fuse F and schedule probe p2"
+   ],
+   "modified": true,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Touched"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Touched"
+    ]
+   }
+  }
+ },
+ "after_empty_cmd": {
+  "frzprobe": {
+   "undo": [
+    "script_exec # rebuild C, D, fuse F and schedule probe p2"
+   ],
+   "modified": true,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Touched"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Touched"
+    ]
+   }
+  }
+ },
+ "sel_under_gate": [],
+ "after_recompute": {
+  "frzprobe": {
+   "undo": [
+    "script_exec # rebuild C, D, fuse F and schedule probe p2"
+   ],
+   "modified": true,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Valid"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Up-to-date"
+    ]
+   }
+  }
+ },
+ "vol_final": 1494.8008429403926
+}

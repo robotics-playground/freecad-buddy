@@ -1,0 +1,35 @@
+[
+ {
+  "step": "document_list",
+  "tool": "document_list",
+  "args": {},
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "documents": [
+    {
+     "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+     "name": "drawer_uat",
+     "label": "drawer-uat",
+     "transient": false
+    }
+   ]
+  },
+  "text": "1 open document(s): drawer-uat."
+ },
+ {
+  "step": "document_close",
+  "tool": "document_close",
+  "args": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+   "name": "drawer_uat",
+   "closed": true
+  },
+  "text": "Closed drawer_uat (doc=fcb-doc:2FUXaAId_ZeEggdxIZaoPQ)."
+ }
+]

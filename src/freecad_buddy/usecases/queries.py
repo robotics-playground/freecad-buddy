@@ -183,10 +183,12 @@ def _status_string(obj: object) -> str | None:
     """Return ``obj.getStatusString()`` when it reports an error state, else ``None``.
 
     A clean object reports ``"Valid"`` (or ``"Touched"`` when pending a recompute); those are
-    surfaced as ``None`` so ``error`` carries only a genuine error string.
+    surfaced as ``None`` so ``error`` carries only a genuine error string. A frozen object reports
+    ``"Freezed"`` (AD-38) and is not an error either; a frozen object in error reports its error
+    text first, so ``shim.is_frozen`` is false for it and its error stays.
     """
     getter = getattr(obj, "getStatusString", None)
-    if getter is None:
+    if getter is None or shim.is_frozen(obj):
         return None
     status = getter()
     return None if status in _CLEAN_STATUS else status
@@ -357,6 +359,7 @@ def query_tree_summary(
                 type_id=obj.TypeId,
                 visible=bool(getattr(obj, "Visibility", False)),
                 tip=obj.Name in tips,
+                frozen=shim.is_frozen(obj),
                 status=_status_string(obj),
                 link_target=_link_target(obj),
                 children=shown,
@@ -553,7 +556,8 @@ def query_object(
     """Report an object's name, label, type, public property values, and error state.
 
     ``properties`` is a JSON-safe dict of the object's public property values (non-JSON-safe
-    values stringified). ``type`` is ``obj.TypeId``; ``error`` is ``getStatusString()`` or null.
+    values stringified). ``type`` is ``obj.TypeId``; ``error`` is ``getStatusString()`` or null;
+    ``frozen`` is true when FreeCAD skips the object on recompute (AD-38).
     """
 
     def read(handle: str, document: object) -> ResultEnvelope:
@@ -568,6 +572,7 @@ def query_object(
             "type": obj.TypeId,
             "properties": properties,
             "error": _status_string(obj),
+            "frozen": shim.is_frozen(obj),
         }
         return stale.attach_stale_warnings(
             _ok_envelope(structured), registry, handle, document, [obj]

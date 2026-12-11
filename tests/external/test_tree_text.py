@@ -201,3 +201,14 @@ def test_should_match_the_code_table_when_the_skill_catalog_is_parsed():
 
     # Assert
     assert catalog == TYPE_CODE_OVERRIDES
+
+
+def test_should_mark_frozen_after_the_tip_and_before_the_status_when_the_node_is_frozen():
+    # Arrange
+    node = _node("Fuse", type_id="Part::MultiFuse", tip=True, frozen=True, status="Bad")
+
+    # Act
+    line = node_line(node)
+
+    # Assert
+    assert line == "v [MULTIFUSE] Fuse *tip ~frozen !Bad"

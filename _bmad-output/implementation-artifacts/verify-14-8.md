@@ -61,6 +61,9 @@ Tests-only head 8925e443 (RT-8: fillet/chamfer reference drops after the inner r
 | host `test_Should_refuse_the_mutation_When_an_inner_recompute_drops_an_unreported_reference` | PASSED; host batch files 144 passed |
 | infc `DressUpRecomputeTest.test_should_refuse_a_fillet_when_its_inner_recompute_drops_an_external_edge_of_a_sketch` (private container path `/tmp/fcb-verify-148c/export7`) | ok; `infc.test_document_batch` 106 OK |
 
+RT-8 mutant at 8925e443: the old whole-document `refs_written` read put back (`recompute_and_verify`) makes both tests die: host `…inner_recompute_drops_an_unreported_reference` 1 failed (`W3-host.log`); infc `DressUpRecomputeTest` 1 of 4 fail, the fillet test (`W3-infc.log`, bounded `timeout 300`, private path removed).
+This closes the earlier low gap: an infc test now pins the unreported-write refusal.
+
 Verdict at 683893a2 (and 8925e443): **PASS.** All gates, sweeps, mutants, live safety checks and the normal build
 pass; Q7 met live. Defect 1 closed. Low test note: no infc test pins the unreported-write refusal
 (only the host fake), but the live plant shows it.

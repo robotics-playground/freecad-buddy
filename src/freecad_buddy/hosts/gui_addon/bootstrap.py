@@ -26,6 +26,7 @@ from freecad_buddy.adapters.render_probe import OffscreenRenderPort
 from freecad_buddy.adapters.rpc_listener import RpcListener
 from freecad_buddy.contracts.rpc import MCP_PROXY_SERVICE
 from freecad_buddy.hosts.gui_addon import managed_venv
+from freecad_buddy.hosts.gui_addon.gui_session import GuiSession
 from freecad_buddy.hosts.gui_addon.pump import QtMainThreadExecutor
 from freecad_buddy.hosts.gui_addon.viewport import GuiViewportPort
 from freecad_buddy.hosts.tool_catalog import build_inline_handlers
@@ -36,7 +37,7 @@ from freecad_buddy.usecases.capabilities import (
     auto_approve_enabled,
     exec_registered,
 )
-from freecad_buddy.usecases import shim
+from freecad_buddy.usecases import shim, transaction
 from freecad_buddy.usecases.documents import DocumentRegistry, sweep_temp_dir
 from freecad_buddy.usecases.exports import ExportRegistry
 from freecad_buddy.usecases.operator_settings import (
@@ -153,6 +154,8 @@ def start_bridge() -> RpcListener:
     except Exception:  # noqa: BLE001 - warm-up is best-effort; degrade to lazy probing
         logger.warning("capability-probe warm-up failed; probing lazily", exc_info=True)
     doc_registry = DocumentRegistry()
+    gui_session = GuiSession()
+    transaction.set_gui_session(gui_session)
     registry = build_inline_handlers(
         doc_registry,
         ExportRegistry(),
@@ -160,6 +163,7 @@ def start_bridge() -> RpcListener:
         None,
         OffscreenRenderPort(),
         viewport_port=GuiViewportPort(),
+        gui_session=gui_session,
     )
     token = secrets.token_urlsafe(32)
     audit = AuditSink(default_audit_path())

@@ -2479,3 +2479,11 @@ resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole
   blocker: needs a decision whether byte-exact digests on linked documents are a requirement (AD-6 does not say).
   unblock: Story 14.10 (overhead/fingerprint harness) or a later fingerprint story: key the plain cache on the serialization inputs too, or refresh the entry when a new link targets it; test cached == fresh on a box before and after an array links it.
   status: open
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-9-feature-freeze.md`
+  summary: The real `GuiSession` (selection, Model tree, `Modified`, `Std_ToggleFreeze`) is tested in automation only against fake `FreeCADGui`/`PySide` modules; the real GUI path is checked only by manual UAT TC-19 and TC-16-04 in `fcb-desktop`.
+  evidence: 14.9 review (verification-gap lens). `tests/external/test_gui_session.py` uses fakes; `tests/infc/test_freeze.py` runs under FreeCADCmd with a reloading stand-in port. A FreeCAD version change to selection or tree behaviour would pass CI. Unblock: a scripted GUI check in the container runner (`tests/uat/runner/`) or a GUI CI leg.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-9-feature-freeze.md`
+  summary: An object that is both frozen and in error reads as in error (`getStatusString` gives the error text first), so `feature_unfreeze` reports it `state: error` and never toggles it, and `frozen` lists leave it out.
+  evidence: AD-38 and mcp-tools-design §3.11 mandate one detector (`getStatusString() == "Freezed"`) and the error-first reading; a second detector (for example property read-only status) is banned. Reachable only when an object is already in error when frozen (human freeze, or a file). Needs a design decision at epic close.

@@ -26,6 +26,7 @@ from typing import Callable
 from freecad_buddy.contracts import (
     NOT_MEASURED,
     FingerprintRecord,
+    GuiSessionPort,
     NotMeasured,
     PostVerifyBlock,
     ResultEnvelope,
@@ -51,6 +52,47 @@ _TRANSACTION_ID = "0"
 # Containers list every member in their OutList, so following one would pull in sketches the op
 # never consumed.
 _CONTAINER_TYPES = frozenset({"PartDesign::Body", "App::Part"})
+
+_GUI_SESSION: GuiSessionPort | None = None
+
+
+def set_gui_session(port: GuiSessionPort | None) -> GuiSessionPort | None:
+    """Install the GUI session a proven rollback restores; return the one it replaced.
+
+    The GUI host installs one; every other host leaves ``None`` and the bracket touches no GUI.
+    """
+    global _GUI_SESSION
+    previous = _GUI_SESSION
+    _GUI_SESSION = port
+    return previous
+
+
+def _capture_gui(document: object) -> object:
+    """The GUI state before the transaction, or ``None`` with no GUI session or on a failed read.
+
+    A failed read only costs the restore; it must not fail the mutation.
+    """
+    if _GUI_SESSION is None:
+        return None
+    try:
+        return _GUI_SESSION.capture(document)
+    except Exception:  # noqa: BLE001 - the restore is advisory; the mutation goes on
+        logger.warning("could not capture the GUI state before a mutation", exc_info=True)
+        return None
+
+
+def _restore_gui(state: object, document: object) -> None:
+    """Give back the selection, tree and ``Modified`` flag a proven rollback left changed (D-4).
+
+    FreeCAD expands and scrolls the Model tree to an object while it is in error, and marks the
+    document modified, during the failed op. The rollback undoes the geometry, not those.
+    """
+    if _GUI_SESSION is None or state is None:
+        return
+    try:
+        _GUI_SESSION.restore(state, document, modified=True)
+    except Exception:  # noqa: BLE001 - the rollback is proven; a GUI restore cannot undo that
+        logger.warning("could not restore the GUI state after a proven rollback", exc_info=True)
 
 
 def _params_digest(params: dict) -> str:
@@ -832,6 +874,7 @@ def _bracket(
             _delete_snapshot(snapshot_path)
         return document, _setup_failed_envelope(exc, params_digest, fp_before)
 
+    gui_state = _capture_gui(document)
     transaction_name = f"buddy: {label}"
     document.openTransaction(transaction_name)
     touched: list[str] = []
@@ -940,6 +983,7 @@ def _bracket(
         return document, _envelope(block, "SPEC_FAILED", summarize_mutation(block), failure_code)
 
     _delete_snapshot(snapshot_path)
+    _restore_gui(gui_state, document)
     status = _rollback_status(report)
     block = _mutation_block(
         fp_before,

@@ -16,7 +16,12 @@ from freecad_buddy.adapters.call_progress import CallProgress, current_progress
 from freecad_buddy.adapters.rpc_client import RpcClient, bridge_busy_envelope
 from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod
 from freecad_buddy.contracts import DEFAULT_DISPLAY_DECIMALS, ResultEnvelope
-from freecad_buddy.hosts.tool_catalog import SCRIPT_EXEC_SPEC, ToolSpec, tool_specs
+from freecad_buddy.hosts.tool_catalog import (
+    SCRIPT_EXEC_SPEC,
+    ToolSpec,
+    gui_session_specs,
+    tool_specs,
+)
 from freecad_buddy.usecases.capabilities import Capabilities, exec_registered
 
 # Mesh verifiers whose oracle legs (trimesh/lib3mf) must run in this external process, never in
@@ -175,7 +180,12 @@ def _mesh_verify_proxy_handler(
 
 
 def build_proxy_registry(
-    client: RpcClient, caps: Capabilities, *, read_margin_s: float, queue_limit_s: float
+    client: RpcClient,
+    caps: Capabilities,
+    *,
+    read_margin_s: float,
+    queue_limit_s: float,
+    gui: bool = False,
 ) -> MethodRegistry:
     """Build a registry whose handlers forward each call to the listener via ``client``.
 
@@ -184,6 +194,7 @@ def build_proxy_registry(
     every proxy handler returns a wire envelope directly. One ``CallQueue`` serializes the shared
     client. A sent call is read for its run budget plus ``read_margin_s`` (AD-27): the GUI proxy
     adds a margin so the listener's own timeout answers first, the headless front adds none.
+    ``gui`` true (the GUI proxy) also lists the GUI-only freeze tools (AD-38).
     """
     queue = CallQueue(queue_limit_s)
     methods = MethodRegistry()
@@ -200,6 +211,8 @@ def build_proxy_registry(
     specs = list(tool_specs())
     if exec_registered(caps):
         specs.append(SCRIPT_EXEC_SPEC)
+    if gui:
+        specs.extend(gui_session_specs())
 
     for spec in specs:
         if spec.name in _MESH_VERIFY_SELF_READ:

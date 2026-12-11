@@ -1,0 +1,446 @@
+[
+ {
+  "step": "document_create",
+  "tool": "document_create",
+  "args": {
+   "label": "tc19_err"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "name": "tc19_err",
+   "label": "tc19_err"
+  },
+  "text": "doc: fcb-doc:eaRcFX0YIwi72CfwF_67GA\nlabel: tc19_err\nname: tc19_err"
+ },
+ {
+  "step": "feature_part_primitive",
+  "tool": "feature_part_primitive",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "kind": "box",
+   "name": "Good",
+   "length": {
+    "value": 10,
+    "unit": "mm"
+   },
+   "width": {
+    "value": 10,
+    "unit": "mm"
+   },
+   "height": {
+    "value": 10,
+    "unit": "mm"
+   }
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "mutation": {
+    "schema": "fcb.mutation/2",
+    "fingerprint_before": {
+     "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "serializer": "exportBinary"
+    },
+    "fingerprint_after": {
+     "digest": "43b9305685144c09702867b7d3c579b094bd9a5434d3feb83a53b6682eeb5dcf",
+     "serializer": "exportBinary"
+    },
+    "changed": [
+     {
+      "name": "Good",
+      "volume": 1000.0,
+      "area": 600.0,
+      "com": [
+       5.0,
+       5.0,
+       5.0
+      ]
+     }
+    ],
+    "post_verify": {
+     "recompute_clean": true,
+     "is_valid": true,
+     "fully_constrained": null,
+     "tnp_audit": {
+      "status": "CLEAN",
+      "element_map_version": "15.70200.5",
+      "counts": {},
+      "findings": []
+     },
+     "passed": true,
+     "explanation": null
+    },
+    "rolled_back": false,
+    "rollback_proven": null,
+    "touched": [
+     "Good"
+    ],
+    "unverified": [],
+    "frozen": []
+   },
+   "feature": "Good",
+   "feature_state": {
+    "schema": "fcb.feature-state/1",
+    "feature": "Good",
+    "readable": true,
+    "body": "",
+    "is_tip": false,
+    "shape_summary": {
+     "solid_count": 1,
+     "face_count": 6,
+     "edge_count": 12,
+     "vertex_count": 8,
+     "is_valid": true,
+     "volume": 1000.0,
+     "area": 600.0,
+     "bbox": [
+      10.0,
+      10.0,
+      10.0
+     ]
+    }
+   }
+  },
+  "text": "Mutation committed; fingerprint 43b930568514.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "feature_part_primitive",
+  "tool": "feature_part_primitive",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "kind": "box",
+   "name": "Bad",
+   "length": {
+    "value": 10,
+    "unit": "mm"
+   },
+   "width": {
+    "value": 10,
+    "unit": "mm"
+   },
+   "height": {
+    "value": 10,
+    "unit": "mm"
+   }
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "mutation": {
+    "schema": "fcb.mutation/2",
+    "fingerprint_before": {
+     "digest": "43b9305685144c09702867b7d3c579b094bd9a5434d3feb83a53b6682eeb5dcf",
+     "serializer": "exportBinary"
+    },
+    "fingerprint_after": {
+     "digest": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+     "serializer": "exportBinary"
+    },
+    "changed": [
+     {
+      "name": "Bad",
+      "volume": 1000.0,
+      "area": 600.0,
+      "com": [
+       5.0,
+       5.0,
+       5.0
+      ]
+     }
+    ],
+    "post_verify": {
+     "recompute_clean": true,
+     "is_valid": true,
+     "fully_constrained": null,
+     "tnp_audit": {
+      "status": "CLEAN",
+      "element_map_version": "15.70200.5",
+      "counts": {},
+      "findings": []
+     },
+     "passed": true,
+     "explanation": null
+    },
+    "rolled_back": false,
+    "rollback_proven": null,
+    "touched": [
+     "Bad"
+    ],
+    "unverified": [],
+    "frozen": []
+   },
+   "feature": "Bad",
+   "feature_state": {
+    "schema": "fcb.feature-state/1",
+    "feature": "Bad",
+    "readable": true,
+    "body": "",
+    "is_tip": false,
+    "shape_summary": {
+     "solid_count": 1,
+     "face_count": 6,
+     "edge_count": 12,
+     "vertex_count": 8,
+     "is_valid": true,
+     "volume": 1000.0,
+     "area": 600.0,
+     "bbox": [
+      10.0,
+      10.0,
+      10.0
+     ]
+    }
+   }
+  },
+  "text": "Mutation committed; fingerprint 4ea7edf3d606.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "break Bad",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "code": "# break Bad\ndoc.Bad.Length = 0\ndoc.recompute()\nresult = list(doc.Bad.State)"
+  },
+  "status": "RECOMPUTE_ERROR",
+  "detail": {
+   "code": "recompute.failed_objects",
+   "message": "the script left invalid objects: Bad"
+  },
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "stdout": "",
+   "value_repr": "['Touched', 'Invalid']",
+   "fingerprint_before": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "fingerprint_after": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "changed": [],
+   "new_errors": [
+    "Bad"
+   ],
+   "undo_steps": 1,
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:eaRcFX0YIwi72CfwF_67GA\nfingerprint_after: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nfingerprint_before: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nnew_errors: [1 items]\nstdout: \nundo_steps: 1\nvalue_repr: ['Touched', 'Invalid']\nnew invalid objects: Bad"
+ },
+ {
+  "step": "sel before",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "code": "import FreeCADGui as Gui\nresult = [(s.DocumentName, s.ObjectName, list(s.SubElementNames)) for s in Gui.Selection.getCompleteSelection(0)]",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "stdout": "",
+   "value_repr": "[]",
+   "fingerprint_before": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "fingerprint_after": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [
+    "Bad"
+   ],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:eaRcFX0YIwi72CfwF_67GA\nfingerprint_after: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nfingerprint_before: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: []\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the model doe"
+ },
+ {
+  "step": "undo before",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "code": "result = list(doc.UndoNames)",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "stdout": "",
+   "value_repr": "['script_exec # break Bad', 'buddy: part box Bad', 'buddy: part box Good']",
+   "fingerprint_before": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "fingerprint_after": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [
+    "Bad"
+   ],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:eaRcFX0YIwi72CfwF_67GA\nfingerprint_after: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nfingerprint_before: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: ['script_exec # break Bad', 'buddy: part box Bad', 'buddy: part box Good']\nundo_steps 0: this call recorded no undo ste"
+ },
+ {
+  "step": "freeze Good+Bad",
+  "tool": "feature_freeze",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "objects": [
+    "Good",
+    "Bad"
+   ]
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "objects": [
+    {
+     "name": "Good",
+     "state": "frozen",
+     "status": null,
+     "toggled": true
+    },
+    {
+     "name": "Bad",
+     "state": "error",
+     "status": "Length of box too small",
+     "toggled": false
+    }
+   ],
+   "frozen": [
+    "Good"
+   ],
+   "unverified": [
+    "Bad"
+   ]
+  },
+  "text": "Froze 1 object(s): Good; not toggled, in error: Bad.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "sel after first",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "code": "import FreeCADGui as Gui\nresult = [(s.DocumentName, s.ObjectName, list(s.SubElementNames)) for s in Gui.Selection.getCompleteSelection(0)]",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "stdout": "",
+   "value_repr": "[]",
+   "fingerprint_before": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "fingerprint_after": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [
+    "Bad"
+   ],
+   "frozen": [
+    "Good"
+   ]
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:eaRcFX0YIwi72CfwF_67GA\nfingerprint_after: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nfingerprint_before: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: []\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the model doe"
+ },
+ {
+  "step": "undo after first",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "code": "result = list(doc.UndoNames)",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "stdout": "",
+   "value_repr": "['script_exec # break Bad', 'buddy: part box Bad', 'buddy: part box Good']",
+   "fingerprint_before": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "fingerprint_after": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [
+    "Bad"
+   ],
+   "frozen": [
+    "Good"
+   ]
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:eaRcFX0YIwi72CfwF_67GA\nfingerprint_after: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nfingerprint_before: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: ['script_exec # break Bad', 'buddy: part box Bad', 'buddy: part box Good']\nundo_steps 0: this call recorded no undo ste"
+ },
+ {
+  "step": "freeze with unknown",
+  "tool": "feature_freeze",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "objects": [
+    "Good",
+    "Nope"
+   ]
+  },
+  "status": "INVALID_INPUT",
+  "detail": {
+   "code": "INVALID_INPUT",
+   "message": "unknown object: Nope"
+  },
+  "result": {},
+  "text": ""
+ },
+ {
+  "step": "sel after second",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "code": "import FreeCADGui as Gui\nresult = [(s.DocumentName, s.ObjectName, list(s.SubElementNames)) for s in Gui.Selection.getCompleteSelection(0)]",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "stdout": "",
+   "value_repr": "[]",
+   "fingerprint_before": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "fingerprint_after": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [
+    "Bad"
+   ],
+   "frozen": [
+    "Good"
+   ]
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:eaRcFX0YIwi72CfwF_67GA\nfingerprint_after: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nfingerprint_before: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: []\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the model doe"
+ },
+ {
+  "step": "undo after second",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "code": "result = list(doc.UndoNames)",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+   "stdout": "",
+   "value_repr": "['script_exec # break Bad', 'buddy: part box Bad', 'buddy: part box Good']",
+   "fingerprint_before": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "fingerprint_after": "4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [
+    "Bad"
+   ],
+   "frozen": [
+    "Good"
+   ]
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:eaRcFX0YIwi72CfwF_67GA\nfingerprint_after: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nfingerprint_before: 4ea7edf3d606e1e5ab6352c783e9ae02c4ed198592a678394e69ef4111fde36a\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: ['script_exec # break Bad', 'buddy: part box Bad', 'buddy: part box Good']\nundo_steps 0: this call recorded no undo ste"
+ }
+]

@@ -61,6 +61,8 @@ from freecad_buddy.contracts.fingerprint import (
     massprops_changed,
     massprops_equal,
 )
+from freecad_buddy.contracts.freeze import FreezeObject, FreezeResult, FreezeState
+from freecad_buddy.contracts.gui_session import GuiSessionPort
 from freecad_buddy.contracts.job import JobStatus
 from freecad_buddy.contracts.mutation import (
     NOT_MEASURED,
@@ -159,10 +161,14 @@ __all__ = [
     "FingerprintRecord",
     "FocusSpec",
     "FramingVerdict",
+    "FreezeObject",
+    "FreezeResult",
+    "FreezeState",
     "GeometricSelector",
     "GeometryDiff",
     "GeometryKind",
     "GeometrySpec",
+    "GuiSessionPort",
     "ImageRef",
     "JobState",
     "JobStatus",

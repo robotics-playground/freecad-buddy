@@ -1,0 +1,23 @@
+### document_create {"label":"r2live"}  (0.85 s)
+OK null
+{"doc": "fcb-doc:5kaNf6GQ_CJrdrtwC8PUNg", "name": "r2live", "label": "r2live"}
+### feature_part_primitive {"doc":"fcb-doc:5kaNf6GQ_CJrdrtwC8PUNg","kind":"box","name":"Box","length":{"value":10,"unit":"mm"},"width":{"  (0.29 s)
+OK null
+{"mutation": {"schema": "fcb.mutation/2", "fingerprint_before": {"digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "serializer": "exportBinary"}, "fingerprint_after": {"digest": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14", "serializer": "exportBinary"}, "changed": [{"name": "Box", "volume": 1000.0, "area": 600.0, "com": [5.0, 5.0, 5.0]}], "post_verify": {"recompute_clean": true, "is_valid": true, "fully_constrained": null, "tnp_audit": {"status": "CLEAN", "element_map_version": "15.70200.5", "counts": {}, "findings": []}, "passed": true, "explanation": null}, "rolled_back": false, "rollback_proven": null, "touched": ["Box"], "unverified": []
+### feature_freeze {"doc":"fcb-doc:5kaNf6GQ_CJrdrtwC8PUNg","objects":["Box"]}  (0.17 s)
+OK null
+{"doc": "fcb-doc:5kaNf6GQ_CJrdrtwC8PUNg", "objects": [{"name": "Box", "state": "frozen", "status": null, "toggled": true}], "frozen": ["Box"], "unverified": []}
+### query_object {"doc":"fcb-doc:5kaNf6GQ_CJrdrtwC8PUNg","object":"Box"}  (0.06 s)
+OK null
+{"name": "Box", "label": "Box", "type": "Part::Box", "properties": {"AttacherEngine": "Engine 3D", "AttacherType": "Attacher::AttachEngine3D", "AttachmentOffset": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]", "AttachmentSupport": [], "ExpressionEngine": [], "Height": "10.0 mm", "Label": "Box", "Label2": "", "Length": "10.0 mm", "MapMode": "Deactivated", "MapPathParameter": 0.0, "MapReversed": false, "Placement": "Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]", "Shape": "<Solid object at 0x55555c227210>", "ShapeMaterial": "<Material at 0x55555c685fd0>", "Visibility": true, "Width": "10.0 mm", "_ElementMapVersion": "15.70200.5"}, "error": null, "frozen": true, "warnings": [{"id": "stale
+### query_tree_summary {"doc":"fcb-doc:5kaNf6GQ_CJrdrtwC8PUNg"}  (0.09 s)
+None null
+{}
+### document_close {"doc":"fcb-doc:5kaNf6GQ_CJrdrtwC8PUNg"}  (0.09 s)
+OK null
+{"doc": "fcb-doc:5kaNf6GQ_CJrdrtwC8PUNg", "name": "r2live", "closed": true}
+TREE: OK: 1 objects, 1 shown.
+
+Warning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.
+framing: does not fit, ratio 2.41, cached, served from cache; unverified key component(s): geometry
+v [BOX] Box ~frozen

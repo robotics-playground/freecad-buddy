@@ -1,6 +1,7 @@
 """Plain-text document tree in the shape of FreeCAD's Model panel.
 
-One object per line: ``<prefix><v|-> [<CODE>] <Name>[ "<Label>"][ (+N)][ *tip][ !<status>]``,
+One object per line:
+``<prefix><v|-> [<CODE>] <Name>[ "<Label>"][ (+N)][ *tip][ ~frozen][ !<status>]``,
 with `` -> <target>`` closing an ``App::Link`` line. Pure: no FreeCAD import, so the line format
 and the type-code table are unit-tested FreeCAD-free. ``skills/freecad-fundamentals/references/
 tree-codes.md`` publishes the same table to agents; a test fails when the two differ.
@@ -43,6 +44,7 @@ class TreeNode:
     type_id: str
     visible: bool
     tip: bool = False
+    frozen: bool = False
     status: str | None = None
     link_target: str | None = None
     children: list[TreeNode] = field(default_factory=list)
@@ -69,6 +71,8 @@ def node_line(node: TreeNode) -> str:
         parts.append(f"(+{node.not_shown} more)" if node.children else f"(+{node.not_shown})")
     if node.tip:
         parts.append("*tip")
+    if node.frozen:
+        parts.append("~frozen")
     if node.status:
         parts.append("!" + " ".join(node.status.split()))
     if node.link_target is not None:

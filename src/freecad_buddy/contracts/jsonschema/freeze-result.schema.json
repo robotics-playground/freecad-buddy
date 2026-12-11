@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "FreezeObject": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "frozen",
+            "unfrozen",
+            "error"
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "toggled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "state",
+        "status",
+        "toggled"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "fcb.freeze-result/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "frozen": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/$defs/FreezeObject"
+      },
+      "type": "array"
+    },
+    "unverified": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "doc",
+    "objects",
+    "frozen",
+    "unverified"
+  ],
+  "title": "FreezeResult",
+  "type": "object"
+}
