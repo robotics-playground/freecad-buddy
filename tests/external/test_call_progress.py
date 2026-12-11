@@ -8,6 +8,7 @@ import socket
 import threading
 import time
 from types import SimpleNamespace
+from unittest import mock
 
 import anyio
 import pytest
@@ -16,6 +17,7 @@ from mcp import types
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from mcp.shared.memory import create_connected_server_and_client_session
+from mcp.shared.session import RequestResponder
 
 from freecad_buddy.adapters import call_progress
 from freecad_buddy.adapters.audit_log import AuditSink
@@ -667,8 +669,10 @@ _NON_EXEC_MUTATION_CALL = ("document_object_delete", {"doc": "A", "objects": ["B
 def _cancel_after_loop_turns(front: str, turns: int, tmp_path, call_spec=_SCRIPT_EXEC_CALL):
     """Cancel a call ``turns`` loop turns after it was sent, over a real SDK session.
 
-    Returns the sent count, the audit line count, the session state and the verdict of the last
-    audit record (``None`` when there is no record).
+    Returns the sent count, the audit line count, the session state, the verdict of the last
+    audit record (``None`` when there is no record) and where the server saw the cancel:
+    ``"before_answer"`` while the handler ran or before it started, ``"after_answer"`` once the
+    handler had returned, or ``None`` when the request was already finished.
     """
     tool, arguments = call_spec
     client = _CountingClient()
@@ -678,7 +682,21 @@ def _cancel_after_loop_turns(front: str, turns: int, tmp_path, call_spec=_SCRIPT
         server = build_server(registry, Capabilities(script_exec=True), AuditSink(audit_path))
     else:
         server = build_proxy_server(registry, Capabilities(script_exec=True))
-    outcome = {"session": "alive"}
+    outcome = {"session": "alive", "handler_returned": False, "cancel_landed": None}
+    call_handler = server.request_handlers[types.CallToolRequest]
+    sdk_cancel = RequestResponder.cancel
+
+    async def recording_handler(request):
+        result = await call_handler(request)
+        outcome["handler_returned"] = True
+        return result
+
+    async def recording_cancel(responder):
+        landed = "after_answer" if outcome["handler_returned"] else "before_answer"
+        outcome["cancel_landed"] = landed
+        await sdk_cancel(responder)
+
+    server.request_handlers[types.CallToolRequest] = recording_handler
 
     async def scenario():
         async with create_connected_server_and_client_session(server) as session:
@@ -704,12 +722,19 @@ def _cancel_after_loop_turns(front: str, turns: int, tmp_path, call_spec=_SCRIPT
                 outcome["session"] = "dead"
 
     try:
-        asyncio.run(asyncio.wait_for(scenario(), 15))
+        with mock.patch.object(RequestResponder, "cancel", recording_cancel):
+            asyncio.run(asyncio.wait_for(scenario(), 15))
     except BaseException:  # noqa: BLE001
         outcome["session"] = "dead"
     audit_lines = audit_path.read_text(encoding="utf-8").splitlines() if audit_path.exists() else []
     last_verdict = json.loads(audit_lines[-1]).get("verify_verdict") if audit_lines else None
-    return len(client.calls), len(audit_lines), outcome["session"], last_verdict
+    return (
+        len(client.calls),
+        len(audit_lines),
+        outcome["session"],
+        last_verdict,
+        outcome["cancel_landed"],
+    )
 
 
 @pytest.mark.parametrize("call_spec", [_SCRIPT_EXEC_CALL, _NON_EXEC_MUTATION_CALL])
@@ -727,20 +752,26 @@ def test_Should_keep_the_audit_pair_of_a_sent_call_When_the_cancel_lands_at_any_
 
     # Assert
     sent_without_pair = [
-        t for t, (sent, lines, _, _) in results.items() if sent == 1 and lines != 2
+        t for t, (sent, lines, _, _, _) in results.items() if sent == 1 and lines != 2
     ]
     unpaired_before = [
-        t for t, (sent, lines, _, _) in results.items() if sent == 0 and lines not in (0, 2)
+        t for t, (sent, lines, _, _, _) in results.items() if sent == 0 and lines not in (0, 2)
     ]
     sent_without_answer_verdict = [
-        t for t, (sent, _, _, verdict) in results.items() if sent == 1 and verdict != "OK"
+        t for t, (sent, _, _, verdict, _) in results.items() if sent == 1 and verdict != "OK"
     ]
     assert sent_without_pair == []
     assert unpaired_before == []
     assert sent_without_answer_verdict == []
 
 
-def test_Should_end_the_gui_session_at_most_once_When_the_cancel_lands_at_any_loop_turn(tmp_path):
+def test_Should_keep_the_gui_session_When_the_cancel_lands_before_the_handler_answers(tmp_path):
+    """The SDK's own window stays out: a cancel that lands while ``respond()`` writes the answer.
+
+    ``RequestResponder.cancel`` does not check ``_completed``, so that cancel stops the write and
+    the ``CancelledError`` escapes ``_handle_request``: the session ends. The loop turn of that
+    window moves with the worker thread's wall-clock finish, so a count of dead turns is not stable.
+    """
     # Arrange
     turns_to_try = range(30)
 
@@ -748,6 +779,16 @@ def test_Should_end_the_gui_session_at_most_once_When_the_cancel_lands_at_any_lo
     results = {turn: _cancel_after_loop_turns("gui", turn, tmp_path) for turn in turns_to_try}
 
     # Assert
-    dead_turns = [turn for turn, (_, _, session, _) in results.items() if session == "dead"]
-    assert all(sent <= 1 for sent, _, _, _ in results.values())
-    assert len(dead_turns) <= 1
+    dead_before_answer = [
+        turn
+        for turn, (_, _, session, _, landed) in results.items()
+        if session == "dead" and landed != "after_answer"
+    ]
+    cancelled_while_sent = [
+        turn
+        for turn, (sent, _, _, _, landed) in results.items()
+        if sent == 1 and landed == "before_answer"
+    ]
+    assert all(sent <= 1 for sent, _, _, _, _ in results.values())
+    assert dead_before_answer == []
+    assert cancelled_while_sent != []
