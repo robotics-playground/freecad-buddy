@@ -1507,6 +1507,8 @@ def _batch_spec() -> ToolSpec:
         "undo_steps, mutation}; states holds the final state of each object the steps built and "
         "a step's recompute-dependent values (a bound expression value) are read after the final "
         "recompute (not_measured with recompute false); undo_steps is 1 for the whole batch. "
+        "A step's feature_state/sketch_state is the object's FINAL state after the batch, not its "
+        "state after that step. "
         "The run budget is the sum of the steps' budgets. Previewable with preview_dry_run.",
         timeout_s=120.0,
         mutating=True,

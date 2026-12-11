@@ -12,7 +12,10 @@ from freecad_buddy.contracts.mutation import MutationBlock, PostVerifyBlock
 
 class BatchStepResult(TypedDict):
     tool: str  # the step's tool
-    result: dict  # that tool's result payload without its mutation block
+    # That tool's result payload without its mutation block. A `feature_state` or `sketch_state`
+    # in it is the object's FINAL state after the batch (as in `states`), not its state after
+    # this step; a deferred batch leaves the unreadable placeholder.
+    result: dict
     # The step's own post-verify, run right after the step's recompute. Present only when the
     # batch recomputes and the step changed the document; a deferred batch checks no step.
     post_verify: NotRequired[PostVerifyBlock]
