@@ -60,17 +60,11 @@ the tools well.
 
 Typical call time of the current version on a large document (117 objects):
 
-| Operation | Time |
-|-----------|-----:|
-| One small edit (`sketch_create`) | 2.1 s |
-| 4 edits in one `document_batch` | 2.8 s |
-| 8 edits in one `document_batch` | 3.0 s |
-| Parameter change with the heavy part frozen (`feature_freeze`) | 3.1 s |
-| Bridge overhead per edit (small CI fixture) | 8-11 ms |
+![Typical call time of the current version: one small edit 2.1 s; 4 edits in one document_batch 2.8 s; 8 edits in one document_batch 3.0 s; parameter change with the heavy part frozen 3.1 s](docs/images/benchmark.svg)
 
 Times are medians, measured in the FreeCAD 26.3 test container (amd64 under emulation); native
-runs are faster. CI fails when the bridge overhead per edit grows past its budget
-(`benchmarks/overhead/`).
+runs are faster. The bridge's own overhead per edit is 8-11 ms on the small CI fixture, and CI
+fails when it grows past its budget (`benchmarks/overhead/`).
 
 ## Requirements
 

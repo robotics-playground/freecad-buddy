@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 270" width="860" height="270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Typical call time of the current version on a 117-object document: one small edit 2.1 s; 4 edits in one document_batch 2.8 s; 8 edits in one document_batch 3.0 s; parameter change with the heavy part frozen 3.1 s.">
+  <style>
+    .bg { fill: #fcfcfb; }
+    .bar { fill: #2a78d6; }
+    .grid { stroke: #e4e3de; stroke-width: 1; }
+    .base { stroke: #8a8984; stroke-width: 1; }
+    .cat { fill: #0b0b0b; font: 14px 'Noto Sans', Arial, Helvetica, sans-serif; }
+    .sub { fill: #52514e; font: 12px 'Noto Sans', Arial, Helvetica, sans-serif; }
+    .val { fill: #0b0b0b; font: 600 13px 'Noto Sans', Arial, Helvetica, sans-serif; }
+    .ax { fill: #52514e; font: 11.5px 'Noto Sans', Arial, Helvetica, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1a1a19; }
+      .bar { fill: #3987e5; }
+      .grid { stroke: #2e2e2c; }
+      .base { stroke: #6b6a65; }
+      .cat, .val { fill: #f0efec; }
+      .sub, .ax { fill: #c3c2b7; }
+    }
+  </style>
+  <rect class="bg" width="860" height="270"/>
+
+  <!-- scale: x0 = 320, 115 px per second, 0..4 s -->
+  <line class="grid" x1="435" y1="16" x2="435" y2="236"/>
+  <line class="grid" x1="550" y1="16" x2="550" y2="236"/>
+  <line class="grid" x1="665" y1="16" x2="665" y2="236"/>
+  <line class="grid" x1="780" y1="16" x2="780" y2="236"/>
+  <line class="base" x1="320" y1="16" x2="320" y2="236"/>
+  <text class="ax" x="320" y="254" text-anchor="middle">0 s</text>
+  <text class="ax" x="435" y="254" text-anchor="middle">1 s</text>
+  <text class="ax" x="550" y="254" text-anchor="middle">2 s</text>
+  <text class="ax" x="665" y="254" text-anchor="middle">3 s</text>
+  <text class="ax" x="780" y="254" text-anchor="middle">4 s</text>
+
+  <text class="cat" x="20" y="38">One small edit</text>
+  <text class="sub" x="20" y="56">sketch_create</text>
+  <rect class="bar" x="320" y="31" width="241.5" height="18" rx="4"/><rect class="bar" x="320" y="31" width="4" height="18"/>
+  <text class="val" x="569.5" y="45">2.1 s</text>
+
+  <text class="cat" x="20" y="94">4 edits</text>
+  <text class="sub" x="20" y="112">one document_batch</text>
+  <rect class="bar" x="320" y="87" width="322" height="18" rx="4"/><rect class="bar" x="320" y="87" width="4" height="18"/>
+  <text class="val" x="650" y="101">2.8 s</text>
+
+  <text class="cat" x="20" y="150">8 edits</text>
+  <text class="sub" x="20" y="168">one document_batch</text>
+  <rect class="bar" x="320" y="143" width="345" height="18" rx="4"/><rect class="bar" x="320" y="143" width="4" height="18"/>
+  <text class="val" x="673" y="157">3.0 s</text>
+
+  <text class="cat" x="20" y="206">Parameter change</text>
+  <text class="sub" x="20" y="224">heavy part frozen (feature_freeze)</text>
+  <rect class="bar" x="320" y="199" width="356.5" height="18" rx="4"/><rect class="bar" x="320" y="199" width="4" height="18"/>
+  <text class="val" x="684.5" y="213">3.1 s</text>
+</svg>
