@@ -1,0 +1,89 @@
+[
+ {
+  "tool": "document_open",
+  "seconds": 15.81,
+  "status": "OK",
+  "detail": "null",
+  "wall": "17:22:12"
+ },
+ {
+  "tool": "script_exec",
+  "seconds": 33.85,
+  "status": "OK",
+  "detail": "null",
+  "wall": "17:22:46"
+ },
+ {
+  "tool": "query_object",
+  "seconds": 0.16,
+  "status": "OK",
+  "detail": "null",
+  "wall": "17:22:46"
+ },
+ {
+  "tool": "feature_set_parameters",
+  "seconds": 125.18,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"TIMEOUT\", \"message\": \"listener read timed out. The call may still be running in FreeCAD. Do not re-send a mutation until a query_* read shows the document state.\", \"data\": {\"marshal_timeout\": false, \"maybe_still_running\": true}}",
+  "wall": "17:24:52"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 5.08,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.\", \"data\": {\"started\": false}}",
+  "wall": "17:24:57"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 5.12,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.\", \"data\": {\"started\": false}}",
+  "wall": "17:25:12"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 5.16,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later. FreeCAD has not answered 3 calls in a row. FreeCAD may be hung, or busy with an ear",
+  "wall": "17:25:27"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 0.3,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.\", \"data\": {\"started\": false, \"earlier_call_running\": true, \"running_s\": 144.1, \"budget_s\": 120.0}}",
+  "wall": "17:25:37"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 4.19,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.\", \"data\": {\"started\": false, \"earlier_call_running\": true, \"running_s\": 158.3, \"budget_s\": 120.0}}",
+  "wall": "17:25:52"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 2.15,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.\", \"data\": {\"started\": false, \"earlier_call_running\": true, \"running_s\": 170.4, \"budget_s\": 120.0}}",
+  "wall": "17:26:04"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 0.1,
+  "status": "OK",
+  "detail": "null",
+  "wall": "17:26:14"
+ },
+ {
+  "answered_after_s": 207.3
+ },
+ {
+  "tool": "document_close",
+  "seconds": 0.09,
+  "status": "INVALID_INPUT",
+  "detail": "{\"code\": \"INVALID_INPUT\", \"message\": \"document-suspect: a prior call timed out on this document; run a query_* read to confirm state before mutating\", \"data\": {}}",
+  "wall": "17:26:14"
+ }
+]

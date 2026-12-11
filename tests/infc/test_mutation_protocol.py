@@ -7,6 +7,7 @@ values are analytic (hand-computed box geometry, the pre-mutation fingerprint th
 captured before the op ran), never captured from a verify tool.
 """
 
+import copy
 import glob
 import hashlib
 import os
@@ -17,11 +18,12 @@ import FreeCAD as App
 import Part
 import Sketcher
 
-from freecad_buddy.contracts import fingerprints_equal
+from freecad_buddy.contracts import fingerprints_equal, massprops_equal
 from freecad_buddy.usecases import confirm, shim, tnp_guard, transaction, verify
+from freecad_buddy.usecases import fingerprint as fingerprint_module
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
-from infc.rollback_plant import abort_proof_mismatch
+from infc.rollback_plant import abort_proof_mismatch, abort_restores_nothing
 
 BOX_L = 10.0
 BOX_W = 20.0
@@ -271,8 +273,8 @@ class RollbackProofTest(_MutationFixture):
         real = transaction.fingerprint
         records = []
 
-        def recording(document, fresh=False):
-            record = real(document, fresh)
+        def recording(document, fresh=False, **options):
+            record = real(document, fresh, **options)
             records.append((fresh, record))
             return record
 
@@ -366,6 +368,128 @@ class RollbackProofTest(_MutationFixture):
         self.assertIsNone(unrestored[0]["before"])
         self.assertGreater(unrestored[0]["after"]["volume"], 0.0)
         del document
+
+
+class EarlyStopProofTest(_MutationFixture):
+    """The in-place proof pass stops at the first object whose mass properties differ."""
+
+    def _add_named_box(self, name, size):
+        box = self.document.addObject("Part::Box", name)
+        box.Length = box.Width = box.Height = size
+        self.document.recompute()
+        return box
+
+    def _add_link(self):
+        link = self.document.addObject("App::Link", "Link")
+        link.LinkedObject = self.document.getObject("Box")
+        link.Placement = App.Placement(App.Vector(50, 0, 0), App.Rotation())
+        self.document.recompute()
+        return link
+
+    def test_Should_stop_the_proof_pass_at_the_first_changed_object_When_the_abort_keeps_a_change(
+        self,
+    ):
+        # Arrange
+        self._add_named_box("Above", 1.0)
+        self._add_named_box("Zenith", 2.0)
+        fp_before = fingerprint(self.document)
+        real_fingerprint = transaction.fingerprint
+        real_massprops = fingerprint_module._massprops
+        proof_records, proof_volumes, cache_kept = [], [], []
+
+        def measuring(shape):
+            proof_volumes.append(round(float(shape.Volume), 3))
+            return real_massprops(shape)
+
+        def proof_pass(document, fresh=False, **options):
+            if options.get("expected") is None:
+                return real_fingerprint(document, fresh, **options)
+            cache_before = fingerprint_module._ENTRY_CACHE.get(document.Name)
+            fingerprint_module._massprops = measuring
+            try:
+                record = real_fingerprint(document, fresh, **options)
+            finally:
+                fingerprint_module._massprops = real_massprops
+            cache_kept.append(fingerprint_module._ENTRY_CACHE.get(document.Name) is cache_before)
+            proof_records.append(record)
+            return record
+
+        def lengthen_then_fail(document):
+            document.getObject("Box").Length = 99.0
+            raise RuntimeError("planted failure after a geometry change")
+
+        transaction.fingerprint = proof_pass
+
+        # Act
+        try:
+            with abort_restores_nothing(self.registry, self.handle):
+                wrapped = self.registry.with_document(self.handle, lambda _h, d: d)
+                document, envelope = self._run("lengthen", lengthen_then_fail, document=wrapped)
+        finally:
+            transaction.fingerprint = real_fingerprint
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(proof_records, [None])
+        self.assertEqual(proof_volumes, [1.0, 99.0 * BOX_W * BOX_H])
+        self.assertEqual(cache_kept, [True])
+        self.assertTrue(block["rolled_back"], block["post_verify"]["explanation"])
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        restored = fingerprint(document, fresh=True)
+        self.assertEqual(block["fingerprint_after"]["digest"], restored["digest"])
+        self.assertTrue(massprops_equal(restored, fp_before))
+        self.assertEqual(document.getObject("Box").Length.Value, BOX_L)
+
+    def test_Should_return_the_plain_fresh_record_When_no_entry_differs(self):
+        # Arrange
+        self._add_link()
+        expected = fingerprint(self.document, fresh=True)
+
+        # Act
+        record = fingerprint(self.document, fresh=True, expected=expected)
+
+        # Assert
+        self.assertEqual(record, fingerprint(self.document, fresh=True))
+
+    def test_Should_return_the_full_record_When_only_the_bytes_differ(self):
+        # Arrange
+        self._add_link()
+        plain = fingerprint(self.document, fresh=True)
+        expected = copy.deepcopy(plain)
+        for entry in expected["objects"]:
+            entry["brep_sha256"] = "0" * 64
+
+        # Act
+        record = fingerprint(self.document, fresh=True, expected=expected)
+
+        # Assert
+        self.assertEqual(record, plain)
+
+    def test_Should_stop_without_a_cache_write_When_a_link_entry_differs(self):
+        # Arrange
+        self._add_link()
+        expected = copy.deepcopy(fingerprint(self.document))
+        next(e for e in expected["objects"] if e["name"] == "Link")["massprops"]["volume"] += 1.0
+        cache_before = fingerprint_module._ENTRY_CACHE.get(self.document.Name)
+
+        # Act
+        record = fingerprint(self.document, fresh=True, expected=expected)
+
+        # Assert
+        self.assertIsNone(record)
+        self.assertIs(fingerprint_module._ENTRY_CACHE.get(self.document.Name), cache_before)
+
+    def test_Should_stop_When_expected_lacks_an_object(self):
+        # Arrange
+        self._add_named_box("Zenith", 2.0)
+        expected = copy.deepcopy(fingerprint(self.document, fresh=True))
+        expected["objects"] = [e for e in expected["objects"] if e["name"] != "Zenith"]
+
+        # Act
+        record = fingerprint(self.document, fresh=True, expected=expected)
+
+        # Assert
+        self.assertIsNone(record)
 
 
 class _FailingDocument:

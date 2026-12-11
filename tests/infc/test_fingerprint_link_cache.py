@@ -15,7 +15,9 @@ import unittest
 from unittest import mock
 
 import FreeCAD as App
+import Part
 
+from freecad_buddy.contracts import massprops_equal
 from freecad_buddy.usecases import confirm, result_projection, transaction
 from freecad_buddy.usecases import fingerprint as fingerprint_module
 from freecad_buddy.usecases.documents import DocumentRegistry
@@ -40,6 +42,23 @@ def _rebuilt(document, **options):
 
 def _moved(x=0.0, y=0.0, z=0.0):
     return App.Placement(App.Vector(x, y, z), App.Rotation())
+
+
+def _add_pad(document):
+    """A Body holding a 10 x 10 sketch padded 5 mm, recomputed."""
+    body = document.addObject("PartDesign::Body", "Body")
+    sketch = body.newObject("Sketcher::SketchObject", "Profile")
+    sketch.AttachmentSupport = (document.getObject("XY_Plane"), [""])
+    sketch.MapMode = "FlatFace"
+    corners = [(0, 0), (10, 0), (10, 10), (0, 10)]
+    for index, (x, y) in enumerate(corners):
+        nx, ny = corners[(index + 1) % 4]
+        sketch.addGeometry(Part.LineSegment(App.Vector(x, y, 0), App.Vector(nx, ny, 0)))
+    pad = body.newObject("PartDesign::Pad", "Pad")
+    pad.Profile = sketch
+    pad.Length = 5
+    document.recompute()
+    return pad
 
 
 class _LinkFixture(unittest.TestCase):
@@ -413,6 +432,152 @@ class LinkArrayTest(_LinkFixture):
         self.assertNotEqual(after["digest"], before["digest"])
 
 
+class PlainEntryDriftTest(unittest.TestCase):
+    """A compound that takes a shape in clears its TShape ``Free`` flag, which the bytes carry."""
+
+    def setUp(self):
+        fingerprint_module._ENTRY_CACHE.clear()
+        self.document = App.newDocument("plain_drift")
+        self.box = self.document.addObject("Part::Box", "Base")
+        self.document.recompute()
+
+    def tearDown(self):
+        for name in list(App.listDocuments().keys()):
+            App.closeDocument(name)
+        fingerprint_module._ENTRY_CACHE.clear()
+
+    def _add_array(self):
+        array = self.document.addObject("App::Link", "BaseArray")
+        array.setLink(self.box)
+        array.ElementCount = 2
+        self.document.recompute()
+
+    def test_Should_equal_a_fresh_pass_When_an_array_starts_to_use_a_cached_box(self):
+        # Arrange
+        cached_before = fingerprint(self.document)
+        fresh_before = fingerprint(self.document, fresh=True)
+        self._add_array()
+
+        # Act
+        cached_after = fingerprint(self.document)
+        fresh_after = fingerprint(self.document, fresh=True)
+
+        # Assert
+        self.assertEqual(cached_before["digest"], fresh_before["digest"])
+        self.assertEqual(cached_after["digest"], fresh_after["digest"])
+        self.assertEqual(_entry_of(cached_after, "Base"), _entry_of(fresh_after, "Base"))
+
+    def test_Should_keep_the_box_entry_When_the_first_pass_reads_the_array(self):
+        # Arrange
+        self._add_array()
+
+        # Act
+        first = fingerprint(self.document)
+        second = fingerprint(self.document)
+        fresh = fingerprint(self.document, fresh=True)
+
+        # Assert
+        self.assertEqual(_entry_of(first, "Base"), _entry_of(fresh, "Base"))
+        self.assertEqual(second["digest"], fresh["digest"])
+
+    def test_Should_equal_a_fresh_pass_When_a_polar_array_starts_to_use_a_cached_pad(self):
+        # Arrange
+        _add_pad(self.document)
+        cached_before = fingerprint(self.document)
+        fresh_before = fingerprint(self.document, fresh=True)
+        axis = self.document.addObject("App::Line", "Axis")
+        array = self.document.addObject("Part::LinkArrayPolar", "PadArray")
+        array.LinkedObject = self.document.getObject("Pad")
+        array.Axis = axis
+        array.ShowElement = False
+        self.document.recompute()
+
+        # Act
+        cached_after = fingerprint(self.document)
+        fresh_after = fingerprint(self.document, fresh=True)
+
+        # Assert
+        self.assertEqual(cached_before["digest"], fresh_before["digest"])
+        self.assertEqual(_entry_of(cached_after, "Pad"), _entry_of(fresh_after, "Pad"))
+        self.assertEqual(cached_after["digest"], fresh_after["digest"])
+
+
+class SavedShapeTest(unittest.TestCase):
+    """Fingerprinting takes each shape into a throwaway compound; saved geometry and element maps
+    stay the same."""
+
+    def setUp(self):
+        fingerprint_module._ENTRY_CACHE.clear()
+        self.folder = tempfile.mkdtemp(prefix="fcb_fp_saved_")
+        self.document = App.newDocument("fp_saved")
+        _add_pad(self.document)
+        box = self.document.addObject("Part::Box", "Base")
+        array = self.document.addObject("App::Link", "BaseArray")
+        array.setLink(box)
+        array.ElementCount = 2
+        self.document.recompute()
+
+    def tearDown(self):
+        for name in list(App.listDocuments().keys()):
+            App.closeDocument(name)
+        shutil.rmtree(self.folder, ignore_errors=True)
+        fingerprint_module._ENTRY_CACHE.clear()
+
+    def _saved(self, name):
+        path = os.path.join(self.folder, f"{name}.FCStd")
+        self.document.saveCopy(path)
+        return App.openDocument(path)
+
+    def test_Should_save_the_same_geometry_and_element_map_When_the_document_was_fingerprinted(
+        self,
+    ):
+        # Arrange
+        plain = self._saved("plain")
+        maps_before = _element_maps(self.document)
+
+        # Act
+        fingerprint(self.document, fresh=True)
+        fingerprinted = self._saved("fingerprinted")
+
+        # Assert
+        self.assertTrue(maps_before["Pad"])
+        self.assertEqual(_element_maps(self.document), maps_before)
+        self.assertEqual(_element_maps(fingerprinted), _element_maps(plain))
+        self.assertEqual(_geometry(fingerprinted), _geometry(plain))
+        self.assertEqual(
+            sorted(_geometry(plain)),
+            ["Base", "BaseArray", "BaseArray_i0", "BaseArray_i1", "Body", "Pad", "Profile"],
+        )
+
+    def test_Should_leave_every_object_state_and_the_undo_count_When_the_document_is_fingerprinted(
+        self,
+    ):
+        # Arrange
+        states_before = {obj.Name: list(obj.State) for obj in self.document.Objects}
+        undo_count_before = self.document.UndoCount
+
+        # Act
+        fingerprint(self.document, fresh=True)
+
+        # Assert
+        self.assertEqual(
+            {obj.Name: list(obj.State) for obj in self.document.Objects}, states_before
+        )
+        self.assertEqual(self.document.UndoCount, undo_count_before)
+
+    def test_Should_fingerprint_equal_on_mass_properties_When_a_fingerprinted_document_reopens(
+        self,
+    ):
+        # Arrange
+        before = fingerprint(self.document, fresh=True)
+
+        # Act
+        reopened = self._saved("reopened")
+
+        # Assert
+        self.assertTrue(massprops_equal(fingerprint(reopened, fresh=True), before))
+
+
 class BypassTest(_LinkFixture):
     def _poison_link_entry(self):
         """Replace the cached link entry, key kept, with one that matches no real shape."""
@@ -573,6 +738,28 @@ class LinkFreeDigestTest(unittest.TestCase):
 
 def _entry_of(record, name):
     return next(entry for entry in record["objects"] if entry["name"] == name)
+
+
+def _shaped_objects(document):
+    """The objects ``fingerprint`` hashes with a non-null shape, by name."""
+    shaped = {}
+    for obj in document.Objects:
+        shape = getattr(obj, "Shape", None)
+        if shape is not None and not shape.isNull() and not fingerprint_module._is_datum(obj):
+            shaped[obj.Name] = shape
+    return shaped
+
+
+def _element_maps(document):
+    return {name: shape.ElementMap for name, shape in _shaped_objects(document).items()}
+
+
+def _geometry(document):
+    """Mass properties and vertex points of each shape: geometry, not the bytes it is saved as."""
+    return {
+        name: (fingerprint_module._massprops(shape), [tuple(v.Point) for v in shape.Vertexes])
+        for name, shape in _shaped_objects(document).items()
+    }
 
 
 if __name__ == "__main__":

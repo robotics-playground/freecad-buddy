@@ -512,7 +512,9 @@ def _prove_rollback(
 ) -> tuple[object, RollbackProof, FingerprintRecord]:
     """Prove the document is back at ``fp_before``; return the document, proof path and record.
 
-    Re-hashes after the caller's abort + recompute, computing every entry fresh. Digest equality
+    Re-hashes after the caller's abort + recompute, computing every entry fresh. That pass stops at
+    the first object whose mass properties differ from ``fp_before`` (``fingerprint(expected=)``)
+    and goes straight to the snapshot restore: neither proof below can pass then. Digest equality
     or, failing it, mass-property equality over the same object names proves
     ``rolled_back_verified``: the recompute after an abort writes new B-rep bytes for the shapes it
     rebuilds while their geometry is unchanged. The mass-property fallback applies only when undo
@@ -541,7 +543,9 @@ def _prove_rollback(
 
     :raises RollbackNotProven: the restored document still does not match ``fp_before`` or
         ``state_before``.
-    :raises ValueError: the fingerprints carry differing serializer tags.
+    :raises ValueError: the fingerprints carry differing serializer tags. That check runs only
+        when the in-place pass completes; the tag is probed once per process, so an ``fp_before``
+        taken in this process always carries the same tag.
     """
 
     def state_restored(candidate: object) -> bool:
@@ -552,11 +556,15 @@ def _prove_rollback(
         except Exception:  # noqa: BLE001 - an unreadable state cannot prove a restoration
             return False
 
-    record = fingerprint(document, fresh=True)
+    record = fingerprint(document, fresh=True, expected=fp_before)
     if (
-        fingerprints_equal(record, fp_before)
-        or (undo_enabled and massprops_equal(record, fp_before))
-    ) and state_restored(document):
+        record is not None
+        and (
+            fingerprints_equal(record, fp_before)
+            or (undo_enabled and massprops_equal(record, fp_before))
+        )
+        and state_restored(document)
+    ):
         return document, "rolled_back_verified", record
 
     restored = _restore_from_snapshot(document, snapshot_path)

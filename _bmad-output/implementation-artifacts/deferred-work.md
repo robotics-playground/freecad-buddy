@@ -2495,3 +2495,11 @@ resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole
 - source_spec: `_bmad-output/implementation-artifacts/spec-14-10-overhead-budget-leg.md`
   summary: validation-harness-design §3.2/§3.3 differ from the built overhead leg: the durations come from a `phase_clock` ContextVar collector (gate fingerprint timed in `confirm.gate_mutation`, not in `run_mutation`), the measurement is its own CI step (`measure_overhead.py`), not a runner step after Spin bridge, and the overhead line is printed by `verdict`/`ci-check` and not stored in each `ValidationReport` banner (`ReportBanner` has no budget field).
   evidence: Story 14.10 review (blind lens). Installed code wins; doc correction at epic close through correct-course. Storing the line in `ReportBanner` is an additive contracts + schema change (AD-28) that no consumer needs yet.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-10b-failure-path-cap7-cache.md`
+  summary: verification-design §1.2 shows the rollback proof as `fingerprint(doc, fresh=True)` without the early stop (`expected=fp_before`, `None` to the snapshot restore), and §2.3 does not say that each shape is taken into a throwaway compound before it is serialized.
+  evidence: Story 14.10b review (blind lens). Installed code wins; doc correction at epic close through correct-course, with the 14.10 §3.2/§3.3 drift.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-10b-failure-path-cap7-cache.md`
+  summary: A tessellation of a cached shape (for example the GUI meshing an object when it is first shown) clears `Checked` flags on its sub-shapes, which `exportBinary` writes, so the cached entry and a fresh pass still differ there; the 14.10b fix covers only the top-shape `Free` flag that a compound user clears.
+  evidence: `tests/uat/run/2026-12-11-s14-10b-probe/d2_cause.log` (check mode): `tessellate(0.1)` changes 6 flag lines `0111000` -> `0101000` and the hash `9f7120af` -> `642c0b77`. Direction is safe (a false "changed", never a false "unchanged"). Pre-existing. A fix needs a flag-free serialization or a cache key that sees the mesh state.

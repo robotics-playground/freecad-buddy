@@ -1,0 +1,12 @@
+## arch-checks stub legs
+G0 --stub rc=1 (want non-zero)
+G1 --stub rc=1 (want non-zero)
+G3 --stub rc=1 (want 1)
+score_grader --check rc=0
+## g0-verdict with the 14.10b container samples (host local/fcb-desktop: report-only)
+run G0 rc=1 :: run G0: wrote 5 reports
+ci-check G0 --run g0-local:
+  Bridge overhead: median 9.8 ms/mutation, n=20 (report-only: budget not fixed; report-only: basis mismatch (host 'local/fcb-desktop' != 'ci.yml/headless'); host local/fcb-desktop; fixture reference.FCStd)
+    gate fingerprint 1.0 ms | snapshot 3.3 ms | fingerprint after 3.3 ms | post-verify 1.7 ms | recompute (not counted) 0.5 ms
+gate G0 ci-check: PASS
+ci-check rc=0

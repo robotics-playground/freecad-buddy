@@ -1,0 +1,38 @@
+isNull False bin0 9f7120af
+after link recompute: same TShape True bin1 9f7120af
+== held shape after link recompute: 0 diff lines
+after array.Shape read: bin2 07c26b95 link solids 2
+== held shape after array.Shape read: 3 diff lines
+   @@ -282 +282 @@
+   -1100000
+   +0100000
+== fresh box.Shape vs held after read: 0 diff lines
+isNull False bin0 9f7120af
+after isValid True bin1 9f7120af
+== held shape after isValid: 0 diff lines
+after tessellate bin2 642c0b77
+== held shape after tessellate: 18 diff lines
+   @@ -129 +129 @@
+   -0111000
+   +0101000
+   @@ -202 +202 @@
+   -0111000
+   +0101000
+   @@ -229 +229 @@
+   -0111000
+   +0101000
+   @@ -256 +256 @@
+   -0111000
+   +0101000
+   @@ -265 +265 @@
+   -0111000
+   +0101000
+   @@ -274 +274 @@
+   -0111000
+   +0101000
+isNull False bin0 9f7120af
+after makeCompound bin1 07c26b95 2
+== held shape after makeCompound: 3 diff lines
+   @@ -282 +282 @@
+   -1100000
+   +0100000

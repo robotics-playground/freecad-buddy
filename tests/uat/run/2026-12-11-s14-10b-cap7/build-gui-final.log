@@ -1,0 +1,6 @@
+### document_open {"path":"/tmp/fcb-1410b/cap7/src.FCStd"}  (11.89 s)
+OK null
+{"doc": "fcb-doc:e4fiPErXBz_0zj7sqzl1qQ", "name": "src", "label": "src", "path": "/tmp/fcb-1410b/cap7/src.FCStd"}
+### script_exec {"doc":"fcb-doc:e4fiPErXBz_0zj7sqzl1qQ","recompute":false,"code":"exec(open('/repo/tests/uat/run/2026-12-11-s1  (48.44 s)
+OK null
+{"doc": "fcb-doc:e4fiPErXBz_0zj7sqzl1qQ", "stdout": "", "value_repr": "{'deleted': ['merger_head', 'print_layout', 'print_sensor_option2', 'seat_plug', 'sensor_option2'], 'touched_before': [], 'purged': ['axis_section_plane', 'blend_plane', 'clip_catch_plane', 'diagonal_section_plane', 'door_clear_plane', 'filament_axis', 'fitting_top_plane', 'funnel_bottom_plane', 'head_bottom_plane', 'neck_bottom_plane', 'taper_1_sketch', 'taper_2_sketch', 'taper_3_sketch', 'taper_4_sketch', 'taper_5_sketch', 'taper_6_sketch', 'taper_7_sketch', 'tube_end_plane'], 'touched_after': [], 'objects': 110}", "finge

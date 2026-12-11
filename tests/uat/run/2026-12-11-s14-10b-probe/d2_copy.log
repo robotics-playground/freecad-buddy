@@ -1,0 +1,13 @@
+start            plain 9f7120af copy 5f60bbb0
+after link read  plain 07c26b95 copy 5f60bbb0
+after tessellate plain ce1cab34 copy 8fcb9822
+  sherpa_core_with_deck        faces 90839 serialize 0.493 s copy+serialize 3.541 s
+  sherpa_core_print_stl        faces 92898 serialize 0.419 s copy+serialize 2.477 s
+  lh_sensor_only_body          faces 19508 serialize 0.107 s copy+serialize 0.484 s
+  sensor_option2               faces  7348 serialize 0.050 s copy+serialize 0.362 s
+  sensor_option1_unbored       faces  8618 serialize 0.046 s copy+serialize 0.340 s
+  sensor_ears_and_tip_removed  faces  8753 serialize 0.053 s copy+serialize 0.279 s
+  merger_head                  faces    96 serialize 0.001 s copy+serialize 0.010 s
+  merge_slot_pattern           faces    92 serialize 0.006 s copy+serialize 0.008 s
+objects 86 {'serialize': 1.238, 'copy_serialize': 7.596, 'massprops': 13.707}
+fresh fingerprint 22.322 s

@@ -1,0 +1,6 @@
+### document_open {"path":"/tmp/fcb-1410b/cap7/cap7.FCStd"}  (10.91 s)
+OK null
+{"doc": "fcb-doc:lINdy2q6TcJSC6xP6IroIw", "name": "cap7", "label": "cap7", "path": "/tmp/fcb-1410b/cap7/cap7.FCStd"}
+### feature_set_parameters {"doc":"fcb-doc:lINdy2q6TcJSC6xP6IroIw","feature":"sensor_parameters","parameters":{"right_fin_round_radius":{  (99.47 s)
+OK null
+{"mutation": {"schema": "fcb.mutation/2", "fingerprint_before": {"digest": "efd1fe0c00cb468eceedecc6ec8601a19d379d4d03942b4148d5a0ca2464d07f", "serializer": "exportBinary"}, "fingerprint_after": {"digest": "ca418b6292a92add24429fba1e7643ad572464668c60e59f3865a41b33edf704", "serializer": "exportBinary"}, "changed": [{"name": "clip_undercut", "volume": 23157.72, "area": 7635.68, "com": [-19.22, 67.21, 161.31]}, {"name": "core_fins", "volume": 1389.35, "area": 1360.85, "com": [-27.85, 64.66, 107.25]}, {"name": "left_leg", "volume": 1387.21, "area": 1364.86, "com": [-27.84, 64.66, 107.25]}, {"name": "left_leg_round", "volume": 1389.35, "area": 1360.85, "com": [-27.85, 64.66, 107.25]}, {"name": "

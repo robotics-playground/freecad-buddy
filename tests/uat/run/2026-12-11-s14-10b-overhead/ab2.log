@@ -1,0 +1,12 @@
+=== ab-base-3 rc=0
+=== ab-head-3 rc=0
+=== ab-base-4 rc=0
+=== ab-head-4 rc=0
+base step 1: recompute 41.10 s, fingerprint 16.289 s
+base step 2: recompute 38.34 s, fingerprint 15.425 s
+head step 1: recompute 42.03 s, fingerprint 16.552 s
+head step 2: recompute 39.28 s, fingerprint 18.571 s
+base step 1: recompute 42.83 s, fingerprint 15.631 s
+base step 2: recompute 47.54 s, fingerprint 17.890 s
+head step 1: recompute 44.18 s, fingerprint 18.525 s
+head step 2: recompute 43.57 s, fingerprint 16.895 s

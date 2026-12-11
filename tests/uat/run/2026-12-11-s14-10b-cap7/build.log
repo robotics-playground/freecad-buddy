@@ -1,0 +1,5 @@
+square_top: Result has multiple solids: enable 'Allow Compound' in the active body.
+delete 5 ['merger_head', 'print_layout', 'print_sensor_option2', 'seat_plug', 'sensor_option2']
+after recompute, touched or invalid: ['fitting_pockets', 'tube_seats', 'center_channel', 'outer_channel', 'outer_channel_pattern', 'square_top', 'head_taper', 'door_clearance', 'clip_undercut', 'merge_slot', 'merge_slot_pattern']
+saved /tmp/fcb-1410b/cap7/cap7.FCStd objects 110
+rc=0

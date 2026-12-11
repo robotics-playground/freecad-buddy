@@ -7,12 +7,16 @@ entry so a diff can inspect either. The serializer is shim-probed (``exportBinar
 exposed, else ``exportBrep``) and tagged on every record; comparing across tags is banned
 (``contracts.fingerprints_equal`` raises). An object with a null ``Shape`` is recorded with the
 hash of empty bytes and zeroed mass properties; an object with no ``Shape`` attribute is skipped.
+Each shape is taken into a throwaway compound before it is serialized, so its OCC ``Free`` flag,
+which the bytes carry and which a link read clears, reads the same on every pass (``_serialize``).
 
 An unchanged shape is not serialized and integrated again: each document keeps its last entry per
 object together with the ``TopoShape`` it was computed from, and reuses the entry while the
 current shape ``isEqual`` that one (same TShape, location and orientation). The cache holds the
 shape, so its TShape cannot be freed and its address reused by a different shape. ``fresh=True``
-computes every entry anew; the rollback proofs use it.
+computes every entry anew; the rollback proofs use it. ``expected`` stops a pass at the first entry
+whose mass properties differ from that record and returns ``None``; the in-place rollback proof
+uses it, because no proof can pass after such an entry.
 
 An ``App::Link`` builds a new shape on every read, so ``isEqual`` never matches it. Its entry is
 keyed instead (``_link_key``) and reused while the key matches; a link that cannot be keyed is
@@ -42,7 +46,7 @@ import tempfile
 import zipfile
 from collections import OrderedDict
 
-from freecad_buddy.contracts import FingerprintRecord, MassProps
+from freecad_buddy.contracts import FingerprintRecord, MassProps, massprops_changed
 from freecad_buddy.usecases import shim
 from freecad_buddy.usecases.documents import temp_dir
 
@@ -123,6 +127,20 @@ def _serialize(shape: object) -> bytes:
     read back from a reserved-prefix temp file. Otherwise ``exportBrep`` writes to a byte
     stream. Raises ``SerializerUnavailable`` when neither path exists.
     """
+    import Part
+
+    # ``exportBinary`` (and ``exportBrep``) writes the OCC ``Free`` flag of the top TShape, and
+    # any compound that takes the shape in clears that flag for good, such as the shape a link or
+    # link array builds on a read. A cached entry then keeps the bytes from before that read while
+    # a fresh pass sees the cleared flag. Taking the shape into a throwaway compound clears the
+    # flag before every write. FreeCAD's ``mapSubElement`` counts the sub-shapes while it builds
+    # the compound. Timed alone: 19 µs for a box, about 0.35 s for a 90,000-face solid, 1.32 s
+    # over the 89 objects of the reference copy. Timed end to end on that copy, old against new
+    # code in one session: +1.75 s (+11 %) on the after-fingerprint of a fin change that rebuilds
+    # the fuse, +4.4 s (+12 %) on a fresh rollback-proof fingerprint; the host was loaded, so part
+    # of each is noise. Serializing a copy of the shape instead cost +29 % on a fresh fingerprint,
+    # so it was rejected.
+    Part.Compound([shape])
     if shim.export_binary_available():
         fd, path = tempfile.mkstemp(prefix="FCB_TMP_fp_", suffix=".bin", dir=temp_dir())
         os.close(fd)
@@ -502,32 +520,37 @@ def _link_dependencies(obj: object, doc: object) -> list[object]:
         return []
 
 
-def fingerprint(doc: object, fresh: bool = False, link_cache: bool = True) -> FingerprintRecord:
-    """Return the ``FingerprintRecord`` for ``doc``.
+class _ExpectedMismatch(Exception):
+    """An entry's mass-property invariants differ from the record the caller expects."""
 
-    Iterates ``doc.Objects`` in immutable ``Name`` order, skipping objects with no ``Shape`` and
-    every datum feature (see ``_DATUM_TYPE_PREFIXES``). Each surviving object contributes
-    ``{name, brep_sha256, massprops}``; the record ``digest`` is the SHA-256 over the repr of the
-    ordered entries. The serializer tag is shim-probed once and stamped on the record.
 
-    An object whose ``Shape`` is null contributes the hash of empty bytes and zeroed mass
-    properties. Skipping it would let a feature whose shape went null, such as a Tip whose
-    recompute failed, hash equal to the state before it broke, so a rollback that left it broken
-    would be proven. A null shape is never cached.
+def _differs(entry: dict, expected_entries: dict[str, dict]) -> bool:
+    """Whether ``entry``'s invariants differ from the entry of the same name, or it has none."""
+    other = expected_entries.get(entry["name"])
+    expected_part = {"objects": [] if other is None else [other]}
+    return bool(massprops_changed({"objects": [entry]}, expected_part))
 
-    A non-null shape reuses the entry cached for the object when the cached shape ``isEqual`` the
-    current one. A link reuses its entry when its ``_link_key`` matches; links are resolved after
-    the objects their key reads, so their entries are from this pass. The cache for ``doc`` is
-    replaced by this call's entries, so a removed object drops out of it.
 
-    :param fresh: compute every entry anew, without reading the cache.
-    :param link_cache: when false, compute link entries anew; plain objects still use the cache.
+def _entries(
+    doc: object,
+    previous: dict[str, tuple[object, dict]],
+    link_cache: bool,
+    expected_entries: dict[str, dict] | None,
+) -> tuple[dict[str, tuple[object, dict]], dict[str, dict]]:
+    """Compute ``doc``'s entries; return the cache content and the entries by object name.
+
+    :raises _ExpectedMismatch: an entry differs from ``expected_entries`` (see ``_differs``).
     """
-    previous = {} if fresh else _ENTRY_CACHE.get(doc.Name, {})
     current: dict[str, tuple[object, dict]] = {}
     by_name: dict[str, dict] = {}
     usable: dict[str, dict] = {}
     links: dict[str, object] = {}
+
+    def add(entry: dict) -> None:
+        if expected_entries is not None and _differs(entry, expected_entries):
+            raise _ExpectedMismatch
+        by_name[entry["name"]] = entry
+
     for obj in sorted(doc.Objects, key=lambda o: o.Name):
         if _is_datum(obj):
             continue
@@ -539,11 +562,12 @@ def fingerprint(doc: object, fresh: bool = False, link_cache: bool = True) -> Fi
             continue
         is_null = getattr(shape, "isNull", None)
         if is_null is not None and is_null():
-            by_name[obj.Name] = _null_entry(obj.Name)
+            add(_null_entry(obj.Name))
             continue
         entry = _entry(obj.Name, shape, previous.get(obj.Name))
+        add(entry)
         current[obj.Name] = (shape, entry)
-        by_name[obj.Name] = usable[obj.Name] = entry
+        usable[obj.Name] = entry
 
     resolving: set[str] = set()
 
@@ -570,15 +594,62 @@ def fingerprint(doc: object, fresh: bool = False, link_cache: bool = True) -> Fi
                 return
             is_null = getattr(shape, "isNull", None)
             if is_null is not None and is_null():
-                by_name[obj.Name] = _null_entry(obj.Name)
+                add(_null_entry(obj.Name))
                 return
             entry = _entry(obj.Name, shape, None)
+        add(entry)
         if key is not None:
             current[obj.Name] = (key, entry)
-        by_name[obj.Name] = usable[obj.Name] = entry
+        usable[obj.Name] = entry
 
     for link in links.values():
         resolve_link(link)
+    return current, by_name
+
+
+def fingerprint(
+    doc: object,
+    fresh: bool = False,
+    link_cache: bool = True,
+    expected: FingerprintRecord | None = None,
+) -> FingerprintRecord | None:
+    """Return the ``FingerprintRecord`` for ``doc``.
+
+    Iterates ``doc.Objects`` in immutable ``Name`` order, skipping objects with no ``Shape`` and
+    every datum feature (see ``_DATUM_TYPE_PREFIXES``). Each surviving object contributes
+    ``{name, brep_sha256, massprops}``; the record ``digest`` is the SHA-256 over the repr of the
+    ordered entries. The serializer tag is shim-probed once and stamped on the record.
+
+    An object whose ``Shape`` is null contributes the hash of empty bytes and zeroed mass
+    properties. Skipping it would let a feature whose shape went null, such as a Tip whose
+    recompute failed, hash equal to the state before it broke, so a rollback that left it broken
+    would be proven. A null shape is never cached.
+
+    A non-null shape reuses the entry cached for the object when the cached shape ``isEqual`` the
+    current one. A link reuses its entry when its ``_link_key`` matches; links are resolved after
+    the objects their key reads, so their entries are from this pass. The cache for ``doc`` is
+    replaced by this call's entries, so a removed object drops out of it.
+
+    :param fresh: compute every entry anew, without reading the cache.
+    :param link_cache: when false, compute link entries anew; plain objects still use the cache.
+    :param expected: the record the caller will compare with on mass properties. The pass stops at
+        the first entry, plain objects in ``Name`` order and then links, whose invariants
+        (``contracts.massprops_changed``) differ from the entry of the same name in ``expected``,
+        or that ``expected`` lacks, and returns ``None`` without writing the cache: neither digest
+        nor mass-property equality can hold then. That holds for records this code computes,
+        whose every entry carries ``inertia``; ``massprops_changed`` also flags an entry without
+        it. An object ``expected`` holds and ``doc`` lacks
+        is not seen here; the full record still differs from ``expected`` there. Entries that
+        differ only in their bytes never stop the pass.
+    """
+    previous = {} if fresh else _ENTRY_CACHE.get(doc.Name, {})
+    expected_entries = (
+        None if expected is None else {entry["name"]: entry for entry in expected["objects"]}
+    )
+    try:
+        current, by_name = _entries(doc, previous, link_cache, expected_entries)
+    except _ExpectedMismatch:
+        return None
 
     entries = [by_name[name] for name in sorted(by_name)]
     _ENTRY_CACHE[doc.Name] = current

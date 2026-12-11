@@ -1,0 +1,32 @@
+{"event": "installed", "t": 152575.0373, "wall": "10:17:13"}
+{"fn": "phase:gate_fingerprint", "event": "start", "t": 152575.6401, "wall": "10:17:14"}
+{"fn": "fingerprint", "fresh": false, "doc": "after2", "event": "start", "t": 152575.6403, "wall": "10:17:14"}
+{"fn": "fingerprint", "entries": 89, "nulls": [], "digest": "f96381ed0504", "event": "end", "t": 152575.6459, "wall": "10:17:14"}
+{"fn": "phase:gate_fingerprint", "event": "end", "t": 152575.646, "wall": "10:17:14"}
+{"fn": "phase:snapshot", "event": "start", "t": 152575.6467, "wall": "10:17:14"}
+{"fn": "snapshot_references", "event": "start", "t": 152575.6467, "wall": "10:17:14"}
+{"fn": "snapshot_references", "event": "end", "t": 152575.754, "wall": "10:17:14"}
+{"fn": "phase:snapshot", "event": "end", "t": 152581.0978, "wall": "10:17:19"}
+{"fn": "_capture_gui", "event": "start", "t": 152581.1002, "wall": "10:17:19"}
+{"fn": "_capture_gui", "event": "end", "t": 152581.1396, "wall": "10:17:19"}
+{"fn": "recompute_and_verify", "touched_n": 1, "touched": ["sensor_parameters"], "seat_plug": {"null": false, "state": ["Up-to-date"]}, "event": "start", "t": 152581.1583, "wall": "10:17:20"}
+{"fn": "phase:post_verify", "event": "start", "t": 152581.1588, "wall": "10:17:20"}
+{"fn": "snapshot_references", "event": "start", "t": 152581.1593, "wall": "10:17:20"}
+{"fn": "snapshot_references", "event": "end", "t": 152581.1605, "wall": "10:17:20"}
+{"fn": "phase:post_verify", "event": "end", "t": 152581.1606, "wall": "10:17:20"}
+{"fn": "phase:recompute", "event": "start", "t": 152581.1607, "wall": "10:17:20"}
+{"fn": "phase:recompute", "event": "end", "t": 152648.164, "wall": "10:18:27"}
+{"fn": "phase:post_verify", "event": "start", "t": 152648.166, "wall": "10:18:27"}
+{"fn": "post_verify", "event": "start", "t": 152648.1673, "wall": "10:18:27"}
+{"fn": "audit_references", "event": "start", "t": 152648.1712, "wall": "10:18:27"}
+{"fn": "snapshot_references", "event": "start", "t": 152648.172, "wall": "10:18:27"}
+{"fn": "snapshot_references", "event": "end", "t": 152648.2968, "wall": "10:18:27"}
+{"fn": "audit_references", "event": "end", "t": 152648.306, "wall": "10:18:27"}
+{"fn": "post_verify", "event": "end", "t": 152648.3062, "wall": "10:18:27"}
+{"fn": "phase:post_verify", "event": "end", "t": 152648.3063, "wall": "10:18:27"}
+{"fn": "recompute_and_verify", "event": "end", "t": 152648.3063, "wall": "10:18:27"}
+{"fn": "close_pending_transaction", "event": "start", "t": 152658.3896, "wall": "10:18:37"}
+{"fn": "close_pending_transaction", "event": "end", "t": 152658.3915, "wall": "10:18:37"}
+{"fn": "_prove_rollback", "touched_n": 3, "touched": ["merger_head", "print_layout", "seat_plug"], "seat_plug": {"null": false, "state": ["Touched", "Invalid"]}, "event": "start", "t": 152733.6447, "wall": "10:19:52"}
+{"fn": "fingerprint", "fresh": true, "doc": "after2", "event": "start", "t": 152733.6456, "wall": "10:19:52"}
+{"fn": "_prove_rollback", "error": "TypeError: 'NoneType' object is not subscriptable", "event": "end", "t": 152733.8078, "wall": "10:19:52"}
