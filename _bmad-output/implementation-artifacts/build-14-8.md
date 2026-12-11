@@ -13,7 +13,7 @@ Branch `feat/gui-responsiveness-14-8` from 6c3425a7. Contract: AD-36, AD-5, AD-1
 
 Decisions from the leader: step states stay "unreadable" in the step results; a passed, recomputing batch adds `states` (one read per reported object after the final recompute); the two deviations below are accepted.
 
-## CAP-6 timing (SPEC: at least 5x on 4 steps)
+## CAP-6 timing (user decision 43: a batch of N steps costs within 1.2x of ONE single call, N=4 and N=8)
 
 Reference COPY `tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd` (123 objects), headless FreeCAD 26.3 in `fcb-desktop` (amd64 under Rosetta), `scripts/automation/time_batch.py`, single and batch runs alternating in one process, warm fingerprint cache. Steps: `sketch_create` + `sketch_add_geometry` (dimensioned circle), repeated per sketch. `tests/uat/run/2026-12-11-s14-8-timing/result.json` holds the first n=3 run; the n=5 and 8-step medians are the printed output of the same script (`FCB_TIMING_RUNS=5`, `FCB_TIMING_SKETCHES=4`).
 
@@ -23,7 +23,15 @@ Reference COPY `tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd` (123 objects
 | 4 | 5 | 8.45 s | 2.13 s | 3.96x |
 | 8 | 3 | 17.04 s | 2.12 s | 8.02x |
 
-CAP-6's 5x is not reached for 4 steps. A batch costs about one bracket (about 2.1 s). After Stories 14.1 and 14.2 a single call costs about 2.1 s too (SPEC measured about 9.8 s per call: 39.2 s vs 3.2 s), so four steps cap near 4x. No code change was made to chase 5x. The leader took the wording of CAP-6 to the user.
+Against decision 43 (batch time / one single-call time; one single call = the single total / N):
+
+| N | n each | One single call (median) | One batch (median) | Batch / one call | Pass (<= 1.2) |
+|---|--------|--------------------------|--------------------|------------------|---------------|
+| 4 | 5 | 8.45 / 4 = 2.11 s | 2.13 s | 1.01 | yes |
+| 4 | 3 | 8.56 / 4 = 2.14 s | 2.26 s | 1.06 | yes |
+| 8 | 3 | 17.04 / 8 = 2.13 s | 2.12 s | 1.00 | yes |
+
+The original 5x wording was not reached for 4 steps. A batch costs about one bracket (about 2.1 s). After Stories 14.1 and 14.2 a single call costs about 2.1 s too (SPEC measured about 9.8 s per call: 39.2 s vs 3.2 s), so four steps cap near 4x. No code change was made to chase 5x. The user replaced the criterion by decision 43 (above).
 
 A VarSet parameter chain (the decision 39 case) was probed on the copy and not timed: `sensor_parameters.left_fin_depth` and `axis_y` recompute in 37 s and 49 s, but a 0.5 mm step makes `seat_plug` a null shape, so `feature_parameters_define` refuses. The same arithmetic applies: 4 brackets against 1.
 
