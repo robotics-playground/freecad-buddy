@@ -1,5 +1,13 @@
 # FreeCAD Buddy
 
+![FreeCAD Buddy: typed MCP tools for AI agents in FreeCAD](docs/images/hero.png)
+
+[![ci](https://github.com/robotics-playground/freecad-buddy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/robotics-playground/freecad-buddy/actions/workflows/ci.yml)
+[![FreeCAD 26.3](https://img.shields.io/badge/FreeCAD-26.3-1565C0)](https://www.freecad.org/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-1565C0)](https://www.python.org/)
+[![MCP server](https://img.shields.io/badge/MCP-server-37474F)](https://modelcontextprotocol.io/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-37474F)](LICENSE)
+
 FreeCAD addon and MCP server for AI agents. An agent uses typed tools to read, build, check and
 export FreeCAD models. Every change runs in a checked transaction and rolls back on failure. The
 agent does not guess that a part is right: it measures it.
@@ -13,6 +21,8 @@ agent does not guess that a part is right: it measures it.
 The addon runs inside the FreeCAD GUI. It serves an MCP endpoint on
 `http://127.0.0.1:8765/mcp` while FreeCAD is open. Any MCP client on the same computer can
 connect to it.
+
+![An AI agent calls typed tools through the MCP proxy, which forwards one call at a time to the addon inside FreeCAD](docs/images/architecture.svg)
 
 | Tool group | Tools | Use |
 |------------|-------|-----|
@@ -37,6 +47,8 @@ connect to it.
 4. Export it, then verify the file. An export tool returns `verified: false`. The export is done
    only when its paired `verify_export_*` tool passes.
 
+![One checked change: gate, snapshot, operation, recompute, post-verify; on failure it aborts, proves the rollback, and restores the snapshot when needed](docs/images/checked-change.svg)
+
 `script_exec` runs Python inside FreeCAD for an operation that no typed tool covers (see
 [Security](#security)).
 
@@ -47,6 +59,9 @@ the tools well.
 ### Speed and long calls
 
 The checks cost time on a large document, so the bridge keeps that cost low:
+
+![Call time before and after Epic 14: one small edit 26.1 s to 2.1 s; backup copy 10.8 s to 1.9 s; four edits 104 s to 2.8 s; fin change with the heavy part frozen 73.4 s to 3.1 s](docs/images/speed-before-after.svg)
+
 
 - **Fast checks.** The rollback snapshot is written in binary BRep, and the document fingerprint
   reuses unchanged objects. On a 117-object reference document, one small edit takes about 2 s,

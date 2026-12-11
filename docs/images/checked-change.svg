@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 500" width="1240" height="500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Every sketch or feature call runs gate, snapshot, operation, recompute and post-verify. On pass it commits one undo step and returns OK. On fail it aborts and proves the document equals the start; if not proven it restores the snapshot and proves again. Either way the call is refused and rolled back.">
+  <rect width="1240" height="500" fill="#FFFFFF"/>
+  <rect x="20.0" y="30.0" width="170.0" height="84.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="105.0" y="68.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">1 Gate</text>
+  <text x="105.0" y="88.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">fingerprint, approval</text>
+  <rect x="226.0" y="30.0" width="170.0" height="84.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="311.0" y="68.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">2 Snapshot</text>
+  <text x="311.0" y="88.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">binary backup copy</text>
+  <rect x="432.0" y="30.0" width="170.0" height="84.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="517.0" y="68.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">3 Operation</text>
+  <text x="517.0" y="88.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">in one transaction</text>
+  <rect x="638.0" y="30.0" width="170.0" height="84.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="723.0" y="68.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">4 Recompute</text>
+  <text x="723.0" y="88.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">FreeCAD rebuilds</text>
+  <rect x="844.0" y="30.0" width="170.0" height="84.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="929.0" y="68.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">5 Post-verify</text>
+  <text x="929.0" y="88.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">errors, validity, refs</text>
+  <rect x="1050.0" y="30.0" width="170.0" height="84.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="1135.0" y="68.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">OK</text>
+  <text x="1135.0" y="88.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">commit, one undo step</text>
+  <line x1="190.0" y1="72.0" x2="214.0" y2="72.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="226.0,72.0 214.0,77.0 214.0,67.0" fill="#37474F"/>
+  <line x1="396.0" y1="72.0" x2="420.0" y2="72.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="432.0,72.0 420.0,77.0 420.0,67.0" fill="#37474F"/>
+  <line x1="602.0" y1="72.0" x2="626.0" y2="72.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="638.0,72.0 626.0,77.0 626.0,67.0" fill="#37474F"/>
+  <line x1="808.0" y1="72.0" x2="832.0" y2="72.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="844.0,72.0 832.0,77.0 832.0,67.0" fill="#37474F"/>
+  <line x1="1014.0" y1="72.0" x2="1038.0" y2="72.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="1050.0,72.0 1038.0,77.0 1038.0,67.0" fill="#37474F"/>
+  <text x="1032.0" y="64.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2933" text-anchor="middle">pass</text>
+  <rect x="844.0" y="200.0" width="170.0" height="70.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="929.0" y="231.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">Abort</text>
+  <text x="929.0" y="251.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">undo the transaction</text>
+  <rect x="638.0" y="200.0" width="170.0" height="70.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="723.0" y="231.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">Prove</text>
+  <text x="723.0" y="251.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">document = start?</text>
+  <rect x="432.0" y="200.0" width="170.0" height="70.0" rx="8" fill="#F2F4F7" stroke="#D8DDE5" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="517.0" y="231.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">Refused, rolled back</text>
+  <text x="517.0" y="251.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">proven in place</text>
+  <line x1="929.0" y1="114.0" x2="929.0" y2="141.0" stroke="#37474F" stroke-width="1.6"/>
+  <text x="929.0" y="161.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2933" text-anchor="middle" font-style="italic">fail</text>
+  <line x1="929.0" y1="171.0" x2="929.0" y2="188.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="929.0,200.0 924.0,188.0 934.0,188.0" fill="#37474F"/>
+  <line x1="844.0" y1="235.0" x2="820.0" y2="235.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="808.0,235.0 820.0,230.0 820.0,240.0" fill="#37474F"/>
+  <line x1="638.0" y1="235.0" x2="614.0" y2="235.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="602.0,235.0 614.0,230.0 614.0,240.0" fill="#37474F"/>
+  <text x="620.0" y="227.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2933" text-anchor="middle">yes</text>
+  <rect x="638.0" y="370.0" width="170.0" height="70.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="723.0" y="401.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">Restore</text>
+  <text x="723.0" y="421.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">reopen the snapshot</text>
+  <rect x="432.0" y="370.0" width="170.0" height="70.0" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="517.0" y="401.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">Prove again</text>
+  <text x="517.0" y="421.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">document = start?</text>
+  <rect x="226.0" y="370.0" width="170.0" height="70.0" rx="8" fill="#F2F4F7" stroke="#D8DDE5" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="311.0" y="401.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="14.5" font-weight="bold" fill="#1F2933" text-anchor="middle">Refused, rolled back</text>
+  <text x="311.0" y="421.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="middle">via the snapshot</text>
+  <line x1="723.0" y1="270.0" x2="723.0" y2="304.0" stroke="#37474F" stroke-width="1.6"/>
+  <text x="723.0" y="324.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2933" text-anchor="middle" font-style="italic">no</text>
+  <line x1="723.0" y1="334.0" x2="723.0" y2="358.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="723.0,370.0 718.0,358.0 728.0,358.0" fill="#37474F"/>
+  <line x1="638.0" y1="405.0" x2="614.0" y2="405.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="602.0,405.0 614.0,400.0 614.0,410.0" fill="#37474F"/>
+  <line x1="432.0" y1="405.0" x2="408.0" y2="405.0" stroke="#37474F" stroke-width="1.6"/>
+  <polygon points="396.0,405.0 408.0,400.0 408.0,410.0" fill="#37474F"/>
+  <text x="414.0" y="397.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2933" text-anchor="middle">yes</text>
+  <text x="20.0" y="482.0" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5F6B7A" text-anchor="start">document_batch runs steps 3 to 5 for each step inside one transaction; a failed step rolls the whole batch back.</text>
+</svg>
