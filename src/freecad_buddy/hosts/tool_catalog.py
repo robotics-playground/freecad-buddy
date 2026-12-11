@@ -1994,9 +1994,11 @@ def tool_specs() -> list[ToolSpec]:
             "Document tree as plain text in the shape of FreeCAD's Model panel (containment, "
             "not dependencies), as plain text: a '<STATUS>: <summary>' line, a 'framing:' line "
             "when a viewport is open, then the tree. One object per line: "
-            "'<v|-> [CODE] Name[ \"Label\"][ (+N)][ *tip][ !status]'. v = visible, - = hidden; "
+            "'<v|-> [CODE] Name[ \"Label\"][ (+N)][ *tip][ ~frozen][ !status]'. v = visible, "
+            "- = hidden; "
             "CODE = type code (BODY, PAD, SKETCH, DPLANE...); (+N) = N children not shown; "
             "(+N more) = an ancestor opened only along a path; *tip = the Body's Tip; "
+            "~frozen = frozen, FreeCAD does not rebuild it (feature_unfreeze); "
             "!status = error state; an App::Link line ends '-> target'. Capped at 200 lines. "
             "The one-line text names every errored object in the start subtree.",
             structured_output=False,
@@ -2011,7 +2013,8 @@ def tool_specs() -> list[ToolSpec]:
                 "required": ["doc", "object"],
                 "additionalProperties": False,
             },
-            "Report an object's name, label, type, property values, and error state.",
+            "Report an object's name, label, type, property values, error state, and frozen flag "
+            "(a frozen object is not an error).",
         ),
         _query_method(
             "query_mass_properties",

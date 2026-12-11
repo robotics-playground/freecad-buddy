@@ -9,7 +9,9 @@ import os
 import re
 import zipfile
 
-from freecad_buddy.usecases import features, freeze, shim, transaction
+import FreeCAD as App
+
+from freecad_buddy.usecases import features, freeze, queries, shim, transaction, verify
 from freecad_buddy.usecases.documents import ValidationError
 from infc.test_feature_tools import mm
 from infc.test_stale_warnings import _StaleFixture
@@ -236,3 +238,81 @@ class RollbackRestoreTest(_FreezeFixture):
         # Assert
         self.assertEqual(envelope["status"], "OK", envelope)
         self.assertEqual(self.port.calls, [("capture", self.document().Name)])
+
+
+class FrozenReadersTest(_FreezeFixture):
+    """A frozen, healthy object reads as frozen in every status reader, never as an error."""
+
+    def frozen_fuse(self):
+        """``Fuse`` of boxes ``C`` and ``D`` (D shifted 5 mm), saved frozen and reopened."""
+        self.recomputed_box("C")
+        self.recomputed_box("D")
+        document = self.document()
+        document.getObject("D").Placement.Base = App.Vector(5, 0, 0)
+        fuse = document.addObject("Part::Fuse", "Fuse")
+        fuse.Base = document.getObject("C")
+        fuse.Tool = document.getObject("D")
+        document.recompute()
+        self.freeze_on_reopen("Part::Fuse", "Fuse")
+        self.assertTrue(shim.is_frozen(self.document().getObject("Fuse")))
+
+    def test_should_report_frozen_and_no_error_when_query_object_reads_a_frozen_object(self):
+        # Arrange
+        self.frozen_fuse()
+
+        # Act
+        envelope = queries.query_object(self.registry, doc=self.handle, object="Fuse")
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope)
+        self.assertIsNone(envelope["structured_content"]["error"])
+        self.assertTrue(envelope["structured_content"]["frozen"])
+
+    def test_should_mark_frozen_and_name_no_error_when_the_tree_shows_a_frozen_object(self):
+        # Arrange
+        self.frozen_fuse()
+
+        # Act
+        envelope = queries.query_tree_summary(self.registry, doc=self.handle)
+
+        # Assert
+        lines = envelope["text_blocks"][0].splitlines()
+        fuse_line = next(line for line in lines if " Fuse" in line)
+        self.assertIn("~frozen", fuse_line)
+        self.assertNotIn("!", fuse_line)
+        self.assertNotIn("Freezed", envelope["text_blocks"][0])
+
+    def test_should_commit_and_leave_the_fuse_unbuilt_when_an_input_of_a_frozen_fuse_changes(self):
+        # Arrange
+        self.frozen_fuse()
+        volume_before = self.document().getObject("Fuse").Shape.Volume
+
+        # Act
+        envelope = features.feature_set_parameters(
+            self.registry, doc=self.handle, feature="C", parameters={"Length": mm(20)}
+        )
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope)
+        mutation = envelope["structured_content"]["mutation"]
+        self.assertTrue(mutation["post_verify"]["passed"], mutation)
+        self.assertNotIn("Fuse", [entry["name"] for entry in mutation["changed"]])
+        self.assertEqual(mutation["frozen"], ["Fuse"])
+        self.assertTrue(shim.is_frozen(self.document().getObject("Fuse")))
+        self.assertAlmostEqual(self.document().getObject("Fuse").Shape.Volume, volume_before, 6)
+
+    def test_should_pass_when_the_document_recompute_and_verify_recompute_meet_a_frozen_fuse(self):
+        # Arrange
+        self.frozen_fuse()
+        features.feature_set_parameters(
+            self.registry, doc=self.handle, feature="C", parameters={"Length": mm(20)}
+        )
+
+        # Act
+        recomputed = self.registry.document_recompute(self.handle)
+        verified = verify.verify_recompute(self.registry, doc=self.handle)
+
+        # Assert
+        self.assertEqual(recomputed["status"], "OK", recomputed)
+        self.assertEqual(recomputed["structured_content"]["errors"], [])
+        self.assertEqual(verified["status"], "OK", verified)
