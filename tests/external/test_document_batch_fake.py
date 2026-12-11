@@ -104,6 +104,43 @@ def test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_betw
 
 
 @pytest.mark.parametrize("recompute", [True, False])
+def test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step(
+    recompute,
+):
+    # Arrange
+    document = batch_fake.Doc(["Pad0", "Sk"])
+    document.datum_moved = False
+    created = ("Round", "Base", "Pad0")
+
+    def make_round(doc, _params):
+        doc.addObject("PartDesign::Fillet", "Round")
+        doc.refs[created] = ["Edge1", "Edge2", "Edge3"]
+        return ["Round"]
+
+    def drop_an_edge(doc):
+        if doc.datum_moved and created in doc.refs:
+            doc.refs[created] = ["Edge1", "Edge2"]
+
+    document.on_recompute.append(drop_an_edge)
+    table = {
+        **REFERENCE_STEPS,
+        "feature_fillet": batch_fake.step_tool("feature_fillet", make_round),
+    }
+    schemas = {**SCHEMAS, "feature_fillet": batch_fake.schema("name")}
+    fillet = {"tool": "feature_fillet", "params": {"name": "Round"}}
+
+    # Act
+    envelope = _run(document, table, schemas, [fillet, DATUM, PAD], recompute=recompute)
+
+    # Assert
+    assert envelope["status"] == "SPEC_FAILED"
+    assert "Round.Base DROPPED" in envelope["text"]
+    assert envelope["structured_content"]["mutation"]["post_verify"]["tnp_audit"]["status"] in (
+        "FLAGGED",
+    )
+
+
+@pytest.mark.parametrize("recompute", [True, False])
 def test_Should_flag_the_dropped_reference_When_a_later_step_touches_the_owner(recompute):
     # Arrange
     document = _filleted_document()

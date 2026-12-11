@@ -655,6 +655,7 @@ def run_mutation(
     removed_bindings: Collection[tuple[str, str]] = (),
     recompute: bool = True,
     written_references: Callable[[], list] | None = None,
+    created_references: Callable[[], list] | None = None,
 ) -> tuple[object, ResultEnvelope]:
     """Execute ``op`` on ``document`` inside the mutation bracket; return the document + envelope.
 
@@ -706,6 +707,8 @@ def run_mutation(
     :param written_references: reads the references ``op`` wrote, in place of the whole-document
         reading the bracket takes after ``op``; for an ``op`` that recomputes inside itself, which
         would otherwise make a reference FreeCAD rewrote there read as written by ``op``.
+    :param created_references: reads the references of the objects ``op`` created, as ``op`` left
+        them; the audit grades them like the ones the document held before the mutation.
     :raises ValueError: two fingerprints carry differing serializer tags.
     """
     params = params or {}
@@ -725,6 +728,7 @@ def run_mutation(
         removed_bindings,
         recompute,
         written_references,
+        created_references,
     )
     full_block = envelope["structured_content"]["mutation"]
     _audit_after(sink, tool, handle, params, full_block)
@@ -747,6 +751,7 @@ def _bracket(
     removed_bindings: Collection[tuple[str, str]] = (),
     recompute: bool = True,
     written_references: Callable[[], list] | None = None,
+    created_references: Callable[[], list] | None = None,
 ) -> tuple[object, ResultEnvelope]:
     """The bracket ``run_mutation`` wraps; it writes the ``before`` line, not the ``after``."""
     params_digest = _params_digest(params)
@@ -794,6 +799,8 @@ def _bracket(
             document.recompute()
             if recompute_check is not None:
                 recompute_check(document)
+            if created_references is not None:
+                refs_before = refs_before + created_references()
             report = post_verify(
                 document, handle, touched, refs_before, refs_written, deleted, removed_bindings
             )
@@ -806,9 +813,8 @@ def _bracket(
         failure_code = exc.code
         report = _block(False, NOT_MEASURED, None, _unrun_tnp_audit(), False, str(exc))
     except Exception as exc:  # noqa: BLE001 - any op failure maps to the proven-rollback path
-        report = _block(
-            True, False, None, _unrun_tnp_audit(), False, f"{type(exc).__name__}: {exc}"
-        )
+        audit = getattr(exc, "tnp_audit", None) or _unrun_tnp_audit()
+        report = _block(True, False, None, audit, False, f"{type(exc).__name__}: {exc}")
 
     if report["passed"]:
         try:

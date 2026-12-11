@@ -46,6 +46,9 @@ class StepRun:
     # written references are the ones that differ from it, so a rewrite FreeCAD made at that
     # recompute does not read as the step's own write.
     baseline: list[tnp_guard.RefRecord] | None = None
+    # The references of each object a step created, as the step left them: the audit's baseline
+    # for objects that were not in the document before the batch.
+    created_references: list[tnp_guard.RefRecord] = field(default_factory=list)
     # ``(step index, owners, check)``: runs at the first recompute after its step, and at later
     # ones when the check is repeatable.
     recompute_checks: list[tuple[int, list[str], Callable[[object], None]]] = field(
@@ -127,6 +130,7 @@ def apply_step(
     for name in deleted or ():
         run.deleted_at[name] = run.index
         run.state_readers.pop(name, None)
+    existing = {obj.Name for obj in run.document.Objects}
     run.in_op = True
     try:
         touched = list(op(run.document) or [])
@@ -136,11 +140,11 @@ def apply_step(
     run.touched_by_step[run.index] = touched
     # Only the touched objects, and of those only what differs from the state the step started
     # from: FreeCAD may have rewritten a reference at a recompute between steps.
+    reading = tnp_guard.snapshot_references(run.document, touched)
+    created = {name for name in touched if name not in existing}
+    run.created_references.extend(r for r in reading if r["owner"] in created)
     run.written_references = tnp_guard.record_step_writes(
-        run.written_references,
-        tnp_guard.snapshot_references(run.document, touched),
-        touched,
-        run.baseline,
+        run.written_references, reading, touched, run.baseline
     )
     run.baseline = None
     run.removed_bindings.extend(removed_bindings)

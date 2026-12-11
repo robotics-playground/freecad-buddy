@@ -1419,6 +1419,72 @@ class WrittenReferenceTest(TwoWritesToOneObjectTest):
             },
         ]
 
+    def created_fillet_steps(self):
+        shape = self.document().getObject("Pad").Shape
+        edges = [
+            f"Edge{i}"
+            for i, e in enumerate(shape.Edges, 1)
+            if all(abs(v.Point.z - 10.0) < 1e-9 for v in e.Vertexes)
+            and abs(e.Vertexes[0].Point.y - e.Vertexes[-1].Point.y) < 1e-9
+        ]
+        fillet = {
+            "tool": "feature_fillet",
+            "params": {
+                "body": "Body",
+                "base": "Pad",
+                "name": "Rounded",
+                "edges": [sub("Pad", edge) for edge in edges],
+                "radius": mm(2.0),
+            },
+        }
+        relabel = {
+            "tool": "feature_set_parameters",
+            "params": {"feature": "Pad", "parameters": {"Label": "Slab"}},
+        }
+        return [fillet, relabel, _box("Other")]
+
+    def plant_drop_on(self, owner):
+        real = batch._refuse_broken_recompute
+
+        def drop_an_edge(document, *rest):
+            target, subs = document.getObject(owner).Base
+            document.getObject(owner).Base = (target, list(subs)[:1])
+            return real(document, *rest)
+
+        batch._refuse_broken_recompute = drop_an_edge
+        return lambda: setattr(batch, "_refuse_broken_recompute", real)
+
+    def test_should_refuse_the_batch_when_a_recompute_drops_a_reference_of_a_created_object(self):
+        # Arrange
+        self.padded_body()
+        restore = self.plant_drop_on("Rounded")
+        digest_before = self.digest()
+        try:
+            # Act
+            envelope = self.run_batch(self.created_fillet_steps())
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+        self.assertIn("Rounded.Base DROPPED", envelope["text"])
+        self.assertEqual(self.digest(), digest_before)
+
+    def test_should_report_the_flagged_audit_when_a_deferred_batch_is_refused(self):
+        # Arrange
+        self.padded_body()
+        restore = self.plant_drop_on("Rounded")
+        try:
+            # Act
+            envelope = self.run_batch(self.created_fillet_steps(), recompute=False)
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+        audit = envelope["structured_content"]["mutation"]["post_verify"]["tnp_audit"]
+        self.assertEqual(audit["status"], "FLAGGED")
+
     def test_should_commit_when_no_recompute_between_steps_changes_a_reference(self):
         # Arrange
         self.two_edge_fillet()

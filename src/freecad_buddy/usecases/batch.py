@@ -360,7 +360,9 @@ def document_batch(
                 stale = True
             run.applied_all = True
             if refs_before is not None:
-                _refuse_flagged_references(batch_document, refs_before, run, broken_before)
+                _refuse_flagged_references(
+                    batch_document, refs_before + run.created_references, run, broken_before
+                )
             return run.touched
 
         outcome = transaction.run_mutation(
@@ -379,6 +381,7 @@ def document_batch(
             removed_bindings=run.removed_bindings,
             recompute=recompute,
             written_references=lambda: run.written_references,
+            created_references=lambda: run.created_references,
         )
         rebound.append(outcome[0])
         mutation = (outcome[1].get("structured_content") or {}).get("mutation") or {}
@@ -496,6 +499,10 @@ def _refuse_broken_recompute(
 class TnpAuditFlagged(Exception):
     """A deferred batch's recompute between steps changed a reference no step wrote."""
 
+    def __init__(self, message: str, tnp_audit: dict) -> None:
+        super().__init__(message)
+        self.tnp_audit = tnp_audit
+
 
 def _refuse_flagged_references(
     document: object, refs_before: list, run: step_mode.StepRun, broken_before: set[str]
@@ -525,7 +532,8 @@ def _refuse_flagged_references(
             "TNP audit flagged {} reference(s): {}".format(
                 len(failing),
                 "; ".join(f"{f['owner']}.{f['prop']} {f['verdict']}" for f in failing),
-            )
+            ),
+            audit,
         )
 
 
