@@ -2,14 +2,14 @@
 
 Goal: GUI responsiveness and MCP call latency, per `_bmad-output/specs/spec-gui-responsiveness/SPEC.md` (CAP-1..CAP-8), 10 stories from its `stories.yaml`.
 Done: 14.3, 14.3b, 14.1, 14.2, 14.4, 14.4b, 14.5, 14.6, 14.7a, 14.7b, 14.8, 14.9, 14.10 — merged into feat/gui-responsiveness (14.10 merge 03118f2b)
-In progress: 14.10b (decision 52: seat_plug failure-path cost, CAP-7 whole typed call, D2 fingerprint-cache drift) — branch feat/gui-responsiveness-14-10b from 1067e268; builder-14-10b planning.
+In progress: 14.10b — built (head 2e0064a0); verifier-14-10b and redteam-14-10b running.
 Pre-existing failures (do not chase): host `pytest tests/external` 18 failed / 2108 passed / 4 skipped, all host-environment (plan Appendix A). Host 26.3 infc numbers in plan Appendix B were taken before the no-host rule; treat as 14.3 hints only.
 Remaining: 14.10b
 Branch / head: feat/gui-responsiveness @ 1067e268 (local; origin at 464549a8); story branch feat/gui-responsiveness-14-10b
 Blockers: none
 Open decisions: none (decisions 1-52)
 Open for the user to confirm: decision 9; every leader decision after decision 19; formatter files reverted (decision 36)
-Agents alive: builder-14-10b
+Agents alive: builder-14-10b (standby), verifier-14-10b, redteam-14-10b
 Next: 14.10b; then push feat/gui-responsiveness (decision 3), read CI overhead samples, fix budget_ms (decision 52), CI follow-up push; epic close.
 Updated: 2026-12-11 at 1067e268
 
