@@ -1,0 +1,8 @@
+sensor_option2 (sensor + 5-tube merger head): Resulting shape is invalid
+MultiFuse Shapes [('sensor_ears_and_tip_removed', 'Part::Cut'), ('sensor_tip', 'PartDesign::Body'), ('sensor_lug', 'PartDesign::Body')]
+sensor_ears_and_tip_removed [Part::Cut] maxtol 7.30e-05 common 212.373 | tol -1 valid False solids 2 dV +195.622 | tol 0.0001 valid False solids 2 dV +195.622
+sensor_tip [PartDesign::Body] maxtol 1.00e-07 common 0.000 | tol -1 valid True solids 2 dV +0.007 | tol 0.0001 valid True solids 2 dV +0.007
+   tip tip_ring ['tip_ring']
+sensor_lug [PartDesign::Body] maxtol 1.33e-05 common 0.000 | tol -1 valid True solids 2 dV +0.048 | tol 0.0001 valid True solids 2 dV +0.048
+   tip skirt_bottom_round ['lug_plate', 'lug_screw_holes', 'tower_skirt', 'lug_top_round', 'skirt_bottom_round']
+

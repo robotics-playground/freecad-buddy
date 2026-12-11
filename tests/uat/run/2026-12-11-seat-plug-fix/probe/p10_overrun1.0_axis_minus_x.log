@@ -1,0 +1,8 @@
+sensor_option2 (sensor + 5-tube merger head): Resulting shape is invalid
+RESULT V=overrun1.0 E=axis_minus_x 19.22->19.419999999999998 recompute=83.7s problems=[('sensor_option2', ['Touched', 'Invalid']), ('print_layout', ['Touched'])] null=[] invalidShapes=[] seat_plug=True merger_head vol 23159.135->23159.135 solids 1
+   outer_channel_pattern valid True vol 23361.0151 saved 23361.0151
+   clip_undercut valid True vol 23148.1218 saved 23148.1218
+   merge_slot valid True vol 23143.0200 saved 23143.0200
+   merge_slot_pattern valid True vol 23130.4814 saved 23130.4814
+   seat_plug valid True vol 23159.1351 saved 23159.1351
+

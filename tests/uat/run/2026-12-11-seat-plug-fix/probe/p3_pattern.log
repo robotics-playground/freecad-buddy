@@ -1,0 +1,226 @@
+== outer_channel PartDesign::SubtractivePipe
+   AddSubShape = <Solid object at 0x555555938870>
+   AllowMultiFace = True
+   AuxiliaryCurvilinear = True
+   AuxiliarySpine = None
+   AuxiliarySpineTangent = False
+   BaseFeature = obj:center_channel
+   Binormal = Vector (0.0, 0.0, 0.0)
+   FuzzyTolerance = -1.0
+   Label = outer_channel
+   Midplane = False
+   Mode = Standard
+   Operation = Subtraction
+   Placement = Placement [Pos=(0,0,123.22), Yaw-Pitch-Roll=(0,0,0)]
+   PreviewShape = <Shape object at 0x555555938870>
+   Profile = (<Sketcher::SketchObject>, [])
+   Refine = True
+   Reversed = False
+   Sections = []
+   ShapeMaterial = obj:Default
+   Spine = (<Sketcher::SketchObject>, [''])
+   SpineTangent = False
+   Suppressed = False
+   SuppressedShape = <Shape object at 0x555555938870>
+   Transformation = Constant
+   Transition = Transformed
+   UpToFace = None
+   UpToFace2 = None
+   UpToShape = []
+   UpToShape2 = []
+   _ElementMapVersion = 15.70200.5
+== outer_channel_pattern PartDesign::PolarPattern
+   Angle = 360.0 deg
+   Axis = (<PartDesign::Line>, ['Edge1'])
+   BaseFeature = obj:outer_channel
+   FuzzyTolerance = -1.0
+   Label = outer_channel_pattern
+   Mode = Extent
+   Occurrences = 4
+   Offset = 120.0 deg
+   Originals = ['outer_channel']
+   Placement = Placement [Pos=(0,0,123.22), Yaw-Pitch-Roll=(0,0,0)]
+   PreviewShape = <Shape object at 0x555555938870>
+   Refine = True
+   Reversed = False
+   ShapeMaterial = obj:Default
+   SpacingPattern = [0.0]
+   Spacings = [-1.0, -1.0, -1.0]
+   Suppressed = False
+   SuppressedIndices = []
+   SuppressedShape = <Shape object at 0x555555938870>
+   TransformMode = Features
+   _ElementMapVersion = 15.70200.5
+== merge_slot_pattern PartDesign::PolarPattern
+   Angle = 360.0 deg
+   Axis = (<PartDesign::Line>, ['Edge1'])
+   BaseFeature = obj:merge_slot
+   FuzzyTolerance = -1.0
+   Label = merge_slot_pattern
+   Mode = Extent
+   Occurrences = 4
+   Offset = 120.0 deg
+   Originals = ['merge_slot']
+   Placement = Placement [Pos=(0,0,123.22), Yaw-Pitch-Roll=(0,0,0)]
+   PreviewShape = <Shape object at 0x555555938870>
+   Refine = True
+   Reversed = False
+   ShapeMaterial = obj:Default
+   SpacingPattern = [0.0]
+   Spacings = [-1.0, -1.0, -1.0]
+   Suppressed = False
+   SuppressedIndices = []
+   SuppressedShape = <Shape object at 0x555555938870>
+   TransformMode = Features
+   _ElementMapVersion = 15.70200.5
+== merge_slot PartDesign::Pocket
+   AddSubShape = <Solid object at 0x555555938870>
+   AllowMultiFace = True
+   AlongSketchNormal = True
+   BaseFeature = obj:clip_undercut
+   Direction = Vector (-0.7071067811865477, 0.7071067811865477, 1e-16)
+   FuzzyTolerance = -1.0
+   Label = merge_slot
+   Length = 2.1 mm
+   Length2 = 5.0 mm
+   Midplane = False
+   Offset = 0.0 mm
+   Offset2 = 0.0 mm
+   Operation = Subtraction
+   Placement = Placement [Pos=(0,0,123.22), Yaw-Pitch-Roll=(0,0,0)]
+   PreviewShape = <Shape object at 0x555555938870>
+   Profile = (<Sketcher::SketchObject>, [])
+   ReferenceAxis = None
+   Refine = True
+   Reversed = False
+   ShapeMaterial = obj:Default
+   SideType = Symmetric
+   StartOffset = 0.0 mm
+   StartReference = None
+   StartType = Profile plane
+   Suppressed = False
+   SuppressedShape = <Shape object at 0x555555938870>
+   TaperAngle = 0.0 deg
+   TaperAngle2 = 0.0 deg
+   Type = Length
+   Type2 = Length
+   UpToFace = None
+   UpToFace2 = None
+   UpToShape = []
+   UpToShape2 = []
+   UseCustomVector = False
+   UseLegacyTaperDirection = True
+   _ElementMapVersion = 15.70200.5
+== clip_undercut PartDesign::Pocket
+   AddSubShape = <Compound object at 0x555555938870>
+   AllowMultiFace = True
+   AlongSketchNormal = True
+   BaseFeature = obj:outer_channel_pattern
+   Direction = Vector (-0.0, -0.0, -1.0)
+   FuzzyTolerance = -1.0
+   Label = clip_undercut
+   Length = 3.0 mm
+   Length2 = 5.0 mm
+   Midplane = False
+   Offset = 0.0 mm
+   Offset2 = 0.0 mm
+   Operation = Subtraction
+   Placement = Placement [Pos=(0,0,123.22), Yaw-Pitch-Roll=(0,0,0)]
+   PreviewShape = <Shape object at 0x555555938870>
+   Profile = (<Sketcher::SketchObject>, [])
+   ReferenceAxis = None
+   Refine = True
+   Reversed = False
+   ShapeMaterial = obj:Default
+   SideType = One side
+   StartOffset = 0.0 mm
+   StartReference = None
+   StartType = Profile plane
+   Suppressed = False
+   SuppressedShape = <Shape object at 0x555555938870>
+   TaperAngle = 0.0 deg
+   TaperAngle2 = 0.0 deg
+   Type = Length
+   Type2 = Length
+   UpToFace = None
+   UpToFace2 = None
+   UpToShape = []
+   UpToShape2 = []
+   UseCustomVector = False
+   UseLegacyTaperDirection = True
+   _ElementMapVersion = 15.70200.5
+== filament_axis PartDesign::Line
+   AttacherEngine = Engine Line
+   AttacherType = Attacher::AttachEngineLine
+   AttachmentOffset = Placement [Pos=(-19.22,67.21,0), Yaw-Pitch-Roll=(0,0,0)]
+   AttachmentSupport = [(<GeoFeature object>, ('',))]
+   Label = filament_axis
+   Length = 20.0 mm
+   MapMode = ObjectZ
+   MapPathParameter = 0.0
+   MapReversed = False
+   Placement = Placement [Pos=(-19.22,67.21,0), Yaw-Pitch-Roll=(0,0,0)]
+   ResizeMode = Automatic
+   ShapeMaterial = obj:Default
+   _ElementMapVersion = 
+== outer_channel_path Sketcher::SketchObject
+   ArcFitTolerance = 1e-06
+   AttacherEngine = Engine Plane
+   AttacherType = Attacher::AttachEnginePlane
+   AttachmentOffset = Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]
+   AttachmentSupport = [(<PartDesign::Plane>, ('',))]
+   Constraints = ['bend_center_x', 'bend_center_z', 'bend_radius', 'tube_end_z', '', '', 'path_end_center_x', '', '', 'path_overrun']
+   Exports = []
+   ExternalGeo = [<Line segment (0,0,0) (1,0,0) >, <Line segment (0,0,0) (0,1,0) >]
+   ExternalGeometry = []
+   ExternalTypes = [0]
+   FullyConstrained = True
+   Geometry = [ArcOfCircle (Radius : 41.0526, Position : (-30.0526, 168.073, 0), Direction : (0, 0, 1), Parameter : (5.75959, 6.28319)), ArcOfCircle (Radius : 41.0526, Position : (41.0526, 127.02, 0), Direction : (0, 0, 1), Parameter : (2.61799, 3.14159)), <Line segment (0,127.02,0) (0,126.77,0) >]
+   InternalShape = <Shape object at 0x555555938870>
+   Label = outer_channel_path
+   MakeInternals = False
+   MapMode = FlatFace
+   MapPathParameter = 0.0
+   MapReversed = False
+   Placement = Placement [Pos=(-19.22,67.21,-1.49236e-14), Yaw-Pitch-Roll=(45,0,90)]
+   ShapeMaterial = obj:Default
+   _ElementMapVersion = 15.70200.5
+   _InternalFaceVersion = 1
+== outer_channel_profile Sketcher::SketchObject
+   ArcFitTolerance = 1e-06
+   AttacherEngine = Engine Plane
+   AttacherType = Attacher::AttachEnginePlane
+   AttachmentOffset = Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]
+   AttachmentSupport = [(<PartDesign::Plane>, ('Face1',))]
+   Constraints = ['p_x', 'p_y', 'channel_d']
+   Exports = []
+   ExternalGeo = [<Line segment (0,0,0) (1,0,0) >, <Line segment (0,0,0) (0,1,0) >]
+   ExternalGeometry = []
+   ExternalTypes = [0]
+   FullyConstrained = True
+   Geometry = [Circle (Radius : 1.1, Position : (-11.4418, 74.9882, 0), Direction : (0, 0, 1))]
+   InternalShape = <Shape object at 0x555555938870>
+   Label = outer_channel_profile
+   MakeInternals = False
+   MapMode = FlatFace
+   MapPathParameter = 0.0
+   MapReversed = False
+   Placement = Placement [Pos=(0,0,168.073), Yaw-Pitch-Roll=(0,0,0)]
+   ShapeMaterial = obj:Default
+   _ElementMapVersion = 15.70200.5
+   _InternalFaceVersion = 1
+SHAPE center_channel solids 1 shells 1 faces 41 vol 23884.16122353507 ShapeType Compound
+   solid 0 23884.16122353507 BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+SHAPE outer_channel solids 1 shells 1 faces 43 vol 23752.04206621293 ShapeType Compound
+   solid 0 23752.04206621293 BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+SHAPE outer_channel_pattern solids 1 shells 1 faces 50 vol 23361.015134552676 ShapeType Compound
+   solid 0 23361.015134552676 BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+SHAPE clip_undercut solids 1 shells 1 faces 60 vol 23148.12177970363 ShapeType Compound
+   solid 0 23148.12177970363 BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+SHAPE merge_slot solids 1 shells 1 faces 64 vol 23143.020027689076 ShapeType Compound
+   solid 0 23143.020027689076 BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+SHAPE merge_slot_pattern solids 1 shells 1 faces 92 vol 23130.481360452057 ShapeType Compound
+   solid 0 23130.481360452057 BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+SHAPE seat_plug solids 1 shells 1 faces 96 vol 23159.135116417616 ShapeType Compound
+   solid 0 23159.135116417616 BoundBox (-33.2984, 53.1316, 120.95, -5.14163, 81.2884, 181.073)
+

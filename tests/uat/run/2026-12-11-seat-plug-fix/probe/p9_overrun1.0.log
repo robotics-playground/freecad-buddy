@@ -1,0 +1,10 @@
+VARIANT overrun1.0
+recompute s 75.6
+PROBLEMS []
+DIFF {
+ "outer_channel_path": "bb ['-19.2200', '67.2100', '126.7700', '-11.4418', '74.9882', '168.0726']->['-19.2200', '67.2100', '126.0200', '-11.4418', '74.9882', '168.0726']"
+}
+outer_channel_pattern valid True vol 23361.01512634645
+merge_slot_pattern valid True vol 23130.481363842468
+seat_plug valid True vol 23159.135119647297
+

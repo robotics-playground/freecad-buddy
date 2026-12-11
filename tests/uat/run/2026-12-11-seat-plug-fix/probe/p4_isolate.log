@@ -1,0 +1,7 @@
+outer_channel: null=False vol 23752.042066 -> 23752.042066 faces 43->43 bb BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+outer_channel_pattern: null=False vol 23361.015135 -> 23372.042669 faces 50->50 bb BoundBox (-80.8141, 5.61587, 81.3944, -5.14163, 128.804, 181.073)
+clip_undercut: null=False vol 23148.121780 -> 23159.146093 faces 60->60 bb BoundBox (-80.8141, 5.61587, 81.3944, -5.14163, 128.804, 181.073)
+merge_slot: null=False vol 23143.020028 -> 23157.750154 faces 64->62 bb BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+merge_slot_pattern: null=False vol 23130.481360 -> 23157.750668 faces 92->62 bb BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+seat_plug: null=False vol 23159.135116 -> 23159.135116 faces 96->96 bb BoundBox (-33.2984, 53.1316, 120.95, -5.14163, 81.2884, 181.073)
+

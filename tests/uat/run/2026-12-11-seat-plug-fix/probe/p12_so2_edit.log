@@ -1,0 +1,12 @@
+sensor_option2 (sensor + 5-tube merger head): Resulting shape is invalid
+so2 state ['Touched', 'Invalid']
+recompute ok? ['Touched', 'Invalid']
+BAD sensor_option2 Part::Fuse ['Touched', 'Invalid'] ['sensor_option1_unbored', 'merger_head']
+A valid True 3085.269263688143 1 B valid True 23159.134472333197 1
+fuse tol 0 valid True vol 26032.181772537577 solids 1
+fuse tol 1e-07 valid True vol 26032.181772537577 solids 1
+fuse tol 1e-05 valid True vol 26032.18180031685 solids 1
+fuse tol 0.0001 valid False vol 26227.085205839638 solids 2
+common vol 212.3733451889677 valid True
+msg sensor_option2 Resulting shape is invalid
+

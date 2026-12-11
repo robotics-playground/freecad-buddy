@@ -1,0 +1,21 @@
+seat_plug: Null shape
+BODY group ['neck_bottom_plane', 'head_bottom_plane', 'funnel_bottom_plane', 'neck_sketch', 'neck', 'head_bore_sketch', 'head_bore', 'filament_axis', 'axis_section_plane', 'fitting_top_plane', 'tube_end_plane', 'fitting_pockets_sketch', 'tube_seats_sketch', 'center_channel_sketch', 'outer_channel_profile', 'outer_channel_path', 'square_top_sketch', 'square_top', 'head_taper', 'diagonal_section_plane', 'door_clear_plane', 'door_clear_sketch', 'door_clearance', 'fitting_pockets', 'tube_seats', 'center_channel', 'outer_channel', 'outer_channel_pattern', 'clip_catch_plane', 'clip_undercut_sketch', 'clip_undercut', 'blend_plane', 'sensor_top_outline_sketch', 'taper_1_sketch', 'taper_2_sketch', 'taper_3_sketch', 'taper_4_sketch', 'taper_5_sketch', 'taper_6_sketch', 'taper_7_sketch', 'merge_slot_sketch', 'merge_slot', 'merge_slot_pattern', 'seat_plug_sketch', 'seat_plug']
+TIP seat_plug
+seat_plug. Profile (<Sketcher::SketchObject>, [])
+seat_plug. ReferenceAxis (<PartDesign::Line>, ['Edge1'])
+seat_plug. Angle 360.0 deg
+seat_plug. Type Angle
+seat_plug. Reversed False
+seat_plug. Midplane False
+seat_plug. BaseFeature <PartDesign::PolarPattern>
+seat_plug. Refine True
+touched at load []
+recompute s 45.7
+PROBLEMS [('merger_head', ['Touched']), ('sensor_option2', ['Touched']), ('print_sensor_option2', ['Touched']), ('print_layout', ['Touched']), ('seat_plug', ['Touched', 'Invalid'])]
+DIFF {
+ "clip_undercut": "vol 23148.121780->23158.470348; bb ['-33.2984', '53.1316', '123.2200', '-5.1416', '81.2884', '181.0726']->['-80.8141', '5.6159', '81.3944', '-5.1416', '81.2884', '181.0726']",
+ "merge_slot": "vol 23143.020028->23220.627700",
+ "merge_slot_pattern": "vol 23130.481360->23299.064519",
+ "outer_channel_pattern": "vol 23361.015135->23371.369341; bb ['-33.2984', '53.1316', '123.2200', '-5.1416', '81.2884', '181.0726']->['-80.8141', '5.6159', '81.3944', '-5.1416', '81.2884', '181.0726']"
+}
+

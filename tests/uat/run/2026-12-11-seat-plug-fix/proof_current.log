@@ -1,0 +1,19 @@
+OBJECTS compared 117 117
+FIXED_VS_ORIG {
+ "outer_channel_path": "bb ['-19.2200', '67.2100', '126.7700', '-11.4418', '74.9882', '168.0726']->['-19.2200', '67.2100', '127.0200', '-11.4418', '74.9882', '168.0726']"
+}
+full recompute s 45.8
+PROBLEMS []
+INVALID_SHAPES []
+DRIFT_AFTER_RECOMPUTE {}
+RECOMPUTED_VS_ORIG {
+ "outer_channel_path": "bb ['-19.2200', '67.2100', '126.7700', '-11.4418', '74.9882', '168.0726']->['-19.2200', '67.2100', '127.0200', '-11.4418', '74.9882', '168.0726']"
+}
+ROW outer_channel_pattern | 23361.015135 | 23361.016411 | 5.5e-08 | 1 | 1 | True
+ROW clip_undercut | 23148.121780 | 23148.122990 | 5.2e-08 | 1 | 1 | True
+ROW merge_slot | 23143.020028 | 23143.021117 | 4.7e-08 | 1 | 1 | True
+ROW merge_slot_pattern | 23130.481360 | 23130.482048 | 3.0e-08 | 1 | 1 | True
+ROW seat_plug | 23159.135116 | 23159.135753 | 2.8e-08 | 1 | 1 | True
+ROW merger_head | 23159.135116 | 23159.135753 | 2.8e-08 | 1 | 1 | True
+ROW sensor_option2 | 26047.418594 | 26047.418629 | 1.4e-09 | 1 | 1 | True
+

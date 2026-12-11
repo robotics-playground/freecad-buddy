@@ -1,0 +1,46 @@
+center_channel_sketch Placement Placement [Pos=(0,0,181.073), Yaw-Pitch-Roll=(0,0,0)] Support [(<PartDesign::Plane>, ('Face1',))]
+    Circle (Radius : 1.1, Position : (-19.22, 67.21, 0), Direction : (0, 0, 1))
+merge_slot_sketch Placement Placement [Pos=(-19.22,67.21,-1.49236e-14), Yaw-Pitch-Roll=(45,0,90)] Support [(<PartDesign::Plane>, ('Face1',))]
+    <Line segment (-0.3,127.02,0) (0,127.02,0) >
+    ArcOfCircle (Radius : 41.0526, Position : (41.0526, 127.02, 0), Direction : (0, 0, 1), Parameter : (2.68443, 3.14159))
+    <Line segment (1.5,142.425,0) (4.21578,145.141,0) >
+    <Line segment (1.5,142.425,0) (-0.3,144.225,0) >
+    <Line segment (-0.3,144.225,0) (-0.3,127.02,0) >
+seat_plug_sketch Placement Placement [Pos=(0,67.21,-1.49236e-14), Yaw-Pitch-Roll=(0,0,90)] Support [(<PartDesign::Plane>, ('Face1',))]
+    <Line segment (-18.12,123.22,0) (-16.92,123.22,0) >
+    <Line segment (-16.92,123.22,0) (-16.92,120.95,0) >
+    <Line segment (-16.92,120.95,0) (-17.92,120.95,0) >
+    <Line segment (-17.92,120.95,0) (-17.92,121.15,0) >
+    <Line segment (-17.92,121.15,0) (-18.12,121.35,0) >
+    <Line segment (-18.12,121.35,0) (-18.12,123.22,0) >
+clip_undercut_sketch Placement Placement [Pos=(0,0,176.073), Yaw-Pitch-Roll=(0,0,0)] Support [(<PartDesign::Plane>, ('Face1',))]
+    Circle (Radius : 3.8, Position : (-19.22, 67.21, 0), Direction : (0, 0, 1))
+    Circle (Radius : 3.8, Position : (-11.4418, 74.9882, 0), Direction : (0, 0, 1))
+    Circle (Radius : 3.8, Position : (-26.9982, 74.9882, 0), Direction : (0, 0, 1))
+    Circle (Radius : 3.8, Position : (-26.9982, 59.4318, 0), Direction : (0, 0, 1))
+    Circle (Radius : 3.8, Position : (-11.4418, 59.4318, 0), Direction : (0, 0, 1))
+center_channel Type Length Length 55.15255888325765 mm Reversed False
+copy1 vs neck: valid=True removed=23.840335
+copy0 vs neck: valid=True removed=23.840333
+copy1 vs head_bore: valid=True removed=22.890004
+copy0 vs head_bore: valid=True removed=22.890000
+copy1 vs square_top: valid=True removed=22.889993
+copy0 vs square_top: valid=True removed=22.890025
+copy1 vs head_taper: valid=True removed=163.404659
+copy0 vs head_taper: valid=True removed=163.412471
+copy1 vs door_clearance: valid=True removed=163.404659
+copy0 vs door_clearance: valid=True removed=163.412471
+copy1 vs fitting_pockets: valid=True removed=163.404339
+copy0 vs fitting_pockets: valid=True removed=163.411613
+copy1 vs tube_seats: valid=True removed=163.405984
+copy0 vs tube_seats: valid=True removed=163.412349
+copy1 vs center_channel: valid=True removed=133.589467
+copy0 vs center_channel: valid=True removed=132.110863
+copy1 vs outer_channel: valid=False removed=-0.051537
+copy0 vs outer_channel: valid=True removed=-0.008354
+copy1 vs plain box: valid=True removed=164.369913
+copy0 vs plain box: valid=True removed=164.369913
+copy1 vs box minus bore r1.1: valid=True removed=131.748471
+copy0 vs box minus bore r1.1: valid=True removed=132.134193
+copy1 vs box minus copy0: valid=True removed=0.000000
+

@@ -1,0 +1,12 @@
+sensor_option2 (sensor + 5-tube merger head): Resulting shape is invalid
+D 0.2 so2 state ['Touched', 'Invalid']
+max tol a 0.00021113705531092432 b 9.202385626156442e-05
+tol -1: valid False solids 2 vol 26227.0852
+tol 1e-06: valid True solids 1 vol 26032.1818
+tol 1e-05: valid True solids 1 vol 26032.1818
+tol 2e-05: valid True solids 1 vol 26032.1818
+tol 3e-05: valid True solids 1 vol 26032.1818
+tol 5e-05: valid True solids 1 vol 26032.1813
+tol 7e-05: valid True solids 1 vol 26032.1812
+tol 0.0001: valid False solids 2 vol 26227.0852
+

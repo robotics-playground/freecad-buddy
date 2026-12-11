@@ -1,0 +1,7 @@
+RESULT V=nooverrun E=axis_y 67.21->67.41 recompute=59.7s problems=[] null=[] invalidShapes=[] seat_plug=True merger_head vol 23159.135->23159.134 solids 1
+   outer_channel_pattern valid True vol 23361.0138 saved 23361.0151
+   clip_undercut valid True vol 23148.1205 saved 23148.1218
+   merge_slot valid True vol 23143.0189 saved 23143.0200
+   merge_slot_pattern valid True vol 23130.4807 saved 23130.4814
+   seat_plug valid True vol 23159.1345 saved 23159.1351
+

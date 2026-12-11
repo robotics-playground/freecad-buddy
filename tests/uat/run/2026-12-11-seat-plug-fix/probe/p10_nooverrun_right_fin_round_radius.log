@@ -1,0 +1,7 @@
+RESULT V=nooverrun E=right_fin_round_radius 0.5->0.7 recompute=57.3s problems=[] null=[] invalidShapes=[] seat_plug=True merger_head vol 23159.135->23159.136 solids 1
+   outer_channel_pattern valid True vol 23361.0164 saved 23361.0151
+   clip_undercut valid True vol 23148.1230 saved 23148.1218
+   merge_slot valid True vol 23143.0211 saved 23143.0200
+   merge_slot_pattern valid True vol 23130.4820 saved 23130.4814
+   seat_plug valid True vol 23159.1358 saved 23159.1351
+

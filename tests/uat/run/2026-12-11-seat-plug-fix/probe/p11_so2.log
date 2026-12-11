@@ -1,0 +1,17 @@
+sensor_option2 Part::Fuse sensor_option2 (sensor + 5-tube merger head)
+   Base obj:sensor_option1_unbored
+   History None
+   Label sensor_option2 (sensor + 5-tube merger head)
+   Label2 
+   Placement Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)]
+   Refine False
+   ShapeMaterial obj:Default
+   Tool obj:merger_head
+   Visibility True
+   _ElementMapVersion 15.70200.5
+OutList [('sensor_option1_unbored', 'Part::MultiFuse'), ('merger_head', 'PartDesign::Body')]
+InList ['print_sensor_option2']
+   in sensor_option1_unbored 3102.0780997605534 1 BoundBox (-36.2637, 53.5363, 100.3, -13.5863, 73.54, 131.648)
+   in merger_head 23159.135116417616 1 BoundBox (-33.2984, 53.1316, 120.95, -5.14163, 81.2884, 181.073)
+so2 saved vol 26047.418594052837 1 True
+

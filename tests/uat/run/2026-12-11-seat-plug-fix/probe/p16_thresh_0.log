@@ -1,0 +1,11 @@
+D 0.0 so2 state ['Up-to-date']
+max tol a 7.3042902181e-05 b 0.00108488995246
+tol -1: valid True solids 1 vol 26047.4186
+tol 1e-06: valid True solids 1 vol 26047.4187
+tol 1e-05: valid True solids 1 vol 26047.4186
+tol 2e-05: valid True solids 1 vol 26047.4186
+tol 3e-05: valid True solids 1 vol 26047.4186
+tol 5e-05: valid True solids 1 vol 26047.4186
+tol 7e-05: valid True solids 1 vol 26047.4186
+tol 0.0001: valid True solids 1 vol 26047.4186
+

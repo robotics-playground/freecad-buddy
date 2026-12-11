@@ -1,0 +1,26 @@
+G 0 ArcOfCircle (Radius : 41.0526, Position : (-30.0526, 168.073, 0), Direction : (0, 0, 1), Parameter : (5.75959, 6.28319))
+G 1 ArcOfCircle (Radius : 41.0526, Position : (41.0526, 127.02, 0), Direction : (0, 0, 1), Parameter : (2.61799, 3.14159))
+G 2 <Line segment (0,127.02,0) (0,126.77,0) >
+C 0 DistanceX bend_center_x 0 3 -2000 0 -30.05255888325764
+C 1 DistanceY bend_center_z 0 3 -2000 0 168.07255888325764
+C 2 Radius bend_radius 0 0 -2000 0 41.05255888325764
+C 3 DistanceY tube_end_z 0 2 -2000 0 168.07255888325764
+C 4 Tangent  0 1 1 1 1.5707963267948966
+C 5 Equal  0 0 1 0 0.0
+C 6 DistanceX path_end_center_x 1 3 -2000 0 41.05255888325764
+C 7 Tangent  1 2 2 1 -1.5707963267948966
+C 8 Vertical  2 0 -2000 0 0.0
+C 9 Distance path_overrun 2 0 -2000 0 0.25
+dof 0 True
+after delete: constraints 7 FullyConstrained False solve 0
+C 0 DistanceX bend_center_x 0 3 -2000 0 -30.05255888325764
+C 1 DistanceY bend_center_z 0 3 -2000 0 168.07255888325764
+C 2 Radius bend_radius 0 0 -2000 0 41.05255888325764
+C 3 DistanceY tube_end_z 0 2 -2000 0 168.07255888325764
+C 4 Tangent  0 1 1 1 1.5707963267948966
+C 5 Equal  0 0 1 0 0.0
+C 6 DistanceX path_end_center_x 1 3 -2000 0 41.05255888325764
+exprs [('.Constraints.bend_center_x', 'sensor_parameters.fitting_collar_diameter + sensor_parameters.fitting_collar_gap - sensor_parameters.bend_radius'), ('.Constraints.bend_center_z', 'sensor_parameters.tube_end_z'), ('.Constraints.bend_radius', 'sensor_parameters.bend_radius'), ('.Constraints.path_end_center_x', 'sensor_parameters.path_end_radius + sensor_parameters.bend_radius'), ('.Constraints.tube_end_z', 'sensor_parameters.tube_end_z')]
+user merger_head PartDesign::Body
+user outer_channel PartDesign::SubtractivePipe
+

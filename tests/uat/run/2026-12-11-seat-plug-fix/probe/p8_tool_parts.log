@@ -1,0 +1,9 @@
+feature tool ang=90: c0 removed 164.3699; then c1 removed 0.0000 (c1 alone 164.3699) valid=True
+feature tool ang=90.01: c0 removed 164.3699; then c1 removed 137.0369 (c1 alone 164.3699) valid=True
+feature tool ang=180: c0 removed 164.3699; then c1 removed 141.2004 (c1 alone 164.3699) valid=True
+path edges [('Line', 0.25), ('Circle', 21.4951), ('Circle', 21.4951)]
+rebuilt full vol 164.3699131626928 feature tool vol 164.36991316269663
+rebuilt full ang=90: c0 removed 164.3699; then c1 removed 137.0325 (c1 alone 164.3699) valid=True
+no-overrun vol 163.41958138498293
+no overrun ang=90: c0 removed 163.4196; then c1 removed 137.0341 (c1 alone 163.4196) valid=True
+

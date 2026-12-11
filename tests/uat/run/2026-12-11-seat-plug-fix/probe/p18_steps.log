@@ -1,0 +1,6 @@
+sensor_option2 (sensor + 5-tube merger head): Resulting shape is invalid
+merge_slot_pattern       fuse1e-4 valid True solids 0 vol 0.000 expect 25262.613 (7s)
+seat_plug                fuse1e-4 valid False solids 2 vol 25476.415 expect 25280.793 (29s)
+seat_plug tool bb BoundBox (-21.72, 64.91, 120.95, -17.12, 69.51, 123.22) vol 28.647973968575045
+sensor + seat_plug tool only: valid True solids 1
+

@@ -1,0 +1,11 @@
+sensor_option2 (sensor + 5-tube merger head): Resulting shape is invalid
+auto fuzzy ~ 9.095702542364578e-06
+fuse tol 0.0: valid True vol 26032.1818 solids 1 
+fuse tol -1.0: valid False vol 26227.0852 solids 2 No error
+
+fuse tol 9.095702542364578e-06: valid True vol 26032.1818 solids 1 
+fuse tol 5e-06: valid True vol 26032.1818 solids 1 
+fuse tol 2e-05: valid True vol 26032.1818 solids 1 
+common 212.3733451889677 BoundBox (-32.3036, 54.3264, 120.95, -6.53641, 80.0936, 155.779)
+dist 0.0
+

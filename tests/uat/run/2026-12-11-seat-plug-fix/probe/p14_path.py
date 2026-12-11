@@ -1,0 +1,11 @@
+import FreeCAD as App
+doc = App.openDocument('/tmp/sp/orig.FCStd')
+p = doc.getObject('outer_channel_path')
+for i, g in enumerate(p.Geometry): print('G', i, g)
+for i, c in enumerate(p.Constraints): print('C', i, c.Type, c.Name, c.First, c.FirstPos, c.Second, c.SecondPos, c.Value)
+print('dof', p.solve(), p.FullyConstrained)
+p.delGeometry(2); p.recompute()
+print('after delete: constraints', len(p.Constraints), 'FullyConstrained', p.FullyConstrained, 'solve', p.solve())
+for i, c in enumerate(p.Constraints): print('C', i, c.Type, c.Name, c.First, c.FirstPos, c.Second, c.SecondPos, c.Value)
+print('exprs', p.ExpressionEngine)
+for o in p.InList: print('user', o.Name, o.TypeId)

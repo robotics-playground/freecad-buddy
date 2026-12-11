@@ -1,0 +1,25 @@
+saved AddSubShape: type=Solid valid=True solids=1 faces=5 vol=164.369913 loc=Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)] bb=(-22.757,63.673,3.550)..(-7.905,78.525,44.853)
+   face Cylinder 1.7279 True
+   face Toroid 148.5633 True
+   face Toroid 148.5633 True
+   face Plane 3.8013 True
+   face Plane 3.8013 True
+26.3 AddSubShape: type=Solid valid=True solids=1 faces=5 vol=164.369913 loc=Placement [Pos=(0,0,0), Yaw-Pitch-Roll=(0,0,0)] bb=(-22.757,63.673,3.550)..(-7.905,78.525,44.853)
+   face Cylinder 1.7279 True
+   face Toroid 148.5633 True
+   face Toroid 148.5633 True
+   face Plane 3.8013 True
+   face Plane 3.8013 True
+check ok
+base(outer_channel): type=Compound valid=True solids=1 faces=43 vol=23752.042066 loc=Placement [Pos=(0,0,123.22), Yaw-Pitch-Roll=(0,0,0)] bb=(-33.298,53.132,123.220)..(-5.142,81.288,181.073)
+26.3 pattern: type=Compound valid=False solids=1 faces=50 vol=23372.042669 loc=Placement [Pos=(0,0,123.22), Yaw-Pitch-Roll=(0,0,0)] bb=(-80.814,5.616,81.394)..(-5.142,128.804,181.073)
+saved pattern: type=Compound valid=True solids=1 faces=50 vol=23361.015135 loc=Placement [Pos=(0,0,123.22), Yaw-Pitch-Roll=(0,0,0)] bb=(-33.298,53.132,123.220)..(-5.142,81.288,181.073)
+ tool rot90: type=Solid valid=True solids=1 faces=5 vol=164.369913 loc=Placement [Pos=(47.99,86.43,0), Yaw-Pitch-Roll=(90,0,0)] bb=(-30.535,63.673,3.550)..(-15.683,78.525,44.853)
+   removed by rot90 alone: 0.000000
+ tool rot180: type=Solid valid=True solids=1 faces=5 vol=164.369913 loc=Placement [Pos=(-38.44,134.42,0), Yaw-Pitch-Roll=(180,0,0)] bb=(-30.535,55.895,3.550)..(-15.683,70.747,44.853)
+   removed by rot180 alone: 0.000000
+ tool rot270: type=Solid valid=True solids=1 faces=5 vol=164.369913 loc=Placement [Pos=(-86.43,47.99,0), Yaw-Pitch-Roll=(-90,0,0)] bb=(-22.757,55.895,3.550)..(-7.905,70.747,44.853)
+   removed by rot270 alone: 0.000000
+FAR face 32 Toroid 96.3611 BoundBox (-80.8141, 63.673, 81.3944, -15.683, 128.804, 172.646) valid False
+FAR face 33 Toroid 96.3679 BoundBox (-80.8141, 5.61587, 81.3944, -15.683, 70.747, 172.646) valid False
+

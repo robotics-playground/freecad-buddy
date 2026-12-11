@@ -1,0 +1,8 @@
+seat_plug: Null shape
+RESULT V=overrun1.0 E=axis_y 67.21->67.41 recompute=54.5s problems=[('merger_head', ['Touched']), ('sensor_option2', ['Touched']), ('print_layout', ['Touched']), ('seat_plug', ['Touched', 'Invalid'])] null=[] invalidShapes=['outer_channel_pattern', 'clip_undercut', 'merge_slot', 'merge_slot_pattern'] seat_plug=True merger_head vol 23159.135->23159.135 solids 1
+   outer_channel_pattern valid False vol 23370.6313 saved 23361.0151
+   clip_undercut valid False vol 23157.7361 saved 23148.1218
+   merge_slot valid False vol 23157.7395 saved 23143.0200
+   merge_slot_pattern valid False vol 23234.7451 saved 23130.4814
+   seat_plug valid True vol 23159.1351 saved 23159.1351
+

@@ -1,0 +1,16 @@
+OCC 8.0.2
+tool0 removes -0.0083539234874479 (expect ~0, already cut)
+A multi cut: valid=False solids=1 faces=58 vol=23752.113221 dV=+391.098086 bb=BoundBox (-33.2984, 53.1316, 81.3944, 42.3741, 128.804, 181.073)
+A refined: valid=True solids=1 faces=45 vol=23752.089646 dV=+391.074511 bb=BoundBox (-33.2984, 53.1316, 81.3944, 42.3741, 128.804, 181.073)
+B sequential: EXC Null shape
+B refined: EXC 'NoneType' object has no attribute 'removeSplitter'
+C fuzzy 1e-07: valid=False solids=1 faces=58 vol=23752.113221 dV=+391.098086 bb=BoundBox (-33.2984, 53.1316, 81.3944, 42.3741, 128.804, 181.073)
+C fuzzy 1e-05: valid=False solids=4 faces=63 vol=23621.335447 dV=+260.320313 bb=BoundBox (-80.8141, 5.61587, 81.3944, -5.14163, 128.804, 181.073)
+C fuzzy 0.0001: valid=True solids=1 faces=54 vol=23361.026102 dV=+0.010967 bb=BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+C fuzzy 0.001: valid=True solids=1 faces=54 vol=23359.389670 dV=-1.625464 bb=BoundBox (-80.8141, 53.1316, 81.3944, -5.14163, 128.804, 181.073)
+tools fused: valid=True solids=1 faces=7 vol=27.337013 dV=-23333.678121 bb=BoundBox (-80.8141, 63.673, 81.3944, -15.683, 128.804, 172.646)
+D cut fused tools: valid=False solids=1 faces=46 vol=22299.104817 dV=-1061.910318 bb=BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+single copy 1: valid=False solids=1 faces=49 vol=23752.093603 dV=+391.078468 bb=BoundBox (-33.2984, 53.1316, 81.3944, 42.3741, 128.804, 181.073)
+single copy 2: valid=True solids=1 faces=48 vol=23618.376476 dV=+257.361342 bb=BoundBox (-33.2984, 53.1316, 123.22, -5.14163, 81.2884, 181.073)
+single copy 3: valid=False solids=1 faces=49 vol=23620.417647 dV=+259.402512 bb=BoundBox (-33.2984, 5.61587, 81.3944, 42.3741, 81.2884, 181.073)
+

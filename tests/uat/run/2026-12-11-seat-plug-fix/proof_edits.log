@@ -1,0 +1,15 @@
+EDIT axis_y 67.21 -> 67.41 | recompute 53.6 s | problems [] | null [] | invalid shapes [] | seat_plug state ['Up-to-date'] valid True vol 23159.1345 solids 1
+
+EDIT right_fin_round_radius 0.5 -> 0.7 | recompute 42.7 s | problems [] | null [] | invalid shapes [] | seat_plug state ['Up-to-date'] valid True vol 23159.1358 solids 1
+
+EDIT seat_plug_diameter 4.6 -> 4.8 | recompute 7.6 s | problems [] | null [] | invalid shapes [] | seat_plug state ['Up-to-date'] valid True vol 23162.4875 solids 1
+
+EDIT fitting_collar_gap 1 -> 1.1 | recompute 6.8 s | problems [] | null [] | invalid shapes [] | seat_plug state ['Up-to-date'] valid True vol 23536.7264 solids 1
+
+EDIT axis_minus_x 19.22 -> 19.32 | recompute 55.1 s | problems [] | null [] | invalid shapes [] | seat_plug state ['Up-to-date'] valid True vol 23159.1351 solids 1
+
+EDIT axis_minus_x 19.22 -> 19.02 | recompute 44.9 s | problems [] | null [] | invalid shapes [] | seat_plug state ['Up-to-date'] valid True vol 23159.1351 solids 1
+
+sensor_option2 (sensor + 5-tube merger head): Resulting shape is invalid
+EDIT axis_minus_x 19.22 -> 19.52 | recompute 54.8 s | problems [('sensor_option2', ['Touched', 'Invalid']), ('print_layout', ['Touched'])] | null [] | invalid shapes [] | seat_plug state ['Up-to-date'] valid True vol 23159.1351 solids 1
+
