@@ -263,3 +263,46 @@ def test_Should_not_raise_When_a_batch_preview_carries_malformed_steps():
 
         # Assert
         assert closes in (True, False)
+
+
+def test_Should_advertise_and_enforce_the_step_limit_When_a_batch_has_too_many_steps():
+    # Arrange
+    schema = _spec(batch.TOOL).input_schema["properties"]["steps"]
+    steps = [_box(f"B{index}") for index in range(batch.MAX_STEPS + 1)]
+    act = lambda: batch.validate_steps(steps, OP_TABLE, SCHEMAS)  # noqa: E731
+
+    # Act / Assert
+    assert schema["maxItems"] == batch.MAX_STEPS == 50
+    with pytest.raises(ValidationError, match="at most 50"):
+        act()
+    assert batch.validate_steps(steps[:50], OP_TABLE, SCHEMAS) is None
+
+
+def test_Should_follow_the_batch_budget_When_a_batch_is_previewed():
+    # Arrange
+    steps = [_box(f"B{index}") for index in range(5)]
+    operation = {"tool": "document_batch", "args": {"steps": steps}}
+    single = {"tool": "feature_part_primitive", "args": _box("A")["params"]}
+
+    # Act
+    batch_budget = _spec("preview_dry_run").run_budget_s({"doc": "d", "operation": operation})
+    single_budget = _spec("preview_dry_run").run_budget_s({"doc": "d", "operation": single})
+
+    # Assert
+    assert batch_budget == 60.0 + 5 * 120.0
+    assert single_budget == 180.0
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [None, 7, {"tool": "document_batch"}, {"tool": "document_batch", "args": {"steps": 3}}],
+)
+def test_Should_not_raise_When_a_preview_operation_is_malformed(operation):
+    # Arrange
+    params = {"doc": "d", "operation": operation}
+
+    # Act
+    budget = _spec("preview_dry_run").run_budget_s(params)
+
+    # Assert
+    assert budget > 0

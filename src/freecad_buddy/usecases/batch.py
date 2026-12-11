@@ -16,6 +16,7 @@ from freecad_buddy.contracts import ResultEnvelope
 from freecad_buddy.usecases import confirm as confirm_gate
 from freecad_buddy.usecases import shim, step_mode, transaction, unverified
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
+from freecad_buddy.usecases import features
 from freecad_buddy.usecases.features import _object_state as object_state
 
 TOOL = "document_batch"
@@ -24,6 +25,11 @@ NAME_COLLISION_CODE = "batch.name_collision"
 # Fields that belong to the batch, not to a step (AD-36).
 BATCH_LEVEL_FIELDS = frozenset({"doc", "confirm", "recompute"})
 _TOOLS_SUFFIX = "_tools"
+# The most steps one batch may carry. The run budget adds 120 s per typed step, so 50 steps hold
+# the FreeCAD main thread for up to 100 minutes before TIMEOUT; no agent plan needs more edits
+# in one transaction, and a longer chain is two batches.
+MAX_STEPS = 50
+RECOMPUTE_ERROR_CODE = "mutation.recompute_error"
 
 
 def _own_name(params: dict) -> list[str]:
@@ -110,6 +116,10 @@ def validate_steps(
     """
     if not isinstance(steps, list) or not steps:
         raise ValidationError("document_batch requires a non-empty 'steps' list")
+    if len(steps) > MAX_STEPS:
+        raise ValidationError(
+            f"document_batch takes at most {MAX_STEPS} steps, got {len(steps)}; send two batches"
+        )
     allowed = step_tools()
     for index, step in enumerate(steps):
         if not isinstance(step, dict) or set(step) != {"tool", "params"}:
@@ -271,11 +281,16 @@ def document_batch(
 
         def op(batch_document: object) -> list[str]:
             stale = False
+            broken_before = {name for name, _ in unverified.invalid_objects(batch_document)}
             for index, step in enumerate(steps):
                 tool = step["tool"]
                 if stale and unverified.reads_geometry(tool):
                     batch_document.recompute()
                     stale = False
+                    _refuse_broken_recompute(
+                        batch_document, broken_before, run, index - 1, failed_step
+                    )
+                    run.since = index
                 run.index = index
                 try:
                     with step_mode.running(run):
@@ -362,9 +377,20 @@ def _shape_result(
     content["doc"] = handle
     content["steps"] = results if passed else []
     index = None if passed or not failed_step else failed_step[0]
+    suspects = run.suspects
+    if index is None and not passed and content["mutation"]["post_verify"]["passed"] is False:
+        # The final recompute or check failed: the last step ran before it, and any step since
+        # the previous recompute may have caused it.
+        index = len(steps) - 1
+        suspects = (run.since, index)
     content["failed_step"] = index
-    if passed and recompute:
-        content["states"] = _final_states(document, run)
+    if passed:
+        _read_results_again(document, results, run, recompute)
+        content["undo_steps"] = 1 if _heads_undo(document) else 0
+        if recompute:
+            content["states"] = _final_states(document, run)
+    if suspects is not None and index is not None:
+        _name_suspects(envelope, suspects)
     refusal = run.refusal
     proven = bool(
         content["mutation"].get("rolled_back") and content["mutation"].get("rollback_proven")
@@ -378,10 +404,75 @@ def _shape_result(
             "message": str(refusal),
         }
     if index is not None:
-        envelope["text"] = (
-            f"{TOOL} failed at step {index} ({steps[index]['tool']}); the whole batch was "
-            f"rolled back. {envelope['text']}"
+        first, last = suspects if suspects is not None else (index, index)
+        cause = (
+            f"step {index} ({steps[index]['tool']})"
+            if suspects is None
+            else f"step {index} ({steps[index]['tool']}); the cause is one of steps {first}..{last}"
         )
+        envelope["text"] = (
+            f"{TOOL} failed at {cause}; the whole batch was rolled back. {envelope['text']}"
+        )
+
+
+def _refuse_broken_recompute(
+    document: object,
+    broken_before: set[str],
+    run: step_mode.StepRun,
+    last_applied: int,
+    failed_step: list[int],
+) -> None:
+    """Fail the batch when a recompute between steps left an object broken that was sound before.
+
+    The broken object belongs to a step already applied, so the failure names the last applied
+    step and the range since the previous recompute, not the step about to read the shape.
+    """
+    broken = [name for name, _ in unverified.invalid_objects(document) if name not in broken_before]
+    if not broken:
+        return
+    run.suspects = (run.since, last_applied)
+    failed_step.append(last_applied)
+    raise transaction.RecomputeFailure(
+        RECOMPUTE_ERROR_CODE,
+        f"the recompute after step {last_applied} left {len(broken)} object(s) invalid: "
+        f"{', '.join(broken[:20])}; the cause is one of steps {run.since}..{last_applied}",
+    )
+
+
+def _name_suspects(envelope: ResultEnvelope, suspects: tuple[int, int]) -> None:
+    """Put the range of steps that may have caused the failure into ``detail.data``."""
+    detail = envelope.get("detail")
+    if isinstance(detail, dict):
+        data = detail.setdefault("data", {})
+        data["suspect_steps"] = [suspects[0], suspects[1]]
+
+
+def _heads_undo(document: object) -> bool:
+    """Whether the batch's own transaction heads the document's undo list."""
+    names = list(document.UndoNames)
+    return bool(names) and names[0].startswith(f"buddy: {TOOL}")
+
+
+def _read_results_again(
+    document: object, results: list[dict], run: step_mode.StepRun, recompute: bool
+) -> None:
+    """Replace what a step read before any recompute.
+
+    A step reads its result inside the transaction. With a final recompute the values that depend
+    on it are read again now; without one they are marked not measured. A step records no undo
+    step of its own (the batch records one, in the batch result), so each reports 0.
+    """
+    for index, report in run.reports.items():
+        content = results[index]["result"]
+        if recompute:
+            try:
+                content.update(report(document))
+            except Exception:  # noqa: BLE001 - the first reading stands when an object is gone
+                pass
+        else:
+            features.mark_values_unmeasured(content)
+        if "undo_steps" in content:
+            content["undo_steps"] = 0
 
 
 def _final_states(document: object, run: step_mode.StepRun) -> dict:

@@ -173,11 +173,11 @@ class FailingBatchTest(_BatchFixture):
         self.assertEqual(self.digest(), digest_before)
         self.assertIsNone(self.document().getObject("Body"))
 
-    def test_should_leave_the_failed_step_null_when_only_the_final_post_verify_fails(self):
+    def test_should_name_the_last_step_and_the_range_when_the_final_post_verify_fails(self):
         # Arrange
         steps = _chain(pad_length=10.0)
-        # A pad of an unconstrained sketch passes every step and fails the batch's post-verify:
-        # drop the constraints so the sketch is not fully constrained.
+        # Every step passes; dropping the constraints leaves the sketch loose, which the final
+        # post-verify refuses.
         steps[2]["params"]["constraints"] = []
         digest_before = self.digest()
 
@@ -186,7 +186,9 @@ class FailingBatchTest(_BatchFixture):
 
         # Assert
         self.assertNotEqual(envelope["status"], "OK")
-        self.assertIsNone(envelope["structured_content"]["failed_step"])
+        self.assertEqual(envelope["structured_content"]["failed_step"], 3)
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [3, 3])
+        self.assertIn("one of steps 3..3", envelope["text"])
         self.assertEqual(self.digest(), digest_before)
 
     def test_should_roll_back_a_property_change_no_shape_carries_when_a_later_step_fails(self):
@@ -209,6 +211,173 @@ class FailingBatchTest(_BatchFixture):
         self.assertEqual(envelope["structured_content"]["failed_step"], 1)
         self.assertTrue(envelope["structured_content"]["mutation"]["rollback_proven"])
         self.assertIsNone(self.document().getObject("Params"))
+
+
+class RecomputeBlameTest(_BatchFixture):
+    def break_box(self, name):
+        """A step that leaves ``name`` failing its next recompute: a box of length 0."""
+        return {
+            "tool": "feature_set_parameters",
+            "params": {"feature": name, "parameters": {"Length": mm(0)}},
+        }
+
+    def fuse(self):
+        return {
+            "tool": "feature_part_boolean",
+            "params": {"operation": "fuse", "base": "A", "tools": ["B"], "name": "Fused"},
+        }
+
+    def test_should_blame_the_step_that_broke_an_object_when_the_next_step_reads_geometry(self):
+        # Arrange
+        steps = [_box("A"), _box("B"), self.break_box("A"), self.fuse()]
+        digest_before = self.digest()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "RECOMPUTE_ERROR", envelope.get("detail"))
+        self.assertEqual(envelope["structured_content"]["failed_step"], 2)
+        # The breaking step reads geometry, so the batch recomputed just before it: the range is
+        # that step alone.
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [2, 2])
+        self.assertIn("one of steps 2..2", envelope["text"])
+        self.assertIn("one of steps 2..2", envelope["detail"]["message"])
+        self.assertEqual(self.digest(), digest_before)
+        self.assertIsNone(self.document().getObject("Fused"))
+
+    def test_should_name_every_step_since_the_last_recompute_when_none_of_them_reads_geometry(self):
+        # Arrange
+        from freecad_buddy.usecases import sketches
+
+        created = sketches.sketch_create(self.registry, doc=self.handle, name="Loose", plane="XY")
+        self.assertEqual(created["status"], "OK", created.get("detail"))
+        line = {"kind": "line_segment", "start": [0, 0], "end": [5, 0]}
+        steps = [
+            {"tool": "sketch_add_geometry", "params": {"sketch": "Loose", "geometry": [line]}},
+            {
+                "tool": "sketch_add_geometry",
+                "params": {
+                    "sketch": "Loose",
+                    "geometry": [{**line, "start": [0, 5], "end": [5, 5]}],
+                },
+            },
+        ]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertNotEqual(envelope["status"], "OK")
+        self.assertEqual(envelope["structured_content"]["failed_step"], 1)
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [0, 1])
+
+    def test_should_narrow_the_range_to_the_steps_since_the_previous_recompute(self):
+        # Arrange
+        steps = [
+            _box("A"),
+            _box("B"),
+            self.fuse(),
+            self.break_box("A"),
+            {
+                "tool": "feature_part_boolean",
+                "params": {"operation": "cut", "base": "Fused", "tools": ["B"], "name": "Cut"},
+            },
+        ]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["structured_content"]["failed_step"], 3)
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [3, 3])
+
+    def test_should_blame_the_last_step_when_the_final_recompute_fails(self):
+        # Arrange
+        steps = [_box("A"), _box("B"), self.break_box("A")]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "RECOMPUTE_ERROR", envelope.get("detail"))
+        self.assertEqual(envelope["structured_content"]["failed_step"], 2)
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [2, 2])
+
+    def test_should_pass_a_deferred_batch_when_an_object_was_already_broken_before_it(self):
+        # Arrange
+        self.run_batch([_box("Old")])
+        self.document().getObject("Old").Length = 0
+        self.document().recompute()
+        steps = [_box("A"), _box("B"), self.fuse_with("A", "B")]
+
+        # Act
+        envelope = self.run_batch(steps, recompute=False)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+    def fuse_with(self, base, tool):
+        return {
+            "tool": "feature_part_boolean",
+            "params": {"operation": "fuse", "base": base, "tools": [tool], "name": "F2"},
+        }
+
+
+class StepValueTest(_BatchFixture):
+    def bind(self):
+        define = {
+            "tool": "feature_parameters_define",
+            "params": {
+                "varset": "Params",
+                "parameters": [{"name": "width", "type": "length", "value": mm(7)}],
+            },
+        }
+        bind = {
+            "tool": "feature_set_expression",
+            "params": {
+                "expressions": [{"object": "Boxed", "path": "Length", "expression": "Params.width"}]
+            },
+        }
+        return [_box("Boxed"), define, bind]
+
+    def test_should_read_a_bound_value_after_the_final_recompute_when_the_batch_recomputes(self):
+        # Arrange
+        steps = self.bind()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        bound = envelope["structured_content"]["steps"][2]["result"]["bound"][0]
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(bound["value"], {"value": 7.0, "unit": "mm"})
+
+    def test_should_mark_a_bound_value_not_measured_when_the_batch_does_not_recompute(self):
+        # Arrange
+        steps = self.bind()
+
+        # Act
+        envelope = self.run_batch(steps, recompute=False)
+
+        # Assert
+        bound = envelope["structured_content"]["steps"][2]["result"]["bound"][0]
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(bound["value"], "not_measured")
+
+    def test_should_report_one_undo_step_for_the_batch_and_none_for_each_step(self):
+        # Arrange
+        steps = self.bind()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        content = envelope["structured_content"]
+        self.assertEqual(content["undo_steps"], 1)
+        self.assertEqual(
+            [entry["result"].get("undo_steps") for entry in content["steps"]], [None, 0, 0]
+        )
 
 
 class RefusalTest(_BatchFixture):
@@ -569,13 +738,13 @@ class TwoWritesToOneObjectTest(_BatchFixture):
         steps = [_box("Other"), self.set_length(15.0)]
         real = batch.step_mode.apply_step
 
-        def failing_check(run, op, precheck, deleted, bindings, check, name, reader):
+        def failing_check(run, op, precheck, deleted, bindings, check, name, reader, *rest):
             def refuse(_document):
                 raise transaction.RecomputeFailure("test.refused", "planted")
 
             if name == "Pad":
                 check = refuse
-            return real(run, op, precheck, deleted, bindings, check, name, reader)
+            return real(run, op, precheck, deleted, bindings, check, name, reader, *rest)
 
         batch.step_mode.apply_step = failing_check
         try:

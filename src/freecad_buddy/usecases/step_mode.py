@@ -28,6 +28,9 @@ class StepRun:
     handle: str
     document: object
     index: int = 0
+    # The step after which the last recompute ran: steps since it may have caused a failure.
+    since: int = 0
+    suspects: tuple[int, int] | None = None
     touched: list[str] = field(default_factory=list)
     # The refusal a step raised before its op; it names the batch failure's status and code.
     refusal: ValidationError | None = None
@@ -40,6 +43,8 @@ class StepRun:
     touched_by_step: dict[int, list[str]] = field(default_factory=dict)
     # ``{object name: reader}``: reads the state of an object a step reported; a later step wins.
     state_readers: dict[str, Callable[[object], dict]] = field(default_factory=dict)
+    # Step index -> the tool's ``report``; the batch reads it again after the final recompute.
+    reports: dict[int, Callable[[object], dict]] = field(default_factory=dict)
     # True while a step's op runs: a refusal raised before it is the step's own, one raised
     # inside it is a failure of the mutation, as in a single call.
     in_op: bool = False
@@ -72,6 +77,7 @@ def apply_step(
     recompute_check: Callable[[object], None] | None,
     state_name: str | None,
     state_reader: Callable[[object], dict],
+    report: Callable[[object], dict] | None = None,
 ) -> list[str]:
     """Run one step's precheck and op on the batch document; return the names the op touched.
 
@@ -79,6 +85,8 @@ def apply_step(
     objects an earlier step created. A refusal raised by either rolls back the whole batch.
 
     :param state_name: the object whose final state the batch reports; ``None`` reports none.
+    :param report: the tool's result fields; the batch reads them again after the final recompute,
+        since a value read inside the transaction predates it.
     """
     if precheck is not None:
         precheck(run.document)
@@ -94,6 +102,8 @@ def apply_step(
     if recompute_check is not None:
         owner = state_name or (touched[0] if touched else "")
         run.recompute_checks.append((run.index, owner, recompute_check))
+    if report is not None:
+        run.reports[run.index] = report
     if state_name:
         run.state_readers[state_name] = state_reader
     return touched

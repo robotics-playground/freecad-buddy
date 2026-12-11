@@ -23,6 +23,7 @@ from collections.abc import Collection
 from typing import Callable
 
 from freecad_buddy.contracts import ResultEnvelope
+from freecad_buddy.contracts.mutation import NOT_MEASURED
 from freecad_buddy.usecases import (
     confirm,
     shape_trust,
@@ -426,6 +427,7 @@ def _feature_mutation(
             recompute_check,
             feature if report is None or keep_state else None,
             lambda document: _feature_state(document, feature),
+            report,
         )
         content = {}
         if report is None or keep_state:
@@ -2702,6 +2704,18 @@ def _unchanged_parameters_envelope(feature: str, names: list[str]) -> ResultEnve
 
 
 _PARAMETER_CALLS = itertools.count(1)
+
+
+def mark_values_unmeasured(content: dict) -> None:
+    """Replace the values a ``feature_set_expression`` result read before any recompute.
+
+    A binding's value is evaluated by a recompute; a batch with ``recompute: false`` ran none.
+    """
+    for group in ("bound", "cleared", "unchanged"):
+        for row in content.get(group) or []:
+            if isinstance(row, dict) and "value" in row:
+                row["value"] = NOT_MEASURED
+                row["reason"] = "the batch ran with recompute false"
 
 
 def _recorded_undo_steps(document: object, label: str) -> int:

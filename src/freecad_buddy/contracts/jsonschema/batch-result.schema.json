@@ -416,6 +416,9 @@
         "$ref": "#/$defs/BatchStepResult"
       },
       "type": "array"
+    },
+    "undo_steps": {
+      "type": "integer"
     }
   },
   "required": [

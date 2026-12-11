@@ -59,6 +59,9 @@ from freecad_buddy.usecases.parameter_types import PARAMETER_PROPERTY_TYPES
 _DOC_SCHEMA = {"type": "string", "description": "opaque fcb-doc handle"}
 # What a step the budget function cannot price adds: a typed tool's own default budget.
 _DEFAULT_STEP_BUDGET_S = 120.0
+# A preview saves a copy, reopens it, runs the operation and renders: 60 s around the operation.
+_PREVIEW_OVERHEAD_S = 60.0
+_PREVIEW_BUDGET_S = _PREVIEW_OVERHEAD_S + _DEFAULT_STEP_BUDGET_S
 
 # HandlerFactory returns the raw, un-marshaled handler for a tool given the use-case registries,
 # capabilities, and the two host-injected ports: the ``RenderPort`` (offscreen renders, every
@@ -1439,7 +1442,9 @@ def _batch_spec() -> ToolSpec:
                 "steps": {
                     "type": "array",
                     "minItems": 1,
-                    "description": "ordered steps, applied as one mutation",
+                    "maxItems": batch.MAX_STEPS,
+                    "description": "ordered steps, applied as one mutation; at most "
+                    f"{batch.MAX_STEPS} (a longer chain is two batches)",
                     "items": {
                         "type": "object",
                         "properties": {
@@ -1474,18 +1479,36 @@ def _batch_spec() -> ToolSpec:
         "geometry, features) in one call instead of one call per edit. Each step is "
         "{tool, params} with that tool's own input; steps skip their own recompute, and the "
         "batch recomputes before a step that reads geometry and once at the end. A failing "
-        "step rolls back the whole batch and names failed_step. Refused before it starts "
+        "step rolls back the whole batch and names failed_step; a failed recompute names the last "
+        "step applied before it and detail.data.suspect_steps [first, last], the steps since the "
+        "previous recompute that may have caused it. At most 50 steps. Refused before it starts "
         "(INVALID_INPUT, started false): batch.invalid_step (unknown or non-step tool, params "
         "carrying doc/confirm/recompute, an unknown or missing top-level key) and "
         "batch.name_collision (a name a step creates repeats in the batch or is already an "
-        "object). Result {doc, steps: [{tool, result}], failed_step, states, mutation}; "
-        "states holds the final state of each object the steps built, read after the final "
-        "recompute. The run budget is the sum of the steps' budgets. Previewable with "
-        "preview_dry_run.",
+        "object). Result {doc, steps: [{tool, result}], failed_step, states, undo_steps, "
+        "mutation}; states holds the final state of each object the steps built and a step's "
+        "recompute-dependent values (a bound expression value) are read after the final "
+        "recompute (not_measured with recompute false); undo_steps is 1 for the whole batch. "
+        "The run budget is the sum of the steps' budgets. Previewable with preview_dry_run.",
         timeout_s=120.0,
         mutating=True,
         budget=_batch_budget_s,
     )
+
+
+def _preview_budget_s(params: dict) -> float:
+    """The run budget of a preview: the copy and render cost plus the previewed batch's budget.
+
+    A typed tool's preview keeps the catalog-fixed ``_PREVIEW_BUDGET_S``, which is that cost plus
+    one typed tool's 120 s. A batch preview runs every step on the copy, so it adds the batch's
+    summed budget instead.
+    """
+    operation = params.get("operation")
+    if isinstance(operation, dict) and operation.get("tool") == batch.TOOL:
+        args = operation.get("args")
+        steps = args.get("steps") if isinstance(args, dict) else None
+        return _PREVIEW_OVERHEAD_S + _batch_budget_s({"steps": steps})
+    return _PREVIEW_BUDGET_S
 
 
 def _preview_spec():
@@ -1510,9 +1533,10 @@ def _preview_spec():
         "preview_id. The live document and its unverified set are never changed. When the "
         "document holds unverified edits (recompute false), the throwaway copy settles them "
         "first, as an apply would on the live document.",
-        timeout_s=180.0,
+        timeout_s=_PREVIEW_BUDGET_S,
         mutating=False,
         audit_event="preview",
+        budget=_preview_budget_s,
     )
 
 
