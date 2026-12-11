@@ -1200,6 +1200,68 @@ class SnapshotProofWithBodiesTest(TwoWritesToOneObjectTest):
         self.assertIn("rollback is not proven", envelope["text"])
 
 
+class DressUpRecomputeTest(TwoWritesToOneObjectTest):
+    """A dress-up recomputes inside its op; a drop on an owner it did not report is refused."""
+
+    def sketch_with_external_edges(self):
+        document = self.document()
+        sketch = document.addObject("Sketcher::SketchObject", "Sk2")
+        document.getObject("Body").addObject(sketch)
+        shape = document.getObject("Pad").Shape
+        top = [
+            f"Edge{i}"
+            for i, e in enumerate(shape.Edges, 1)
+            if all(abs(v.Point.z - 10.0) < 1e-9 for v in e.Vertexes)
+        ]
+        for edge in top[:2]:
+            sketch.addExternal("Pad", edge)
+        document.recompute()
+        self.assertEqual(self.external_edges(), 2)
+        return top
+
+    def external_edges(self):
+        return sum(len(subs) for _, subs in self.document().getObject("Sk2").ExternalGeometry)
+
+    def test_should_refuse_a_fillet_when_its_inner_recompute_drops_an_external_edge_of_a_sketch(
+        self,
+    ):
+        # Arrange
+        from freecad_buddy.usecases import features
+
+        self.padded_body()
+        top = self.sketch_with_external_edges()
+        real = features._check_dressed_every_edge
+        # Read here: inside the op the registry lock is held and not re-entrant.
+        sketch = self.document().getObject("Sk2")
+
+        def drop_then_check(feature, subelements, before):
+            # FreeCAD rewrote the reference of ``Sk2`` while the op recomputed.
+            sketch.delExternal(1)
+            return real(feature, subelements, before)
+
+        features._check_dressed_every_edge = drop_then_check
+        try:
+            # Act
+            envelope = features.feature_fillet(
+                self.registry,
+                doc=self.handle,
+                body="Body",
+                base="Pad",
+                name="Round",
+                edges=[sub("Pad", top[2])],
+                radius=mm(1.0),
+            )
+        finally:
+            features._check_dressed_every_edge = real
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+        self.assertTrue(block["rolled_back"])
+        self.assertIsNone(self.document().getObject("Round"))
+        self.assertEqual(self.external_edges(), 2)
+
+
 class StepBoundaryTest(_BatchFixture):
     def test_should_run_a_single_tool_in_its_own_bracket_when_a_batch_ended_before_it(self):
         from freecad_buddy.usecases import features

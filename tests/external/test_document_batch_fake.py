@@ -818,3 +818,30 @@ def test_Should_refuse_the_batch_When_a_step_writes_a_reference_of_an_object_it_
     # Assert
     assert envelope["status"] == "SPEC_FAILED"
     assert "Fillet.Base DROPPED" in envelope["text"]
+
+
+def test_Should_refuse_the_mutation_When_an_inner_recompute_drops_an_unreported_reference():
+    # Arrange
+    # A fillet or chamfer recomputes inside its op. FreeCAD rewrites ``Sk2.ExternalGeometry``
+    # there;
+    # the op reports only ``Fillet`` and ``Body``. The audit grades the unreported owner against
+    # what it held before the op, as it does for a pad, which recomputes nowhere inside its op.
+    document = batch_fake.Doc(["Pad", "Sk2", "Body"])
+    key = ("Sk2", "ExternalGeometry", "Pad")
+    document.refs[key] = ["Edge1", "Edge2"]
+
+    def dress_up(doc):
+        doc.addObject("PartDesign::Fillet", "Fillet")
+        doc.refs[key] = ["Edge1"]
+        doc.recompute()
+        return ["Fillet", "Body"]
+
+    # Act
+    _, envelope = transaction.run_mutation(
+        document, "h", "fillet", dress_up, fp_before=batch_fake.FP
+    )
+
+    # Assert
+    assert envelope["status"] == "SPEC_FAILED"
+    assert _audit(envelope)["status"] == "FLAGGED"
+    assert "Sk2.ExternalGeometry DROPPED" in envelope["text"]
