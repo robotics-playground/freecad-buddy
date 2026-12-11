@@ -1,0 +1,465 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........F....FFFFFFF.F..FFFF.F.......F.................................. [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+................................ssss.................................... [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+...................................................ss................... [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+.............................................................            [100%]
+=================================== FAILURES ===================================
+___ test_Should_run_the_tool_as_cua_in_the_session_When_a_tool_name_is_given ___
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_run_the_tool_as_cu0')
+
+    def test_Should_run_the_tool_as_cua_in_the_session_When_a_tool_name_is_given(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+    
+        # Act
+        done = _run(tmp_path, ["get_window_state"], '{"pid":1}', environment)
+    
+        # Assert
+        lines = done.stdout.splitlines()
+>       assert done.returncode == 0
+E       AssertionError: assert 127 == 0
+E        +  where 127 = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n').returncode
+
+tests/external/test_fcb_cua_wrapper.py:57: AssertionError
+___________ test_Should_rewrite_the_root_When_a_json_string_holds_it ___________
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_rewrite_the_root_W0')
+
+    def test_Should_rewrite_the_root_When_a_json_string_holds_it(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+        payload = f'{{"a":"{ROOT}/tests/x.png","b":"{ROOT}"}}'
+    
+        # Act
+        done = _run(tmp_path, ["screenshot"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == '{"a":"/repo/tests/x.png","b":"/repo"}'
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+_ test_Should_leave_a_sibling_folder_alone_When_its_name_starts_with_the_root __
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_leave_a_sibling_fo0')
+
+    def test_Should_leave_a_sibling_folder_alone_When_its_name_starts_with_the_root(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+        payload = f'{{"a":"{ROOT}-other/x","b":"{ROOT}2","c":"{ROOT}2/y"}}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == payload
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+___ test_Should_rewrite_the_backslash_root_When_json_escapes_the_backslashes ___
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_rewrite_the_backsl0')
+
+    def test_Should_rewrite_the_backslash_root_When_json_escapes_the_backslashes(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+        payload = '{"a":"\\\\work\\\\freecad-buddy\\\\tests\\\\x.png"}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == '{"a":"/repo/tests/x.png"}'
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+_ test_Should_leave_a_backslash_sibling_alone_When_its_name_starts_with_the_root _
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_leave_a_backslash_0')
+
+    def test_Should_leave_a_backslash_sibling_alone_When_its_name_starts_with_the_root(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+        payload = '{"a":"\\\\work\\\\freecad-buddy-other\\\\x","b":"\\\\work\\\\freecad-buddy2"}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == payload
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+_ test_Should_keep_other_double_backslashes_When_the_string_is_not_below_the_root _
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_keep_other_double_0')
+
+    def test_Should_keep_other_double_backslashes_When_the_string_is_not_below_the_root(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+        payload = '{"a":"C:\\\\logs\\\\audit.jsonl"}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == payload
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+____ test_Should_rewrite_the_root_When_it_follows_a_flag_prefix_inside_json ____
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_rewrite_the_root_W1')
+
+    def test_Should_rewrite_the_root_When_it_follows_a_flag_prefix_inside_json(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+        payload = f'{{"args":["--out={ROOT}/x","--out={ROOT}-other/x"]}}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == '{"args":["--out=/repo/x","--out=/work/freecad-buddy-other/x"]}'
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+____________ test_Should_keep_line_breaks_When_the_json_spans_lines ____________
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_keep_line_breaks_W0')
+
+    def test_Should_keep_line_breaks_When_the_json_spans_lines(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+        payload = f'{{\n  "a": "{ROOT}/x"\n}}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == '{\n  "a": "/repo/x"\n}'
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+__ test_Should_expand_the_literal_tokens_When_a_single_quoted_line_keeps_them __
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_expand_the_literal0')
+
+    def test_Should_expand_the_literal_tokens_When_a_single_quoted_line_keeps_them(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT, "RUN_DIR": f"{ROOT}/tests/uat/run/x"}
+        payload = '{"a":"$RUN_DIR/evidence/s.png","b":"$PROJECT_ROOT/benchmarks"}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == '{"a":"/repo/tests/uat/run/x/evidence/s.png","b":"/repo/benchmarks"}'
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+_ test_Should_map_run_dir_c_to_its_container_path_When_the_token_is_a_longer_name _
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_map_run_dir_c_to_i0')
+
+    def test_Should_map_run_dir_c_to_its_container_path_When_the_token_is_a_longer_name(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT, "RUN_DIR": f"{ROOT}/tests/uat/run/x"}
+        payload = '{"a":"$RUN_DIR_C/evidence/s.png"}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == '{"a":"/repo/tests/uat/run/x/evidence/s.png"}'
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+________ test_Should_keep_the_closing_quote_When_the_text_ends_with_one ________
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_keep_the_closing_q0')
+
+    def test_Should_keep_the_closing_quote_When_the_text_ends_with_one(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT}
+    
+        # Act
+        done = _run(tmp_path, ["t"], '"abc"', environment)
+    
+        # Assert
+>       assert _stdin_of(done) == '"abc"'
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+_________ test_Should_not_expand_an_ampersand_When_the_root_holds_one __________
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_not_expand_an_ampe0')
+
+    def test_Should_not_expand_an_ampersand_When_the_root_holds_one(tmp_path):
+        # Arrange
+        root = "/work/a&b"
+        environment = {"PROJECT_ROOT": root}
+        payload = '{"a":"$PROJECT_ROOT/x"}'
+    
+        # Act
+        done = _run(tmp_path, ["t"], payload, environment)
+    
+        # Assert
+>       assert _stdin_of(done) == '{"a":"/repo/x"}'
+               ^^^^^^^^^^^^^^^
+
+tests/external/test_fcb_cua_wrapper.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+done = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n')
+
+    def _stdin_of(done: subprocess.CompletedProcess) -> str:
+>       return done.stdout.split("---STDIN---\n", 1)[1]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/external/test_fcb_cua_wrapper.py:45: IndexError
+_____ test_Should_return_the_exit_code_of_docker_When_it_fails[arguments0] _____
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_return_the_exit_co0')
+arguments = ['get_window_state']
+
+    @pytest.mark.parametrize("arguments", [["get_window_state"], ["status"]])
+    def test_Should_return_the_exit_code_of_docker_When_it_fails(tmp_path, arguments):
+        # Arrange
+        environment = {"PROJECT_ROOT": ROOT, "FAKE_DOCKER_EXIT": "3"}
+    
+        # Act
+        done = _run(tmp_path, arguments, '{"pid":1}', environment)
+    
+        # Assert
+>       assert done.returncode == 3
+E       AssertionError: assert 127 == 3
+E        +  where 127 = CompletedProcess(args=['/bin/bash', '/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-bud...42-4679-a3bb-57fac036795a/scratchpad/export-1410/scripts/automation/fcb_cua.sh: line 46: mapfile: command not found\n').returncode
+
+tests/external/test_fcb_cua_wrapper.py:257: AssertionError
+_ test_Should_rewrite_the_repository_prefix_When_arguments_and_variables_hold_it _
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_rewrite_the_reposi0')
+
+    def test_Should_rewrite_the_repository_prefix_When_arguments_and_variables_hold_it(tmp_path):
+        # Arrange
+        root = "/work/freecad-buddy"
+        environment = {
+            "PROJECT_ROOT": root,
+            "FREECAD_BUDDY_WORKDIR": f"{root}/tests/uat/run/x/workdir",
+        }
+    
+        # Act
+        done = _run(tmp_path, ["-c", f"open({root}/a.txt)"], environment)
+    
+        # Assert
+        lines = done.stdout.splitlines()
+        assert done.returncode == 0
+>       assert "FREECAD_BUDDY_WORKDIR=/repo/tests/uat/run/x/workdir" in lines
+E       AssertionError: assert 'FREECAD_BUDDY_WORKDIR=/repo/tests/uat/run/x/workdir' in ['exec', '-i', '-u', 'cua', '-e', 'PYTHONPATH=/data/freecad-user/Mod/FreeCADBuddy', ...]
+
+tests/external/test_fcb_py_wrapper.py:54: AssertionError
+_ test_Should_rewrite_a_path_below_the_root_When_project_root_has_a_trailing_slash _
+
+tmp_path = PosixPath('/private/var/folders/xd/w8tpdq5n1d95h8dtbpdpk7l5nqj3_s/T/pytest-of-tannt/pytest-2972/test_Should_rewrite_a_path_bel0')
+
+    def test_Should_rewrite_a_path_below_the_root_When_project_root_has_a_trailing_slash(tmp_path):
+        # Arrange
+        environment = {"PROJECT_ROOT": "/work/freecad-buddy/"}
+    
+        # Act
+        done = _run(tmp_path, ["/work/freecad-buddy/tests"], environment)
+    
+        # Assert
+>       assert done.stdout.splitlines()[-1] == "/repo/tests"
+E       AssertionError: assert '\\/repo\\/tests' == '/repo/tests'
+E         
+E         - /repo/tests
+E         + \/repo\/tests
+E         ? +     +
+
+tests/external/test_fcb_py_wrapper.py:160: AssertionError
+=============================== warnings summary ===============================
+tests/external/test_gui_external_identity.py:14
+  /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy/baebfd5f-e742-4679-a3bb-57fac036795a/scratchpad/export-1410/tests/external/test_gui_external_identity.py:14: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/external/test_export_fault_score.py::test_oracle_verifiers_are_scored
+tests/external/test_export_fault_score.py::test_each_oracle_verifier_meets_bars
+tests/external/test_export_fault_score.py::test_every_planted_defect_detected_and_control_passes
+tests/external/test_export_fault_score.py::test_committed_suites_clear_the_planted_floor
+tests/external/test_export_oracle.py::test_mesh3mf_oracle_passes_clean_and_catches_lies
+  /Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/.venv/lib/python3.13/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+    center_mass = integrated[1:4] / volume
+
+tests/external/test_headless_worker_main.py::test_Should_report_its_port_When_freecad_cleans_the_main_namespace_on_import
+  /Users/tannt/Work/GIT/Personal/Sources/freecad-buddy/.venv/lib/python3.13/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-66 (_serve)
+  
+  Traceback (most recent call last):
+    File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+      self.run()
+      ~~~~~~~~^^
+    File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/threading.py", line 995, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy/baebfd5f-e742-4679-a3bb-57fac036795a/scratchpad/export-1410/tests/external/test_headless_two_process.py", line 847, in _serve
+      conn, _ = sock.accept()
+                ~~~~~~~~~~~^^
+    File "/Users/tannt/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/socket.py", line 295, in accept
+      fd, addr = self._accept()
+                 ~~~~~~~~~~~~^^
+  ConnectionAbortedError: [Errno 53] Software caused connection abort
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_run_the_tool_as_cua_in_the_session_When_a_tool_name_is_given
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_root_When_a_json_string_holds_it
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_leave_a_sibling_folder_alone_When_its_name_starts_with_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_backslash_root_When_json_escapes_the_backslashes
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_leave_a_backslash_sibling_alone_When_its_name_starts_with_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_other_double_backslashes_When_the_string_is_not_below_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_root_When_it_follows_a_flag_prefix_inside_json
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_line_breaks_When_the_json_spans_lines
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_expand_the_literal_tokens_When_a_single_quoted_line_keeps_them
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_map_run_dir_c_to_its_container_path_When_the_token_is_a_longer_name
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_the_closing_quote_When_the_text_ends_with_one
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_not_expand_an_ampersand_When_the_root_holds_one
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_return_the_exit_code_of_docker_When_it_fails[arguments0]
+FAILED tests/external/test_fcb_py_wrapper.py::test_Should_rewrite_the_repository_prefix_When_arguments_and_variables_hold_it
+FAILED tests/external/test_fcb_py_wrapper.py::test_Should_rewrite_a_path_below_the_root_When_project_root_has_a_trailing_slash
+15 failed, 2488 passed, 6 skipped, 7 warnings in 100.57s (0:01:40)

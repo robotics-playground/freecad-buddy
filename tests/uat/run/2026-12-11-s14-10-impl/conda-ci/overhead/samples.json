@@ -1,0 +1,151 @@
+{
+  "fixture": "overhead/reference.FCStd",
+  "fixture_sha256": "48322c9255e0fa3f2bb4469ec8ca704b52b9ad0a1742bfd7d7c2c6aa29c63789",
+  "freecad_version": "26.3.0",
+  "host": "ci.yml/headless",
+  "inject_slowdown_ms": 0.0,
+  "op": "sketch_create",
+  "samples": [
+    {
+      "fingerprint_after": 2.539,
+      "gate_fingerprint": 1.678,
+      "post_verify": 0.748,
+      "recompute": 0.437,
+      "snapshot": 1.907
+    },
+    {
+      "fingerprint_after": 2.478,
+      "gate_fingerprint": 0.854,
+      "post_verify": 0.902,
+      "recompute": 0.501,
+      "snapshot": 1.955
+    },
+    {
+      "fingerprint_after": 2.681,
+      "gate_fingerprint": 1.219,
+      "post_verify": 1.099,
+      "recompute": 0.518,
+      "snapshot": 2.738
+    },
+    {
+      "fingerprint_after": 2.787,
+      "gate_fingerprint": 0.836,
+      "post_verify": 0.963,
+      "recompute": 0.461,
+      "snapshot": 2.541
+    },
+    {
+      "fingerprint_after": 2.514,
+      "gate_fingerprint": 0.84,
+      "post_verify": 0.951,
+      "recompute": 0.42,
+      "snapshot": 2.245
+    },
+    {
+      "fingerprint_after": 2.688,
+      "gate_fingerprint": 0.869,
+      "post_verify": 1.025,
+      "recompute": 0.448,
+      "snapshot": 2.346
+    },
+    {
+      "fingerprint_after": 4.072,
+      "gate_fingerprint": 0.984,
+      "post_verify": 1.133,
+      "recompute": 0.462,
+      "snapshot": 3.039
+    },
+    {
+      "fingerprint_after": 2.864,
+      "gate_fingerprint": 1.094,
+      "post_verify": 1.242,
+      "recompute": 0.561,
+      "snapshot": 3.805
+    },
+    {
+      "fingerprint_after": 2.905,
+      "gate_fingerprint": 0.903,
+      "post_verify": 1.314,
+      "recompute": 0.496,
+      "snapshot": 3.249
+    },
+    {
+      "fingerprint_after": 3.054,
+      "gate_fingerprint": 1.161,
+      "post_verify": 2.253,
+      "recompute": 0.475,
+      "snapshot": 3.957
+    },
+    {
+      "fingerprint_after": 2.994,
+      "gate_fingerprint": 0.95,
+      "post_verify": 1.61,
+      "recompute": 0.536,
+      "snapshot": 3.306
+    },
+    {
+      "fingerprint_after": 3.485,
+      "gate_fingerprint": 1.027,
+      "post_verify": 1.541,
+      "recompute": 0.479,
+      "snapshot": 3.573
+    },
+    {
+      "fingerprint_after": 2.782,
+      "gate_fingerprint": 0.944,
+      "post_verify": 1.404,
+      "recompute": 0.49,
+      "snapshot": 3.456
+    },
+    {
+      "fingerprint_after": 2.747,
+      "gate_fingerprint": 0.95,
+      "post_verify": 1.467,
+      "recompute": 0.452,
+      "snapshot": 3.37
+    },
+    {
+      "fingerprint_after": 2.97,
+      "gate_fingerprint": 1.173,
+      "post_verify": 1.53,
+      "recompute": 0.458,
+      "snapshot": 3.26
+    },
+    {
+      "fingerprint_after": 2.729,
+      "gate_fingerprint": 0.976,
+      "post_verify": 1.767,
+      "recompute": 0.459,
+      "snapshot": 3.5
+    },
+    {
+      "fingerprint_after": 2.592,
+      "gate_fingerprint": 0.993,
+      "post_verify": 1.58,
+      "recompute": 0.45,
+      "snapshot": 3.599
+    },
+    {
+      "fingerprint_after": 2.621,
+      "gate_fingerprint": 1.055,
+      "post_verify": 1.659,
+      "recompute": 0.444,
+      "snapshot": 3.663
+    },
+    {
+      "fingerprint_after": 2.995,
+      "gate_fingerprint": 1.108,
+      "post_verify": 1.858,
+      "recompute": 0.476,
+      "snapshot": 4.053
+    },
+    {
+      "fingerprint_after": 2.698,
+      "gate_fingerprint": 1.068,
+      "post_verify": 1.784,
+      "recompute": 0.456,
+      "snapshot": 4.071
+    }
+  ],
+  "schema": "fcb.overhead-samples/1"
+}

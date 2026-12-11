@@ -1,0 +1,3 @@
+ci-check G0 --run ci-base:
+  FAILURE verify_export_step (stale: source hash mismatch)
+gate G0 ci-check: FAIL
