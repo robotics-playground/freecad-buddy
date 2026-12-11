@@ -31,14 +31,22 @@ class StepRun:
     # The step after which the last recompute ran: steps since it may have caused a failure.
     since: int = 0
     suspects: tuple[int, int] | None = None
+    # True once every step has been applied: only then does a failure belong to a step.
+    applied_all: bool = False
     touched: list[str] = field(default_factory=list)
     # The refusal a step raised before its op; it names the batch failure's status and code.
     refusal: ValidationError | None = None
     # Filled by each step's precheck and op, read by the bracket after the ops ran.
     deleted: set[str] = field(default_factory=set)
     removed_bindings: list[tuple[str, str]] = field(default_factory=list)
-    # ``(step index, owner, check)``; each runs after the batch's final recompute.
-    recompute_checks: list[tuple[int, str, Callable[[object], None]]] = field(default_factory=list)
+    # ``(step index, owners, check)``; each runs after the batch's final recompute.
+    recompute_checks: list[tuple[int, list[str], Callable[[object], None]]] = field(
+        default_factory=list
+    )
+    # The objects each step reports on, by step index: its own object, else everything it touched.
+    owners: dict[int, list[str]] = field(default_factory=dict)
+    # Object Name -> index of the step that deleted it.
+    deleted_at: dict[str, int] = field(default_factory=dict)
     # The Names each step touched, by step index.
     touched_by_step: dict[int, list[str]] = field(default_factory=dict)
     # ``{object name: reader}``: reads the state of an object a step reported; a later step wins.
@@ -91,6 +99,8 @@ def apply_step(
     if precheck is not None:
         precheck(run.document)
     run.deleted.update(deleted or ())
+    for name in deleted or ():
+        run.deleted_at[name] = run.index
     run.in_op = True
     try:
         touched = list(op(run.document) or [])
@@ -99,9 +109,9 @@ def apply_step(
     run.touched.extend(name for name in touched if name not in run.touched)
     run.touched_by_step[run.index] = touched
     run.removed_bindings.extend(removed_bindings)
+    run.owners[run.index] = [state_name] if state_name else list(touched)
     if recompute_check is not None:
-        owner = state_name or (touched[0] if touched else "")
-        run.recompute_checks.append((run.index, owner, recompute_check))
+        run.recompute_checks.append((run.index, run.owners[run.index], recompute_check))
     if report is not None:
         run.reports[run.index] = report
     if state_name:

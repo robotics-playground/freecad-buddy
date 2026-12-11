@@ -10,6 +10,7 @@ raises aborts and rolls back the whole batch.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Callable, Mapping
 
 from freecad_buddy.contracts import ResultEnvelope
@@ -25,6 +26,8 @@ NAME_COLLISION_CODE = "batch.name_collision"
 # Fields that belong to the batch, not to a step (AD-36).
 BATCH_LEVEL_FIELDS = frozenset({"doc", "confirm", "recompute"})
 _TOOLS_SUFFIX = "_tools"
+# Makes each batch transaction name unique, so the undo list can tell whether this call added one.
+_BATCH_CALLS = itertools.count(1)
 # The most steps one batch may carry. The run budget adds 120 s per typed step, so 50 steps hold
 # the FreeCAD main thread for up to 100 minutes before TIMEOUT; no agent plan needs more edits
 # in one transaction, and a longer chain is two batches.
@@ -264,14 +267,15 @@ def document_batch(
         confirm_gate.audit_approval(audit_sink, approval, params)
         rebound.append(document)
 
+        label = f"{TOOL}: {len(steps)} steps {next(_BATCH_CALLS)}"
         run = step_mode.StepRun(handle, document)
         held = step_mode.HeldRegistry(run)
         results: list[dict] = []
         failed_step: list[int] = []
 
         def check(checked: object) -> None:
-            for index, owner, recompute_check in run.recompute_checks:
-                if _overwritten_later(run, index, owner):
+            for index, owners, recompute_check in run.recompute_checks:
+                if _overwritten_later(run, index, owners):
                     continue
                 try:
                     recompute_check(checked)
@@ -285,7 +289,11 @@ def document_batch(
             for index, step in enumerate(steps):
                 tool = step["tool"]
                 if stale and unverified.reads_geometry(tool):
-                    batch_document.recompute()
+                    try:
+                        batch_document.recompute()
+                    except Exception:
+                        failed_step.append(index - 1)
+                        raise
                     stale = False
                     _refuse_broken_recompute(
                         batch_document, broken_before, run, index - 1, failed_step
@@ -308,12 +316,13 @@ def document_batch(
                 result.pop("mutation", None)
                 results.append({"tool": tool, "result": result})
                 stale = True
+            run.applied_all = True
             return run.touched
 
         outcome = transaction.run_mutation(
             document,
             handle,
-            f"{TOOL}: {len(steps)} steps",
+            label,
             op,
             audit_sink=audit_sink,
             tool=TOOL,
@@ -327,11 +336,15 @@ def document_batch(
             recompute=recompute,
         )
         rebound.append(outcome[0])
-        if run.refusal is None:
-            # A step refused before its op leaves the token usable, as a refused single call does.
+        mutation = (outcome[1].get("structured_content") or {}).get("mutation") or {}
+        if run.refusal is None or not (
+            mutation.get("rolled_back") and mutation.get("rollback_proven")
+        ):
+            # A step refused before its op, with the rollback proven, leaves the token usable as
+            # a refused single call does; any other outcome may have changed the document.
             confirm_gate.spend_confirm(approval, params)
         unverified.record_result(registry, handle, outcome[0], outcome[1], recompute)
-        _shape_result(outcome, handle, results, failed_step, steps, run, recompute)
+        _shape_result(outcome, handle, results, failed_step, steps, run, recompute, label)
         return outcome
 
     try:
@@ -345,18 +358,21 @@ def document_batch(
     return envelope
 
 
-def _overwritten_later(run: step_mode.StepRun, index: int, owner: str) -> bool:
-    """Whether a later step touched or deleted ``owner``, so its earlier check no longer applies.
+def _overwritten_later(run: step_mode.StepRun, index: int, owners: list[str]) -> bool:
+    """Whether a later step touched or deleted every object step ``index`` reports on.
 
     A step's recompute check reads the document as it stood right after that step, but the batch
     runs it after the final recompute: a later write to the same object would fail it for a value
-    the later step set on purpose, and a deleted object has nothing left to check.
+    the later step set on purpose, and a deleted object has nothing left to check. An object an
+    earlier step deleted and this step created again is not overwritten.
     """
-    if not owner:
+    if not owners:
         return False
-    if owner in run.deleted:
-        return True
-    return any(owner in names for later, names in run.touched_by_step.items() if later > index)
+    return all(
+        run.deleted_at.get(owner, -1) > index
+        or any(owner in names for later, names in run.touched_by_step.items() if later > index)
+        for owner in owners
+    )
 
 
 def _shape_result(
@@ -367,6 +383,7 @@ def _shape_result(
     steps: list[dict],
     run: step_mode.StepRun,
     recompute: bool,
+    label: str,
 ) -> None:
     """Add the batch fields to the envelope ``run_mutation`` returned."""
     document, envelope = outcome
@@ -376,25 +393,31 @@ def _shape_result(
     passed = envelope["status"] == "OK"
     content["doc"] = handle
     content["steps"] = results if passed else []
+    block = content["mutation"]
     index = None if passed or not failed_step else failed_step[0]
     suspects = run.suspects
-    if index is None and not passed and content["mutation"]["post_verify"]["passed"] is False:
-        # The final recompute or check failed: the last step ran before it, and any step since
-        # the previous recompute may have caused it.
+    if (
+        index is None
+        and not passed
+        and run.applied_all
+        and block["rolled_back"]
+        and block["post_verify"]["passed"] is False
+    ):
+        # The final recompute or check failed: the last step ran before it. A recompute failure
+        # was caused by a step since the previous recompute; a validity or constraint failure
+        # (the recompute was clean) can come from any step.
         index = len(steps) - 1
-        suspects = (run.since, index)
+        suspects = (run.since if not block["post_verify"]["recompute_clean"] else 0, index)
     content["failed_step"] = index
     if passed:
         _read_results_again(document, results, run, recompute)
-        content["undo_steps"] = 1 if _heads_undo(document) else 0
+        content["undo_steps"] = 1 if _heads_undo(document, label) else 0
         if recompute:
             content["states"] = _final_states(document, run)
     if suspects is not None and index is not None:
         _name_suspects(envelope, suspects)
     refusal = run.refusal
-    proven = bool(
-        content["mutation"].get("rolled_back") and content["mutation"].get("rollback_proven")
-    )
+    proven = bool(block.get("rolled_back") and block.get("rollback_proven"))
     if index is not None and refusal is not None and proven:
         # A step's own refusal keeps the status and code it has as a single call; the bracket
         # reports every failure inside it as SPEC_FAILED.
@@ -402,6 +425,7 @@ def _shape_result(
         envelope["detail"] = {
             "code": getattr(refusal, "code", None) or "INVALID_INPUT",
             "message": str(refusal),
+            "data": {"step": index},
         }
     if index is not None:
         first, last = suspects if suspects is not None else (index, index)
@@ -410,9 +434,8 @@ def _shape_result(
             if suspects is None
             else f"step {index} ({steps[index]['tool']}); the cause is one of steps {first}..{last}"
         )
-        envelope["text"] = (
-            f"{TOOL} failed at {cause}; the whole batch was rolled back. {envelope['text']}"
-        )
+        outcome_text = "the whole batch was rolled back" if proven else "the rollback is not proven"
+        envelope["text"] = f"{TOOL} failed at {cause}; {outcome_text}. {envelope['text']}"
 
 
 def _refuse_broken_recompute(
@@ -447,10 +470,14 @@ def _name_suspects(envelope: ResultEnvelope, suspects: tuple[int, int]) -> None:
         data["suspect_steps"] = [suspects[0], suspects[1]]
 
 
-def _heads_undo(document: object) -> bool:
-    """Whether the batch's own transaction heads the document's undo list."""
+def _heads_undo(document: object, label: str) -> bool:
+    """Whether the batch's own transaction ``label`` heads the document's undo list.
+
+    A batch whose steps changed nothing commits no transaction, and the head is then an earlier
+    call's entry; the label is unique per call, so only this batch's own entry matches.
+    """
     names = list(document.UndoNames)
-    return bool(names) and names[0].startswith(f"buddy: {TOOL}")
+    return bool(names) and names[0] == f"buddy: {label}"
 
 
 def _read_results_again(
@@ -464,6 +491,11 @@ def _read_results_again(
     """
     for index, report in run.reports.items():
         content = results[index]["result"]
+        if "undo_steps" in content:
+            content["undo_steps"] = 0
+        if _overwritten_later(run, index, run.owners.get(index, [])):
+            # A later step rewrote or deleted the object; a new reading would show its value.
+            continue
         if recompute:
             try:
                 content.update(report(document))

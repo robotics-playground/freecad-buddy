@@ -15,7 +15,6 @@ its declared budget is enforced.
 
 from __future__ import annotations
 
-import functools
 from dataclasses import dataclass
 from typing import Callable
 
@@ -1336,10 +1335,23 @@ def preview_op_table() -> dict:
     the live registry, while the preview must supply its own document handle at call time.
     """
     table = step_op_table()
-    table[batch.TOOL] = functools.partial(
-        batch.document_batch, op_table=step_op_table(), step_schemas=_step_schemas()
-    )
+    table[batch.TOOL] = _preview_batch(table, _step_schemas())
     return table
+
+
+def _preview_batch(op_table: dict, step_schemas: dict) -> Callable:
+    """``document_batch`` with the step tables bound, taking only the batch's own arguments.
+
+    A preview passes the operation's ``args`` as keywords, so the tables cannot be keyword
+    defaults an argument of the same name could override.
+    """
+
+    def run(registry, doc=None, steps=None, recompute=True, confirm=None, audit_sink=None):
+        return batch.document_batch(
+            registry, op_table, step_schemas, doc, steps, recompute, confirm, audit_sink
+        )
+
+    return run
 
 
 def step_op_table() -> dict:
@@ -1481,7 +1493,8 @@ def _batch_spec() -> ToolSpec:
         "batch recomputes before a step that reads geometry and once at the end. A failing "
         "step rolls back the whole batch and names failed_step; a failed recompute names the last "
         "step applied before it and detail.data.suspect_steps [first, last], the steps since the "
-        "previous recompute that may have caused it. At most 50 steps. Refused before it starts "
+        "previous recompute that may have caused it. "
+        f"At most {batch.MAX_STEPS} steps. Refused before it starts "
         "(INVALID_INPUT, started false): batch.invalid_step (unknown or non-step tool, params "
         "carrying doc/confirm/recompute, an unknown or missing top-level key) and "
         "batch.name_collision (a name a step creates repeats in the batch or is already an "

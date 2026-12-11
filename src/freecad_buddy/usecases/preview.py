@@ -513,7 +513,12 @@ def preview_dry_run(
             with confirm.preview_exemption() as exemption:
                 op_envelope = op_fn(registry, doc=temp_handle, **run_args)
             gated_args_digest = exemption.args_digest
-            refused = (op_envelope.get("detail") or {}).get("code") == unverified.CLOSE_FAILED_CODE
+            detail = op_envelope.get("detail") or {}
+            # A call that never started (a failed close, a batch refused before its start) has no
+            # diff to report: its refusal is the answer.
+            refused = detail.get("code") == unverified.CLOSE_FAILED_CODE or (
+                op_envelope["status"] != "OK" and (detail.get("data") or {}).get("started") is False
+            )
             if refused:
                 _audit(audit_sink, "after", tool, doc, params, op_envelope["status"])
                 return op_envelope

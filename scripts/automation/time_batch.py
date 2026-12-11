@@ -102,6 +102,12 @@ def main(copy: str, runs: int) -> dict:
         report["median_single_seconds"] = statistics.median(singles)
         report["median_batch_seconds"] = statistics.median(batches)
         report["ratio"] = report["median_single_seconds"] / report["median_batch_seconds"]
+        # What a batch of N steps must stay close to: one single call.
+        steps = 2 * SKETCHES
+        report["median_single_call_seconds"] = report["median_single_seconds"] / steps
+        report["batch_over_one_call"] = (
+            report["median_batch_seconds"] / report["median_single_call_seconds"]
+        )
     except Exception:  # noqa: BLE001 - the report must name the failure
         report["error"] = traceback.format_exc()
     finally:

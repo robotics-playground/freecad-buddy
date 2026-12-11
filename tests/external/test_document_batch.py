@@ -305,4 +305,5 @@ def test_Should_not_raise_When_a_preview_operation_is_malformed(operation):
     budget = _spec("preview_dry_run").run_budget_s(params)
 
     # Assert
-    assert budget > 0
+    expected = 60.0 + 120.0 if isinstance(operation, dict) and operation else 180.0
+    assert budget == expected
