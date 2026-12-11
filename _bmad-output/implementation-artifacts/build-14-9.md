@@ -96,3 +96,10 @@ Evidence: full infc `Ran 1792 tests` `OK (skipped=1)`; external export 2432 pass
 ## Smell check
 
 Long Parameter List: `transaction._bracket` gains no parameter (module setter, like `confirm.set_approval_sink`). Feature Envy: none. Duplicated Code: two error-state sets (`freeze._ERROR_STATES` vs `documents._RECOMPUTE_ERROR_STATES`) differ on purpose (`Touched` is not an error for freeze). Primitive Obsession: tree rows keyed by label path (recorded limit). Dead Code: none. Speculative Generality: the port has the four methods the two tools and D-4 use.
+
+## Round 3: red-team lows (redteam-14-9.md)
+
+- RT-1: `GuiSession` kept only the sub-element names, so a restored face pick lost its point. `capture` now keeps each sub-element's point from `PickedPoints` (aligned with `SubElementNames`, `Gui/Selection/SelectionObject.cpp:46-55`), and `restore` passes it to `addSelection(doc, obj, sub, x, y, z)`. With no aligned point list the sub-element comes back without a point. Test `test_Should_put_back_the_pick_point_When_a_face_was_picked_at_a_point` (the fake now models `PickedPoints`).
+- RT-2: a partly applied toggle's `freeze.not_applied` text named only the refused objects. It now reads `Std_ToggleFreeze froze A but left B not frozen: ...`, and `detail.toggled` lists the objects that did change (additive). Test `test_Should_name_the_frozen_and_the_refused_objects_When_only_one_of_two_applies`, red before.
+
+Gates (host only; the verifier owns `fcb-desktop`, so no infc and no image rebuild this round): ruff clean; check_imports, check_status_vocab, check_skill_shape, check_provenance, `gen_schemas --check` OK; external export 2434 passed, the same 16 failed (cua_wrapper 13, py_wrapper 2, uat_runner_container 1), 6 skipped. No infc test reads either changed path (`tests/infc/test_freeze.py` uses its own port).
