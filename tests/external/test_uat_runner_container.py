@@ -672,17 +672,19 @@ def test_Should_record_a_failed_check_When_the_edge_sweep_finds_no_golden_fixtur
     assert report.checks[0]["tool"] == "open:box-10-20-30"
 
 
-def test_Should_find_the_server_by_its_executable_When_the_late_session_script_polls_the_process():
+def test_Should_find_the_server_by_its_argv0_When_the_late_session_script_polls_the_process():
     # Arrange
     script = check_harness.LATE_SESSION_SCRIPT
 
     # Act
-    reads_cmdline = "/cmdline" in script
+    reads_argv0 = '"/proc/$mcp_pid/cmdline"' in script
+    compares_with_driver = '"$argv0" = /usr/local/bin/cua-driver' in script
     reads_executable = "/proc/$mcp_pid/exe" in script
 
     # Assert
-    assert not reads_cmdline
-    assert reads_executable
+    assert reads_argv0
+    assert compares_with_driver
+    assert not reads_executable
 
 
 _FRAME_WITH_MENU_BAR = """\
