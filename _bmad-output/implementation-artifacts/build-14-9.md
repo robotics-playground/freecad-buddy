@@ -103,3 +103,15 @@ Long Parameter List: `transaction._bracket` gains no parameter (module setter, l
 - RT-2: a partly applied toggle's `freeze.not_applied` text named only the refused objects. It now reads `Std_ToggleFreeze froze A but left B not frozen: ...`, and `detail.toggled` lists the objects that did change (additive). Test `test_Should_name_the_frozen_and_the_refused_objects_When_only_one_of_two_applies`, red before.
 
 Gates (host only; the verifier owns `fcb-desktop`, so no infc and no image rebuild this round): ruff clean; check_imports, check_status_vocab, check_skill_shape, check_provenance, `gen_schemas --check` OK; external export 2434 passed, the same 16 failed (cua_wrapper 13, py_wrapper 2, uat_runner_container 1), 6 skipped. No infc test reads either changed path (`tests/infc/test_freeze.py` uses its own port).
+
+## Round 4: NR-1, refuse a freeze while a task dialog is open (verify-14-9.md)
+
+Cause: `Std_ToggleFreeze` opens its own transaction, and FreeCAD commits the active transaction when a new one opens (`App/Document.cpp:411-412`), so a human's pending task-dialog edit (Pad, unsaved Length) was committed as "Edit Pad" and its Cancel no longer reverted it, even when the freeze named another document.
+
+Fix: `GuiSessionPort.task_dialog_open()` (`FreeCADGui.Control.activeDialog()`, any document, `Gui/TaskView/TaskDialogPython.cpp:166-178`). `feature_freeze` / `feature_unfreeze` check it first and refuse before any read or GUI call: `INVALID_INPUT`, `detail.code` `freeze.task_dialog_open`, `detail.data.started: false`, text "Ask the human to finish or cancel the dialog, then call again." No existing gate for an open human edit exists in the bridge (grep `activeDialog|task dialog|in_edit`), so the code is new under the existing status (AD-17). Tool descriptions say so.
+
+Tests: external `test_Should_refuse_and_touch_nothing_When_a_task_dialog_is_open` (freeze and unfreeze; red before): refused, no port call, selection and undo list untouched, states unchanged; `GuiSession.task_dialog_open` against the fake `FreeCADGui.Control`. The console host has no task dialog, so the live check is the verifier's.
+
+Same-document question (report only, decision 18 territory, not changed): a typed mutation on the document whose task dialog is open goes through `run_mutation`, whose `document.openTransaction("buddy: ...")` commits the human's pending transaction first (same `Document.cpp:411-412`). The human's edit then sits as its own undo entry before the bridge's; a failed bridge mutation aborts only its own transaction, and the human's Cancel no longer reverts the committed edit. The rollback snapshot also holds the human's pending values. By source reading, not run live (the verifier owns the container). A gate would sit in `run_mutation` behind the same port method; decision 18 accepted this risk, so it is the leader's call.
+
+Gates (host only): ruff clean; the 5 checks OK; external export 2437 passed, the same 16 failed, 6 skipped. `tests/infc/test_freeze.py`'s stand-in port gained `task_dialog_open` (returns False); infc not re-run this round (container owned by the verifier).
