@@ -526,8 +526,10 @@ def _same_element_count(
     return before.get(element_type) == after.get(element_type)
 
 
-def snapshot_references(doc: object) -> list[RefRecord]:
+def snapshot_references(doc: object, owners: Collection[str] | None = None) -> list[RefRecord]:
     """Return one ``RefRecord`` per subelement link and expression binding on ``doc``.
+
+    ``owners`` limits the walk to the objects with those Names; ``None`` reads every object.
 
     Walks every object's ``PropertiesList``, selecting the properties whose
     ``getTypeIdOfProperty`` names a subelement-link or expression-engine property. Each record
@@ -542,6 +544,8 @@ def snapshot_references(doc: object) -> list[RefRecord]:
     support_counts: dict[str | None, ElementCounts | None] = {}
     sibling_stems: dict[str | None, frozenset[str]] = {}
     for obj in sorted(doc.Objects, key=lambda o: o.Name):
+        if owners is not None and obj.Name not in owners:
+            continue
         for prop in sorted(getattr(obj, "PropertiesList", None) or ()):
             try:
                 type_id = obj.getTypeIdOfProperty(prop)
@@ -573,6 +577,17 @@ def snapshot_references(doc: object) -> list[RefRecord]:
             except Exception:  # noqa: BLE001 - an unreadable property records no reference
                 continue
     return records
+
+
+def merge_written(earlier: list[RefRecord], later: list[RefRecord]) -> list[RefRecord]:
+    """Return the references an op sequence wrote; ``later`` replaces ``earlier`` per property.
+
+    A property is read whole, so every record of an ``(owner, prop)`` in ``later`` supersedes the
+    records ``earlier`` holds for it.
+    """
+    superseded = {(record["owner"], record["prop"]) for record in later}
+    kept = [r for r in earlier if (r["owner"], r["prop"]) not in superseded]
+    return kept + later
 
 
 def _status_string(obj: object) -> str:

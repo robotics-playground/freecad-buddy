@@ -654,6 +654,7 @@ def run_mutation(
     recompute_check: Callable[[object], None] | None = None,
     removed_bindings: Collection[tuple[str, str]] = (),
     recompute: bool = True,
+    written_references: Callable[[], list] | None = None,
 ) -> tuple[object, ResultEnvelope]:
     """Execute ``op`` on ``document`` inside the mutation bracket; return the document + envelope.
 
@@ -702,6 +703,9 @@ def run_mutation(
         ``op``, and the block says so (``deferred``). A failed op aborts without a recompute, since
         a recompute would rebuild the other unverified objects and break the proof, which is then
         digest equality on the unrecomputed document.
+    :param written_references: reads the references ``op`` wrote, in place of the whole-document
+        reading the bracket takes after ``op``; for an ``op`` that recomputes inside itself, which
+        would otherwise make a reference FreeCAD rewrote there read as written by ``op``.
     :raises ValueError: two fingerprints carry differing serializer tags.
     """
     params = params or {}
@@ -720,6 +724,7 @@ def run_mutation(
         recompute_check,
         removed_bindings,
         recompute,
+        written_references,
     )
     full_block = envelope["structured_content"]["mutation"]
     _audit_after(sink, tool, handle, params, full_block)
@@ -741,6 +746,7 @@ def _bracket(
     recompute_check: Callable[[object], None] | None = None,
     removed_bindings: Collection[tuple[str, str]] = (),
     recompute: bool = True,
+    written_references: Callable[[], list] | None = None,
 ) -> tuple[object, ResultEnvelope]:
     """The bracket ``run_mutation`` wraps; it writes the ``before`` line, not the ``after``."""
     params_digest = _params_digest(params)
@@ -779,7 +785,11 @@ def _bracket(
         touched = list(op(document) or [])
         # Read the references the op leaves behind before recompute runs, so the audit can tell
         # what the op wrote from what FreeCAD changed underneath it.
-        refs_written = tnp_guard.snapshot_references(document)
+        refs_written = (
+            written_references()
+            if written_references is not None
+            else tnp_guard.snapshot_references(document)
+        )
         if recompute:
             document.recompute()
             if recompute_check is not None:

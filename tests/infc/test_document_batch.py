@@ -19,7 +19,7 @@ from freecad_buddy.usecases import (
     unverified,
 )
 from freecad_buddy.usecases.documents import ValidationError
-from infc.test_feature_tools import _FeatureFixture, mm
+from infc.test_feature_tools import _FeatureFixture, mm, sub
 from infc.test_sketch_tools import RECTANGLE_CONSTRAINTS, RECTANGLE_GEOMETRY
 
 # Generous: a step that takes the registry lock a second time never returns.
@@ -1350,3 +1350,189 @@ class PreviewBatchTest(_BatchFixture):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WrittenReferenceTest(TwoWritesToOneObjectTest):
+    """A reference FreeCAD rewrites at a recompute between steps is not what a step wrote."""
+
+    def two_edge_fillet(self):
+        """A 20x30x10 pad with an r=2 fillet on its two long top edges."""
+        from freecad_buddy.usecases import features
+
+        body = self.empty_body()
+        self.rect_sketch(body, "Profile", 0.0, 0.0, 20.0, 30.0)
+        self.padded_pad()
+        shape = self.document().getObject("Pad").Shape
+        edges = [
+            f"Edge{i}"
+            for i, e in enumerate(shape.Edges, 1)
+            if all(abs(v.Point.z - 10.0) < 1e-9 for v in e.Vertexes)
+            and abs(e.Vertexes[0].Point.y - e.Vertexes[-1].Point.y) < 1e-9
+        ]
+        self.assertEqual(len(edges), 2)
+        envelope = features.feature_fillet(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            base="Pad",
+            name="Round",
+            edges=[sub("Pad", edge) for edge in edges],
+            radius=mm(2.0),
+        )
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+    def padded_pad(self):
+        from freecad_buddy.usecases import features
+
+        envelope = features.feature_pad(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Profile",
+            name="Pad",
+            length=mm(10.0),
+        )
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+    def plant_drop_at_the_recompute_between_steps(self):
+        """Make the recompute after step 0 leave ``Round.Base`` one edge short, as FreeCAD can."""
+        real = batch._refuse_broken_recompute
+
+        def drop_an_edge(document, *rest):
+            target, subs = document.getObject("Round").Base
+            document.getObject("Round").Base = (target, list(subs)[:1])
+            return real(document, *rest)
+
+        batch._refuse_broken_recompute = drop_an_edge
+        return lambda: setattr(batch, "_refuse_broken_recompute", real)
+
+    def steps(self):
+        return [
+            {
+                "tool": "feature_set_parameters",
+                "params": {"feature": "Pad", "parameters": {"Label": "Slab"}},
+            },
+            _box("Other"),
+            {
+                "tool": "feature_set_parameters",
+                "params": {"feature": "Other", "parameters": {"Label": "Extra"}},
+            },
+        ]
+
+    def test_should_commit_when_no_recompute_between_steps_changes_a_reference(self):
+        # Arrange
+        self.two_edge_fillet()
+
+        # Act
+        envelope = self.run_batch(self.steps())
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        audit = envelope["structured_content"]["mutation"]["post_verify"]["tnp_audit"]
+        self.assertEqual(audit["status"], "CLEAN", audit)
+
+    def test_should_commit_a_deferred_batch_when_no_recompute_between_steps_changes_a_reference(
+        self,
+    ):
+        # Arrange
+        self.two_edge_fillet()
+
+        # Act
+        envelope = self.run_batch(self.steps(), recompute=False)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+    def test_should_refuse_the_batch_when_a_recompute_between_steps_drops_a_reference(self):
+        # Arrange
+        self.two_edge_fillet()
+        restore = self.plant_drop_at_the_recompute_between_steps()
+        digest_before = self.digest()
+        try:
+            # Act
+            envelope = self.run_batch(self.steps())
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+        self.assertIn("DROPPED", envelope["text"])
+        self.assertTrue(envelope["structured_content"]["mutation"]["rollback_proven"])
+        self.assertEqual(self.digest(), digest_before)
+
+    def test_should_refuse_a_deferred_batch_when_a_recompute_between_steps_drops_a_reference(
+        self,
+    ):
+        # Arrange
+        self.two_edge_fillet()
+        restore = self.plant_drop_at_the_recompute_between_steps()
+        digest_before = self.digest()
+        try:
+            # Act
+            envelope = self.run_batch(self.steps(), recompute=False)
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+        self.assertIn("DROPPED", envelope["text"])
+        self.assertEqual(self.digest(), digest_before)
+
+
+class RepeatedCheckTest(TwoWritesToOneObjectTest):
+    """A repeatable check of an earlier step runs again after a later step reads no geometry."""
+
+    def plant_repeatable_check(self):
+        """Step 0's check fails once ``Pad`` is longer than 17 mm, at any recompute."""
+        from freecad_buddy.usecases import step_mode, transaction
+
+        real = batch.step_mode.apply_step
+
+        @step_mode.repeatable
+        def too_long(document):
+            if float(document.getObject("Pad").Length) > 17.0:
+                raise transaction.RecomputeFailure("test.too_long", "planted")
+
+        def planted(run, op, precheck, deleted, bindings, check, name, reader, *rest):
+            if run.index == 0:
+                check = too_long
+            return real(run, op, precheck, deleted, bindings, check, name, reader, *rest)
+
+        batch.step_mode.apply_step = planted
+        return lambda: setattr(batch.step_mode, "apply_step", real)
+
+    def test_should_refuse_when_a_later_step_breaks_what_an_earlier_repeatable_check_reads(self):
+        # Arrange
+        self.padded_body()
+        restore = self.plant_repeatable_check()
+        steps = [self.set_length(15.0), _box("Other"), self.set_length(20.0)]
+        try:
+            # Act
+            envelope = self.run_batch(steps)
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["status"], "RECOMPUTE_ERROR", envelope.get("detail"))
+        self.assertEqual(envelope["detail"]["code"], "test.too_long")
+        self.assertEqual(envelope["structured_content"]["failed_step"], 0)
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [0, 2])
+        self.assertAlmostEqual(float(self.document().getObject("Pad").Length), 10.0)
+
+
+class DeletedCutTest(_BatchFixture):
+    def test_should_commit_when_a_cut_by_two_tools_is_deleted_by_a_later_step(self):
+        # Arrange
+        cut = {
+            "tool": "feature_part_boolean",
+            "params": {"operation": "cut", "base": "A", "tools": ["T1", "T2"], "name": "Cut"},
+        }
+        delete = {"tool": "document_object_delete", "params": {"objects": ["Cut"]}}
+        steps = [_box("A"), _box("T1"), _box("T2"), cut, delete]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertIsNone(self.document().getObject("Cut"))

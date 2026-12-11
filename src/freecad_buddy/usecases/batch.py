@@ -15,7 +15,7 @@ from collections.abc import Callable, Mapping
 
 from freecad_buddy.contracts import ResultEnvelope
 from freecad_buddy.usecases import confirm as confirm_gate
-from freecad_buddy.usecases import shim, step_mode, transaction, unverified
+from freecad_buddy.usecases import shim, step_mode, tnp_guard, transaction, unverified
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 from freecad_buddy.usecases import features
 from freecad_buddy.usecases.features import _object_state as object_state
@@ -276,21 +276,28 @@ def document_batch(
         checked: set[int] = set()
 
         def check(checked_document: object, applied: int) -> None:
-            """Run the checks of the steps not yet checked, as of the recompute that just ran.
+            """Run the checks due at the recompute that just ran; the first failure names its step.
 
-            A step's check reads the document right after the recompute that follows its step,
-            so a later step that rewrites the same value cannot fail it: such a step reads
-            geometry and recomputes first.
+            A check runs at the first recompute after its step, where it reads the state its own
+            step produced. A repeatable check (``step_mode.repeatable``) runs again at every later
+            recompute, so a later step that changes what the checked shape is built from, without
+            reading geometry itself, cannot hide the break. A check that pins a value its step
+            wrote runs once: a later step may rewrite that value on purpose.
             """
             for index, owners, recompute_check in run.recompute_checks:
-                if index in checked or index > applied:
+                if index > applied or _deleted_later(run, index, owners):
+                    continue
+                if index in checked and not step_mode.is_repeatable(recompute_check):
                     continue
                 checked.add(index)
-                if _deleted_later(run, index, owners):
-                    continue
                 try:
                     recompute_check(checked_document)
-                except Exception:
+                except Exception as exc:
+                    if not isinstance(exc, transaction.RecomputeFailure) and any(
+                        checked_document.getObject(owner) is None for owner in owners
+                    ):
+                        # An object a later step deleted: the check has nothing to read.
+                        continue
                     failed_step.append(index)
                     run.suspects = (index, applied)
                     raise
@@ -298,6 +305,13 @@ def document_batch(
         def op(batch_document: object) -> list[str]:
             stale = False
             broken_before = {name for name, _ in unverified.invalid_objects(batch_document)}
+            # A deferred batch has no final audit, so one that recomputes between steps audits
+            # the references itself at the end.
+            refs_before = (
+                tnp_guard.snapshot_references(batch_document)
+                if not recompute and any(unverified.reads_geometry(s["tool"]) for s in steps[1:])
+                else None
+            )
             for index, step in enumerate(steps):
                 tool = step["tool"]
                 if stale and unverified.reads_geometry(tool):
@@ -336,6 +350,8 @@ def document_batch(
                 results.append({"tool": tool, "result": result})
                 stale = True
             run.applied_all = True
+            if refs_before is not None:
+                _refuse_flagged_references(batch_document, refs_before, run, broken_before)
             return run.touched
 
         outcome = transaction.run_mutation(
@@ -353,6 +369,7 @@ def document_batch(
             recompute_check=lambda final_document: check(final_document, len(steps) - 1),
             removed_bindings=run.removed_bindings,
             recompute=recompute,
+            written_references=lambda: run.written_references,
         )
         rebound.append(outcome[0])
         mutation = (outcome[1].get("structured_content") or {}).get("mutation") or {}
@@ -465,6 +482,42 @@ def _refuse_broken_recompute(
         f"the recompute after step {last_applied} left {len(broken)} object(s) invalid: "
         f"{', '.join(broken[:20])}; the cause is one of steps {run.since}..{last_applied}",
     )
+
+
+class TnpAuditFlagged(Exception):
+    """A deferred batch's recompute between steps changed a reference no step wrote."""
+
+
+def _refuse_flagged_references(
+    document: object, refs_before: list, run: step_mode.StepRun, broken_before: set[str]
+) -> None:
+    """Fail the batch when the references differ from before in a way no step wrote.
+
+    The batch recomputed between steps, so FreeCAD may have rewritten a reference of an object
+    no step touched. An object already invalid before the batch does not count.
+    """
+    audit = tnp_guard.audit_references(
+        document,
+        refs_before,
+        run.written_references,
+        frozenset(run.deleted),
+        removed_bindings=run.removed_bindings,
+    )
+    if audit["status"] != "FLAGGED":
+        return
+    failing = [
+        finding
+        for finding in audit["findings"]
+        if finding["verdict"] not in ("PASS", "RE_BASELINED")
+        and finding["owner"] not in broken_before
+    ]
+    if failing:
+        raise TnpAuditFlagged(
+            "TNP audit flagged {} reference(s): {}".format(
+                len(failing),
+                "; ".join(f"{f['owner']}.{f['prop']} {f['verdict']}" for f in failing),
+            )
+        )
 
 
 def _name_suspects(envelope: ResultEnvelope, suspects: tuple[int, int]) -> None:

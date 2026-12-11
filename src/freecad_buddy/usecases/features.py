@@ -1069,7 +1069,7 @@ def _solid_result_check(
         ):
             _require_clean_bop_check(feature_name, shape, code)
 
-    return check
+    return step_mode.repeatable(check)
 
 
 def _has_bspline_edge(shapes: list[object]) -> bool:
@@ -4509,7 +4509,7 @@ def _part_boolean_result_check(
                 "part_boolean.empty_result", f"{subject} left no solid of positive volume"
             )
 
-    return check
+    return step_mode.repeatable(check)
 
 
 def feature_part_boolean(
