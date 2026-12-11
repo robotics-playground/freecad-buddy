@@ -140,6 +140,8 @@ repository. Do not trim those scenarios.
 | `feature_set_parameters` | TC-04 | 02, 03, 05, 06, 08, 09, 20 |
 | `feature_part_primitive` | TC-21 | — |
 | `feature_part_boolean` | TC-21 | — |
+| `feature_freeze` (GUI only) | TC-19 | — |
+| `feature_unfreeze` (GUI only) | TC-19 | — |
 
 ### `preview_` (1) and the operator tool
 

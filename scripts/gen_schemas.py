@@ -44,6 +44,7 @@ from freecad_buddy.contracts.diff import GeometryDiff
 from freecad_buddy.contracts.envelope import ResultEnvelope
 from freecad_buddy.contracts.feature import FeatureState
 from freecad_buddy.contracts.fingerprint import FingerprintRecord
+from freecad_buddy.contracts.freeze import FreezeResult
 from freecad_buddy.contracts.job import JobStatus
 from freecad_buddy.contracts.mutation import MutationBlock
 from freecad_buddy.contracts.report import ValidationReport
@@ -62,6 +63,7 @@ WIRE_ROOTS: list[tuple[str, Any]] = [
     ("sketch-state", SketchState),
     ("feature-state", FeatureState),
     ("batch-result", BatchResult),
+    ("freeze-result", FreezeResult),
 ]
 
 # Required-field manifest (type name -> required field names).
@@ -94,8 +96,10 @@ REQUIRED_FIELDS: dict[str, list[str]] = {
         "rollback_proven",
     ],
     "BatchResult": ["doc", "mutation"],
+    "FreezeResult": ["doc", "objects", "frozen", "unverified"],
     # embedded $defs
     "BatchStepResult": ["tool", "result"],
+    "FreezeObject": ["name", "state", "status", "toggled"],
     "ErrorDetail": ["message"],
     # All four are required-and-nullable: a verdict that omitted `checked` would let a reader
     # take a cached `fits` for a fresh one, which is the failure AD-32 exists to prevent.

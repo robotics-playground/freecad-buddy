@@ -164,6 +164,7 @@ def run(host: str = _HOST, port: int = _PORT) -> int:
         caps,
         read_margin_s=_READ_MARGIN_S,
         queue_limit_s=queue_limit_s(os.environ),
+        gui=True,
     )
     server = build_proxy_server(registry, caps)
     app = build_app(server, client)

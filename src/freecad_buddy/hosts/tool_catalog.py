@@ -27,6 +27,7 @@ from freecad_buddy.contracts import (
     CHECK_OPTIONAL_KEYS,
     CHECK_REQUIRED_KEYS,
     VERIFY_SHAPE_FNS,
+    GuiSessionPort,
     RenderPort,
     ViewportPort,
     with_framing_text,
@@ -38,6 +39,7 @@ from freecad_buddy.usecases import (
     exports,
     features,
     framing,
+    freeze,
     preview,
     queries,
     screenshot,
@@ -1283,6 +1285,66 @@ def _view_fit_spec():
     )
 
 
+_FREEZE_INPUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "doc": _DOC_SCHEMA,
+        "objects": {
+            "type": "array",
+            "items": {"type": "string"},
+            "minItems": 1,
+            "description": "immutable object Names",
+        },
+    },
+    "required": ["doc", "objects"],
+    "additionalProperties": False,
+}
+
+
+def gui_session_specs(gui_session: GuiSessionPort | None = None) -> list[ToolSpec]:
+    """The GUI-host-only specs: ``feature_freeze`` and ``feature_unfreeze`` (AD-38).
+
+    Not in ``tool_specs()``: the headless hosts never list them, and they are never a batch step
+    or a preview operation. ``mutating=True`` with no ``confirm``: ``Std_ToggleFreeze`` is its own
+    audited step outside the AD-5 bracket. The GUI proxy builds them with no ``gui_session``, since
+    it only forwards; the listener's handlers need the one the addon built.
+    """
+
+    def factory(use_case):
+        def make(doc_registry, export_registry, caps, render_port, viewport_port):  # noqa: ARG001
+            return lambda **p: use_case(doc_registry, gui_session, **p)
+
+        return make
+
+    return [
+        ToolSpec(
+            name="feature_freeze",
+            make_handler=factory(freeze.feature_freeze),
+            input_schema=_FREEZE_INPUT_SCHEMA,
+            description="Freeze objects so FreeCAD skips them on every recompute (FreeCAD's "
+            "Std_ToggleFreeze), e.g. a slow fuse whose inputs you are still changing. A frozen "
+            "shape is not rebuilt and can be out of date: verify_* and export_* warn stale.frozen. "
+            "document_undo does not revert a freeze; only feature_unfreeze does. Idempotent: an "
+            "object already frozen is not toggled; an object in error is reported, not toggled. "
+            "The human's selection is restored. GUI only.",
+            timeout_s=120.0,
+            mutating=True,
+        ),
+        ToolSpec(
+            name="feature_unfreeze",
+            make_handler=factory(freeze.feature_unfreeze),
+            input_schema=_FREEZE_INPUT_SCHEMA,
+            description="Unfreeze objects frozen with feature_freeze (or in the file). Each object "
+            "unfrozen joins the unverified set (listed in `unverified`): the next call that "
+            "recomputes rebuilds and verifies it once; document_recompute forces that now. "
+            "Idempotent: an object already unfrozen is not toggled; an object in error is "
+            "reported, not toggled. The human's selection is restored. GUI only.",
+            timeout_s=120.0,
+            mutating=True,
+        ),
+    ]
+
+
 # The read-only assistant profile (G1.6): an explicit allow-list of tool names the Phase-1
 # assistant may register. It is NOT a `mutating=False` negation — `document_open`/`close`
 # carry `mutating=True` (they open/close documents) yet perform no geometry mutation and the
@@ -2353,6 +2415,7 @@ def build_inline_handlers(
     apply_posture: bool = True,
     *,
     viewport_port: ViewportPort | None = None,
+    gui_session: GuiSessionPort | None = None,
 ) -> MethodRegistry:
     """Build a ``MethodRegistry`` from the shared catalog.
 
@@ -2364,6 +2427,8 @@ def build_inline_handlers(
     ``viewport_port`` is the AD-29 live-camera seam: the GUI addon injects a live port, every
     other host injects ``None``. It is threaded into every ``make_handler``; a host without one
     passes ``None`` and ``view_fit_viewport``, its only consumer, degrades honestly.
+
+    ``gui_session`` given (the GUI addon) → the freeze tools are registered too (AD-38).
 
     With a ``marshal``, ``script_exec`` alone gets an inner bounded marshal so its body runs on a
     worker thread and its budget is enforced; every other tool stays on the calling thread.
@@ -2402,6 +2467,8 @@ def build_inline_handlers(
     specs = list(tool_specs())
     if exec_registered(caps):
         specs.append(SCRIPT_EXEC_SPEC)
+    if gui_session is not None:
+        specs.extend(gui_session_specs(gui_session))
 
     for spec in specs:
         raw = spec.make_handler(doc_registry, export_registry, caps, port, viewport_port)
@@ -2478,5 +2545,6 @@ __all__ = [
     "ToolSpec",
     "build_inline_handlers",
     "build_readonly_profile",
+    "gui_session_specs",
     "tool_specs",
 ]
