@@ -3788,6 +3788,14 @@ def feature_set_expression(
 
     unchanged_rows = registry.with_document(doc, rows_when_nothing_changes)
     if unchanged_rows is not None:
+        step_run = step_mode.active()
+        if step_run is not None:
+            # The rows were read before the batch recomputes; the batch reads them again after.
+            specs = _expression_specs(expressions)
+            step_run.reports[step_run.index] = lambda document: {
+                "unchanged": [_value_row(document, spec) for spec in specs]
+            }
+            step_run.owners[step_run.index] = [spec["object"] for spec in specs]
         return _unchanged_expression_envelope(unchanged_rows)
 
     applied: list[dict] = []

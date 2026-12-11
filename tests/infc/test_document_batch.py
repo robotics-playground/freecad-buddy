@@ -10,7 +10,14 @@ import threading
 import unittest
 
 from freecad_buddy.hosts import tool_catalog
-from freecad_buddy.usecases import batch, confirm, fingerprint, preview, unverified
+from freecad_buddy.usecases import (
+    batch,
+    confirm,
+    fingerprint,
+    preview,
+    transaction,
+    unverified,
+)
 from freecad_buddy.usecases.documents import ValidationError
 from infc.test_feature_tools import _FeatureFixture, mm
 from infc.test_sketch_tools import RECTANGLE_CONSTRAINTS, RECTANGLE_GEOMETRY
@@ -1133,6 +1140,82 @@ class DeleteThenRecreateTest(_BatchFixture):
         # Assert
         self.assertNotEqual(result["status"], "OK", result.get("detail"))
         self.assertEqual(result["structured_content"]["failed_step"], 2)
+
+
+class UnprovenRollbackTest(_BatchFixture):
+    def test_should_not_report_a_refusal_as_proven_when_the_rollback_cannot_be_proven(self):
+        # Arrange
+        from infc.rollback_plant import abort_restores_nothing
+
+        steps = [
+            _box("A"),
+            {"tool": "feature_pad", "params": {"body": "X", "profile": "Y", "name": "Z"}},
+        ]
+        real = {
+            name: getattr(transaction, name) for name in ("fingerprints_equal", "massprops_equal")
+        }
+        # The abort keeps the work and no later comparison can match: neither the abort nor the
+        # snapshot restore is proven.
+        transaction.fingerprints_equal = lambda left, right: False
+        transaction.massprops_equal = lambda left, right: False
+        try:
+            with abort_restores_nothing(self.registry, self.handle):
+                # Act
+                envelope = self.run_batch(steps)
+        finally:
+            for name, function in real.items():
+                setattr(transaction, name, function)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertNotEqual(envelope["status"], "INVALID_INPUT")
+        self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+        self.assertFalse(block["rolled_back"])
+        self.assertFalse(block["rollback_proven"])
+        self.assertEqual(envelope["structured_content"]["failed_step"], 1)
+        self.assertIn("rollback is not proven", envelope["text"])
+        self.assertNotIn("the whole batch was rolled back", envelope["text"])
+
+
+class ExpressionStepScopeTest(_BatchFixture):
+    def define(self):
+        return {
+            "tool": "feature_parameters_define",
+            "params": {
+                "varset": "Params",
+                "parameters": [{"name": "width", "type": "length", "value": mm(7)}],
+            },
+        }
+
+    @staticmethod
+    def bind(target, path, text):
+        return {
+            "tool": "feature_set_expression",
+            "params": {"expressions": [{"object": target, "path": path, "expression": text}]},
+        }
+
+    def test_should_read_an_unchanged_binding_again_after_the_final_recompute(self):
+        # Arrange
+        first = [_box("Boxed"), self.define(), self.bind("Boxed", "Length", "Params.width")]
+        self.run_batch(first)
+        again = self.bind("Boxed", "Length", "Params.width")
+        change = {
+            "tool": "feature_parameters_define",
+            "params": {
+                "varset": "Params",
+                "parameters": [{"name": "width", "type": "length", "value": mm(20)}],
+            },
+        }
+
+        # Act
+        envelope = self.run_batch([again, change])
+        deferred = self.run_batch([again, change], recompute=False)
+
+        # Assert
+        row = envelope["structured_content"]["steps"][0]["result"]["unchanged"][0]
+        self.assertEqual(row["value"], {"value": 20.0, "unit": "mm"})
+        marked = deferred["structured_content"]["steps"][0]["result"]["unchanged"][0]
+        self.assertEqual(marked["value"], "not_measured")
 
 
 class PreviewBatchTest(_BatchFixture):
