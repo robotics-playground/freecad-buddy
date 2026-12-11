@@ -185,6 +185,34 @@ def test_should_exit_1_naming_the_validator_when_a_cited_validator_source_change
     assert "FAILURE verify_export_step (stale: source hash mismatch)" in capsys.readouterr().out
 
 
+def test_should_exit_1_naming_the_validator_when_an_uncited_registry_entry_is_stale(
+    tmp_path, monkeypatch, capsys
+):
+    # Arrange
+    _arrange_run(tmp_path, monkeypatch)
+    registry_path = tmp_path / "validators.yaml"
+    registry = yaml.safe_load(registry_path.read_text(encoding="utf-8"))
+    registry["verify_render_tone"] = {
+        "validator_sha": runner._validator_src_hasher("verify_render_tone"),
+        "last_run": {"sensitivity": 1.0, "false_alarm": 0.0},
+    }
+    registry_path.write_text(yaml.safe_dump(registry), encoding="utf-8")
+    changed = tmp_path / "render_tone.py"
+    shutil.copyfile(runner._VALIDATOR_SOURCES["verify_render_tone"][0], changed)
+    changed.write_bytes(changed.read_bytes() + b"#")
+    monkeypatch.setitem(runner._VALIDATOR_SOURCES, "verify_render_tone", (changed,))
+
+    # Act
+    code = runner.main(["ci-check", "G0", "--run", RUN_ID])
+
+    # Assert
+    assert code == 1
+    assert (
+        "FAILURE verify_render_tone (stale: source hash mismatch; not cited by G0)"
+        in capsys.readouterr().out
+    )
+
+
 def test_should_exit_1_when_the_g0_4_report_is_not_ok(tmp_path, monkeypatch, capsys):
     # Arrange
     _arrange_run(tmp_path, monkeypatch, g0_4_report=json.dumps(_report("G0.4", False)))

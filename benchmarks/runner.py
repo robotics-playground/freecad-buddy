@@ -694,8 +694,9 @@ def _overhead_budget(gate: str) -> overhead.Budget | None:
 
 def ci_check_command(gate: str, run_id: str) -> int:
     """Check the CI-producible part of ``gate``: its CI criteria re-derive OK, its validators are
-    current, its bridge overhead is within budget (leg e, report-only while the budget is not
-    fixed). Exit 0 (PASS) / 1 (FAIL), printing the overhead banner and each failure.
+    current, every other registry entry still matches its source hash, its bridge overhead is
+    within budget (leg e, report-only while the budget is not fixed). Exit 0 (PASS) / 1 (FAIL),
+    printing the overhead banner and each failure.
 
     This is a subset of ``verdict``, never a replacement: a gate exit still runs the full verdict.
     """
@@ -720,7 +721,20 @@ def ci_check_command(gate: str, run_id: str) -> int:
         verdict = derive_verdict(report)
         if verdict != "OK":
             failures.append(f"{criterion_id} (verdict {verdict})")
-    failures += check_validator_currency(gate_def, _load_validators(), _validator_src_hasher)
+    validators = _load_validators()
+    failures += check_validator_currency(gate_def, validators, _validator_src_hasher)
+    # A stale entry the gate does not cite still means a committed score describes code that is
+    # no longer there; CI is the only place every push meets that check.
+    cited = {name for c in gate_def["criteria"] for name in c.get("cited_validators") or []}
+    failures += [
+        f"{name} (stale: source hash mismatch; not cited by {gate})"
+        for name, entry in validators.items()
+        if name not in cited
+        and (
+            not isinstance(entry, dict)
+            or entry.get("validator_sha") != _validator_src_hasher(name)
+        )
+    ]
     banner: tuple[str, ...] = ()
     budget = _overhead_budget(gate)
     if budget is not None:
