@@ -228,7 +228,8 @@ development_status:
   14-7b-stale-unverified-and-frozen-warnings: done
   14-8-document-batch-tool: done
   14-9-feature-freeze-and-feature-unfreeze: done
-  14-10-bridge-overhead-budget-leg: review
+  14-10-bridge-overhead-budget-leg: done
+  14-10b-failure-path-cost-cap7-call-and-cache-drift: backlog
   epic-14-retrospective: optional
 
 action_items:
