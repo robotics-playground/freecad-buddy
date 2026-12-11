@@ -582,14 +582,14 @@ def snapshot_references(doc: object, owners: Collection[str] | None = None) -> l
 def record_step_writes(
     written: list[RefRecord],
     reading: list[RefRecord],
-    touched: Collection[str],
+    edited: Collection[str],
     baseline: list[RefRecord] | None,
 ) -> list[RefRecord]:
-    """Return ``written`` updated with what one step wrote to the ``touched`` objects.
+    """Return ``written`` updated with what one step wrote to the objects it edited.
 
-    ``reading`` is the step's read of the touched objects right after its op. ``baseline``, when
+    ``reading`` is the step's read of the objects it edited right after its op. ``baseline``, when
     given, is the whole document as the step began, after a recompute FreeCAD may have rewritten
-    references in: only a record that differs from it was written by the step. A touched object's
+    references in: only a record that differs from it was written by the step. A edited object's
     record that ``reading`` no longer holds (a cleared binding) leaves ``written``; one that
     equals ``baseline`` keeps what an earlier step wrote.
     """
@@ -606,7 +606,7 @@ def record_step_writes(
         r
         for r in written
         if (r["owner"], r["prop"], r["target"]) not in superseded
-        and (r["owner"] not in touched or (r["owner"], r["prop"], r["target"]) in unchanged)
+        and (r["owner"] not in edited or (r["owner"], r["prop"], r["target"]) in unchanged)
     ]
     return kept + changed
 
