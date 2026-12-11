@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 import pytest
@@ -82,6 +83,19 @@ def test_Should_create_fingerprint_temp_inside_workdir_When_the_binary_serialize
 ):
     # Arrange
     monkeypatch.setattr(fingerprint.shim, "export_binary_available", lambda: True)
+    events = []
+
+    class _RecordedShape(_StubShape):
+        def exportBinary(self, path):  # noqa: N802 - mirrors the FreeCAD API name
+            events.append(("write", self))
+            super().exportBinary(path)
+
+    monkeypatch.setitem(
+        sys.modules,
+        "Part",
+        types.SimpleNamespace(Compound=lambda shapes: events.append(("compound", shapes))),
+    )
+    shape = _RecordedShape()
     seen = []
     real_mkstemp = tempfile.mkstemp
     monkeypatch.setattr(
@@ -91,10 +105,13 @@ def test_Should_create_fingerprint_temp_inside_workdir_When_the_binary_serialize
     )
 
     # Act
-    payload = fingerprint._serialize(_StubShape())
+    payload = fingerprint._serialize(shape)
 
     # Assert
     assert payload == b"brep-bytes"
+    assert [kind for kind, _ in events] == ["compound", "write"]
+    compound_shapes = events[0][1]
+    assert len(compound_shapes) == 1 and compound_shapes[0] is shape
     assert seen == [documents.temp_dir()]
 
 
