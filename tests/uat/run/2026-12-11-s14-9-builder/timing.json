@@ -1,0 +1,153 @@
+{
+ "path": "/tmp/fcb-149/ref.FCStd",
+ "n": 3,
+ "param": "right_fin_round_radius",
+ "runs": [
+  {
+   "mode": "unfrozen",
+   "target": 0.7,
+   "seconds": 125.08,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": 6774.41,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.5,
+   "seconds": 5.1,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.7,
+   "seconds": 5.19,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.5,
+   "seconds": 0.06,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.7,
+   "seconds": 0.05,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.5,
+   "seconds": 0.05,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.7,
+   "seconds": 0.53,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.5,
+   "seconds": 0.09,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.7,
+   "seconds": 0.05,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.5,
+   "seconds": 0.47,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.7,
+   "seconds": 0.05,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.5,
+   "seconds": 0.28,
+   "status": "INVALID_INPUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  }
+ ],
+ "base_value": "0.5 mm",
+ "freeze": {
+  "seconds": 0.09233249991666526,
+  "status": "INVALID_INPUT",
+  "result": {}
+ },
+ "median_unfrozen": 2.5799999999999996,
+ "median_frozen": 0.185,
+ "ratio": 0.07170542635658916,
+ "unfreeze": {
+  "seconds": 0.09137991699390113,
+  "status": "INVALID_INPUT",
+  "result": {}
+ }
+}

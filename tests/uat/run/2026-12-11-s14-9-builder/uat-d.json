@@ -1,0 +1,212 @@
+[
+ {
+  "step": "document_create",
+  "tool": "document_create",
+  "args": {
+   "label": "tc19_gate"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "name": "tc19_gate",
+   "label": "tc19_gate"
+  },
+  "text": "doc: fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg\nlabel: tc19_gate\nname: tc19_gate"
+ },
+ {
+  "step": "feature_part_primitive",
+  "tool": "feature_part_primitive",
+  "args": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "kind": "box",
+   "name": "Box",
+   "length": {
+    "value": 10,
+    "unit": "mm"
+   },
+   "width": {
+    "value": 10,
+    "unit": "mm"
+   },
+   "height": {
+    "value": 10,
+    "unit": "mm"
+   }
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "mutation": {
+    "schema": "fcb.mutation/2",
+    "fingerprint_before": {
+     "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+     "serializer": "exportBinary"
+    },
+    "fingerprint_after": {
+     "digest": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+     "serializer": "exportBinary"
+    },
+    "changed": [
+     {
+      "name": "Box",
+      "volume": 1000.0,
+      "area": 600.0,
+      "com": [
+       5.0,
+       5.0,
+       5.0
+      ]
+     }
+    ],
+    "post_verify": {
+     "recompute_clean": true,
+     "is_valid": true,
+     "fully_constrained": null,
+     "tnp_audit": {
+      "status": "CLEAN",
+      "element_map_version": "15.70200.5",
+      "counts": {},
+      "findings": []
+     },
+     "passed": true,
+     "explanation": null
+    },
+    "rolled_back": false,
+    "rollback_proven": null,
+    "touched": [
+     "Box"
+    ],
+    "unverified": [],
+    "frozen": []
+   },
+   "feature": "Box",
+   "feature_state": {
+    "schema": "fcb.feature-state/1",
+    "feature": "Box",
+    "readable": true,
+    "body": "",
+    "is_tip": false,
+    "shape_summary": {
+     "solid_count": 1,
+     "face_count": 6,
+     "edge_count": 12,
+     "vertex_count": 8,
+     "is_valid": true,
+     "volume": 1000.0,
+     "area": 600.0,
+     "bbox": [
+      10.0,
+      10.0,
+      10.0
+     ]
+    }
+   }
+  },
+  "text": "Mutation committed; fingerprint 07a23484713e.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "set gate",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "code": "# gate: cylinders only\nimport FreeCADGui as Gui\nGui.Selection.addSelectionGate('SELECT Part::Cylinder')\nresult = 'gated'",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "stdout": "",
+   "value_repr": "'gated'",
+   "fingerprint_before": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "fingerprint_after": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg\nfingerprint_after: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nfingerprint_before: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 'gated'\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the mode"
+ },
+ {
+  "step": "freeze under gate",
+  "tool": "feature_freeze",
+  "args": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "objects": [
+    "Box"
+   ]
+  },
+  "status": "SPEC_FAILED",
+  "detail": {
+   "code": "freeze.not_applied",
+   "message": "Std_ToggleFreeze ran but left Box not frozen: the GUI did not select them, which happens while a task dialog restricts the selection",
+   "objects": [
+    "Box"
+   ]
+  },
+  "result": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "objects": [
+    {
+     "name": "Box",
+     "state": "unfrozen",
+     "status": null,
+     "toggled": false
+    }
+   ],
+   "frozen": [],
+   "unverified": []
+  },
+  "text": "Std_ToggleFreeze ran but left Box not frozen: the GUI did not select them, which happens while a task dialog restricts the selection. Close the task dialog in FreeCAD and call again."
+ },
+ {
+  "step": "Box status",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "code": "result = doc.Box.getStatusString()",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "stdout": "",
+   "value_repr": "'Valid'",
+   "fingerprint_before": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "fingerprint_after": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg\nfingerprint_after: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nfingerprint_before: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 'Valid'\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the mode"
+ },
+ {
+  "step": "remove gate",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "code": "# drop the gate\nimport FreeCADGui as Gui\nGui.Selection.removeSelectionGate()\nresult = 1",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+   "stdout": "",
+   "value_repr": "1",
+   "fingerprint_before": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "fingerprint_after": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg\nfingerprint_after: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nfingerprint_before: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 1\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the model does"
+ }
+]

@@ -1,0 +1,112 @@
+{
+ "active_doc": "frzother",
+ "human_sel": [
+  [
+   "frzother",
+   "B",
+   [
+    "Face1"
+   ]
+  ]
+ ],
+ "before": {
+  "frzprobe": {
+   "undo": [
+    "script_exec # build C, D, fuse F for the freeze probe"
+   ],
+   "modified": false,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Valid"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Up-to-date"
+    ]
+   }
+  },
+  "frzother": {
+   "undo": [],
+   "modified": false,
+   "status": {
+    "B": "Valid"
+   },
+   "state": {
+    "B": [
+     "Up-to-date"
+    ]
+   }
+  }
+ },
+ "sel_for_cmd": [
+  [
+   "frzprobe",
+   "F",
+   [
+    ""
+   ]
+  ]
+ ],
+ "after_freeze": {
+  "frzprobe": {
+   "undo": [
+    "script_exec # build C, D, fuse F for the freeze probe"
+   ],
+   "modified": true,
+   "status": {
+    "C": "Valid",
+    "D": "Valid",
+    "F": "Freezed"
+   },
+   "state": {
+    "C": [
+     "Up-to-date"
+    ],
+    "D": [
+     "Up-to-date"
+    ],
+    "F": [
+     "Up-to-date"
+    ]
+   }
+  },
+  "frzother": {
+   "undo": [],
+   "modified": false,
+   "status": {
+    "B": "Valid"
+   },
+   "state": {
+    "B": [
+     "Up-to-date"
+    ]
+   }
+  }
+ },
+ "restored_sel": [
+  [
+   "frzother",
+   "B",
+   [
+    "Face1"
+   ]
+  ]
+ ],
+ "after_undo": {
+  "frzprobe": {
+   "undo": [],
+   "modified": true,
+   "status": {},
+   "state": {}
+  }
+ },
+ "error_set_frozen": "AttributeError: 'NoneType' object has no attribute 'Shape'",
+ "error": "Traceback (most recent call last):\n  File \"<string>\", line 69, in run\nAttributeError: 'NoneType' object has no attribute 'Length' and no __dict__ for setting new attributes\n"
+}

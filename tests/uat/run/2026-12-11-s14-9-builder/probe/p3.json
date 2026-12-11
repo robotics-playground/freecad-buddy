@@ -1,0 +1,162 @@
+{
+ "before": {
+  "trees": [
+   {
+    "name": "",
+    "expanded": [
+     "/drawer"
+    ],
+    "scroll": 0,
+    "current": null,
+    "selected_rows": []
+   }
+  ],
+  "selection": [
+   [
+    "drawer",
+    "duct_cover",
+    [
+     ""
+    ]
+   ]
+  ],
+  "modified": {
+   "drawer": false
+  },
+  "undo": {
+   "drawer": []
+  }
+ },
+ "after": {
+  "trees": [
+   {
+    "name": "",
+    "expanded": [
+     "/drawer",
+     "/drawer/drawer"
+    ],
+    "scroll": 25,
+    "current": null,
+    "selected_rows": [
+     "duct_cover"
+    ]
+   }
+  ],
+  "selection": [
+   [
+    "drawer",
+    "duct_cover",
+    [
+     ""
+    ]
+   ]
+  ],
+  "modified": {
+   "drawer": true
+  },
+  "undo": {
+   "drawer": []
+  }
+ },
+ "restored_empty_sel": {
+  "trees": [
+   {
+    "name": "",
+    "expanded": [
+     "/drawer"
+    ],
+    "scroll": 0,
+    "current": null,
+    "selected_rows": []
+   }
+  ],
+  "selection": [],
+  "modified": {
+   "drawer": false
+  },
+  "undo": {
+   "drawer": []
+  }
+ },
+ "after2": {
+  "trees": [
+   {
+    "name": "",
+    "expanded": [
+     "/drawer",
+     "/drawer/drawer"
+    ],
+    "scroll": 25,
+    "current": null,
+    "selected_rows": []
+   }
+  ],
+  "selection": [],
+  "modified": {
+   "drawer": true
+  },
+  "undo": {
+   "drawer": []
+  }
+ },
+ "uat_before": {
+  "trees": [
+   {
+    "name": "",
+    "expanded": [
+     "/drawer-uat"
+    ],
+    "scroll": 0,
+    "current": null,
+    "selected_rows": [
+     "duct_cover"
+    ]
+   }
+  ],
+  "selection": [
+   [
+    "drawer_uat",
+    "duct_cover",
+    [
+     ""
+    ]
+   ]
+  ],
+  "modified": {
+   "drawer_uat": false
+  },
+  "undo": {
+   "drawer_uat": []
+  }
+ },
+ "uat_after": {
+  "trees": [
+   {
+    "name": "",
+    "expanded": [
+     "/drawer-uat"
+    ],
+    "scroll": 0,
+    "current": null,
+    "selected_rows": [
+     "duct_cover"
+    ]
+   }
+  ],
+  "selection": [
+   [
+    "drawer_uat",
+    "duct_cover",
+    [
+     ""
+    ]
+   ]
+  ],
+  "modified": {
+   "drawer_uat": false
+  },
+  "undo": {
+   "drawer_uat": []
+  }
+ }
+}
