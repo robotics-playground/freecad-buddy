@@ -7,11 +7,13 @@ what reads FreeCAD. Each case is a sequence a real FreeCAD recompute can produce
 import batch_fake
 import pytest
 
-from freecad_buddy.usecases import batch, features, step_mode, tnp_guard, transaction
+from freecad_buddy.usecases import batch, transaction
 
 SCHEMAS = {
     "sketch_set_datum": batch_fake.schema("sketch", "value"),
     "feature_pad": batch_fake.schema("name"),
+    "sketch_add_geometry": batch_fake.schema("sketch"),
+    "feature_fillet": batch_fake.schema("name"),
     "feature_sweep": batch_fake.schema("name"),
     "feature_part_boolean": batch_fake.schema("name", "operation", "base", "tools"),
     "document_object_delete": batch_fake.schema("objects"),
@@ -89,6 +91,8 @@ def test_Should_flag_the_dropped_reference_When_a_geometry_step_makes_the_batch_
     # Assert
     assert envelope["status"] == "SPEC_FAILED"
     assert _audit(envelope)["status"] == "FLAGGED"
+    assert envelope["structured_content"]["failed_step"] == 0
+    assert "suspect_steps" not in envelope["detail"].get("data", {})
 
 
 def test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_between_steps():
@@ -101,6 +105,8 @@ def test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_betw
     # Assert
     assert envelope["status"] == "SPEC_FAILED"
     assert "Fillet.Base DROPPED" in envelope["text"]
+    assert envelope["structured_content"]["failed_step"] == 0
+    assert envelope["detail"]["data"]["suspect_steps"] == [0, 0]
 
 
 @pytest.mark.parametrize("recompute", [True, False])
@@ -211,12 +217,7 @@ def _rebuild_the_sweep(document):
         sweep.degenerate = document.datum_moved
 
 
-REPEATS: list[bool] = []
-
-
-@step_mode.repeatable
-def _sweep_check(document, repeat=False):
-    REPEATS.append(repeat)
+def _sweep_check(document):
     if getattr(document.getObject("S"), "degenerate", False):
         raise transaction.RecomputeFailure("sweep.degenerate", "S added no volume (0 mm^3)")
 
@@ -227,9 +228,9 @@ def _value_check(document):
         raise transaction.RecomputeFailure("value.overwritten", "S no longer reads the value")
 
 
-def _sweep_document():
+def _sweep_document(datum_moved=False):
     document = batch_fake.Doc(["Sk"])
-    document.datum_moved = False
+    document.datum_moved = datum_moved
     document.on_recompute.append(_rebuild_the_sweep)
     return document
 
@@ -244,41 +245,35 @@ SWEEP_STEPS = {
 PAD3 = {"tool": "feature_pad", "params": {"name": "Pad3"}}
 
 
-@pytest.mark.parametrize(
-    ("steps", "first_suspect"),
-    [([SWEEP, DATUM], 0), ([SWEEP, PAD, DATUM], 1), ([SWEEP, PAD, PAD3, DATUM], 2)],
-)
-def test_Should_refuse_the_batch_When_a_later_step_makes_an_earlier_sweep_degenerate(
-    steps, first_suspect
-):
+def test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built():
     # Arrange
-    document = _sweep_document()
+    document = _sweep_document(datum_moved=True)
 
     # Act
-    envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+    envelope = _run(document, SWEEP_STEPS, SCHEMAS, [PAD, SWEEP, PAD3])
 
     # Assert
     assert envelope["status"] == "RECOMPUTE_ERROR"
-    assert envelope["structured_content"]["failed_step"] == 0
+    assert envelope["structured_content"]["failed_step"] == 1
     assert envelope["detail"]["code"] == "sweep.degenerate"
-    assert envelope["detail"]["data"]["suspect_steps"] == [first_suspect, len(steps) - 1]
+    assert "suspect_steps" not in envelope["detail"].get("data", {})
     assert envelope["structured_content"]["mutation"]["rolled_back"] is True
 
 
-def test_Should_commit_and_run_the_repeat_cheaply_When_no_step_breaks_the_sweep():
+def test_Should_commit_When_a_later_step_degrades_a_sweep_that_still_builds_a_shape():
     # Arrange
+    # Three single calls commit this too: the later step's post-verify grades its own objects, and
+    # FreeCAD reports the degenerate sweep as up to date. A batch holds the same result.
     document = _sweep_document()
-    REPEATS.clear()
 
     # Act
-    envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, PAD])
+    envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, PAD, DATUM])
 
     # Assert
     assert envelope["status"] == "OK"
-    assert REPEATS == [False, True]
 
 
-def test_Should_run_a_check_that_pins_a_written_value_once_When_a_later_step_rewrites_it():
+def test_Should_pass_a_check_that_pins_a_written_value_When_a_later_step_rewrites_it():
     # Arrange
     document = _sweep_document()
     table = {
@@ -377,84 +372,141 @@ def _check_the_cut(document):
     document.getObject("B").State
 
 
-def test_Should_commit_When_a_deferred_batch_drops_a_reference_of_an_object_already_invalid():
+@pytest.mark.parametrize("recompute", [True, False])
+def test_Should_fail_the_batch_When_an_object_was_already_invalid_before_it(recompute):
     # Arrange
+    # A single call fails on any invalid object at its recompute; a batch does the same.
     document = _filleted_document()
+    document.on_recompute.clear()
     document.getObject("Fillet").valid = False
 
     # Act
-    envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD], recompute=False)
+    envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD], recompute=recompute)
+
+    # Assert
+    assert envelope["status"] == "RECOMPUTE_ERROR"
+    assert "Fillet" in envelope["text"]
+
+
+def _external_geometry_document():
+    """``Sk2`` projects three edges of ``Pad0``; a moved datum drops one at the next recompute."""
+    document = batch_fake.Doc(["Sk0", "Pad0", "Sk2"])
+    document.refs[("Sk2", "ExternalGeometry", "Pad0")] = ["Edge1", "Edge2", "Edge3"]
+    document.datum_moved = False
+
+    def drop_the_third_edge(doc):
+        if doc.datum_moved:
+            doc.refs[("Sk2", "ExternalGeometry", "Pad0")] = ["Edge1", "Edge2"]
+
+    document.on_recompute.append(drop_the_third_edge)
+    return document
+
+
+def _add_geometry(_document, _params):
+    return ["Sk2"]
+
+
+SKETCH_STEPS = {
+    **REFERENCE_STEPS,
+    "sketch_add_geometry": batch_fake.step_tool(
+        "sketch_add_geometry", _add_geometry, state_name="Sk2"
+    ),
+}
+ADD_GEOMETRY = {"tool": "sketch_add_geometry", "params": {"sketch": "Sk2"}}
+
+
+def test_Should_flag_the_dropped_reference_When_a_single_datum_edit_drops_an_external_edge():
+    # Arrange
+    document = _external_geometry_document()
+    op = lambda doc: _set_datum(doc, {})  # noqa: E731
+
+    # Act
+    _, envelope = transaction.run_mutation(document, "h", "set datum", op, fp_before=batch_fake.FP)
+
+    # Assert
+    assert envelope["status"] == "SPEC_FAILED"
+    assert _audit(envelope)["status"] == "FLAGGED"
+
+
+@pytest.mark.parametrize("recompute", [True, False])
+def test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge(
+    recompute,
+):
+    # Arrange
+    document = _external_geometry_document()
+
+    # Act
+    envelope = _run(
+        document, SKETCH_STEPS, SCHEMAS, [DATUM, PAD, ADD_GEOMETRY], recompute=recompute
+    )
+
+    # Assert
+    assert envelope["status"] == "SPEC_FAILED"
+    assert "Sk2.ExternalGeometry DROPPED" in envelope["text"]
+    assert envelope["structured_content"]["mutation"]["rolled_back"] is True
+
+
+def _delete_and_fillet_document():
+    document = batch_fake.Doc(["Pad0", "F"])
+    document.refs[("F", "Base", "Pad0")] = ["Edge1", "Edge2"]
+    deleted: set = set()
+
+    def delete(doc, params):
+        for name in params["objects"]:
+            doc.removeObject(name)
+            doc.refs.pop((name, "Base", "Pad0"), None)
+        return list(params["objects"])
+
+    def fillet(doc, params):
+        doc.addObject("PartDesign::Fillet", params["name"])
+        doc.refs[(params["name"], "Base", "Pad0")] = ["Edge3", "Edge4"]
+        return [params["name"]]
+
+    table = {
+        "document_object_delete": batch_fake.step_tool(
+            "document_object_delete",
+            delete,
+            precheck=lambda _doc: deleted.update(["F"]),
+            deleted=deleted,
+            report=lambda _doc: {"deleted": ["F"]},
+        ),
+        "feature_fillet": batch_fake.step_tool("feature_fillet", fillet),
+    }
+    return document, table
+
+
+@pytest.mark.parametrize("recompute", [True, False])
+def test_Should_commit_When_a_step_creates_again_the_name_an_earlier_step_deleted(recompute):
+    # Arrange
+    document, table = _delete_and_fillet_document()
+    steps = [
+        {"tool": "document_object_delete", "params": {"objects": ["F"]}},
+        {"tool": "feature_fillet", "params": {"name": "F"}},
+    ]
+
+    # Act
+    envelope = _run(document, table, SCHEMAS, steps, recompute=recompute)
 
     # Assert
     assert envelope["status"] == "OK"
+    assert document.refs[("F", "Base", "Pad0")] == ["Edge3", "Edge4"]
 
 
-def _record(owner, prop, names, target="Pad0", mapped=None):
-    entries = [
-        {"mapped": mapped and mapped[i], "indexed": name, "missing": False, "witness": None}
-        for i, name in enumerate(names)
-    ]
-    return {"owner": owner, "prop": prop, "target": target, "entries": entries}
-
-
-def test_Should_keep_only_the_last_record_of_a_link_When_two_steps_write_it():
+def test_Should_report_the_post_verify_of_each_step_When_the_batch_recomputes():
     # Arrange
-    first = _record("Fillet", "Base", ["Edge1", "Edge2"])
-    second = _record("Fillet", "Base", ["Edge1"])
-    other = _record("Pad2", "Profile", [], target="Sk")
+    document = _filleted_document()
+    document.on_recompute.clear()
 
     # Act
-    merged = tnp_guard.record_step_writes([first, other], [second], ["Fillet"], None)
+    envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD])
 
     # Assert
-    assert merged == [other, second]
-
-
-def test_Should_drop_a_record_When_a_later_step_clears_it_on_a_touched_object():
-    # Arrange
-    binding = _record("X", "ExpressionEngine[Length]", ["Length"], target="Vars")
-    kept = _record("Y", "Base", ["Edge1"])
-
-    # Act
-    written = tnp_guard.record_step_writes([binding, kept], [], ["X"], None)
-
-    # Assert
-    assert written == [kept]
-
-
-def test_Should_keep_an_earlier_write_When_a_later_step_leaves_the_record_as_it_found_it():
-    # Arrange
-    earlier = _record("Fillet", "Base", ["Edge1", "Edge2"])
-    baseline = [_record("Fillet", "Base", ["Edge1", "Edge2"])]
-    reading = [_record("Fillet", "Base", ["Edge1", "Edge2"])]
-
-    # Act
-    written = tnp_guard.record_step_writes([earlier], reading, ["Fillet"], baseline)
-
-    # Assert
-    assert written == [earlier]
-
-
-def test_Should_take_the_new_spelling_When_a_recompute_only_renumbered_a_written_record():
-    # Arrange
-    written = [_record("Sk", "ExternalGeometry", ["Edge3", "Edge7"], mapped=["m3", "m7"])]
-    renumbered = [_record("Sk", "ExternalGeometry", ["Edge5", "Edge7"], mapped=["m3", "m7"])]
-    dropped = [_record("Sk", "ExternalGeometry", ["Edge5"], mapped=["m3"])]
-
-    # Act
-    rebased = tnp_guard.rebase_renumbered(written, renumbered)
-    kept = tnp_guard.rebase_renumbered(written, dropped)
-
-    # Assert
-    assert rebased == renumbered
-    assert kept == written
-
-
-def test_Should_mark_the_solid_and_boolean_result_checks_repeatable_When_they_are_built():
-    # Arrange / Act
-    solid = features._solid_result_check("S", False, "sweep.invalid_result", [])
-    boolean = features._part_boolean_result_check("B", "cut", ["A", "T"])
-
-    # Assert
-    assert step_mode.is_repeatable(solid)
-    assert step_mode.is_repeatable(boolean)
+    entries = envelope["structured_content"]["steps"]
+    assert [entry["post_verify"]["passed"] for entry in entries] == [True, True]
+    assert document.recomputes == 2
+    assert (
+        "post_verify"
+        not in _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM], False)["structured_content"][
+            "steps"
+        ][0]
+    )

@@ -1036,15 +1036,12 @@ def _solid_result_check(
 ) -> Callable[..., None]:
     """Return a recompute check that the new feature is a valid solid that changed the Body.
 
-    A repeat (``repeat=True``, a batch running it again after a later step) skips the Boolean-
-    operation check, which can hold the interpreter for seconds on a large shape.
-
     FreeCAD reports a degenerate sweep or loft as up to date: a spine in the profile plane builds
     a zero-volume shape, a subtractive cut that misses the Body removes nothing, and a
     self-intersecting sweep leaves a shape that fails the Boolean-operation check.
     """
 
-    def check(document: object, repeat: bool = False) -> None:
+    def check(document: object) -> None:
         feature = document.getObject(feature_name)
         shape = getattr(feature, "Shape", None)
         if shape is None or shape.isNull():
@@ -1067,14 +1064,12 @@ def _solid_result_check(
                 code, f"{feature_name} {verb} no volume ({changed:g} mm^3)"
             )
         shapes = [getattr(document.getObject(name), "Shape", None) for name in inputs]
-        if (
-            not repeat
-            and len(shape.Faces) <= _BOP_CHECK_MAX_FACES
-            and not _has_bspline_edge([*shapes, base_shape])
+        if len(shape.Faces) <= _BOP_CHECK_MAX_FACES and not _has_bspline_edge(
+            [*shapes, base_shape]
         ):
             _require_clean_bop_check(feature_name, shape, code)
 
-    return step_mode.repeatable(check)
+    return check
 
 
 def _has_bspline_edge(shapes: list[object]) -> bool:
@@ -4491,7 +4486,7 @@ def _part_boolean_result_check(name: str, operation: str, inputs: list[str]) -> 
     """
     subject = f"the {operation} {name} of {', '.join(map(str, inputs))}"
 
-    def check(document: object, repeat: bool = False) -> None:
+    def check(document: object) -> None:
         result = document.getObject(name)
         if _FAILED_STATES & set(result.State):
             raise transaction.RecomputeFailure(
@@ -4502,7 +4497,7 @@ def _part_boolean_result_check(name: str, operation: str, inputs: list[str]) -> 
             raise transaction.RecomputeFailure(
                 "part_boolean.empty_result", f"{subject} left no solid"
             )
-        if not repeat and not shape.isValid():
+        if not shape.isValid():
             raise transaction.RecomputeFailure(
                 "part_boolean.invalid_result", f"{subject} built an invalid shape"
             )
@@ -4512,7 +4507,7 @@ def _part_boolean_result_check(name: str, operation: str, inputs: list[str]) -> 
                 "part_boolean.empty_result", f"{subject} left no solid of positive volume"
             )
 
-    return step_mode.repeatable(check)
+    return check
 
 
 def feature_part_boolean(

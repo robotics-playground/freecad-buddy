@@ -18,8 +18,17 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 
 from freecad_buddy.contracts import ResultEnvelope
-from freecad_buddy.usecases import tnp_guard
 from freecad_buddy.usecases.documents import ValidationError
+
+
+@dataclass
+class StepOutcome:
+    """What one applied step reports to the batch: what its own post-verify needs."""
+
+    touched: list[str]
+    deleted: frozenset[str]
+    removed_bindings: list[tuple[str, str]]
+    recompute_check: Callable[[object], None] | None
 
 
 @dataclass
@@ -29,37 +38,21 @@ class StepRun:
     handle: str
     document: object
     index: int = 0
-    # The first step applied since the last recompute: steps from it on may have caused a failure.
-    since: int = 0
-    suspects: tuple[int, int] | None = None
-    # True once every step has been applied: only then does a failure belong to a step.
+    # True once every step has been applied: only then does a failure of the commit belong to a
+    # step.
     applied_all: bool = False
+    # ``(first, last)``: set while a deferred batch closes the steps since its last close, so a
+    # failure there names the range that may hold the cause.
+    suspects: tuple[int, int] | None = None
     touched: list[str] = field(default_factory=list)
     # The refusal a step raised before its op; it names the batch failure's status and code.
     refusal: ValidationError | None = None
-    # Filled by each step's precheck and op, read by the bracket after the ops ran.
-    deleted: set[str] = field(default_factory=set)
-    removed_bindings: list[tuple[str, str]] = field(default_factory=list)
-    # The references the steps wrote, each read right after its step and before any recompute.
-    written_references: list[tnp_guard.RefRecord] = field(default_factory=list)
-    # The references of the whole document right after a recompute between steps; the next step's
-    # written references are the ones that differ from it, so a rewrite FreeCAD made at that
-    # recompute does not read as the step's own write.
-    baseline: list[tnp_guard.RefRecord] | None = None
-    # The references of each object a step created, as the step left them: the audit's baseline
-    # for objects that were not in the document before the batch.
-    created_references: list[tnp_guard.RefRecord] = field(default_factory=list)
-    # ``(step index, owners, check)``: runs at the first recompute after its step, and at later
-    # ones when the check is repeatable.
-    recompute_checks: list[tuple[int, list[str], Callable[[object], None]]] = field(
-        default_factory=list
-    )
+    # The step applied last; the batch reads it to verify that step.
+    last: StepOutcome | None = None
     # The objects each step reports on, by step index: its own object, else everything it touched.
     owners: dict[int, list[str]] = field(default_factory=dict)
     # Object Name -> index of the step that deleted it.
     deleted_at: dict[str, int] = field(default_factory=dict)
-    # The Names each step touched, by step index.
-    touched_by_step: dict[int, list[str]] = field(default_factory=dict)
     # ``{object name: reader}``: reads the state of an object a step reported; a later step wins.
     state_readers: dict[str, Callable[[object], dict]] = field(default_factory=dict)
     # Step index -> the tool's ``report``; the batch reads it again after the final recompute.
@@ -70,23 +63,6 @@ class StepRun:
 
 
 _ACTIVE: ContextVar[StepRun | None] = ContextVar("fcb_batch_step", default=None)
-
-
-def repeatable(check: Callable[[object], None]) -> Callable[[object], None]:
-    """Mark a recompute check that reads only the shape its own step built.
-
-    Such a check holds at every later recompute unless something broke the object, so the batch
-    runs it again after later steps, as ``check(document, repeat=True)``; the repeat may skip a
-    costly part the first run covered. A check that pins a value its step wrote does not qualify:
-    a later step may rewrite that value on purpose.
-    """
-    check.repeatable = True
-    return check
-
-
-def is_repeatable(check: Callable[[object], None]) -> bool:
-    """Whether ``check`` was marked by ``repeatable``."""
-    return getattr(check, "repeatable", False)
 
 
 def active() -> StepRun | None:
@@ -126,31 +102,18 @@ def apply_step(
     """
     if precheck is not None:
         precheck(run.document)
-    run.deleted.update(deleted or ())
-    for name in deleted or ():
+    deleted_names = frozenset(deleted or ())
+    for name in deleted_names:
         run.deleted_at[name] = run.index
         run.state_readers.pop(name, None)
-    existing = {obj.Name for obj in run.document.Objects}
     run.in_op = True
     try:
         touched = list(op(run.document) or [])
     finally:
         run.in_op = False
     run.touched.extend(name for name in touched if name not in run.touched)
-    run.touched_by_step[run.index] = touched
-    # Only the touched objects, and of those only what differs from the state the step started
-    # from: FreeCAD may have rewritten a reference at a recompute between steps.
-    reading = tnp_guard.snapshot_references(run.document, touched)
-    created = {name for name in touched if name not in existing}
-    run.created_references.extend(r for r in reading if r["owner"] in created)
-    run.written_references = tnp_guard.record_step_writes(
-        run.written_references, reading, touched, run.baseline
-    )
-    run.baseline = None
-    run.removed_bindings.extend(removed_bindings)
+    run.last = StepOutcome(touched, deleted_names, list(removed_bindings), recompute_check)
     run.owners[run.index] = [state_name] if state_name else list(touched)
-    if recompute_check is not None:
-        run.recompute_checks.append((run.index, run.owners[run.index], recompute_check))
     if report is not None:
         run.reports[run.index] = report
     if state_name:

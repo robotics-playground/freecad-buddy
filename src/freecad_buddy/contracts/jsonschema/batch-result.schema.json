@@ -2,6 +2,9 @@
   "$defs": {
     "BatchStepResult": {
       "properties": {
+        "post_verify": {
+          "$ref": "#/$defs/PostVerifyBlock"
+        },
         "result": {
           "type": "object"
         },

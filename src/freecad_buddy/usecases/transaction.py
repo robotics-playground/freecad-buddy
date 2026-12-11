@@ -91,6 +91,18 @@ class RecomputeFailure(RuntimeError):
         self.code = code
 
 
+class StepVerifyFailed(RuntimeError):
+    """A batch step's own post-verify failed; ``block`` is the block ``post_verify`` returned.
+
+    The bracket reports that block as the batch's, so a step's failure has the status and the
+    audit it has as a single call.
+    """
+
+    def __init__(self, block: PostVerifyBlock) -> None:
+        super().__init__(block["explanation"])
+        self.block = block
+
+
 class _ResolvedRegistry:
     """A ``DocumentRegistry``-shaped façade over one already-resolved document, holding no lock.
 
@@ -366,6 +378,30 @@ def post_verify(
         return _block(True, True, fully_constrained, tnp_audit, False, explanation)
 
     return _block(True, True, fully_constrained, tnp_audit, True, None)
+
+
+def recompute_and_verify(
+    document: object,
+    handle: str,
+    touched: list[str],
+    refs_before: list,
+    deleted: frozenset[str] = frozenset(),
+    removed_bindings: Collection[tuple[str, str]] = (),
+    recompute_check: Callable[[object], None] | None = None,
+) -> PostVerifyBlock:
+    """Recompute after an op, run its ``recompute_check``, then ``post_verify`` it.
+
+    The references the op left are read before the recompute, so the audit can tell what the op
+    wrote from what FreeCAD changed underneath it. ``recompute_check`` raises
+    ``RecomputeFailure`` to fail the mutation with a code.
+    """
+    refs_written = tnp_guard.snapshot_references(document)
+    document.recompute()
+    if recompute_check is not None:
+        recompute_check(document)
+    return post_verify(
+        document, handle, touched, refs_before, refs_written, deleted, removed_bindings
+    )
 
 
 def _rollback_status(block: PostVerifyBlock) -> TerminalStatus:
@@ -654,8 +690,7 @@ def run_mutation(
     recompute_check: Callable[[object], None] | None = None,
     removed_bindings: Collection[tuple[str, str]] = (),
     recompute: bool = True,
-    written_references: Callable[[], list] | None = None,
-    created_references: Callable[[], list] | None = None,
+    verified_report: Callable[[], PostVerifyBlock] | None = None,
 ) -> tuple[object, ResultEnvelope]:
     """Execute ``op`` on ``document`` inside the mutation bracket; return the document + envelope.
 
@@ -704,11 +739,9 @@ def run_mutation(
         ``op``, and the block says so (``deferred``). A failed op aborts without a recompute, since
         a recompute would rebuild the other unverified objects and break the proof, which is then
         digest equality on the unrecomputed document.
-    :param written_references: reads the references ``op`` wrote, in place of the whole-document
-        reading the bracket takes after ``op``; for an ``op`` that recomputes inside itself, which
-        would otherwise make a reference FreeCAD rewrote there read as written by ``op``.
-    :param created_references: reads the references of the objects ``op`` created, as ``op`` left
-        them; the audit grades them like the ones the document held before the mutation.
+    :param verified_report: for an ``op`` that recomputes and runs ``post_verify`` itself after each
+        of its parts (a batch): the block of the last part. The bracket then runs no recompute,
+        check or ``post_verify`` of its own. A part that fails raises ``StepVerifyFailed``.
     :raises ValueError: two fingerprints carry differing serializer tags.
     """
     params = params or {}
@@ -727,8 +760,7 @@ def run_mutation(
         recompute_check,
         removed_bindings,
         recompute,
-        written_references,
-        created_references,
+        verified_report,
     )
     full_block = envelope["structured_content"]["mutation"]
     _audit_after(sink, tool, handle, params, full_block)
@@ -750,8 +782,7 @@ def _bracket(
     recompute_check: Callable[[object], None] | None = None,
     removed_bindings: Collection[tuple[str, str]] = (),
     recompute: bool = True,
-    written_references: Callable[[], list] | None = None,
-    created_references: Callable[[], list] | None = None,
+    verified_report: Callable[[], PostVerifyBlock] | None = None,
 ) -> tuple[object, ResultEnvelope]:
     """The bracket ``run_mutation`` wraps; it writes the ``before`` line, not the ``after``."""
     params_digest = _params_digest(params)
@@ -788,27 +819,25 @@ def _bracket(
     failure_code: str | None = None
     try:
         touched = list(op(document) or [])
-        # Read the references the op leaves behind before recompute runs, so the audit can tell
-        # what the op wrote from what FreeCAD changed underneath it.
-        refs_written = (
-            written_references()
-            if written_references is not None
-            else tnp_guard.snapshot_references(document)
-        )
-        if recompute:
-            document.recompute()
-            if recompute_check is not None:
-                recompute_check(document)
-            if created_references is not None:
-                refs_before = refs_before + created_references()
-            report = post_verify(
-                document, handle, touched, refs_before, refs_written, deleted, removed_bindings
+        if verified_report is not None:
+            report = verified_report()
+        elif recompute:
+            report = recompute_and_verify(
+                document,
+                handle,
+                touched,
+                refs_before,
+                deleted,
+                removed_bindings,
+                recompute_check,
             )
         else:
             # The flag survives a save, so a reopen seeds the unverified set with this edit even
             # when the op recomputed (a dress-up does) and purged it.
             shim.touch_objects(document, touched)
             report = _deferred_block()
+    except StepVerifyFailed as exc:
+        report = exc.block
     except RecomputeFailure as exc:
         failure_code = exc.code
         report = _block(False, NOT_MEASURED, None, _unrun_tnp_audit(), False, str(exc))

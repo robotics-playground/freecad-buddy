@@ -5,22 +5,26 @@ Stdlib only.
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
-from freecad_buddy.contracts.mutation import MutationBlock
+from freecad_buddy.contracts.mutation import MutationBlock, PostVerifyBlock
 
 
 class BatchStepResult(TypedDict):
     tool: str  # the step's tool
     result: dict  # that tool's result payload without its mutation block
+    # The step's own post-verify, run right after the step's recompute. Present only when the
+    # batch recomputes and the step changed the document; a deferred batch checks no step.
+    post_verify: NotRequired[PostVerifyBlock]
 
 
 class BatchResult(TypedDict, total=False):
     doc: str  # required
     steps: list[BatchStepResult]  # one entry per step, in order; empty on a failed batch
-    # 0-based index of the failing step; None when the batch passed. A failed recompute or final
-    # post-verify names the last step applied before it, and `detail.data.suspect_steps` holds
-    # the `[first, last]` steps since the previous recompute that may have caused it.
+    # 0-based index of the failing step; None when the batch passed. A batch that recomputes
+    # names the step whose own post-verify failed. A deferred batch fails only where it closes
+    # the earlier steps before a step that reads geometry: it names the last of those, and
+    # `detail.data.suspect_steps` holds the `[first, last]` steps that may have caused it.
     failed_step: int | None
     # The state each object the steps built has after the final recompute, by object Name: a
     # feature_state or a sketch_state. Present only on a passed batch that recomputed.

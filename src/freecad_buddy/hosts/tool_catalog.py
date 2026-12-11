@@ -1478,8 +1478,8 @@ def _batch_spec() -> ToolSpec:
                 "recompute": {
                     "type": "boolean",
                     "default": True,
-                    "description": "batch-level; false skips the final recompute and "
-                    "post-verify and the touched objects join the unverified set (AD-5)",
+                    "description": "batch-level; false skips the recompute and post-verify "
+                    "after each step and the touched objects join the unverified set (AD-5)",
                 },
                 "confirm": _CONFIRM_SCHEMA,
             },
@@ -1490,17 +1490,18 @@ def _batch_spec() -> ToolSpec:
         "snapshot, one undo step, one post-verify. Use it to chain edits (parameters, sketch "
         "geometry, features) in one call instead of one call per edit. Each step is "
         "{tool, params} with that tool's own input; steps skip their own recompute, and the "
-        "batch recomputes before a step that reads geometry and once at the end. A failing "
-        "step rolls back the whole batch and names failed_step; a failed recompute names the last "
-        "step applied before it and detail.data.suspect_steps [first, last], the steps since the "
-        "previous recompute that may have caused it. "
+        "batch recomputes after every step and runs that step's full post-verify, as a chain of "
+        "single calls would. The first step that fails is failed_step; it rolls back the whole "
+        "batch. With recompute false no step is checked: the batch closes the earlier steps "
+        "before a step that reads geometry, and a failure there names the last of them and "
+        "detail.data.suspect_steps [first, last], the steps since the previous close. "
         f"At most {batch.MAX_STEPS} steps. Refused before it starts "
         "(INVALID_INPUT, started false): batch.invalid_step (unknown or non-step tool, params "
         "carrying doc/confirm/recompute, an unknown or missing top-level key) and "
         "batch.name_collision (a name a step creates repeats in the batch or is already an "
-        "object). Result {doc, steps: [{tool, result}], failed_step, states, undo_steps, "
-        "mutation}; states holds the final state of each object the steps built and a step's "
-        "recompute-dependent values (a bound expression value) are read after the final "
+        "object). Result {doc, steps: [{tool, result, post_verify}], failed_step, states, "
+        "undo_steps, mutation}; states holds the final state of each object the steps built and "
+        "a step's recompute-dependent values (a bound expression value) are read after the final "
         "recompute (not_measured with recompute false); undo_steps is 1 for the whole batch. "
         "The run budget is the sum of the steps' budgets. Previewable with preview_dry_run.",
         timeout_s=120.0,

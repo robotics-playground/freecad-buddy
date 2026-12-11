@@ -1,11 +1,12 @@
 """``document_batch``: ordered typed mutation steps as one AD-5 mutation (AD-36).
 
-The batch takes one gate, one snapshot, one transaction, one post-verify and one fingerprint pair
-for all its steps. Each step is a typed tool run in step mode (``step_mode``): its op edits the
-batch document inside the batch's transaction and the batch alone recomputes. The batch recomputes
-before a step whose tool reads geometry (``unverified.reads_geometry``) when an earlier step
-changed the document, and once at the end unless batch ``recompute`` is ``False``. Any step that
-raises aborts and rolls back the whole batch.
+The batch takes one gate, one snapshot, one transaction and one fingerprint pair for all its
+steps. Each step is a typed tool run in step mode (``step_mode``): its op edits the batch document
+inside the batch's transaction. With ``recompute`` true the batch then recomputes and runs that
+step's full post-verify, as a single call does, so the first step that fails is the failed step.
+With ``recompute`` false it does what a chain of deferred calls does: no check per step, a close
+of the earlier steps before a step whose tool reads geometry, and the touched objects join the
+unverified set. Any step that raises aborts and rolls back the whole batch.
 """
 
 from __future__ import annotations
@@ -15,7 +16,14 @@ from collections.abc import Callable, Mapping
 
 from freecad_buddy.contracts import ResultEnvelope
 from freecad_buddy.usecases import confirm as confirm_gate
-from freecad_buddy.usecases import shim, step_mode, tnp_guard, transaction, unverified
+from freecad_buddy.usecases import (
+    result_projection,
+    shim,
+    step_mode,
+    tnp_guard,
+    transaction,
+    unverified,
+)
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 from freecad_buddy.usecases import features
 from freecad_buddy.usecases.features import _object_state as object_state
@@ -273,82 +281,42 @@ def document_batch(
         results: list[dict] = []
         failed_step: list[int] = []
 
-        checked: set[int] = set()
+        final_block: list[dict] = []
 
-        def check(checked_document: object, applied: int) -> None:
-            """Run the checks due at the recompute that just ran; the first failure names its step.
-
-            A check runs at the first recompute after its step, where it reads the state its own
-            step produced. A repeatable check (``step_mode.repeatable``) runs again at every later
-            recompute, so a later step that changes what the checked shape is built from, without
-            reading geometry itself, cannot hide the break. A check that pins a value its step
-            wrote runs once: a later step may rewrite that value on purpose.
-            """
-            for index, owners, recompute_check in run.recompute_checks:
-                if index > applied or _deleted_later(run, index, owners):
-                    continue
-                if index in checked and not step_mode.is_repeatable(recompute_check):
-                    continue
-                repeat = index in checked
-                checked.add(index)
-                try:
-                    if repeat:
-                        recompute_check(checked_document, repeat=True)
-                    else:
-                        recompute_check(checked_document)
-                except Exception as exc:
-                    if not isinstance(exc, transaction.RecomputeFailure) and any(
-                        run.deleted_at.get(owner, -1) > index for owner in owners
-                    ):
-                        # An object a later step deleted: the check has nothing to read.
-                        continue
-                    failed_step.append(index)
-                    # A check that passed at an earlier recompute broke since the last one.
-                    run.suspects = (run.since if repeat else index, applied)
-                    raise
+        def last_block() -> dict:
+            """The block of the last verified step; a batch of no-ops has none and checks now."""
+            if final_block:
+                return final_block[0]
+            return transaction.recompute_and_verify(
+                run.document, handle, [], tnp_guard.snapshot_references(run.document)
+            )
 
         def op(batch_document: object) -> list[str]:
-            stale = False
-            broken_before = {name for name, _ in unverified.invalid_objects(batch_document)}
-            # A deferred batch has no final audit, so one that recomputes between steps audits
-            # the references itself at the end.
-            refs_before = (
-                tnp_guard.snapshot_references(batch_document)
-                if not recompute and any(unverified.reads_geometry(s["tool"]) for s in steps[1:])
-                else None
-            )
+            # The objects a deferred batch touched since its last close, and the step that began it.
+            members: list[str] = []
+            since = 0
             for index, step in enumerate(steps):
                 tool = step["tool"]
-                if stale and unverified.reads_geometry(tool):
-                    try:
-                        batch_document.recompute()
-                    except Exception as exc:
-                        failed_step.append(index - 1)
-                        run.suspects = (run.since, index - 1)
-                        raise transaction.RecomputeFailure(
-                            RECOMPUTE_ERROR_CODE,
-                            f"the recompute after step {index - 1} raised {type(exc).__name__}: "
-                            f"{exc}; the cause is one of steps {run.since}..{index - 1}",
-                        ) from exc
-                    stale = False
-                    _refuse_broken_recompute(
-                        batch_document, broken_before, run, index - 1, failed_step
+                if members and unverified.reads_geometry(tool):
+                    _close_applied_steps(
+                        batch_document, handle, members, since, index - 1, run, failed_step
                     )
-                    if recompute:
-                        check(batch_document, index - 1)
-                    run.baseline = tnp_guard.snapshot_references(batch_document)
-                    run.written_references = tnp_guard.rebase_renumbered(
-                        run.written_references, run.baseline
-                    )
-                    run.since = index
+                    members = []
                 run.index = index
+                run.last = None
                 try:
+                    refs_before = (
+                        tnp_guard.snapshot_references(batch_document) if recompute else None
+                    )
                     with step_mode.running(run):
                         envelope = op_table[tool](
                             held, doc=handle, recompute=False, **step["params"]
                         )
                     if envelope["status"] != "OK":
                         raise ValidationError(envelope.get("text") or envelope["status"])
+                    block = None
+                    if recompute and run.last is not None:
+                        block = _verify_step(batch_document, handle, run.last, refs_before)
                 except Exception as exc:
                     failed_step.append(index)
                     if isinstance(exc, ValidationError) and not run.in_op:
@@ -356,13 +324,16 @@ def document_batch(
                     raise
                 result = dict(envelope["structured_content"])
                 result.pop("mutation", None)
-                results.append({"tool": tool, "result": result})
-                stale = True
+                entry = {"tool": tool, "result": result}
+                if block is not None:
+                    entry["post_verify"] = _wire_block(block)
+                    final_block[:] = [block]
+                results.append(entry)
+                if not recompute and run.last is not None:
+                    if not members:
+                        since = index
+                    members.extend(run.last.touched)
             run.applied_all = True
-            if refs_before is not None:
-                _refuse_flagged_references(
-                    batch_document, refs_before + run.created_references, run, broken_before
-                )
             return run.touched
 
         outcome = transaction.run_mutation(
@@ -375,13 +346,8 @@ def document_batch(
             params=params,
             fp_before=fp_before,
             state_probe=_batch_state(recompute),
-            # Filled by the steps' prechecks while the bracket runs; the audit reads it afterwards.
-            deleted=run.deleted,
-            recompute_check=lambda final_document: check(final_document, len(steps) - 1),
-            removed_bindings=run.removed_bindings,
             recompute=recompute,
-            written_references=lambda: run.written_references,
-            created_references=lambda: run.created_references,
+            verified_report=last_block if recompute else None,
         )
         rebound.append(outcome[0])
         mutation = (outcome[1].get("structured_content") or {}).get("mutation") or {}
@@ -437,11 +403,8 @@ def _shape_result(
     index = None if passed or not failed_step else failed_step[0]
     suspects = run.suspects
     if index is None and not passed and run.applied_all and block["post_verify"]["passed"] is False:
-        # The final recompute or check failed: the last step ran before it. A recompute failure
-        # was caused by a step since the previous recompute; a validity or constraint failure
-        # (the recompute was clean) can come from any step.
+        # Every step passed its own post-verify, so the commit failed: the last step ran before it.
         index = len(steps) - 1
-        suspects = (run.since if not block["post_verify"]["recompute_clean"] else 0, index)
     content["failed_step"] = index
     if passed:
         _read_results_again(document, results, run, recompute)
@@ -472,69 +435,67 @@ def _shape_result(
         envelope["text"] = f"{TOOL} failed at {cause}; {outcome_text}. {envelope['text']}"
 
 
-def _refuse_broken_recompute(
+def _verify_step(
+    document: object, handle: str, step: step_mode.StepOutcome, refs_before: list
+) -> dict:
+    """Recompute and run the post-verify of one applied step, as a single call does.
+
+    :raises transaction.StepVerifyFailed: the step's post-verify failed.
+    :raises transaction.RecomputeFailure: the step's own recompute check failed.
+    """
+    block = transaction.recompute_and_verify(
+        document,
+        handle,
+        step.touched,
+        refs_before,
+        step.deleted,
+        step.removed_bindings,
+        step.recompute_check,
+    )
+    if not block["passed"]:
+        raise transaction.StepVerifyFailed(block)
+    return block
+
+
+def _close_applied_steps(
     document: object,
-    broken_before: set[str],
-    run: step_mode.StepRun,
+    handle: str,
+    members: list[str],
+    since: int,
     last_applied: int,
+    run: step_mode.StepRun,
     failed_step: list[int],
 ) -> None:
-    """Fail the batch when a recompute between steps left an object broken that was sound before.
+    """Close the steps applied since the last close, as the close of a chain of deferred calls.
 
-    The broken object belongs to a step already applied, so the failure names the last applied
-    step and the range since the previous recompute, not the step about to read the shape.
+    A deferred batch checks nothing per step, but a step that reads geometry must read built
+    shapes. The recompute and the post-verify of the steps since the last close run here; the
+    cause of a failure is one of those steps, so the failure names the last one with the range.
     """
-    broken = [name for name, _ in unverified.invalid_objects(document) if name not in broken_before]
-    if not broken:
-        return
-    run.suspects = (run.since, last_applied)
+    present = [name for name in members if document.getObject(name) is not None]
+    refs_before = tnp_guard.snapshot_references(document)
+    run.suspects = (since, last_applied)
     failed_step.append(last_applied)
-    raise transaction.RecomputeFailure(
-        RECOMPUTE_ERROR_CODE,
-        f"the recompute after step {last_applied} left {len(broken)} object(s) invalid: "
-        f"{', '.join(broken[:20])}; the cause is one of steps {run.since}..{last_applied}",
-    )
+    try:
+        document.recompute()
+    except Exception as exc:
+        raise transaction.RecomputeFailure(
+            RECOMPUTE_ERROR_CODE,
+            f"the recompute after step {last_applied} raised {type(exc).__name__}: {exc}; "
+            f"the cause is one of steps {since}..{last_applied}",
+        ) from exc
+    block = transaction.post_verify(document, handle, present, refs_before)
+    if not block["passed"]:
+        raise transaction.StepVerifyFailed(block)
+    failed_step.pop()
+    run.suspects = None
 
 
-class TnpAuditFlagged(Exception):
-    """A deferred batch's recompute between steps changed a reference no step wrote."""
-
-    def __init__(self, message: str, tnp_audit: dict) -> None:
-        super().__init__(message)
-        self.tnp_audit = tnp_audit
-
-
-def _refuse_flagged_references(
-    document: object, refs_before: list, run: step_mode.StepRun, broken_before: set[str]
-) -> None:
-    """Fail the batch when the references differ from before in a way no step wrote.
-
-    The batch recomputed between steps, so FreeCAD may have rewritten a reference of an object
-    no step touched. An object already invalid before the batch does not count.
-    """
-    audit = tnp_guard.audit_references(
-        document,
-        refs_before,
-        run.written_references,
-        frozenset(run.deleted),
-        removed_bindings=run.removed_bindings,
-    )
-    if audit["status"] != "FLAGGED":
-        return
-    failing = [
-        finding
-        for finding in audit["findings"]
-        if finding["verdict"] not in ("PASS", "RE_BASELINED")
-        and finding["owner"] not in broken_before
-    ]
-    if failing:
-        raise TnpAuditFlagged(
-            "TNP audit flagged {} reference(s): {}".format(
-                len(failing),
-                "; ".join(f"{f['owner']}.{f['prop']} {f['verdict']}" for f in failing),
-            ),
-            audit,
-        )
+def _wire_block(block: dict) -> dict:
+    """A step's ``post_verify`` block as the wire carries it: the audit in its wire form."""
+    wire = dict(block)
+    wire["tnp_audit"] = result_projection.wire_audit(block["tnp_audit"])
+    return wire
 
 
 def _name_suspects(envelope: ResultEnvelope, suspects: tuple[int, int]) -> None:
