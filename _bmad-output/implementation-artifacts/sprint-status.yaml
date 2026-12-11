@@ -227,7 +227,7 @@ development_status:
   14-7-recompute-false-unverified-set-and-automatic-close: done
   14-7b-stale-unverified-and-frozen-warnings: done
   14-8-document-batch-tool: done
-  14-9-feature-freeze-and-feature-unfreeze: backlog
+  14-9-feature-freeze-and-feature-unfreeze: done
   14-10-bridge-overhead-budget-leg: backlog
   epic-14-retrospective: optional
 
