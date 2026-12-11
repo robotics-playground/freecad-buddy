@@ -7,7 +7,7 @@ what reads FreeCAD. Each case is a sequence a real FreeCAD recompute can produce
 import batch_fake
 import pytest
 
-from freecad_buddy.usecases import batch, transaction
+from freecad_buddy.usecases import batch, step_mode, transaction
 
 SCHEMAS = {
     "sketch_set_datum": batch_fake.schema("sketch", "value"),
@@ -217,7 +217,12 @@ def _rebuild_the_sweep(document):
         sweep.degenerate = document.datum_moved
 
 
+CHECKS: list[str] = []
+
+
+@step_mode.result_check
 def _sweep_check(document):
+    CHECKS.append("sweep")
     if getattr(document.getObject("S"), "degenerate", False):
         raise transaction.RecomputeFailure("sweep.degenerate", "S added no volume (0 mm^3)")
 
@@ -260,17 +265,49 @@ def test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_buil
     assert envelope["structured_content"]["mutation"]["rolled_back"] is True
 
 
-def test_Should_commit_When_a_later_step_degrades_a_sweep_that_still_builds_a_shape():
+@pytest.mark.parametrize(
+    ("steps", "last"),
+    [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+)
+def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
     # Arrange
-    # Three single calls commit this too: the later step's post-verify grades its own objects, and
-    # FreeCAD reports the degenerate sweep as up to date. A batch holds the same result.
     document = _sweep_document()
 
     # Act
-    envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, PAD, DATUM])
+    envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+
+    # Assert
+    assert envelope["status"] == "RECOMPUTE_ERROR"
+    assert envelope["structured_content"]["failed_step"] == 0
+    assert envelope["detail"]["code"] == "sweep.degenerate"
+    assert envelope["detail"]["data"]["suspect_steps"] == [0, last]
+    assert envelope["structured_content"]["mutation"]["rolled_back"] is True
+
+
+def test_Should_run_a_result_check_again_after_the_last_step_When_no_step_breaks_it():
+    # Arrange
+    document = _sweep_document()
+    CHECKS.clear()
+
+    # Act
+    envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, PAD])
 
     # Assert
     assert envelope["status"] == "OK"
+    assert CHECKS == ["sweep", "sweep"]
+
+
+def test_Should_not_run_a_result_check_again_When_the_batch_does_not_recompute():
+    # Arrange
+    document = _sweep_document()
+    CHECKS.clear()
+
+    # Act
+    envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, DATUM], recompute=False)
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert CHECKS == []
 
 
 def test_Should_pass_a_check_that_pins_a_written_value_When_a_later_step_rewrites_it():
@@ -293,6 +330,7 @@ def test_Should_pass_a_check_that_pins_a_written_value_When_a_later_step_rewrite
 def test_Should_skip_the_sweep_check_When_a_later_step_deleted_the_sweep():
     # Arrange
     document = _sweep_document()
+    CHECKS.clear()
     deleted: set = set()
 
     def forget_the_sweep(_document):
@@ -320,6 +358,7 @@ def test_Should_skip_the_sweep_check_When_a_later_step_deleted_the_sweep():
 
     # Assert
     assert envelope["status"] == "OK"
+    assert CHECKS == ["sweep"]
 
 
 def test_Should_commit_When_a_cut_by_two_tools_is_deleted_by_a_later_step():

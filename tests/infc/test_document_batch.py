@@ -877,6 +877,60 @@ class StepCheckTest(TwoWritesToOneObjectTest):
         self.assertNotIn("suspect_steps", envelope["detail"].get("data") or {})
 
 
+class ResultCheckAgainTest(TwoWritesToOneObjectTest):
+    """A result check runs again after the last step; a value-pin check does not."""
+
+    def plant_check(self, mark):
+        """Step 0's check passes when its step ends and fails at its second run."""
+        from freecad_buddy.usecases import step_mode, transaction
+
+        real = batch.step_mode.apply_step
+        runs = []
+
+        def check(_document):
+            runs.append(True)
+            if len(runs) > 1:
+                raise transaction.RecomputeFailure("test.degraded", "planted")
+
+        def planted(run, op, precheck, deleted, bindings, original, name, reader, *rest):
+            if run.index == 0:
+                original = step_mode.result_check(check) if mark else check
+            return real(run, op, precheck, deleted, bindings, original, name, reader, *rest)
+
+        batch.step_mode.apply_step = planted
+        return lambda: setattr(batch.step_mode, "apply_step", real)
+
+    def test_should_name_the_step_and_the_range_when_the_result_check_fails_at_the_end(self):
+        # Arrange
+        self.padded_body()
+        restore = self.plant_check(mark=True)
+        try:
+            # Act
+            envelope = self.run_batch([self.set_length(15.0), _box("Other")])
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["status"], "RECOMPUTE_ERROR", envelope.get("detail"))
+        self.assertEqual(envelope["detail"]["code"], "test.degraded")
+        self.assertEqual(envelope["structured_content"]["failed_step"], 0)
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [0, 1])
+        self.assertAlmostEqual(float(self.document().getObject("Pad").Length), 10.0)
+
+    def test_should_not_run_a_check_again_when_it_is_not_a_result_check(self):
+        # Arrange
+        self.padded_body()
+        restore = self.plant_check(mark=False)
+        try:
+            # Act
+            envelope = self.run_batch([self.set_length(15.0), _box("Other")])
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+
 class StepBoundaryTest(_BatchFixture):
     def test_should_run_a_single_tool_in_its_own_bracket_when_a_batch_ended_before_it(self):
         from freecad_buddy.usecases import features

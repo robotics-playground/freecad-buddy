@@ -333,6 +333,8 @@ def document_batch(
                     if not members:
                         since = index
                     members.extend(run.last.touched)
+            if recompute:
+                _recheck_results(batch_document, run, failed_step, len(steps) - 1)
             run.applied_all = True
             return run.touched
 
@@ -489,6 +491,26 @@ def _close_applied_steps(
         raise transaction.StepVerifyFailed(block)
     failed_step.pop()
     run.suspects = None
+
+
+def _recheck_results(
+    document: object, run: step_mode.StepRun, failed_step: list[int], last: int
+) -> None:
+    """Run the result checks of the steps again once every step is applied.
+
+    A later step can degrade a sweep, loft or boolean result without invalidating it, and the
+    post-verify of that later step grades only its own objects. A step whose objects a later
+    step deleted has nothing to read.
+    """
+    for index, owners, check in run.result_checks:
+        if _deleted_later(run, index, owners):
+            continue
+        try:
+            check(document)
+        except Exception:
+            failed_step.append(index)
+            run.suspects = (index, last)
+            raise
 
 
 def _wire_block(block: dict) -> dict:

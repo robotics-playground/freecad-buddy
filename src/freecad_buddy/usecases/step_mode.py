@@ -49,6 +49,11 @@ class StepRun:
     refusal: ValidationError | None = None
     # The step applied last; the batch reads it to verify that step.
     last: StepOutcome | None = None
+    # ``(step index, owners, check)`` of each result-validity check; the batch runs them again
+    # after its last step.
+    result_checks: list[tuple[int, list[str], Callable[[object], None]]] = field(
+        default_factory=list
+    )
     # The objects each step reports on, by step index: its own object, else everything it touched.
     owners: dict[int, list[str]] = field(default_factory=dict)
     # Object Name -> index of the step that deleted it.
@@ -63,6 +68,17 @@ class StepRun:
 
 
 _ACTIVE: ContextVar[StepRun | None] = ContextVar("fcb_batch_step", default=None)
+
+
+def result_check(check: Callable[[object], None]) -> Callable[[object], None]:
+    """Mark a recompute check that grades the shape its own step built.
+
+    The batch runs such a check again after its last step, since a later step can degrade the
+    shape without invalidating it. A check that pins a value its step wrote is not marked: a later
+    step may rewrite that value on purpose.
+    """
+    check.is_result_check = True
+    return check
 
 
 def active() -> StepRun | None:
@@ -114,6 +130,8 @@ def apply_step(
     run.touched.extend(name for name in touched if name not in run.touched)
     run.last = StepOutcome(touched, deleted_names, list(removed_bindings), recompute_check)
     run.owners[run.index] = [state_name] if state_name else list(touched)
+    if getattr(recompute_check, "is_result_check", False):
+        run.result_checks.append((run.index, run.owners[run.index], recompute_check))
     if report is not None:
         run.reports[run.index] = report
     if state_name:

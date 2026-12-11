@@ -22,9 +22,11 @@ class BatchResult(TypedDict, total=False):
     doc: str  # required
     steps: list[BatchStepResult]  # one entry per step, in order; empty on a failed batch
     # 0-based index of the failing step; None when the batch passed. A batch that recomputes
-    # names the step whose own post-verify failed. A deferred batch fails only where it closes
-    # the earlier steps before a step that reads geometry: it names the last of those, and
-    # `detail.data.suspect_steps` holds the `[first, last]` steps that may have caused it.
+    # names the step whose own post-verify failed. The result checks of sweeps, lofts and
+    # booleans run again after the last step: a failure there names the step that built the
+    # result, and `detail.data.suspect_steps` holds `[that step, last]`. A deferred batch fails
+    # only where it closes the earlier steps before a step that reads geometry: it names the
+    # last of them, and `suspect_steps` holds the `[first, last]` steps since the previous close.
     failed_step: int | None
     # The state each object the steps built has after the final recompute, by object Name: a
     # feature_state or a sketch_state. Present only on a passed batch that recomputed.
