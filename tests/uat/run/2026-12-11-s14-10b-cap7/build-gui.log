@@ -1,0 +1,9 @@
+### document_open {"path":"/tmp/fcb-1410b/cap7/src.FCStd"}  (9.10 s)
+OK null
+{"doc": "fcb-doc:iMhf9NEjbfjK6gLJg-xwlQ", "name": "src", "label": "src", "path": "/tmp/fcb-1410b/cap7/src.FCStd"}
+### script_exec {"doc":"fcb-doc:iMhf9NEjbfjK6gLJg-xwlQ","recompute":false,"code":"exec(open('/repo/tests/uat/run/2026-12-11-s1  (35.52 s)
+OK null
+{"doc": "fcb-doc:iMhf9NEjbfjK6gLJg-xwlQ", "stdout": "", "value_repr": "{'deleted': ['merger_head', 'print_layout', 'print_sensor_option2', 'seat_plug', 'sensor_option2'], 'touched_before': [], 'touched_after': ['axis_section_plane', 'blend_plane', 'clip_catch_plane', 'diagonal_section_plane', 'door_clear_plane', 'filament_axis', 'fitting_top_plane', 'funnel_bottom_plane', 'head_bottom_plane', 'neck_bottom_plane', 'taper_1_sketch', 'taper_2_sketch', 'taper_3_sketch', 'taper_4_sketch', 'taper_5_sketch', 'taper_6_sketch', 'taper_7_sketch', 'tube_end_plane'], 'objects': 110}", "fingerprint_before": "678126d82929b8ffc8418d10075bf1a35b8cef9302d8eee895db623748667e80", "fingerprint_after": "a6af5b941413028516d6837ff9a3681679e8be092de3d73dd77f56e14d196e3c", "changed": [{"name": "merger_head", "volume": null, "area": null, "com": null}, {"name": "print_sensor_option2", "volume": null, "area": null, "com": null}, {"name": "seat_plug", "volume": null, "area": null, "com": null}, {"name": "sensor_option2", "volume": null, "area": null, "com": null}], "new_errors": [], "undo_steps": 1, "unverified": ["axis_section_plane", "blend_plane", "clip_catch_plane", "diagonal_section_plane", "door_clear_plane", "filament_axis", "fitting_top_plane", "funnel_bottom_plane", "head_bottom_plane", "neck_bottom_plane", "taper_1_sketch", "taper_2_sketch", "taper_3_sketch", "taper_4_sketch", "taper_5_sketch", "taper_6_sketch", "taper_7_sketch", "tube_end_plane"], "frozen": []}
+### document_list {}  (0.14 s)
+OK null
+{"documents": [{"doc": "fcb-doc:iMhf9NEjbfjK6gLJg-xwlQ", "name": "src", "label": "cap7", "transient": false}]}

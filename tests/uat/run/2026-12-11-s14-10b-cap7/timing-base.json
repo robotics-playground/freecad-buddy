@@ -1,0 +1,183 @@
+{
+ "path": "/tmp/fcb-1410b/cap7/time-base.FCStd",
+ "n": 3,
+ "param": "right_fin_round_radius",
+ "runs": [
+  {
+   "mode": "unfrozen",
+   "target": 0.7,
+   "seconds": 90.98,
+   "status": "OK",
+   "fuse_rebuilt": true,
+   "fuse_volume_before": 6774.41,
+   "fuse_volume_after": null,
+   "changed": [
+    "clip_undercut",
+    "core_fins",
+    "left_leg",
+    "left_leg_round",
+    "merge_slot",
+    "merge_slot_pattern",
+    "outer_channel",
+    "outer_channel_pattern",
+    "print_core_with_deck",
+    "right_fin_bottom_round",
+    "sherpa_core_with_deck"
+   ],
+   "frozen": []
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.5,
+   "seconds": 0.14,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": 6772.89,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.7,
+   "seconds": 80.78,
+   "status": "OK",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": 6772.89,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": []
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.5,
+   "seconds": 0.1,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.7,
+   "seconds": 87.61,
+   "status": "OK",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": 6772.89,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": []
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.5,
+   "seconds": 0.1,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.7,
+   "seconds": 9.62,
+   "status": "OK",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": [
+    "sherpa_core_with_deck"
+   ]
+  },
+  {
+   "mode": "frozen",
+   "target": 0.5,
+   "seconds": 0.08,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.7,
+   "seconds": 4.82,
+   "status": "OK",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": [
+    "sherpa_core_with_deck"
+   ]
+  },
+  {
+   "mode": "frozen",
+   "target": 0.5,
+   "seconds": 5.12,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.7,
+   "seconds": 0.23,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  },
+  {
+   "mode": "frozen",
+   "target": 0.5,
+   "seconds": 5.16,
+   "status": "TIMEOUT",
+   "fuse_rebuilt": false,
+   "fuse_volume_before": null,
+   "fuse_volume_after": null,
+   "changed": [],
+   "frozen": null
+  }
+ ],
+ "base_value": "0.5 mm",
+ "freeze": {
+  "seconds": 0.21123554091900587,
+  "status": "OK",
+  "result": {
+   "doc": "fcb-doc:kGR1sMOilkaaS104N2RTkg",
+   "objects": [
+    {
+     "name": "sherpa_core_with_deck",
+     "state": "frozen",
+     "status": null,
+     "toggled": true
+    }
+   ],
+   "frozen": [
+    "sherpa_core_with_deck"
+   ],
+   "unverified": []
+  }
+ },
+ "median_unfrozen": 40.46,
+ "median_frozen": 4.970000000000001,
+ "ratio": 0.12283737024221454,
+ "unfreeze": {
+  "seconds": 5.11862679105252,
+  "status": "TIMEOUT",
+  "result": {}
+ }
+}

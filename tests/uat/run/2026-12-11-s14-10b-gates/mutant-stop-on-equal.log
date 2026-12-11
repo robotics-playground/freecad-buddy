@@ -1,0 +1,264 @@
+test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off (infc.test_fingerprint_link_cache.BypassTest.test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off) ... ok
+test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.BypassTest.test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned) ... <Exception> File '' does not exist!
+ERROR
+test_Should_serve_the_poisoned_entry_When_the_link_cache_is_read (infc.test_fingerprint_link_cache.BypassTest.test_Should_serve_the_poisoned_entry_When_the_link_cache_is_read) ... ok
+test_Should_still_reuse_plain_entries_When_link_cache_is_off (infc.test_fingerprint_link_cache.BypassTest.test_Should_still_reuse_plain_entries_When_link_cache_is_off) ... ok
+test_Should_class_only_App_Link_and_its_element_as_a_link (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_class_only_App_Link_and_its_element_as_a_link) ... ok
+test_Should_finish_with_the_fresh_record_When_the_target_of_a_link_is_removed (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_finish_with_the_fresh_record_When_the_target_of_a_link_is_removed) ... Link: Link broken!
+ok
+test_Should_not_key_a_link_When_it_names_a_sub_object (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_not_key_a_link_When_it_names_a_sub_object) ... ok
+test_Should_rebuild_the_link_When_the_sketch_it_names_changes_inside_an_unchanged_body (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_When_the_sketch_it_names_changes_inside_an_unchanged_body) ... ok
+test_Should_rebuild_the_link_every_pass_When_a_property_cannot_be_read (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_every_pass_When_a_property_cannot_be_read) ... ok
+test_Should_rebuild_the_link_every_pass_When_its_target_has_no_entry (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_every_pass_When_its_target_has_no_entry) ... ok
+test_Should_rebuild_the_link_every_pass_When_its_target_lives_in_another_document (infc.test_fingerprint_link_cache.CrossDocumentLinkTest.test_Should_rebuild_the_link_every_pass_When_its_target_lives_in_another_document) ... ok
+test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves (infc.test_fingerprint_link_cache.LinkArrayTest.test_Should_change_the_digest_When_the_datum_axis_of_a_polar_array_moves) ... ok
+test_Should_rebuild_both_links_When_the_target_of_the_chain_changes (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_both_links_When_the_target_of_the_chain_changes) ... ok
+test_Should_rebuild_nothing_When_the_chain_is_unchanged (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_nothing_When_the_chain_is_unchanged) ... ok
+test_Should_rebuild_only_the_chain_When_only_the_chain_moves (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_only_the_chain_When_only_the_chain_moves) ... ok
+test_Should_keep_the_digest_format_When_the_document_has_no_link (infc.test_fingerprint_link_cache.LinkFreeDigestTest.test_Should_keep_the_digest_format_When_the_document_has_no_link) ... ok
+test_Should_rebuild_the_link_When_ElementCount_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_ElementCount_changes) ... ok
+test_Should_rebuild_the_link_When_LinkPlacement_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_LinkPlacement_changes) ... ok
+test_Should_rebuild_the_link_When_Placement_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_Placement_changes) ... ok
+test_Should_rebuild_the_link_When_Scale_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_Scale_changes) ... ok
+test_Should_rebuild_the_link_When_an_array_element_moves (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_an_array_element_moves) ... ok
+test_Should_rebuild_the_link_When_the_linked_sub_element_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_the_linked_sub_element_changes) ... ok
+test_Should_rebuild_the_link_and_keep_the_digest_When_LinkTransform_changes_alone (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_and_keep_the_digest_When_LinkTransform_changes_alone) ... ok
+test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes) ... ok
+test_Should_change_the_digest_When_the_link_moves_and_restore_it_When_it_moves_back (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_change_the_digest_When_the_link_moves_and_restore_it_When_it_moves_back) ... ok
+test_Should_equal_a_fresh_pass_When_the_link_entry_is_reused (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_equal_a_fresh_pass_When_the_link_entry_is_reused) ... ok
+test_Should_keep_mass_properties_on_a_reused_link_entry_When_the_link_is_unchanged (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_keep_mass_properties_on_a_reused_link_entry_When_the_link_is_unchanged) ... ok
+test_Should_list_the_moved_link_in_changed_When_only_the_link_moved (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_list_the_moved_link_in_changed_When_only_the_link_moved) ... ok
+test_Should_rebuild_no_entry_When_nothing_changed_between_two_passes (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_rebuild_no_entry_When_nothing_changed_between_two_passes) ... ok
+test_Should_equal_a_fresh_pass_When_a_polar_array_starts_to_use_a_cached_pad (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_equal_a_fresh_pass_When_a_polar_array_starts_to_use_a_cached_pad) ... ok
+test_Should_equal_a_fresh_pass_When_an_array_starts_to_use_a_cached_box (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_equal_a_fresh_pass_When_an_array_starts_to_use_a_cached_box) ... ok
+test_Should_keep_the_box_entry_When_the_first_pass_reads_the_array (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_keep_the_box_entry_When_the_first_pass_reads_the_array) ... ok
+test_Should_fingerprint_equal_on_mass_properties_When_a_fingerprinted_document_reopens (infc.test_fingerprint_link_cache.SavedShapeTest.test_Should_fingerprint_equal_on_mass_properties_When_a_fingerprinted_document_reopens) ... ok
+test_Should_save_the_same_geometry_and_element_map_When_the_document_was_fingerprinted (infc.test_fingerprint_link_cache.SavedShapeTest.test_Should_save_the_same_geometry_and_element_map_When_the_document_was_fingerprinted) ... ok
+test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone) ... ok
+test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned) ... ok
+test_Should_close_the_transaction_of_the_bracket_name_When_it_is_left_open (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_close_the_transaction_of_the_bracket_name_When_it_is_left_open) ... ok
+test_Should_leave_a_transaction_of_another_name_open_When_closing_the_bracket_name (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_a_transaction_of_another_name_open_When_closing_the_bracket_name) ... ok
+test_Should_leave_no_transaction_open_When_the_op_raises_before_its_first_write (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_raises_before_its_first_write) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_and_commits (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_and_commits) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_and_fails (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_and_fails) ... ok
+test_Should_leave_no_transaction_open_When_the_op_writes_nothing_and_commits (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_leave_no_transaction_open_When_the_op_writes_nothing_and_commits) ... ok
+test_Should_let_the_next_undo_revert_the_next_change_When_a_no_write_call_came_first (infc.test_mutation_protocol.ApplicationTransactionTest.test_Should_let_the_next_undo_revert_the_next_change_When_a_no_write_call_came_first) ... ok
+test_a_committed_mutation_writes_both_digests (infc.test_mutation_protocol.AuditRecordTest.test_a_committed_mutation_writes_both_digests) ... ok
+test_a_preview_copy_writes_no_mutation_lines_to_the_host_sink (infc.test_mutation_protocol.AuditRecordTest.test_a_preview_copy_writes_no_mutation_lines_to_the_host_sink) ... ok
+test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests (infc.test_mutation_protocol.AuditRecordTest.test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests) ... FAIL
+test_a_setup_failure_still_writes_both_lines (infc.test_mutation_protocol.AuditRecordTest.test_a_setup_failure_still_writes_both_lines) ... ok
+test_with_no_sink_passed_the_lines_go_to_the_host_sink (infc.test_mutation_protocol.AuditRecordTest.test_with_no_sink_passed_the_lines_go_to_the_host_sink) ... ok
+test_a_failing_commit_closes_the_transaction_and_rolls_back (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_commit_closes_the_transaction_and_rolls_back)
+R5: a commit that raises must not leave the transaction open for the next one to eat. ... ok
+test_a_failing_post_commit_fingerprint_is_reported_rather_than_raised (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_post_commit_fingerprint_is_reported_rather_than_raised)
+The commit already happened, so the envelope must report it, not claim a rollback. ... ok
+test_a_failing_pre_bracket_fingerprint_returns_an_envelope_and_opens_no_transaction (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_pre_bracket_fingerprint_returns_an_envelope_and_opens_no_transaction) ... ok
+test_a_failing_savecopy_returns_an_envelope_and_leaks_no_snapshot (infc.test_mutation_protocol.BracketGuardTest.test_a_failing_savecopy_returns_an_envelope_and_leaks_no_snapshot) ... ok
+test_commit_deletes_the_snapshot_and_leaves_no_open_transaction (infc.test_mutation_protocol.CommitPathTest.test_commit_deletes_the_snapshot_and_leaves_no_open_transaction) ... ok
+test_commit_leaves_the_new_object_on_the_document (infc.test_mutation_protocol.CommitPathTest.test_commit_leaves_the_new_object_on_the_document) ... ok
+test_passing_op_commits_and_reports_both_fingerprints (infc.test_mutation_protocol.CommitPathTest.test_passing_op_commits_and_reports_both_fingerprints) ... ok
+test_should_list_the_new_pad_and_the_body_it_changed_when_a_pad_commits (infc.test_mutation_protocol.CommitPathTest.test_should_list_the_new_pad_and_the_body_it_changed_when_a_pad_commits) ... ok
+test_should_keep_the_centre_of_a_sketch_compound_when_a_display_mesh_is_attached (infc.test_mutation_protocol.DisplayMeshFingerprintTest.test_should_keep_the_centre_of_a_sketch_compound_when_a_display_mesh_is_attached) ... ok
+test_should_return_the_full_record_when_only_the_bytes_differ (infc.test_mutation_protocol.EarlyStopProofTest.test_should_return_the_full_record_when_only_the_bytes_differ) ... FAIL
+test_should_return_the_plain_fresh_record_when_no_entry_differs (infc.test_mutation_protocol.EarlyStopProofTest.test_should_return_the_plain_fresh_record_when_no_entry_differs) ... FAIL
+test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change (infc.test_mutation_protocol.EarlyStopProofTest.test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change) ... FAIL
+test_should_stop_when_expected_lacks_an_object (infc.test_mutation_protocol.EarlyStopProofTest.test_should_stop_when_expected_lacks_an_object) ... ok
+test_should_stop_without_a_cache_write_when_a_link_entry_differs (infc.test_mutation_protocol.EarlyStopProofTest.test_should_stop_without_a_cache_write_when_a_link_entry_differs) ... ok
+test_a_shape_failure_reports_the_sketch_grade_as_not_measured (infc.test_mutation_protocol.NotMeasuredTest.test_a_shape_failure_reports_the_sketch_grade_as_not_measured)
+The sketch loop never ran, so its verdict is unmeasured rather than inapplicable. ... ok
+test_a_sketch_grading_failure_reports_validity_as_not_measured (infc.test_mutation_protocol.NotMeasuredTest.test_a_sketch_grading_failure_reports_validity_as_not_measured) ... ok
+test_a_successful_mutation_reports_real_booleans (infc.test_mutation_protocol.NotMeasuredTest.test_a_successful_mutation_reports_real_booleans) ... ok
+test_an_object_with_a_null_shape_enters_the_digest (infc.test_mutation_protocol.NullShapeFingerprintTest.test_an_object_with_a_null_shape_enters_the_digest) ... ok
+test_an_object_failing_isvalid_fails_post_verify_and_rolls_back (infc.test_mutation_protocol.PostVerifyFailureTest.test_an_object_failing_isvalid_fails_post_verify_and_rolls_back) ... BadPad: No object linked
+ok
+test_an_unconstrained_sketch_hard_fails_post_verify_and_names_the_sketch (infc.test_mutation_protocol.PostVerifyFailureTest.test_an_unconstrained_sketch_hard_fails_post_verify_and_names_the_sketch) ... ok
+test_recompute_failure_classes_as_recompute_error (infc.test_mutation_protocol.PostVerifyFailureTest.test_recompute_failure_classes_as_recompute_error) ... BadPad: No object linked
+ok
+test_a_raising_op_reports_the_audit_it_never_ran_as_unsupported (infc.test_mutation_protocol.RollbackProofTest.test_a_raising_op_reports_the_audit_it_never_ran_as_unsupported) ... ok
+test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties (infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties) ... FAIL
+test_an_unprovable_rollback_never_claims_restoration_and_keeps_the_snapshot (infc.test_mutation_protocol.RollbackProofTest.test_an_unprovable_rollback_never_claims_restoration_and_keeps_the_snapshot)
+A snapshot that cannot reproduce the pre-state must report, not assert, restoration. ... ok
+test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path (infc.test_mutation_protocol.RollbackProofTest.test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path) ... FAIL
+test_raising_op_rolls_back_and_proves_it_by_rehash (infc.test_mutation_protocol.RollbackProofTest.test_raising_op_rolls_back_and_proves_it_by_rehash) ... FAIL
+test_rollback_deletes_the_snapshot_on_both_proof_paths (infc.test_mutation_protocol.RollbackProofTest.test_rollback_deletes_the_snapshot_on_both_proof_paths) ... FAIL
+test_rollback_leaves_no_open_transaction (infc.test_mutation_protocol.RollbackProofTest.test_rollback_leaves_no_open_transaction) ... ok
+test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails (infc.test_mutation_protocol.RollbackProofTest.test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails) ... FAIL
+test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ (infc.test_mutation_protocol.RollbackProofTest.test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ) ... FAIL
+test_should_restore_the_snapshot_when_the_bytes_differ_and_undo_was_unavailable (infc.test_mutation_protocol.RollbackProofTest.test_should_restore_the_snapshot_when_the_bytes_differ_and_undo_was_unavailable) ... ok
+test_snapshot_restore_preserves_the_document_label (infc.test_mutation_protocol.RollbackProofTest.test_snapshot_restore_preserves_the_document_label) ... ok
+test_the_exception_message_becomes_the_human_readable_explanation (infc.test_mutation_protocol.RollbackProofTest.test_the_exception_message_becomes_the_human_readable_explanation) ... ok
+test_cross_tag_comparison_propagates_the_contract_value_error (infc.test_mutation_protocol.SerializerTagTest.test_cross_tag_comparison_propagates_the_contract_value_error) ... ok
+test_should_remove_the_keys_When_the_operator_never_set_them (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_remove_the_keys_When_the_operator_never_set_them) ... ok
+test_should_remove_the_thumbnail_key_When_the_operator_never_set_it (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_remove_the_thumbnail_key_When_the_operator_never_set_it) ... ok
+test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot) ... FAIL
+test_should_restore_the_operator_settings_When_a_mutation_commits (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_operator_settings_When_a_mutation_commits) ... ok
+test_should_restore_the_operator_settings_When_saveCopy_raises (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_operator_settings_When_saveCopy_raises) ... ok
+test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot) ... FAIL
+test_should_save_with_the_operator_settings_When_document_save_follows_a_mutation (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_save_with_the_operator_settings_When_document_save_follows_a_mutation) ... ok
+test_should_turn_the_thumbnail_off_inside_saveCopy_and_restore_it_When_the_operator_set_it (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_turn_the_thumbnail_off_inside_saveCopy_and_restore_it_When_the_operator_set_it) ... ok
+test_should_write_the_snapshot_as_binary_brep_at_the_low_level_When_a_mutation_runs (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_write_the_snapshot_as_binary_brep_at_the_low_level_When_a_mutation_runs) ... ok
+test_clean_document_audits_clean (infc.test_mutation_protocol.TnpGuardTest.test_clean_document_audits_clean) ... ok
+test_layer_zero_flags_an_invalid_object (infc.test_mutation_protocol.TnpGuardTest.test_layer_zero_flags_an_invalid_object) ... BadPad: No object linked
+ok
+test_mutation_reports_unsupported_in_its_tnp_block_without_failing_on_that_alone (infc.test_mutation_protocol.TnpGuardTest.test_mutation_reports_unsupported_in_its_tnp_block_without_failing_on_that_alone) ... ok
+test_should_count_every_verdict_and_keep_only_non_pass_findings_when_flagged (infc.test_mutation_protocol.TnpGuardTest.test_should_count_every_verdict_and_keep_only_non_pass_findings_when_flagged) ... ok
+test_snapshot_records_a_sketch_external_geometry_reference (infc.test_mutation_protocol.TnpGuardTest.test_snapshot_records_a_sketch_external_geometry_reference) ... ok
+test_unsupported_reports_no_pass_when_the_element_map_is_unavailable (infc.test_mutation_protocol.TnpGuardTest.test_unsupported_reports_no_pass_when_the_element_map_is_unavailable) ... ok
+test_enable_undo_reports_the_state_the_document_actually_holds (infc.test_mutation_protocol.UndoProbeTest.test_enable_undo_reports_the_state_the_document_actually_holds) ... ok
+
+======================================================================
+ERROR: test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.BypassTest.test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_fingerprint_link_cache.py", line 614, in test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned
+    _, proof, record = transaction._prove_rollback(
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.document, expected, snapshot_path="", undo_enabled=True
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/repo/src/freecad_buddy/usecases/transaction.py", line 568, in _prove_rollback
+    restored = _restore_from_snapshot(document, snapshot_path)
+  File "/repo/src/freecad_buddy/usecases/transaction.py", line 498, in _restore_from_snapshot
+    restored = FreeCAD.openDocument(snapshot_path)
+OSError: File '' does not exist!
+
+======================================================================
+FAIL: test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests (infc.test_mutation_protocol.AuditRecordTest.test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 977, in test_a_rolled_back_mutation_writes_the_rollback_block_and_both_digests
+    self.assertEqual(post[7]["rollback_proven"], "rolled_back_verified")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_via_snapshot' != 'rolled_back_verified'
+- rolled_back_via_snapshot
++ rolled_back_verified
+
+
+======================================================================
+FAIL: test_should_return_the_full_record_when_only_the_bytes_differ (infc.test_mutation_protocol.EarlyStopProofTest.test_should_return_the_full_record_when_only_the_bytes_differ)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 466, in test_should_return_the_full_record_when_only_the_bytes_differ
+    self.assertEqual(record, plain)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: None != {'schema': 'fcb.fingerprint/1', 'serializ[803 chars]16f'}
+
+======================================================================
+FAIL: test_should_return_the_plain_fresh_record_when_no_entry_differs (infc.test_mutation_protocol.EarlyStopProofTest.test_should_return_the_plain_fresh_record_when_no_entry_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 452, in test_should_return_the_plain_fresh_record_when_no_entry_differs
+    self.assertEqual(record, fingerprint(self.document, fresh=True))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != {'schema': 'fcb.fingerprint/1', 'serializ[803 chars]16f'}
+
+======================================================================
+FAIL: test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change (infc.test_mutation_protocol.EarlyStopProofTest.test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 434, in test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change
+    self.assertEqual(proof_volumes, [1.0, 99.0 * BOX_W * BOX_H])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [1.0] != [1.0, 59400.0]
+
+Second list contains 1 additional elements.
+First extra element 1:
+59400.0
+
+- [1.0]
++ [1.0, 59400.0]
+
+======================================================================
+FAIL: test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties (infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 307, in test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties
+    self.assertTrue(block["rolled_back"], block["post_verify"]["explanation"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : RuntimeError: planted op failure; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint 9838ebcf03c477572ff4e0741b40e6b8455a5d614476c7850d33fbcf8a99a73b
+
+======================================================================
+FAIL: test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path (infc.test_mutation_protocol.RollbackProofTest.test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 206, in test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path
+    self.assertTrue(block["rolled_back"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_raising_op_rolls_back_and_proves_it_by_rehash (infc.test_mutation_protocol.RollbackProofTest.test_raising_op_rolls_back_and_proves_it_by_rehash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 190, in test_raising_op_rolls_back_and_proves_it_by_rehash
+    self.assertEqual(block["rollback_proven"], "rolled_back_verified")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_via_snapshot' != 'rolled_back_verified'
+- rolled_back_via_snapshot
++ rolled_back_verified
+
+
+======================================================================
+FAIL: test_rollback_deletes_the_snapshot_on_both_proof_paths (infc.test_mutation_protocol.RollbackProofTest.test_rollback_deletes_the_snapshot_on_both_proof_paths)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 336, in test_rollback_deletes_the_snapshot_on_both_proof_paths
+    self.assertEqual(_snapshot_leftovers(), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['/tmp/fcb-1410b/infc/workdir/tmp/FCB_TMP_[41 chars]65q'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'/tmp/fcb-1410b/infc/workdir/tmp/FCB_TMP_session_24141_a6d600f4/FCB_TMP_snap_zfcw065q'
+
+- ['/tmp/fcb-1410b/infc/workdir/tmp/FCB_TMP_session_24141_a6d600f4/FCB_TMP_snap_zfcw065q']
++ []
+
+======================================================================
+FAIL: test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails (infc.test_mutation_protocol.RollbackProofTest.test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 293, in test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails
+    self.assertEqual(block["rollback_proven"], "rolled_back_verified")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_via_snapshot' != 'rolled_back_verified'
+- rolled_back_via_snapshot
++ rolled_back_verified
+
+
+======================================================================
+FAIL: test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ (infc.test_mutation_protocol.RollbackProofTest.test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 240, in test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ
+    self.assertEqual(block["rollback_proven"], "rolled_back_verified")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_via_snapshot' != 'rolled_back_verified'
+- rolled_back_via_snapshot
++ rolled_back_verified
+
+
+======================================================================
+FAIL: test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 1308, in test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot
+    self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'rolled_back_via_snapshot'
+
+======================================================================
+FAIL: test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 1287, in test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot
+    self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'rolled_back_via_snapshot'
+
+----------------------------------------------------------------------
+Ran 98 tests in 1.441s
+
+FAILED (failures=12, errors=1)
+RESULT ok=False run=98 fail=12 err=1

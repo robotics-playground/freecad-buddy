@@ -1,0 +1,4 @@
+rc=3
+delete 5 ['merger_head', 'print_layout', 'print_sensor_option2', 'seat_plug', 'sensor_option2']
+after delete, no recompute, touched or invalid: ['neck_bottom_plane', 'head_bottom_plane', 'funnel_bottom_plane', 'filament_axis', 'axis_section_plane', 'fitting_top_plane', 'tube_end_plane', 'diagonal_section_plane', 'door_clear_plane', 'clip_catch_plane', 'blend_plane', 'taper_1_sketch', 'taper_2_sketch', 'taper_3_sketch', 'taper_4_sketch', 'taper_5_sketch', 'taper_6_sketch', 'taper_7_sketch']
+saved /tmp/fcb-1410b/cap7/cap7.FCStd objects 110

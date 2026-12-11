@@ -1,0 +1,4 @@
+Exception while processing file: /repo/tests/uat/run/2026-12-11-s14-10b-probe/d2_compound_nomap.py [This object is immutable, you can not set any attribute or call a method]
+print_core_with_deck cleared+compound 514.2 ms; map size doc before 273393 after 273393; wrapper 0
+print_core_with_deck cleared+compound 761.0 ms; map size doc before 273393 after 273393; wrapper 0
+(C) 2001-2026 FreeCAD contributors

@@ -1,0 +1,82 @@
+[
+ {
+  "tool": "document_open",
+  "seconds": 8.51,
+  "status": "OK",
+  "detail": "null",
+  "wall": "16:22:08"
+ },
+ {
+  "tool": "script_exec",
+  "seconds": 25.08,
+  "status": "OK",
+  "detail": "null",
+  "wall": "16:22:34"
+ },
+ {
+  "tool": "query_object",
+  "seconds": 0.16,
+  "status": "OK",
+  "detail": "null",
+  "wall": "16:22:34"
+ },
+ {
+  "tool": "feature_set_parameters",
+  "seconds": 120.57,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"TIMEOUT\", \"message\": \"marshaled call timed out\", \"data\": {\"marshal_timeout\": true, \"maybe_still_running\": true}}",
+  "wall": "16:24:34"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 0.12,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.\", \"data\": {\"started\": false, \"earlier_call_running\": true, \"running_s\": 120.1, \"budget_s\": 120.0}}",
+  "wall": "16:24:34"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 0.11,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.\", \"data\": {\"started\": false, \"earlier_call_running\": true, \"running_s\": 130.2, \"budget_s\": 120.0}}",
+  "wall": "16:24:45"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 0.4,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.\", \"data\": {\"started\": false, \"earlier_call_running\": true, \"running_s\": 140.7, \"budget_s\": 120.0}}",
+  "wall": "16:24:55"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 1.49,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.\", \"data\": {\"started\": false, \"earlier_call_running\": true, \"running_s\": 152.1, \"budget_s\": 120.0}}",
+  "wall": "16:25:06"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 0.19,
+  "status": "TIMEOUT",
+  "detail": "{\"code\": \"bridge.busy\", \"message\": \"An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.\", \"data\": {\"started\": false, \"earlier_call_running\": true, \"running_s\": 162.3, \"budget_s\": 120.0}}",
+  "wall": "16:25:17"
+ },
+ {
+  "tool": "document_list",
+  "seconds": 0.09,
+  "status": "OK",
+  "detail": "null",
+  "wall": "16:25:27"
+ },
+ {
+  "answered_after_s": 172.97
+ },
+ {
+  "tool": "document_close",
+  "seconds": 0.1,
+  "status": "INVALID_INPUT",
+  "detail": "{\"code\": \"INVALID_INPUT\", \"message\": \"document-suspect: a prior call timed out on this document; run a query_* read to confirm state before mutating\", \"data\": {}}",
+  "wall": "16:25:27"
+ }
+]
