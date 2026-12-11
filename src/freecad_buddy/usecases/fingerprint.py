@@ -134,9 +134,12 @@ def _serialize(shape: object) -> bytes:
     # link array builds on a read. A cached entry then keeps the bytes from before that read while
     # a fresh pass sees the cleared flag. Taking the shape into a throwaway compound clears the
     # flag before every write. FreeCAD's ``mapSubElement`` counts the sub-shapes while it builds
-    # the compound: 19 µs for a box, about 0.35 s for a 90,000-face solid, 1.3 s over a fresh
-    # fingerprint of the reference copy (about 5 % of computing those entries). Serializing a
-    # copy of the shape instead cost +29 % on that fingerprint, so it was rejected.
+    # the compound. Timed alone: 19 µs for a box, about 0.35 s for a 90,000-face solid, 1.32 s
+    # over the 89 objects of the reference copy. Timed end to end on that copy, old against new
+    # code in one session: +1.75 s (+11 %) on the after-fingerprint of a fin change that rebuilds
+    # the fuse, +4.4 s (+12 %) on a fresh rollback-proof fingerprint; the host was loaded, so part
+    # of each is noise. Serializing a copy of the shape instead cost +29 % on a fresh fingerprint,
+    # so it was rejected.
     Part.Compound([shape])
     if shim.export_binary_available():
         fd, path = tempfile.mkstemp(prefix="FCB_TMP_fp_", suffix=".bin", dir=temp_dir())
