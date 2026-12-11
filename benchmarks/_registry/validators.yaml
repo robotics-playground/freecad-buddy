@@ -4,7 +4,7 @@
 
 verify_shape:
   suite: g0/fault-injection/
-  validator_sha: "a416eda70beda2cb5f8b17ecbaf29318e394946742e26222c49834f8943c4c2a"
+  validator_sha: "701169bbe2b262e41be6a3e2ef98a7c973fee8e2a9799d1d8476772f3ca70943"
   last_run:
     run_id: fr-2026-12-11-1
     sensitivity: 1.0
@@ -110,7 +110,7 @@ audit_references:
 
 fingerprint:
   suite: g2/fault-injection/
-  validator_sha: "adef4df22c6c6d7d888018990173824ce24a40d69ad719f17f7c47de596c410c"
+  validator_sha: "8cf0d0678ba5b40811116efa63a338a7d6dec91b62aa24dff67b6100fa3732d3"
   last_run:
     run_id: g2-2026-12-11-1
     sensitivity: 0.0
@@ -126,7 +126,7 @@ fingerprint:
 
 run_mutation:
   suite: g2/fault-injection/
-  validator_sha: "ec5e8fb56ba32ce49d45b83bdca4b5c5f6bc845891d155c65ddf3b5f8c135f40"
+  validator_sha: "c7c41baa0ac91139122124c4bc4a0b4ad226f04891f42775ecda0cf9551d626c"
   last_run:
     run_id: g2-2026-12-11-1
     sensitivity: 0.0
