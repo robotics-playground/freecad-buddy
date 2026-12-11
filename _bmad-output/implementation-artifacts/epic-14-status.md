@@ -2,14 +2,14 @@
 
 Goal: GUI responsiveness and MCP call latency, per `_bmad-output/specs/spec-gui-responsiveness/SPEC.md` (CAP-1..CAP-8), 10 stories from its `stories.yaml`.
 Done: 14.3, 14.3b, 14.1, 14.2, 14.4, 14.4b, 14.5, 14.6, 14.7a, 14.7b, 14.8 — merged into feat/gui-responsiveness (14.8 merge 4165d8da)
-In progress: 14.9 feature_freeze/feature_unfreeze — branch feat/gui-responsiveness-14-9 from 31f8bfdd; builder-14-9 planning.
+In progress: 14.9 — built (head f370a670); verifier-14-9 and redteam-14-9 running.
 Pre-existing failures (do not chase): host `pytest tests/external` 18 failed / 2108 passed / 4 skipped, all host-environment (plan Appendix A). Host 26.3 infc numbers in plan Appendix B were taken before the no-host rule; treat as 14.3 hints only.
 Remaining: 14.9 freeze, 14.10 overhead budget
 Branch / head: feat/gui-responsiveness @ 31f8bfdd (local; origin at 464549a8, CI green); story branch feat/gui-responsiveness-14-9
 Blockers: none
 Open decisions: none (decisions 1-49 in epic-14-decisions.md)
 Open for the user to confirm: decision 9; every leader decision after decision 19; formatter files reverted (decision 36)
-Agents alive: builder-14-9
+Agents alive: builder-14-9 (standby), verifier-14-9, redteam-14-9
 Next: 14.9, then 14.10; push feat/gui-responsiveness after 14.10 (decision 3); epic close.
 Updated: 2026-12-11 at 31f8bfdd
 

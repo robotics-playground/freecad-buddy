@@ -1,0 +1,31 @@
+== baseline: 62 passed in 2.95s
+== M1-toggle-matching: 4 failed, 58 passed in 3.38s
+FAILED tests/external/test_freeze.py::test_Should_run_no_command_When_the_object_is_already_frozen
+FAILED tests/external/test_freeze.py::test_Should_select_and_toggle_only_the_unfrozen_object_When_the_request_is_mixed
+FAILED tests/external/test_freeze.py::test_Should_leave_the_set_unchanged_When_the_unfreeze_changes_nothing
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
+== M2-no-finally-restore: 2 failed, 60 passed in 0.32s
+FAILED tests/external/test_freeze.py::test_Should_restore_the_selection_When_the_command_raises
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
+== M3-toggle-error: 3 failed, 59 passed in 0.33s
+FAILED tests/external/test_freeze.py::test_Should_report_the_error_and_toggle_the_others_When_one_object_is_in_error
+FAILED tests/external/test_freeze.py::test_Should_leave_the_selection_and_the_undo_stack_When_the_only_object_is_in_error
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
+== M4a-batch-step: 2 failed, 60 passed in 0.32s
+FAILED tests/external/test_freeze.py::test_Should_keep_the_freeze_tools_out_of_the_step_and_preview_vocabularies_When_read
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
+== M4b-preview-op: 2 failed, 60 passed in 0.35s
+FAILED tests/external/test_freeze.py::test_Should_keep_the_freeze_tools_out_of_the_step_and_preview_vocabularies_When_read
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
+== M5-restore-unproven: 2 failed, 60 passed in 0.53s
+FAILED tests/external/test_gui_rollback_restore.py::test_Should_not_restore_When_the_rollback_is_not_proven
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
+== M6-clear-modified-always: 2 failed, 60 passed in 0.32s
+FAILED tests/external/test_gui_session.py::test_Should_never_set_modified_When_the_document_was_already_modified
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
+== M7-status-raw-freezed: 2 failed, 60 passed in 0.35s
+FAILED tests/external/test_query_status.py::test_Should_report_no_error_When_the_object_is_frozen_and_healthy
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
+== M8-unfreeze-no-unverified: 2 failed, 60 passed in 0.33s
+FAILED tests/external/test_freeze.py::test_Should_unfreeze_and_join_the_unverified_set_When_the_object_is_frozen
+FAILED tests/external/test_tree_text.py::test_should_match_the_code_table_when_the_skill_catalog_is_parsed
