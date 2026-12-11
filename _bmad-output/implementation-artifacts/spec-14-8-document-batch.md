@@ -21,7 +21,7 @@ context:
 
 ## Boundaries & Constraints
 
-**Always:** Steps skip their own recompute. The batch recomputes before a step whose tool reads geometry (`unverified.READS_GEOMETRY`) when an earlier step changed the document, and once at the end. Batch `recompute: false` skips only the final recompute and post-verify; its objects join the unverified set. The unverified set closes before the batch (AD-5) when the batch recomputes or any step reads geometry. Run budget = sum of the step budgets. Additive contracts only (AD-17, AD-28). `preview_dry_run` accepts a batch.
+**Always:** Steps skip their own recompute. The batch recomputes before a step whose tool reads geometry (`unverified.READS_GEOMETRY`) when an earlier step changed the document, and once at the end. Batch `recompute: false` skips only the final recompute and post-verify; its objects join the unverified set. The unverified set closes before the batch (AD-5) when the batch recomputes or any step reads geometry. Run budget = sum of the step budgets; a batch preview's budget is 60 s plus that sum. Additive contracts only (AD-17, AD-28). `preview_dry_run` accepts a batch.
 
 **Never:** `script_exec`, `preview_dry_run`, `document_*` lifecycle tools, `feature_freeze`, `feature_unfreeze` and `document_batch` are not steps. A step carries no `doc`, `confirm` or `recompute`. No new status. No design-doc edit. No second step vocabulary: step tools are exactly the tools declared in `READS_GEOMETRY`.
 
@@ -29,9 +29,10 @@ context:
 
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
-| Pass | 4 steps, all valid | `OK`; one undo entry; `steps: [{tool, result}]`, `failed_step: null`, `states`, one `mutation` block | N/A |
+| Pass | 4 steps, all valid | `OK`; one undo entry; `steps: [{tool, result}]`, `failed_step: null`, `states`, one `mutation` block; `undo_steps: 1` for the batch, `0` in each step result; step values that depend on a recompute (`bound[].value`) read after the final recompute, `not_measured` with `recompute: false` | N/A |
 | Failing step | step 2 raises | whole batch rolled back, digest equal; `failed_step: 2`; text names step and tool; `steps: []` | step's own refusal keeps `INVALID_INPUT` and its code; other failures `SPEC_FAILED` |
-| Final check fails | all steps pass, post-verify fails | rolled back; `failed_step: null` | status of the post-verify failure |
+| Recompute fails | a recompute between steps, or the final recompute or post-verify, fails | rolled back; `failed_step` is the last step applied before that recompute; `detail.data.suspect_steps: [first, last]` and the text name the steps since the previous recompute that may have caused it | status of the failure (`RECOMPUTE_ERROR` between steps) |
+| Too many steps | more than 50 steps | `ValidationError` (`INVALID_INPUT`); the schema carries `maxItems: 50` | nothing applied |
 | Name repeats or exists | two steps create `A`, or `A` is an object | `INVALID_INPUT` `batch.name_collision`, `data {started: false, step}` | nothing applied |
 | Invalid step | unknown or non-step tool; `doc`/`confirm`/`recompute` in params; unknown or missing top-level key | `INVALID_INPUT` `batch.invalid_step`, `data {started: false, step}` | nothing applied |
 | `recompute: false` | 2 box steps | `deferred: true`, `unverified` lists both, no final recompute | N/A |
@@ -71,6 +72,7 @@ context:
 - A step's precheck runs inside the batch transaction, because a later step's precheck reads objects an earlier step created.
 - The rollback proof reads `object_state` and every property back, since the batch cannot know before it starts which steps change state the shape fingerprint does not see.
 - A step's own refusal (raised before its op, by a precheck or a tool body) keeps `INVALID_INPUT` and its code when the rollback is proven; a failure inside an op is `SPEC_FAILED`, as in a single call. A refused step leaves the preview token usable.
+- A recompute between steps that leaves an object invalid which was sound at the start of the batch fails the batch there, naming the last applied step, not the step about to read the shape.
 - A step's recompute check runs after the final recompute. It is skipped when a later step touched or deleted the step's own object, since it would grade the earlier write against the later one.
 - Step results carry `feature_state` / `sketch_state` as unreadable (the object may predate the final recompute). A passed, recomputing batch adds `states`: one read per reported object after the final recompute.
 - A tool that reads the document through `with_document` before its bracket runs against `HeldRegistry`, which resolves only the batch document and takes no lock (the batch holds the registry lock).
@@ -92,3 +94,11 @@ context:
 | Edge | earlier step breaking an object blames the next geometry step | low | not patched: reported |
 | Edge | no `maxItems`; preview budget fixed 180 s | low | not patched: reported |
 | Gap | leak, refusal code, check attribution, delete step, deferred rollback, dress-up rollback, audit lines, names table values, extra key, budget, malformed preview | gaps | patched: 12 infc and 6 external tests added |
+
+Round 2 (leader's three items, before the second lens round):
+
+| Item | Change | Evidence |
+|------|--------|----------|
+| Blame on a failed recompute | `_refuse_broken_recompute` after a mid-batch recompute; the final failure names the last step; `suspect_steps`, text | 4 infc tests, mutant dies |
+| Stale step values | reports read again after the final recompute; `not_measured` with `recompute: false`; step `undo_steps` 0, batch `undo_steps` 1 | 3 infc tests, mutant dies |
+| `maxItems` and preview budget | `MAX_STEPS = 50` (100 min of main-thread budget at 120 s a step); preview budget = 60 s + batch sum | 3 external tests |

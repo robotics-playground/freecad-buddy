@@ -57,18 +57,27 @@ Raw MCP client (`tests/uat/run/2026-12-11-s14-8-uat/mcpcall.py`; the host tool c
 ## Review ledger (Blind opus high, Edge opus high, Gap sonnet medium)
 
 Triage table in the spec. Patched: earlier recompute checks graded against the final document; refusal status and code outside the precheck; relabel only on a proven rollback; token spent after the step prechecks; `states` keys; malformed preview steps; delete then recreate a name; 12 infc and 6 external tests for the gaps.
-Not patched (reported): step `report()` values are read before the recompute (set_expression `bound[].value`, `undo_steps`); an earlier step that leaves an object invalid is blamed on the next geometry step; no `maxItems` on `steps` and the run budget grows 120 s per step; `preview_dry_run` keeps its fixed 180 s budget for any batch size; `states` gets no reader for the "report" tools (primitives, booleans) — their step result carries the tool's own fields only; mapped-name steps need names known before the batch (a step cannot select an edge a step before it creates).
+Round-1 items not patched then, closed in round 2 below: stale step values; blame of the next geometry step; no `maxItems`; fixed preview budget. Still open: `states` gets no reader for the "report" tools (primitives, booleans) — their step result carries the tool's own fields only; mapped-name steps need names known before the batch (a step cannot select an edge a step before it creates).
 
 ## Mismatches with docs (not edited)
 
 1. Step params are checked at the top level only (known keys, required keys, no `doc`/`confirm`/`recompute`). mcp-tools-design §3.10 says "fail that tool's input schema". FreeCAD's Python has no JSON-schema validator (AD-12); a nested type error is refused by the step's own tool inside the batch and rolls the batch back with `failed_step`, not `started: false`. Accepted by the leader.
 2. A step's precheck runs inside the transaction (a later step's precheck reads objects an earlier step created), so a precheck refusal of step N is a rolled-back batch with `failed_step: N` and the step's own `INVALID_INPUT` code, not a refusal before start. Accepted.
 3. `steps` is `[]` on a failed batch; §3.10 says "one entry per step".
-4. `recompute_check` failures carry the step's index in `failed_step`; §3.10 says a failure in the final post-verify has `failed_step` null. A step's own check is treated as the step's failure.
-5. `BatchResult.states` is new (additive, decision of the leader).
+4. `failed_step` is never null on a failed batch (leader decision, round 2): a failed recompute or final post-verify names the last step applied before it, with `detail.data.suspect_steps`. §3.10 says a failure in the final post-verify has `failed_step` null.
+5. `BatchResult.states`, `BatchResult.undo_steps` and `detail.data.suspect_steps` are new (additive). `steps` has `maxItems` 50 (new). The preview budget of a batch is 60 s plus the batch budget, not the fixed 180 s.
 6. mcp-tools-design §3.10 marks the tool "planned" and the counts table says "`document_batch` planned": now built (design docs are for the leader).
 7. Step vocabulary lives in `unverified.READS_GEOMETRY` (26 tools), as for 14.7a, not in `tool_catalog.py`.
 
 ## Smell check
 
 Long Parameter List: `step_mode.apply_step` (8) and `document_batch` (8) — accepted, both mirror the bracket's own wide interface. Feature Envy: none. Duplicated Code: the step branch is written twice (`_feature_mutation`, `_sketch_mutation`), differing in the state reader and the report; accepted (a shared helper would take both tools' state functions as arguments). Dead Code: none left (`_touched_by` removed). Speculative Generality: `HeldRegistry` has one method because it is the one the tools call. Primitive Obsession: `failed_step` is a list used as an out-parameter of two closures — accepted, small scope.
+
+## Round 2 (before the second lens round)
+
+The leader asked to close three items first (commits after 113ef4db):
+1. **Blame.** After a recompute between steps, an object that is invalid and was sound at the start of the batch fails the batch (`RECOMPUTE_ERROR`, code `mutation.recompute_error`) with `failed_step` = the last applied step and `detail.data.suspect_steps = [first, last]`, the steps since the previous recompute. The final recompute or post-verify names the last step the same way. A step that reads geometry recomputes first, so its own range is usually that step alone; steps that read no geometry share one range. Tests: `RecomputeBlameTest` (5), mutant (no mid check) dies.
+2. **Stale step values.** After the commit the batch calls each step's `report` again; `bound[].value` is then the recomputed value. With `recompute: false` the rows read `not_measured`. A step's `undo_steps` reads 0; the batch result carries `undo_steps` 1. Tests: `StepValueTest` (3), mutant dies.
+3. **`maxItems` and preview budget.** `batch.MAX_STEPS = 50`: the budget adds 120 s per step, so 50 steps hold the FreeCAD main thread up to 100 minutes; a longer chain is two batches. Schema `maxItems` and a `ValidationError` over the limit. `preview_dry_run` budget = 60 s + the batch's summed budget (typed tools keep 180 s). Tests: 3 external.
+
+Evidence: full infc 1722 OK (1 skipped; `full-3.log`); external export 2345 passed, 15 failed (cua_wrapper 13, py_wrapper 2, host env), 6 skipped; `run_mcp_e2e` 29/29, `run_mcp_edge_cases` 14/14 and UAT re-run (4-step batch, one undo entry, screenshot `05-round2.png` inspected, `verify_state` satisfied) on a rebuilt image; schemas drift-clean; ruff clean.
