@@ -16,10 +16,12 @@ connect to it.
 
 | Tool group | Tools | Use |
 |------------|-------|-----|
-| Documents | `document_create`, `document_open`, `document_save`, `document_close`, `document_list`, `document_recompute`, `document_undo` | Open and manage `.FCStd` files |
-| Queries | `query_tree_summary`, `query_object`, `query_placement`, `query_mass_properties`, `query_dependencies`, `query_sketch_info`, `query_screenshot`, `query_capabilities` | Read the model and render it |
+| Documents | `document_create`, `document_open`, `document_save`, `document_close`, `document_list`, `document_recompute`, `document_undo`, `document_object_delete` | Open and manage `.FCStd` files |
+| Batch | `document_batch` | Run many typed steps as one checked change with one undo step |
+| Queries | `query_tree_summary`, `query_object`, `query_placement`, `query_mass_properties`, `query_dependencies`, `query_parameters`, `query_section`, `query_interference`, `query_sketch_info`, `query_screenshot`, `query_capabilities` | Read the model and render it |
 | Sketches | `sketch_create`, `sketch_add_geometry`, `sketch_add_constraint`, `sketch_set_datum`, `sketch_add_external_geometry`, `sketch_toggle_construction`, `sketch_remove_geometry`, `sketch_remove_constraint` | Build constrained sketches |
-| Features | `feature_body_create`, `feature_pad`, `feature_pocket`, `feature_revolve`, `feature_hole`, `feature_fillet`, `feature_chamfer`, `feature_mirror`, `feature_pattern`, `feature_datum`, `feature_set_parameters` | Build PartDesign solids |
+| Features | `feature_body_create`, `feature_pad`, `feature_pocket`, `feature_revolve`, `feature_loft`, `feature_sweep`, `feature_hole`, `feature_fillet`, `feature_chamfer`, `feature_mirror`, `feature_pattern`, `feature_datum`, `feature_parameters_define`, `feature_set_parameters`, `feature_set_expression`, `feature_part_primitive`, `feature_part_boolean` | Build PartDesign and Part solids, and drive parameters |
+| Freeze | `feature_freeze`, `feature_unfreeze` (GUI only) | Take a heavy object out of recompute, and put it back |
 | Preview | `preview_dry_run` | Measure a change before you apply it |
 | Verify | `verify_shape`, `verify_sketch`, `verify_recompute` | Check the model against stated expectations |
 | Export | `export_step`, `export_stl`, `export_3mf` | Write exchange files |
@@ -35,9 +37,37 @@ connect to it.
 4. Export it, then verify the file. An export tool returns `verified: false`. The export is done
    only when its paired `verify_export_*` tool passes.
 
+`script_exec` runs Python inside FreeCAD for an operation that no typed tool covers (see
+[Security](#security)).
+
 The `skills/` folder holds 15 agent skills: FreeCAD fundamentals, sketch strategy, PartDesign,
 datums, verification, troubleshooting, URDF/SDF export and more. They teach an agent how to use
 the tools well.
+
+### Speed and long calls
+
+The checks cost time on a large document, so the bridge keeps that cost low:
+
+- **Fast checks.** The rollback snapshot is written in binary BRep, and the document fingerprint
+  reuses unchanged objects. On a 117-object reference document, one small edit takes about 2 s,
+  down from about 26 s.
+- **Batch.** `document_batch` runs many typed steps as one change. It recomputes and fully checks
+  every step, makes one undo step, and rolls the whole batch back when a step fails. It names the
+  failed step in `failed_step`.
+- **Deferred recompute.** A mutating tool accepts `recompute: false`. The changed objects then go
+  into an "unverified" set. The next call that recomputes checks them first. `verify_*`,
+  `export_*` and the measuring `query_*` tools warn about unverified objects in scope
+  (`stale.unverified`).
+- **Freeze.** `feature_freeze` keeps a heavy object out of recompute until `feature_unfreeze`.
+  Results and checks warn about frozen objects (`stale.frozen`). The freeze is saved in the file,
+  and `document_undo` does not revert it. A freeze is refused while a task dialog is open in the
+  GUI.
+- **One call at a time.** FreeCAD runs one call at a time. A call that cannot start at once gets
+  `bridge.busy` with `started: false`, and nothing changes. Read tools carry `readOnlyHint`, so
+  a client can run them in parallel.
+- **Long calls.** Each call has a run budget (most tools: 120 s). `script_exec` takes `timeout_s`
+  (default 120 s, capped by the operator maximum). While a call runs, the server sends an MCP
+  progress notification every 5 s, so the client does not time out.
 
 ## Requirements
 
