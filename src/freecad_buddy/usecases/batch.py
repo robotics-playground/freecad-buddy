@@ -194,12 +194,26 @@ def find_name_collision(steps: list[dict], document: object) -> ResultEnvelope |
                 index,
             )
         if step["tool"] == "document_object_delete":
-            objects = step["params"].get("objects")
-            for name in objects if isinstance(objects, list) else []:
-                if isinstance(name, str):
-                    freed.add(name)
-                    seen.pop(name, None)
+            for name in _deleted_names(step["params"], document):
+                freed.add(name)
+                seen.pop(name, None)
     return None
+
+
+def _deleted_names(params: dict, document: object) -> list[str]:
+    """The Names a delete step frees: the listed objects and, when the document already holds
+    them, the members and dependents the delete takes with them (a Body's features, say).
+
+    An object an earlier step creates is not in the document yet, so only the listed Names count.
+    """
+    listed = [name for name in (params.get("objects") or []) if isinstance(name, str)]
+    try:
+        plan, _ = features._delete_plan(
+            document, listed, with_dependents=bool(params.get("with_dependents"))
+        )
+    except Exception:  # noqa: BLE001 - the step itself refuses what cannot be planned
+        plan = []
+    return listed + plan
 
 
 def batch_closes_set(steps: list[dict], recompute: bool) -> bool:
@@ -262,6 +276,14 @@ def document_batch(
         collision = find_name_collision(steps, document)
         if collision is not None:
             return document, collision
+        # What the close before the gate clears from the set. A chain of deferred calls clears it
+        # at the geometry-reading call, after the earlier edits, so the batch grades it again at
+        # its first close.
+        cleared = (
+            list(registry.unverified(handle))
+            if not recompute and batch_closes_set(steps, recompute)
+            else []
+        )
         token_digest = None
         if batch_closes_set(steps, recompute):
             # The close runs before the gate fingerprint, as for a single recomputing tool.
@@ -293,21 +315,24 @@ def document_batch(
             )
 
         def op(batch_document: object) -> list[str]:
-            # The objects a deferred batch touched since its last close, and the step that began it.
-            members: list[str] = []
+            # The objects a deferred batch grades at its next close: the ones it touched since
+            # the last close, and at first the ones the close before the gate cleared.
+            members: list[str] = list(cleared)
             since = 0
             applied = 0
+            dirty = False
             # The references of the document as the next step finds it: the batch starts from
             # them and each verified step leaves the reading its audit took, so no step reads
             # the document twice for the state the previous step ended in.
             refs_before = tnp_guard.snapshot_references(batch_document) if recompute else None
             for index, step in enumerate(steps):
                 tool = step["tool"]
-                if members and unverified.reads_geometry(tool):
+                if dirty and unverified.reads_geometry(tool):
                     _close_applied_steps(
                         batch_document, handle, members, since, applied, run, failed_step
                     )
                     members = []
+                    dirty = False
                 run.index = index
                 run.last = None
                 try:
@@ -337,8 +362,9 @@ def document_batch(
                     final_block[:] = [block]
                 results.append(entry)
                 if not recompute and run.last is not None:
-                    if not members:
+                    if not dirty:
                         since = index
+                        dirty = True
                     applied = index
                     members.extend(name for name in run.last.touched if name not in members)
             if recompute:

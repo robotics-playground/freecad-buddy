@@ -981,6 +981,70 @@ class ResultCheckAgainTest(TwoWritesToOneObjectTest):
         self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
 
 
+class OldMemberTest(TwoWritesToOneObjectTest):
+    """A deferred batch grades the objects that were unverified before it, as a chain does."""
+
+    def plant_shape_check_on_pad(self):
+        """``Pad`` fails ``verify_shape`` once the datum of ``Profile`` moved off its start value.
+
+        FreeCAD keeps such an object valid (``isValid()``), so only ``verify_shape`` sees it.
+        """
+        real = transaction.verify.verify_shape
+        document = self.document()
+
+        def planted(registry, doc=None, object=None, **kwargs):  # noqa: A002
+            moved = abs(float(document.getObject("Profile").Constraints[8].Value) - 0.0) > 1e-9
+            if object == "Pad" and moved:
+                return {"status": "SPEC_FAILED", "detail": {"message": "Pad: planted"}}
+            return real(registry, doc=doc, object=object, **kwargs)
+
+        transaction.verify.verify_shape = planted
+        return lambda: setattr(transaction.verify, "verify_shape", real)
+
+    def mark_pad_unverified(self):
+        self.registry.mark_unverified(self.handle, ["Pad"], self.document())
+
+    def datum_then_geometry_step(self):
+        return [
+            {
+                "tool": "sketch_set_datum",
+                "params": {"sketch": "Profile", "constraint": 9, "value": mm(5.0)},
+            },
+            {"tool": "sketch_create", "params": {"name": "Extra", "plane": "XY"}},
+        ]
+
+    def test_should_refuse_a_deferred_batch_when_a_step_degrades_an_old_unverified_member(self):
+        # Arrange
+        self.padded_body()
+        self.mark_pad_unverified()
+        restore = self.plant_shape_check_on_pad()
+        try:
+            # Act
+            envelope = self.run_batch(self.datum_then_geometry_step(), recompute=False)
+        finally:
+            restore()
+
+        # Assert
+        self.assertNotEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(envelope["structured_content"]["failed_step"], 0)
+        self.assertIsNone(self.document().getObject("Extra"))
+
+    def test_should_free_the_names_of_the_members_when_a_step_deletes_their_body(self):
+        # Arrange
+        self.padded_body()
+        steps = [
+            {"tool": "document_object_delete", "params": {"objects": ["Body"]}},
+            _box("Pad"),
+        ]
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertEqual(self.document().getObject("Pad").TypeId, "Part::Box")
+
+
 class StepBoundaryTest(_BatchFixture):
     def test_should_run_a_single_tool_in_its_own_bracket_when_a_batch_ended_before_it(self):
         from freecad_buddy.usecases import features

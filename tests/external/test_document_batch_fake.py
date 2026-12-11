@@ -7,7 +7,9 @@ what reads FreeCAD. Each case is a sequence a real FreeCAD recompute can produce
 import batch_fake
 import pytest
 
-from freecad_buddy.usecases import batch, step_mode, tnp_guard, transaction
+from freecad_buddy.usecases import batch, shim, step_mode, tnp_guard, transaction, unverified
+
+_REAL_RECORD_RESULT = unverified.record_result
 
 SCHEMAS = {
     "sketch_set_datum": batch_fake.schema("sketch", "value"),
@@ -661,3 +663,106 @@ def test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_ba
     # Assert
     assert envelope["status"] == "OK"
     assert len(reads) == 1 + 2 * 3
+
+
+class _SetRegistry(batch_fake.Registry):
+    """A registry that keeps the unverified set, as ``DocumentRegistry`` does."""
+
+    def __init__(self, doc, members):
+        super().__init__(doc)
+        self.members = list(members)
+
+    def unverified(self, _handle, _document=None):
+        return list(self.members)
+
+    def clear_unverified(self, _handle, names):
+        self.members = [m for m in self.members if m not in names]
+
+    def mark_unverified(self, _handle, names, _document=None):
+        self.members += [n for n in names if n not in self.members]
+
+
+class _Shape:
+    def isNull(self):  # noqa: N802
+        return False
+
+
+def _old_member_document(monkeypatch):
+    """``P`` is unverified and built from sketch ``S``; a moved datum of ``S`` breaks ``P``'s shape.
+
+    FreeCAD still reports ``P`` valid (``isValid()``), so only ``verify_shape`` sees it.
+    """
+    document = batch_fake.Doc(["S", "P"])
+    document.getObject("P").Shape = _Shape()
+    document.datum_moved = False
+    monkeypatch.setattr(shim, "frozen_objects", lambda _d: [])
+    monkeypatch.setattr(shim, "is_frozen", lambda _o: False)
+
+    def verify_shape(_registry, doc=None, object=None):  # noqa: A002
+        if object == "P" and document.datum_moved:
+            return {"status": "SPEC_FAILED", "detail": {"message": "P: shape check failed"}}
+        return {"status": "OK", "detail": None, "structured_content": {}}
+
+    monkeypatch.setattr(transaction.verify, "verify_shape", verify_shape)
+    return document
+
+
+OLD_MEMBER_STEPS = {
+    "sketch_set_datum": batch_fake.step_tool("sketch_set_datum", _set_datum, state_name="S"),
+    "feature_pad": batch_fake.step_tool("feature_pad", _pad),
+}
+SET_DATUM_S = {"tool": "sketch_set_datum", "params": {"sketch": "S", "value": 5}}
+
+
+def test_Should_refuse_the_pad_When_a_chain_of_deferred_calls_degraded_an_old_member(monkeypatch):
+    # Arrange
+    monkeypatch.setattr(unverified, "record_result", _REAL_RECORD_RESULT)
+    document = _old_member_document(monkeypatch)
+    registry = _SetRegistry(document, ["P"])
+
+    # Act
+    OLD_MEMBER_STEPS["sketch_set_datum"](registry, doc="h", recompute=False, sketch="S", value=5)
+    pad = OLD_MEMBER_STEPS["feature_pad"](registry, doc="h", recompute=False, name="X")
+
+    # Assert
+    assert pad["status"] != "OK"
+    assert "P" in registry.members
+
+
+def test_Should_refuse_the_batch_When_a_deferred_step_degrades_an_old_unverified_member(
+    monkeypatch,
+):
+    # Arrange
+    monkeypatch.setattr(unverified, "record_result", _REAL_RECORD_RESULT)
+    document = _old_member_document(monkeypatch)
+    registry = _SetRegistry(document, ["P"])
+
+    # Act
+    envelope = batch.document_batch(
+        registry, OLD_MEMBER_STEPS, SCHEMAS, doc="h", steps=[SET_DATUM_S, PAD], recompute=False
+    )
+
+    # Assert
+    assert envelope["status"] != "OK"
+    assert envelope["structured_content"]["failed_step"] == 0
+    assert document.getObject("X") is None
+
+
+def test_Should_free_the_names_of_the_members_When_a_step_deletes_their_body():
+    # Arrange
+    document = batch_fake.Doc(["Body", "Pad", "Sketch"])
+    document.getObject("Body").TypeId = "PartDesign::Body"
+    document.getObject("Body").Group = [document.getObject("Pad"), document.getObject("Sketch")]
+    for obj in document.Objects:
+        obj.isDerivedFrom = lambda _type: False
+        obj.InList = []
+    steps = [
+        {"tool": "document_object_delete", "params": {"objects": ["Body"]}},
+        {"tool": "feature_part_primitive", "params": {"name": "Pad", "kind": "box"}},
+    ]
+
+    # Act
+    refusal = batch.find_name_collision(steps, document)
+
+    # Assert
+    assert refusal is None
