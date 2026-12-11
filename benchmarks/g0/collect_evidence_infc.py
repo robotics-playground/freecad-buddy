@@ -24,15 +24,21 @@ import sys
 from collections.abc import Mapping
 from pathlib import Path
 
-import FreeCAD as App
-import Part
-
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 SRC = REPO_ROOT / "src"
 for _p in (str(SRC), str(REPO_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+
+_RUN_FLAG = "FREECAD_BUDDY_RUN_EVIDENCE_COLLECTOR"
+
+from benchmarks.harness import main_guard  # noqa: E402
+
+main_guard.rerun_outside_main(__name__, __file__, _RUN_FLAG)
+
+import FreeCAD as App  # noqa: E402
+import Part  # noqa: E402
 
 from benchmarks.harness.report_build import evidence_report  # noqa: E402
 
@@ -193,20 +199,18 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-_RUN_FLAG = "FREECAD_BUDDY_RUN_EVIDENCE_COLLECTOR"
-
-
 def _run_requested_in(env: Mapping[str, str]) -> bool:
     """Whether ``env`` carries the explicit collection-run opt-in."""
     return env.get(_RUN_FLAG) == "1"
 
 
 def _run_requested() -> bool:
-    """Whether direct execution or an explicit opt-in asked for a collection run.
+    """Whether an explicit opt-in asked for a collection run.
 
-    An import never collects: ``__name__`` is the module name and the flag is absent.
+    An import never collects: the flag is absent. A ``__main__`` run never reaches this:
+    ``main_guard`` re-ran it with the opt-in set.
     """
-    return __name__ == "__main__" or _run_requested_in(os.environ)
+    return _run_requested_in(os.environ)
 
 
 if _run_requested():

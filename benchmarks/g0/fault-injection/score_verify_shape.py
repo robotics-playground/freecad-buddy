@@ -35,8 +35,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[2]
 SRC = REPO_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
+for _path in (str(SRC), str(REPO_ROOT)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+_RUN_FLAG = "FREECAD_BUDDY_RUN_FAULT_SCORER"
+
+from benchmarks.harness import main_guard  # noqa: E402
+
+main_guard.rerun_outside_main(__name__, __file__, _RUN_FLAG)
+
 # The export scorer owns the shared read-merge-write for validators.yaml; import it by path so
 # both scorers write through one merge-writer and neither full-clobbers the other's blocks.
 _EXPORT_SCORER_DIR = REPO_ROOT / "benchmarks" / "g0" / "export-fault-injection"
@@ -334,20 +342,18 @@ def main() -> int:
     return 0
 
 
-_RUN_FLAG = "FREECAD_BUDDY_RUN_FAULT_SCORER"
-
-
 def _run_requested_in(env: Mapping[str, str]) -> bool:
     """Whether ``env`` carries the explicit scoring-run opt-in."""
     return env.get(_RUN_FLAG) == "1"
 
 
 def _run_requested() -> bool:
-    """Whether direct execution or an explicit opt-in asked for a scoring run.
+    """Whether an explicit opt-in asked for a scoring run.
 
-    An import never scores: ``__name__`` is the module name and the flag is absent.
+    An import never scores: the flag is absent. A ``__main__`` run never reaches this:
+    ``main_guard`` re-ran it with the opt-in set.
     """
-    return __name__ == "__main__" or _run_requested_in(os.environ)
+    return _run_requested_in(os.environ)
 
 
 if _run_requested():

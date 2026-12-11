@@ -100,6 +100,12 @@ _G0_4_MIN_TESTS = 30
 # Validator source sets, hashed the SAME way the fault scorers hash them (concatenated
 # read_bytes over the same source files) so a clean working tree is CURRENT, not stale.
 _SRC = _REPO_ROOT / "src" / "freecad_buddy"
+_EXPORT_VERIFIER_SOURCES = (
+    _SRC / "usecases" / "exports.py",
+    _SRC / "adapters" / "export_oracle.py",
+    _SRC / "adapters" / "export_verdict.py",
+    _SRC / "contracts" / "numbers.py",
+)
 _VALIDATOR_SOURCES = {
     "verify_shape": (
         _SRC / "usecases" / "verify.py",
@@ -108,13 +114,13 @@ _VALIDATOR_SOURCES = {
         _SRC / "contracts" / "assertions.py",
         _SRC / "contracts" / "numbers.py",
     ),
-    # Order matches score_export_verify.py's VALIDATOR_SOURCES.
-    "verify_export_step": (
-        _SRC / "usecases" / "exports.py",
-        _SRC / "adapters" / "export_oracle.py",
-        _SRC / "adapters" / "export_verdict.py",
-        _SRC / "contracts" / "numbers.py",
-    ),
+    # Order matches score_export_verify.py's VALIDATOR_SOURCES, which hashes the same set for all
+    # three export verifiers.
+    "verify_export_step": _EXPORT_VERIFIER_SOURCES,
+    "verify_export_stl": _EXPORT_VERIFIER_SOURCES,
+    "verify_export_3mf": _EXPORT_VERIFIER_SOURCES,
+    # Matches score_render_tone.py's VALIDATOR_SOURCES.
+    "verify_render_tone": (_SRC / "usecases" / "render_tone.py",),
     # The G1 grader's currency depends on the grader source, the rubric it encodes AND the fault
     # suite the score was measured over; a rubric edit changes the pass rule and a case edit
     # changes the measured population, so both must stale the score. Order matches
