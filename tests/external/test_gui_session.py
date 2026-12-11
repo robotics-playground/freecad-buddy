@@ -209,3 +209,23 @@ def test_Should_run_the_command_by_name_When_run_command_is_called(gui):
 
     # Assert
     assert gui.runs == ["Std_ToggleFreeze"]
+
+
+def test_Should_put_back_the_pick_point_When_a_face_was_picked_at_a_point(gui):
+    # Arrange
+    target = GuiSession()
+    gui.Selection.entries = [
+        ("other", "B", "Face1", (1.5, 2.0, 10.0)),
+        ("drawer", "duct_cover", ""),
+    ]
+    state = target.capture(_document())
+    gui.Selection.clearSelection()
+
+    # Act
+    target.restore(state, _document(), modified=False)
+
+    # Assert
+    assert gui.Selection.entries == [
+        ("other", "B", "Face1", (1.5, 2.0, 10.0)),
+        ("drawer", "duct_cover", ""),
+    ]

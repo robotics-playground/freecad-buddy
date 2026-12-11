@@ -257,6 +257,21 @@ def test_Should_fail_and_report_each_object_When_only_one_of_two_applies():
     assert _entries(envelope)["B"]["state"] == "unfrozen"
 
 
+def test_Should_name_the_frozen_and_the_refused_objects_When_only_one_of_two_applies():
+    # Arrange
+    registry, _document = _registry_with(_FakeObject("A"), _FakeObject("B"))
+    port = _FakePort(refused=("B",))
+
+    # Act
+    envelope = freeze.feature_freeze(registry, port, doc=HANDLE, objects=["A", "B"])
+
+    # Assert
+    assert envelope["detail"]["toggled"] == ["A"]
+    assert envelope["detail"]["objects"] == ["B"]
+    assert "froze A" in envelope["text"]
+    assert "left B not frozen" in envelope["text"]
+
+
 def test_Should_keep_it_frozen_and_out_of_the_set_When_an_unfreeze_does_not_apply():
     # Arrange
     registry, document = _registry_with(_FakeObject("A", frozen=True))

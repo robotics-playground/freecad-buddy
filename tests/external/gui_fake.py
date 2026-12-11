@@ -10,34 +10,44 @@ import sys
 import types
 
 
+class Point:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
+
+
 class Entry:
-    def __init__(self, document, obj, subs):
+    def __init__(self, document, obj, subs, points=None):
         self.DocumentName = document
         self.ObjectName = obj
         self.SubElementNames = subs
+        self.PickedPoints = points if points is not None else []
 
 
 class Selection:
     def __init__(self, documents):
-        self.entries: list[tuple[str, str, str]] = []
+        # (document, object, sub) or, for a pointed pick, (document, object, sub, (x, y, z))
+        self.entries: list[tuple] = []
         self._documents = documents
 
     def getCompleteSelection(self, _resolve):  # noqa: N802 - FreeCAD's name
-        grouped: dict[tuple[str, str], list[str]] = {}
-        for document, obj, sub in self.entries:
-            grouped.setdefault((document, obj), []).append(sub)
-        return [
-            Entry(document, obj, [sub for sub in subs if sub])
-            for (document, obj), subs in grouped.items()
-        ]
+        grouped: dict[tuple[str, str], list[tuple]] = {}
+        for document, obj, sub, *point in self.entries:
+            grouped.setdefault((document, obj), []).append((sub, point[0] if point else None))
+        entries = []
+        for (document, obj), picks in grouped.items():
+            named = [(sub, point) for sub, point in picks if sub]
+            pointed = all(point is not None for _sub, point in named)
+            points = [Point(*point) for _sub, point in named] if named and pointed else None
+            entries.append(Entry(document, obj, [sub for sub, _point in named], points))
+        return entries
 
     def clearSelection(self):  # noqa: N802 - FreeCAD's name
         self.entries = []
 
-    def addSelection(self, document, obj, sub=""):  # noqa: N802 - FreeCAD's name
+    def addSelection(self, document, obj, sub="", *point):  # noqa: N802 - FreeCAD's name
         if document not in self._documents:
             raise RuntimeError(f"no document {document}")
-        self.entries.append((document, obj, sub))
+        self.entries.append((document, obj, sub, tuple(point)) if point else (document, obj, sub))
 
 
 class Item:

@@ -89,7 +89,7 @@ def _set_frozen(
             "unverified": registry.unverified(handle, document),
         }
         if not_applied:
-            return _not_applied_envelope(result, not_applied, frozen)
+            return _not_applied_envelope(result, not_applied, toggled, frozen)
         return {
             "schema": "fcb.result-envelope/1",
             "status": "OK",
@@ -164,17 +164,24 @@ def _summary(result: FreezeResult, frozen: bool) -> str:
 
 
 def _not_applied_envelope(
-    result: FreezeResult, not_applied: list[str], frozen: bool
+    result: FreezeResult, not_applied: list[str], toggled: list[str], frozen: bool
 ) -> ResultEnvelope:
-    state = "frozen" if frozen else "unfrozen"
+    """Refuse a toggle the GUI did not apply, naming what did change, since that stays changed."""
+    verb, state = ("froze", "frozen") if frozen else ("unfroze", "unfrozen")
+    applied = f"{verb} {', '.join(toggled)} but " if toggled else "ran but "
     message = (
-        f"{TOGGLE_COMMAND} ran but left {', '.join(not_applied)} not {state}: the GUI did not "
+        f"{TOGGLE_COMMAND} {applied}left {', '.join(not_applied)} not {state}: the GUI did not "
         "select them, which happens while a task dialog restricts the selection"
     )
     return {
         "schema": "fcb.result-envelope/1",
         "status": "SPEC_FAILED",
-        "detail": {"code": NOT_APPLIED_CODE, "message": message, "objects": not_applied},
+        "detail": {
+            "code": NOT_APPLIED_CODE,
+            "message": message,
+            "objects": not_applied,
+            "toggled": toggled,
+        },
         "structured_content": result,
         "text": f"{message}. Close the task dialog in FreeCAD and call again.",
     }

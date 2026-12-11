@@ -16,8 +16,8 @@ _MODEL_TREE_CLASS = "Gui::TreeWidget"
 @dataclass(frozen=True)
 class _SessionState:
     document: str
-    # (DocumentName, ObjectName, sub-element names; [""] for the whole object)
-    selection: list[tuple[str, str, list[str]]]
+    # (DocumentName, ObjectName, [(sub-element name, pick point or None)]); "" is the whole object
+    selection: list[tuple[str, str, list[tuple[str, tuple[float, float, float] | None]]]]
     modified: bool | None
     # (tree widget, paths of its expanded rows, vertical scroll value)
     trees: list[tuple[object, set[str], int]]
@@ -30,7 +30,7 @@ class GuiSession:
         import FreeCADGui
 
         selection = [
-            (entry.DocumentName, entry.ObjectName, list(entry.SubElementNames) or [""])
+            (entry.DocumentName, entry.ObjectName, _picks(entry))
             for entry in FreeCADGui.Selection.getCompleteSelection(0)
         ]
         trees = [
@@ -44,12 +44,14 @@ class GuiSession:
         import FreeCADGui
 
         FreeCADGui.Selection.clearSelection()
-        for document_name, object_name, sub_names in state.selection:
+        for document_name, object_name, picks in state.selection:
             if document_name == state.document:
                 document_name = document.Name
-            for sub_name in sub_names:
+            for sub_name, point in picks:
                 try:
-                    FreeCADGui.Selection.addSelection(document_name, object_name, sub_name)
+                    FreeCADGui.Selection.addSelection(
+                        document_name, object_name, sub_name, *(point or ())
+                    )
                 except Exception:  # noqa: BLE001 - that document or object is gone
                     pass
         for tree, expanded, scroll in state.trees:
@@ -73,6 +75,22 @@ class GuiSession:
         import FreeCADGui
 
         FreeCADGui.runCommand(name)
+
+
+def _picks(entry: object) -> list[tuple[str, tuple[float, float, float] | None]]:
+    """Each selected sub-element with the point it was picked at, when FreeCAD gives one.
+
+    ``PickedPoints`` holds one point per entry of ``SubElementNames``; a whole-object entry has
+    no sub-element name. Without an aligned point list the sub-elements come back unpointed.
+    """
+    sub_names = list(entry.SubElementNames) or [""]
+    points = list(getattr(entry, "PickedPoints", ()) or ())
+    if len(points) != len(sub_names):
+        return [(sub_name, None) for sub_name in sub_names]
+    return [
+        (sub_name, (float(point.x), float(point.y), float(point.z)))
+        for sub_name, point in zip(sub_names, points)
+    ]
 
 
 def _model_trees(gui: object) -> list[object]:
