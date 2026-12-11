@@ -171,7 +171,7 @@ def test_should_fail_naming_the_median_when_an_injected_slowdown_exceeds_the_bud
 
 @pytest.mark.parametrize(
     ("field", "value"),
-    [("host", "fcb-desktop"), ("fixture_sha256", "0" * 64), ("op", "feature_pad")],
+    [("host", "fcb-desktop"), ("host", HOST + " "), ("fixture_sha256", "0" * 64)],
 )
 def test_should_report_only_when_the_samples_come_from_another_basis(tmp_path, field, value):
     # Arrange
@@ -183,6 +183,58 @@ def test_should_report_only_when_the_samples_come_from_another_basis(tmp_path, f
     # Assert
     assert outcome.failure is None
     assert f"report-only: basis mismatch ({field} {value!r} !=" in outcome.banner[0]
+
+
+def test_should_fail_naming_the_op_when_a_fixed_budget_meets_samples_of_another_op(tmp_path):
+    # Arrange
+    _write_samples(tmp_path, [_slowed(1_000.0)] * 3, op="feature_pad")
+
+    # Act
+    outcome = overhead.evaluate(_budget(budget_ms=20.0), tmp_path)
+
+    # Assert
+    assert outcome.failure == "bridge overhead samples measure op 'feature_pad', not 'sketch_create'"
+
+
+_MISSING = object()
+
+
+@pytest.mark.parametrize("field", ["host", "op", "fixture_sha256"])
+@pytest.mark.parametrize("value", [_MISSING, None, "", 7], ids=["missing", "null", "empty", "int"])
+def test_should_fail_as_missing_evidence_when_a_fixed_budget_meets_a_bad_basis_field(
+    tmp_path, field, value
+):
+    # Arrange
+    path = _write_samples(tmp_path, [_slowed(1_000.0)] * 3)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if value is _MISSING:
+        del data[field]
+    else:
+        data[field] = value
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    # Act
+    outcome = overhead.evaluate(_budget(budget_ms=20.0), tmp_path)
+
+    # Assert
+    assert outcome.failure == (
+        f"bridge overhead evidence missing: samples at {path} carry no {field}"
+    )
+
+
+def test_should_report_only_when_a_null_budget_meets_a_missing_basis_field(tmp_path):
+    # Arrange
+    path = _write_samples(tmp_path, [SAMPLE] * 3)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    del data["host"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    # Act
+    outcome = overhead.evaluate(_budget(budget_ms=None), tmp_path)
+
+    # Assert
+    assert outcome.failure is None
+    assert f"samples at {path} carry no host" in outcome.banner[0]
 
 
 def test_should_name_the_samples_fixture_when_the_banner_reports_a_basis_mismatch(tmp_path):

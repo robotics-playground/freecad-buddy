@@ -6,7 +6,9 @@ one parser. The leg is pure over ``budget.yaml`` and the run's stored ``overhead
 The budgeted cost of one mutation is the sum of the four ``BUDGET_PHASES``; the leg compares the
 median of that per-mutation sum with ``budget_ms``. ``recompute`` is reported beside it and never
 counted. The leg only reports while ``budget_ms`` is null, or while the samples come from another
-basis (host, fixture hash or op) than the budget's: a budget holds only for its own basis.
+host or fixture hash than the budget's: a budget holds only for its own basis (§3.3). With a fixed
+budget, samples of another op, or samples whose host, op or fixture hash is missing or not a
+non-empty string, fail the leg: the design lets only a measured other basis report.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ _PHASE_LABELS = {
     "post_verify": "post-verify",
 }
 _BASIS_FIELDS = ("host", "fixture_sha256", "op")
+_REPORT_ONLY_BASIS_FIELDS = ("host", "fixture_sha256")
 
 
 class BudgetError(Exception):
@@ -147,6 +150,10 @@ def _read_samples(path: Path) -> tuple[dict | None, str | None]:
             _is_duration(sample.get(phase)) for phase in RECORDED_PHASES
         ):
             return None, f"sample {index} at {path} lacks a duration for every phase"
+    for key in _BASIS_FIELDS:
+        value = data.get(key)
+        if not isinstance(value, str) or not value:
+            return None, f"samples at {path} carry no {key}"
     return data, None
 
 
@@ -156,9 +163,9 @@ def _ms(value: float) -> str:
 
 def _basis_mismatch(budget: Budget, data: dict) -> list[str]:
     return [
-        f"{key} {data.get(key)!r} != {getattr(budget, key)!r}"
-        for key in _BASIS_FIELDS
-        if data.get(key) != getattr(budget, key)
+        f"{key} {data[key]!r} != {getattr(budget, key)!r}"
+        for key in _REPORT_ONLY_BASIS_FIELDS
+        if data[key] != getattr(budget, key)
     ]
 
 
@@ -201,6 +208,10 @@ def evaluate(budget: Budget, run_dir: Path) -> LegOutcome:
 
     if not fixed or mismatch:
         return LegOutcome(banner, None)
+    if data["op"] != budget.op:
+        return LegOutcome(
+            banner, f"bridge overhead samples measure op {data['op']!r}, not {budget.op!r}"
+        )
     if n != budget.n:
         return LegOutcome(banner, f"bridge overhead n={n} differs from the budget's n={budget.n}")
     if median_sum > budget.budget_ms:
