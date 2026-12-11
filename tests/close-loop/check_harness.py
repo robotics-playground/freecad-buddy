@@ -40,8 +40,9 @@ ATSPI_RULE = "qt.accessibility.atspi.warning=false"
 LATE_SESSION_DELAY_S = 5
 
 # Starts `fcb-cua-mcp` with a session probe that fails for the first LATE_SESSION_DELAY_S seconds,
-# waits until the process image is the `cua-driver` binary, and prints its address and the
-# session's.
+# waits until the process has exec'd the `cua-driver` binary, and prints its address and the
+# session's. The exec is read from argv[0], not /proc/<pid>/exe: an amd64 container under Rosetta
+# on an arm64 Mac hides the exe link of other processes, so readlink returns nothing there.
 LATE_SESSION_SCRIPT = r"""
 set -u
 mcp_pid=""
@@ -61,8 +62,8 @@ session_address="$(tr '\0' '\n' </proc/$session_pid/environ \
 PATH="$shim_dir:$PATH" fcb-cua-mcp < <(sleep 60) >/dev/null 2>&1 &
 mcp_pid=$!
 for _ in $(seq 1 60); do
-    exe="$(readlink -f "/proc/$mcp_pid/exe" 2>/dev/null)"
-    if [ "$exe" = "$(readlink -f /usr/local/bin/cua-driver)" ]; then
+    argv0="$(tr '\0' '\n' <"/proc/$mcp_pid/cmdline" 2>/dev/null | head -n 1)"
+    if [ "$argv0" = /usr/local/bin/cua-driver ]; then
         sleep 1
         address="$(tr '\0' '\n' <"/proc/$mcp_pid/environ" \
             | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p')"
