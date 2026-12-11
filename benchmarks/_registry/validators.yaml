@@ -4,7 +4,7 @@
 
 verify_shape:
   suite: g0/fault-injection/
-  validator_sha: "4c22a6a710ee7c37aebfe7323bed4cc2a479d2e09d4f639fbf0406628792ae25"
+  validator_sha: "a416eda70beda2cb5f8b17ecbaf29318e394946742e26222c49834f8943c4c2a"
   last_run:
     run_id: fr-2026-12-11-1
     sensitivity: 1.0
@@ -19,7 +19,7 @@ verify_shape:
 
 verify_export_stl:
   suite: g0/export-fault-injection/
-  validator_sha: "11e784548575e197f7ad23bf65f15d85e127dbea02e42be26438c0c8a74282d1"
+  validator_sha: "f1223426bccf5a16636bcff04ec96730eca8fb5f57c3a2e50de0b9423930e30e"
   last_run:
     run_id: er-2026-12-11-1
     sensitivity: 1.0
@@ -34,7 +34,7 @@ verify_export_stl:
 
 verify_export_3mf:
   suite: g0/export-fault-injection/
-  validator_sha: "11e784548575e197f7ad23bf65f15d85e127dbea02e42be26438c0c8a74282d1"
+  validator_sha: "f1223426bccf5a16636bcff04ec96730eca8fb5f57c3a2e50de0b9423930e30e"
   last_run:
     run_id: er-2026-12-11-1
     sensitivity: 1.0
@@ -49,7 +49,7 @@ verify_export_3mf:
 
 verify_export_step:
   suite: g0/export-fault-injection/
-  validator_sha: "11e784548575e197f7ad23bf65f15d85e127dbea02e42be26438c0c8a74282d1"
+  validator_sha: "f1223426bccf5a16636bcff04ec96730eca8fb5f57c3a2e50de0b9423930e30e"
   last_run:
     run_id: er-2026-12-11-1
     sensitivity: 1.0

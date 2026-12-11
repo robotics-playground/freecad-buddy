@@ -62,6 +62,7 @@ VALIDATOR_SOURCES = (
     SRC / "freecad_buddy" / "usecases" / "assertions.py",
     SRC / "freecad_buddy" / "contracts" / "assertions.py",
     SRC / "freecad_buddy" / "contracts" / "numbers.py",
+    SRC / "freecad_buddy" / "contracts" / "report.py",
 )
 
 SENSITIVITY_BAR = 0.95

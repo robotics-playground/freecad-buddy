@@ -109,7 +109,10 @@ _EXPORT_VERIFIER_SOURCES = (
     _SRC / "adapters" / "export_oracle.py",
     _SRC / "adapters" / "export_verdict.py",
     _SRC / "contracts" / "numbers.py",
+    _SRC / "contracts" / "report.py",
 )
+# contracts/report.py holds derive_verdict, the rule that turns a verifier's checks into the
+# verdict its fault scorer grades, so an edit to it must stale the score.
 _VALIDATOR_SOURCES = {
     "verify_shape": (
         _SRC / "usecases" / "verify.py",
@@ -117,6 +120,7 @@ _VALIDATOR_SOURCES = {
         _SRC / "usecases" / "assertions.py",
         _SRC / "contracts" / "assertions.py",
         _SRC / "contracts" / "numbers.py",
+        _SRC / "contracts" / "report.py",
     ),
     # Order matches score_export_verify.py's VALIDATOR_SOURCES, which hashes the same set for all
     # three export verifiers.

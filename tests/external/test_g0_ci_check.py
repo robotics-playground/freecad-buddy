@@ -125,6 +125,34 @@ def test_should_hash_the_scorer_sources_in_order_when_the_validator_is_an_export
     assert actual == expected
 
 
+@pytest.mark.parametrize(
+    "validator", ["verify_shape", "verify_export_step", "verify_export_stl", "verify_export_3mf"]
+)
+def test_should_hash_the_verdict_rule_when_the_validator_reports_a_derived_verdict(validator):
+    # Arrange
+    verdict_rule = (REPO_ROOT / "src" / "freecad_buddy" / "contracts" / "report.py").resolve()
+
+    # Act
+    sources = {path.resolve() for path in runner._VALIDATOR_SOURCES[validator]}
+
+    # Assert
+    assert verdict_rule in sources
+
+
+def test_should_hash_the_scorer_sources_in_order_when_the_validator_is_verify_shape():
+    # Arrange
+    sys.path.insert(0, str(BENCHMARKS / "g0" / "fault-injection"))
+    import score_verify_shape
+
+    expected = tuple(path.resolve() for path in score_verify_shape.VALIDATOR_SOURCES)
+
+    # Act
+    actual = tuple(path.resolve() for path in runner._VALIDATOR_SOURCES["verify_shape"])
+
+    # Assert
+    assert actual == expected
+
+
 def test_should_hash_the_scorer_sources_when_the_validator_is_verify_render_tone():
     # Arrange
     expected = tuple(path.resolve() for path in score_render_tone.VALIDATOR_SOURCES)
