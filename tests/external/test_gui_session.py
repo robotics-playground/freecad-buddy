@@ -229,3 +229,17 @@ def test_Should_put_back_the_pick_point_When_a_face_was_picked_at_a_point(gui):
         ("other", "B", "Face1", (1.5, 2.0, 10.0)),
         ("drawer", "duct_cover", ""),
     ]
+
+
+def test_Should_report_an_open_task_dialog_When_the_human_edits_an_object(gui):
+    # Arrange
+    target = GuiSession()
+    closed = target.task_dialog_open()
+    gui.dialog = "Pad parameters"
+
+    # Act
+    open_now = target.task_dialog_open()
+
+    # Assert
+    assert closed is False
+    assert open_now is True

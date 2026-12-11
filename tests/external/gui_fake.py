@@ -125,11 +125,13 @@ def install(monkeypatch, documents, trees):
         documents={name: GuiDocument() for name in documents},
         trees=trees,
         runs=[],
+        dialog=None,
     )
     module.Selection = Selection(module.documents)
     module.getMainWindow = lambda: types.SimpleNamespace(findChildren=lambda _cls: list(trees))
     module.getDocument = lambda name: module.documents[name]
     module.runCommand = module.runs.append
+    module.Control = types.SimpleNamespace(activeDialog=lambda: module.dialog is not None)
     pyside = types.SimpleNamespace(QtWidgets=types.SimpleNamespace(QTreeWidget=object))
     monkeypatch.setitem(sys.modules, "FreeCADGui", module)
     monkeypatch.setitem(sys.modules, "PySide", pyside)

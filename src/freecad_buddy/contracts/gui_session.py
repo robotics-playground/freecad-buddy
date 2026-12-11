@@ -30,6 +30,13 @@ class GuiSessionPort(Protocol):
         the file stores the freeze, so the document is changed.
         """
 
+    def task_dialog_open(self) -> bool:
+        """Whether a task dialog is open in any document (the human is editing an object).
+
+        ``Std_ToggleFreeze`` commits the open transaction of that edit, so its Cancel would no
+        longer revert it.
+        """
+
     def select_only(self, document: object, names: list[str]) -> None:
         """Clear the selection of every document, then select exactly ``names`` in ``document``."""
 

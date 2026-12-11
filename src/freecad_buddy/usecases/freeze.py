@@ -18,6 +18,7 @@ logger = logging.getLogger("freecad_buddy.usecases.freeze")
 
 TOGGLE_COMMAND = "Std_ToggleFreeze"
 NOT_APPLIED_CODE = "freeze.not_applied"
+TASK_DIALOG_CODE = "freeze.task_dialog_open"
 
 _ERROR_STATES = frozenset({"Error", "Invalid"})
 
@@ -58,6 +59,8 @@ def _set_frozen(
     names = _requested_names(objects)
 
     def run(handle: str, document: object) -> ResultEnvelope:
+        if port.task_dialog_open():
+            return _task_dialog_refusal()
         unknown = [name for name in names if document.getObject(name) is None]
         if unknown:
             raise ValidationError(f"unknown object: {', '.join(unknown)}")
@@ -161,6 +164,26 @@ def _summary(result: FreezeResult, frozen: bool) -> str:
             " them, and document_recompute does it now."
         )
     return text
+
+
+def _task_dialog_refusal() -> ResultEnvelope:
+    """Refuse while the human edits an object in a task dialog; nothing was touched.
+
+    ``Std_ToggleFreeze`` commits the transaction of that edit, in any document, so the human's
+    Cancel would no longer revert it.
+    """
+    message = (
+        "a task dialog is open in FreeCAD (the human is editing an object), and "
+        f"{TOGGLE_COMMAND} would commit that edit"
+    )
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "INVALID_INPUT",
+        "detail": {"code": TASK_DIALOG_CODE, "message": message, "data": {"started": False}},
+        "structured_content": {},
+        "text": f"Refused, nothing started: {message}. Ask the human to finish or cancel the "
+        "dialog, then call again.",
+    }
 
 
 def _not_applied_envelope(

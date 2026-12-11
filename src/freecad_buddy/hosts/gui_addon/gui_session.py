@@ -64,6 +64,11 @@ class GuiSession:
             if gui_document is not None:
                 gui_document.Modified = False
 
+    def task_dialog_open(self) -> bool:
+        import FreeCADGui
+
+        return bool(FreeCADGui.Control.activeDialog())
+
     def select_only(self, document: object, names: list[str]) -> None:
         import FreeCADGui
 

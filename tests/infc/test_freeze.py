@@ -30,6 +30,9 @@ class _ReloadingPort:
         self._scratch = scratch
         self._selected = (None, [])
 
+    def task_dialog_open(self):
+        return False
+
     def capture(self, document):
         self.calls.append(("capture", document.Name))
         return "state-before"

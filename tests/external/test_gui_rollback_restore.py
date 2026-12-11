@@ -20,6 +20,9 @@ class _RecordingPort:
         self._document = document
         self._capture_raises = capture_raises
 
+    def task_dialog_open(self):
+        return False
+
     def capture(self, document):
         if self._capture_raises:
             raise RuntimeError("no main window")

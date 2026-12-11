@@ -1326,7 +1326,8 @@ def gui_session_specs(gui_session: GuiSessionPort | None = None) -> list[ToolSpe
             "shape is not rebuilt and can be out of date: verify_* and export_* warn stale.frozen. "
             "document_undo does not revert a freeze; only feature_unfreeze does. Idempotent: an "
             "object already frozen is not toggled; an object in error is reported, not toggled. "
-            "The human's selection is restored. GUI only.",
+            "The human's selection is restored. Refused, nothing started, while a FreeCAD task "
+            "dialog is open (the human is editing). GUI only.",
             timeout_s=120.0,
             mutating=True,
         ),
@@ -1338,7 +1339,8 @@ def gui_session_specs(gui_session: GuiSessionPort | None = None) -> list[ToolSpe
             "unfrozen joins the unverified set (listed in `unverified`): the next call that "
             "recomputes rebuilds and verifies it once; document_recompute forces that now. "
             "Idempotent: an object already unfrozen is not toggled; an object in error is "
-            "reported, not toggled. The human's selection is restored. GUI only.",
+            "reported, not toggled. The human's selection is restored. Refused, nothing started, "
+            "while a FreeCAD task dialog is open (the human is editing). GUI only.",
             timeout_s=120.0,
             mutating=True,
         ),

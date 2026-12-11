@@ -57,8 +57,10 @@ class _FakePort:
         raises: bool = False,
         refused: tuple[str, ...] = (),
         restore_raises: bool = False,
+        dialog_open: bool = False,
     ) -> None:
         self.calls: list[tuple] = []
+        self._dialog_open = dialog_open
         self.selection = [("Other", "Human", "Face1")]
         self._gated = gated
         self._raises = raises
@@ -66,6 +68,9 @@ class _FakePort:
         self._restore_raises = restore_raises
         self._document = None
         self._selected: list[_FakeObject] = []
+
+    def task_dialog_open(self):
+        return self._dialog_open
 
     def capture(self, document):
         self.calls.append(("capture", document.Name))
@@ -503,3 +508,25 @@ def test_Should_keep_the_freeze_tools_out_of_the_step_and_preview_vocabularies_W
 
     # Assert
     assert overlaps == [set(), set(), set(), set()]
+
+
+@pytest.mark.parametrize("use_case", [freeze.feature_freeze, freeze.feature_unfreeze])
+def test_Should_refuse_and_touch_nothing_When_a_task_dialog_is_open(use_case):
+    # Arrange
+    registry, document = _registry_with(_FakeObject("A"), _FakeObject("B", frozen=True))
+    port = _FakePort(dialog_open=True)
+    human_selection = list(port.selection)
+
+    # Act
+    envelope = use_case(registry, port, doc=HANDLE, objects=["A", "B"])
+
+    # Assert
+    assert envelope["status"] == "INVALID_INPUT"
+    assert envelope["detail"]["code"] == "freeze.task_dialog_open"
+    assert envelope["detail"]["data"] == {"started": False}
+    assert "finish or cancel" in envelope["text"]
+    assert port.calls == []
+    assert port.selection == human_selection
+    assert document.UndoNames == []
+    assert document.getObject("A").frozen is False
+    assert document.getObject("B").frozen is True
