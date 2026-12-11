@@ -1489,7 +1489,7 @@ class RepeatedCheckTest(TwoWritesToOneObjectTest):
         real = batch.step_mode.apply_step
 
         @step_mode.repeatable
-        def too_long(document):
+        def too_long(document, repeat=False):
             if float(document.getObject("Pad").Length) > 17.0:
                 raise transaction.RecomputeFailure("test.too_long", "planted")
 
@@ -1516,7 +1516,7 @@ class RepeatedCheckTest(TwoWritesToOneObjectTest):
         self.assertEqual(envelope["status"], "RECOMPUTE_ERROR", envelope.get("detail"))
         self.assertEqual(envelope["detail"]["code"], "test.too_long")
         self.assertEqual(envelope["structured_content"]["failed_step"], 0)
-        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [0, 2])
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [2, 2])
         self.assertAlmostEqual(float(self.document().getObject("Pad").Length), 10.0)
 
 

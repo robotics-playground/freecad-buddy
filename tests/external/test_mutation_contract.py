@@ -186,7 +186,7 @@ def test_run_mutation_captures_the_written_references_before_recompute():
     """The capture must sit between the op returning and recompute, or it reads FreeCAD's edit."""
     source = inspect.getsource(transaction._bracket)
     op_line = source.index("touched = list(op(document)")
-    capture_line = source.index("refs_written = tnp_guard.snapshot_references(document)")
+    capture_line = source.index("refs_written = (")
     recompute_line = source.index("document.recompute()")
     assert op_line < capture_line < recompute_line
 

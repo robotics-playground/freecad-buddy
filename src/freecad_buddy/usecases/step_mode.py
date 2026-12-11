@@ -42,6 +42,10 @@ class StepRun:
     removed_bindings: list[tuple[str, str]] = field(default_factory=list)
     # The references the steps wrote, each read right after its step and before any recompute.
     written_references: list[tnp_guard.RefRecord] = field(default_factory=list)
+    # The references of the whole document right after a recompute between steps; the next step's
+    # written references are the ones that differ from it, so a rewrite FreeCAD made at that
+    # recompute does not read as the step's own write.
+    baseline: list[tnp_guard.RefRecord] | None = None
     # ``(step index, owners, check)``: runs at the first recompute after its step, and at later
     # ones when the check is repeatable.
     recompute_checks: list[tuple[int, list[str], Callable[[object], None]]] = field(
@@ -69,7 +73,8 @@ def repeatable(check: Callable[[object], None]) -> Callable[[object], None]:
     """Mark a recompute check that reads only the shape its own step built.
 
     Such a check holds at every later recompute unless something broke the object, so the batch
-    runs it again after later steps. A check that pins a value its step wrote does not qualify:
+    runs it again after later steps, as ``check(document, repeat=True)``; the repeat may skip a
+    costly part the first run covered. A check that pins a value its step wrote does not qualify:
     a later step may rewrite that value on purpose.
     """
     check.repeatable = True
@@ -129,11 +134,15 @@ def apply_step(
         run.in_op = False
     run.touched.extend(name for name in touched if name not in run.touched)
     run.touched_by_step[run.index] = touched
-    # Only the touched objects: a reference FreeCAD rewrites at a recompute between steps belongs
-    # to an object no step wrote, and must not read as the value a step assigned.
-    run.written_references = tnp_guard.merge_written(
-        run.written_references, tnp_guard.snapshot_references(run.document, touched)
+    # Only the touched objects, and of those only what differs from the state the step started
+    # from: FreeCAD may have rewritten a reference at a recompute between steps.
+    run.written_references = tnp_guard.record_step_writes(
+        run.written_references,
+        tnp_guard.snapshot_references(run.document, touched),
+        touched,
+        run.baseline,
     )
+    run.baseline = None
     run.removed_bindings.extend(removed_bindings)
     run.owners[run.index] = [state_name] if state_name else list(touched)
     if recompute_check is not None:

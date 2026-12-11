@@ -579,15 +579,56 @@ def snapshot_references(doc: object, owners: Collection[str] | None = None) -> l
     return records
 
 
-def merge_written(earlier: list[RefRecord], later: list[RefRecord]) -> list[RefRecord]:
-    """Return the references an op sequence wrote; ``later`` replaces ``earlier`` per property.
+def record_step_writes(
+    written: list[RefRecord],
+    reading: list[RefRecord],
+    touched: Collection[str],
+    baseline: list[RefRecord] | None,
+) -> list[RefRecord]:
+    """Return ``written`` updated with what one step wrote to the ``touched`` objects.
 
-    A property is read whole, so every record of an ``(owner, prop)`` in ``later`` supersedes the
-    records ``earlier`` holds for it.
+    ``reading`` is the step's read of the touched objects right after its op. ``baseline``, when
+    given, is the whole document as the step began, after a recompute FreeCAD may have rewritten
+    references in: only a record that differs from it was written by the step. A touched object's
+    record that ``reading`` no longer holds (a cleared binding) leaves ``written``; one that
+    equals ``baseline`` keeps what an earlier step wrote.
     """
-    superseded = {(record["owner"], record["prop"]) for record in later}
-    kept = [r for r in earlier if (r["owner"], r["prop"]) not in superseded]
-    return kept + later
+    known = _keyed(baseline) if baseline is not None else {}
+    changed: list[RefRecord] = []
+    unchanged: set[tuple[str, str, str | None]] = set()
+    for key, record in _keyed(reading).items():
+        if key in known and _entry_values(known[key]) == _entry_values(record):
+            unchanged.add(key[:3])
+        else:
+            changed.append(record)
+    superseded = {(r["owner"], r["prop"], r["target"]) for r in changed}
+    kept = [
+        r
+        for r in written
+        if (r["owner"], r["prop"], r["target"]) not in superseded
+        and (r["owner"] not in touched or (r["owner"], r["prop"], r["target"]) in unchanged)
+    ]
+    return kept + changed
+
+
+def rebase_renumbered(written: list[RefRecord], baseline: list[RefRecord]) -> list[RefRecord]:
+    """Return ``written`` with each record that a recompute only renumbered taken from ``baseline``.
+
+    A recompute can rename the indexed subelements a reference holds while it still names the
+    same elements. Such a record is the step's own value in its new spelling. A record that
+    lost or gained an entry, or names other elements, stays as written, so the audit reports it.
+    """
+    known = _keyed(baseline)
+    rebased: list[RefRecord] = []
+    for key, record in _keyed(written).items():
+        now = known.get(key)
+        same_elements = (
+            now is not None
+            and len(now["entries"]) == len(record["entries"])
+            and all(a["mapped"] == b["mapped"] for a, b in zip(record["entries"], now["entries"]))
+        )
+        rebased.append(now if same_elements else record)
+    return rebased
 
 
 def _status_string(obj: object) -> str:

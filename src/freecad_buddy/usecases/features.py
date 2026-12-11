@@ -1033,15 +1033,18 @@ def _require_clean_bop_check(feature_name: str, shape: object, code: str) -> Non
 
 def _solid_result_check(
     feature_name: str, subtractive: bool, code: str, inputs: list[object]
-) -> Callable[[object], None]:
+) -> Callable[..., None]:
     """Return a recompute check that the new feature is a valid solid that changed the Body.
+
+    A repeat (``repeat=True``, a batch running it again after a later step) skips the Boolean-
+    operation check, which can hold the interpreter for seconds on a large shape.
 
     FreeCAD reports a degenerate sweep or loft as up to date: a spine in the profile plane builds
     a zero-volume shape, a subtractive cut that misses the Body removes nothing, and a
     self-intersecting sweep leaves a shape that fails the Boolean-operation check.
     """
 
-    def check(document: object) -> None:
+    def check(document: object, repeat: bool = False) -> None:
         feature = document.getObject(feature_name)
         shape = getattr(feature, "Shape", None)
         if shape is None or shape.isNull():
@@ -1064,8 +1067,10 @@ def _solid_result_check(
                 code, f"{feature_name} {verb} no volume ({changed:g} mm^3)"
             )
         shapes = [getattr(document.getObject(name), "Shape", None) for name in inputs]
-        if len(shape.Faces) <= _BOP_CHECK_MAX_FACES and not _has_bspline_edge(
-            [*shapes, base_shape]
+        if (
+            not repeat
+            and len(shape.Faces) <= _BOP_CHECK_MAX_FACES
+            and not _has_bspline_edge([*shapes, base_shape])
         ):
             _require_clean_bop_check(feature_name, shape, code)
 
@@ -4476,9 +4481,7 @@ def _check_part_boolean_inputs(base_obj: object, tool_objs: list[object]) -> Non
 _FAILED_STATES = frozenset({"Invalid", "Error", "Touched"})
 
 
-def _part_boolean_result_check(
-    name: str, operation: str, inputs: list[str]
-) -> Callable[[object], None]:
+def _part_boolean_result_check(name: str, operation: str, inputs: list[str]) -> Callable[..., None]:
     """Return a recompute check that the boolean result is a valid shape with a solid in it.
 
     FreeCAD reports an empty result as up to date: a common of disjoint or touching solids and a
@@ -4488,7 +4491,7 @@ def _part_boolean_result_check(
     """
     subject = f"the {operation} {name} of {', '.join(map(str, inputs))}"
 
-    def check(document: object) -> None:
+    def check(document: object, repeat: bool = False) -> None:
         result = document.getObject(name)
         if _FAILED_STATES & set(result.State):
             raise transaction.RecomputeFailure(
@@ -4499,7 +4502,7 @@ def _part_boolean_result_check(
             raise transaction.RecomputeFailure(
                 "part_boolean.empty_result", f"{subject} left no solid"
             )
-        if not shape.isValid():
+        if not repeat and not shape.isValid():
             raise transaction.RecomputeFailure(
                 "part_boolean.invalid_result", f"{subject} built an invalid shape"
             )

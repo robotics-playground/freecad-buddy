@@ -289,17 +289,22 @@ def document_batch(
                     continue
                 if index in checked and not step_mode.is_repeatable(recompute_check):
                     continue
+                repeat = index in checked
                 checked.add(index)
                 try:
-                    recompute_check(checked_document)
+                    if repeat:
+                        recompute_check(checked_document, repeat=True)
+                    else:
+                        recompute_check(checked_document)
                 except Exception as exc:
                     if not isinstance(exc, transaction.RecomputeFailure) and any(
-                        checked_document.getObject(owner) is None for owner in owners
+                        run.deleted_at.get(owner, -1) > index for owner in owners
                     ):
                         # An object a later step deleted: the check has nothing to read.
                         continue
                     failed_step.append(index)
-                    run.suspects = (index, applied)
+                    # A check that passed at an earlier recompute broke since the last one.
+                    run.suspects = (run.since if repeat else index, applied)
                     raise
 
         def op(batch_document: object) -> list[str]:
@@ -331,6 +336,10 @@ def document_batch(
                     )
                     if recompute:
                         check(batch_document, index - 1)
+                    run.baseline = tnp_guard.snapshot_references(batch_document)
+                    run.written_references = tnp_guard.rebase_renumbered(
+                        run.written_references, run.baseline
+                    )
                     run.since = index
                 run.index = index
                 try:

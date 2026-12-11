@@ -7,7 +7,7 @@ what reads FreeCAD. Each case is a sequence a real FreeCAD recompute can produce
 import batch_fake
 import pytest
 
-from freecad_buddy.usecases import batch, step_mode, transaction
+from freecad_buddy.usecases import batch, features, step_mode, tnp_guard, transaction
 
 SCHEMAS = {
     "sketch_set_datum": batch_fake.schema("sketch", "value"),
@@ -103,6 +103,29 @@ def test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_betw
     assert "Fillet.Base DROPPED" in envelope["text"]
 
 
+@pytest.mark.parametrize("recompute", [True, False])
+def test_Should_flag_the_dropped_reference_When_a_later_step_touches_the_owner(recompute):
+    # Arrange
+    document = _filleted_document()
+
+    def set_radius(doc, _params):
+        return ["Fillet"]
+
+    table = {
+        **REFERENCE_STEPS,
+        "feature_set_parameters": batch_fake.step_tool("feature_set_parameters", set_radius),
+    }
+    schemas = {**SCHEMAS, "feature_set_parameters": batch_fake.schema("name")}
+    radius = {"tool": "feature_set_parameters", "params": {"name": "Fillet2"}}
+
+    # Act
+    envelope = _run(document, table, schemas, [DATUM, radius], recompute=recompute)
+
+    # Assert
+    assert envelope["status"] == "SPEC_FAILED"
+    assert "Fillet.Base DROPPED" in envelope["text"]
+
+
 def test_Should_commit_When_a_deferred_batch_recomputes_between_steps_and_no_reference_changes():
     # Arrange
     document = _filleted_document()
@@ -151,8 +174,12 @@ def _rebuild_the_sweep(document):
         sweep.degenerate = document.datum_moved
 
 
+REPEATS: list[bool] = []
+
+
 @step_mode.repeatable
-def _sweep_check(document):
+def _sweep_check(document, repeat=False):
+    REPEATS.append(repeat)
     if getattr(document.getObject("S"), "degenerate", False):
         raise transaction.RecomputeFailure("sweep.degenerate", "S added no volume (0 mm^3)")
 
@@ -180,8 +207,13 @@ SWEEP_STEPS = {
 PAD3 = {"tool": "feature_pad", "params": {"name": "Pad3"}}
 
 
-@pytest.mark.parametrize("steps", [[SWEEP, DATUM], [SWEEP, PAD, DATUM], [SWEEP, PAD, PAD3, DATUM]])
-def test_Should_refuse_the_batch_When_a_later_step_makes_an_earlier_sweep_degenerate(steps):
+@pytest.mark.parametrize(
+    ("steps", "first_suspect"),
+    [([SWEEP, DATUM], 0), ([SWEEP, PAD, DATUM], 1), ([SWEEP, PAD, PAD3, DATUM], 2)],
+)
+def test_Should_refuse_the_batch_When_a_later_step_makes_an_earlier_sweep_degenerate(
+    steps, first_suspect
+):
     # Arrange
     document = _sweep_document()
 
@@ -192,19 +224,21 @@ def test_Should_refuse_the_batch_When_a_later_step_makes_an_earlier_sweep_degene
     assert envelope["status"] == "RECOMPUTE_ERROR"
     assert envelope["structured_content"]["failed_step"] == 0
     assert envelope["detail"]["code"] == "sweep.degenerate"
-    assert envelope["detail"]["data"]["suspect_steps"][0] == 0
+    assert envelope["detail"]["data"]["suspect_steps"] == [first_suspect, len(steps) - 1]
     assert envelope["structured_content"]["mutation"]["rolled_back"] is True
 
 
-def test_Should_commit_When_no_step_breaks_the_sweep():
+def test_Should_commit_and_run_the_repeat_cheaply_When_no_step_breaks_the_sweep():
     # Arrange
     document = _sweep_document()
+    REPEATS.clear()
 
     # Act
     envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, PAD])
 
     # Assert
     assert envelope["status"] == "OK"
+    assert REPEATS == [False, True]
 
 
 def test_Should_run_a_check_that_pins_a_written_value_once_When_a_later_step_rewrites_it():
@@ -304,3 +338,86 @@ def test_Should_commit_When_a_cut_by_two_tools_is_deleted_by_a_later_step():
 
 def _check_the_cut(document):
     document.getObject("B").State
+
+
+def test_Should_commit_When_a_deferred_batch_drops_a_reference_of_an_object_already_invalid():
+    # Arrange
+    document = _filleted_document()
+    document.getObject("Fillet").valid = False
+
+    # Act
+    envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD], recompute=False)
+
+    # Assert
+    assert envelope["status"] == "OK"
+
+
+def _record(owner, prop, names, target="Pad0", mapped=None):
+    entries = [
+        {"mapped": mapped and mapped[i], "indexed": name, "missing": False, "witness": None}
+        for i, name in enumerate(names)
+    ]
+    return {"owner": owner, "prop": prop, "target": target, "entries": entries}
+
+
+def test_Should_keep_only_the_last_record_of_a_link_When_two_steps_write_it():
+    # Arrange
+    first = _record("Fillet", "Base", ["Edge1", "Edge2"])
+    second = _record("Fillet", "Base", ["Edge1"])
+    other = _record("Pad2", "Profile", [], target="Sk")
+
+    # Act
+    merged = tnp_guard.record_step_writes([first, other], [second], ["Fillet"], None)
+
+    # Assert
+    assert merged == [other, second]
+
+
+def test_Should_drop_a_record_When_a_later_step_clears_it_on_a_touched_object():
+    # Arrange
+    binding = _record("X", "ExpressionEngine[Length]", ["Length"], target="Vars")
+    kept = _record("Y", "Base", ["Edge1"])
+
+    # Act
+    written = tnp_guard.record_step_writes([binding, kept], [], ["X"], None)
+
+    # Assert
+    assert written == [kept]
+
+
+def test_Should_keep_an_earlier_write_When_a_later_step_leaves_the_record_as_it_found_it():
+    # Arrange
+    earlier = _record("Fillet", "Base", ["Edge1", "Edge2"])
+    baseline = [_record("Fillet", "Base", ["Edge1", "Edge2"])]
+    reading = [_record("Fillet", "Base", ["Edge1", "Edge2"])]
+
+    # Act
+    written = tnp_guard.record_step_writes([earlier], reading, ["Fillet"], baseline)
+
+    # Assert
+    assert written == [earlier]
+
+
+def test_Should_take_the_new_spelling_When_a_recompute_only_renumbered_a_written_record():
+    # Arrange
+    written = [_record("Sk", "ExternalGeometry", ["Edge3", "Edge7"], mapped=["m3", "m7"])]
+    renumbered = [_record("Sk", "ExternalGeometry", ["Edge5", "Edge7"], mapped=["m3", "m7"])]
+    dropped = [_record("Sk", "ExternalGeometry", ["Edge5"], mapped=["m3"])]
+
+    # Act
+    rebased = tnp_guard.rebase_renumbered(written, renumbered)
+    kept = tnp_guard.rebase_renumbered(written, dropped)
+
+    # Assert
+    assert rebased == renumbered
+    assert kept == written
+
+
+def test_Should_mark_the_solid_and_boolean_result_checks_repeatable_When_they_are_built():
+    # Arrange / Act
+    solid = features._solid_result_check("S", False, "sweep.invalid_result", [])
+    boolean = features._part_boolean_result_check("B", "cut", ["A", "T"])
+
+    # Assert
+    assert step_mode.is_repeatable(solid)
+    assert step_mode.is_repeatable(boolean)

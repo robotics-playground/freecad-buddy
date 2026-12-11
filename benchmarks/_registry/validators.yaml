@@ -94,7 +94,7 @@ assertions:
 
 audit_references:
   suite: g2/fault-injection/
-  validator_sha: "694f354c3fb6d20555a32ef27c8dbbe64e1029297448abfe6fe1cbf32cca04eb"
+  validator_sha: "2b88c677f64dd7c73aafeacadeb6122cd5b227f8b9af9d9efef22594a792ae24"
   last_run:
     run_id: g2-2026-12-10-1
     sensitivity: 1.0
@@ -126,7 +126,7 @@ fingerprint:
 
 run_mutation:
   suite: g2/fault-injection/
-  validator_sha: "06a62a42fcb35e5c04c1f6a3524e5690873030f7327bf0f26c4f8f721219f019"
+  validator_sha: "73f52c4059ae5a7ef647af5d5b7dd86ad44f5be542727e86c4cf08d34f2ae378"
   last_run:
     run_id: g2-2026-12-10-1
     sensitivity: 0.0
