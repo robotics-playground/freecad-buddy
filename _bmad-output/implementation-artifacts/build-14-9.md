@@ -45,7 +45,7 @@ So CAP-7 is measured where the freeze acts, FreeCAD's own recompute: `time_raw.p
 | unfrozen | 49.95, 62.48, 60.39, 53.28, 55.78, 58.16 | 56.97 s | 6774.41 <-> 6772.89 (rebuilt every time) | 1389.35 <-> 1391.07 |
 | frozen | 0.28, 0.39, 0.35, 0.38, 0.36, 0.19 | 0.355 s | 6774.41 every time (not rebuilt), `Freezed` | 1389.35 <-> 1391.07 (still rebuilt) |
 
-Ratio 0.355 / 56.97 = 0.6 % (line: <= 40 %). PASS at the recompute level: the frozen fuse is not rebuilt, the fins are. Not measured: the whole typed call (bridge cost added on top), blocked by `seat_plug`. `feature_unfreeze` afterwards: `OK`, the fuse in `unverified`. A typed-call measurement needs a reference fixture whose fin change passes on 26.3 in the container (14.10).
+Ratio 0.355 / 56.97 = 0.6 % (line: <= 40 %). PASS at the recompute level: the frozen fuse is not rebuilt, the fins are. Not measured: the whole typed call (bridge cost added on top), blocked by `seat_plug`. `feature_unfreeze` afterwards: `OK`, the fuse in `unverified`. Leader decision: CAP-7 is accepted at the FreeCAD recompute level (56.97 s -> 0.355 s, fuse not rebuilt). The typed-call measurement moves to Story 14.10, together with the `seat_plug` long-edit item (decision 41 note).
 
 ## UAT (container GUI, FreeCAD 26.3, final image)
 
@@ -74,7 +74,24 @@ Triage table in the spec. Patched: host wiring tests (each deletion now fails on
 3. AD-38 / §3.11: "`Std_ToggleFreeze` opens its own `Toggle freeze` transaction". Probe p1: the call adds no undo entry (no property value changes), so `document_undo` never consumes a freeze step.
 4. verification-design §1.6 / AD-5: "its properties are read-only". Probe p2: a Python property write on a frozen object is accepted; the typed tools refuse it because their own precheck reads the read-only status (`INVALID_INPUT "<obj>.<prop> is read-only"`). `script_exec` can still write it (no rebuild follows).
 5. Decision 50 Q3 / quality bar Q9 say the frozen fuse "stays touched"; FreeCAD leaves it `Up-to-date` (probe p2). The measured signal is "not in `mutation.changed`, volume unchanged". TC-19-06 uses that.
-6. `query_object` reports `error: "Freezed"` for a frozen object (`queries._CLEAN_STATUS` lacks it). Not changed (pre-existing reader; a frozen object is not an error); noted for the leader.
+6. (Fixed in round 2, below.) `query_object` reported `error: "Freezed"` for a frozen object.
+
+## Round 2: a frozen object never reads as an error (leader item)
+
+Every reader of `getStatusString()` or of the error tokens in `State` was checked (`grep getStatusString|"Invalid"|"Error"` over `src/`):
+
+| Reader | Before | Change |
+|--------|--------|--------|
+| `queries._status_string` (`query_object` `error`, `query_tree_summary` `!status` and the errored-objects line) | `"Freezed"` reported as an error; the tree line read `v [FUSE] Fuse (+2) !Freezed` | fixed: a frozen object (`shim.is_frozen`) has no error; `query_object` gains `frozen` (additive); the tree line gains `~frozen` (`tree_text.node_line`; tool description and `skills/freecad-fundamentals/references/tree-codes.md` updated). A frozen object in error reports its text first, so it stays an error |
+| `documents.recompute_error_state` (`document_recompute`, `verify_recompute`, `touched_objects`, open seed) | frozen already not an error (14.7a) | none; infc test added |
+| `transaction._invalid_objects` (`post_verify` step 1), `tnp_guard` layer 0 | read `isValid()`, which a freeze does not clear | none; infc test added |
+| `preview._error_sweep`, `screenshot`, `unverified` close | skip frozen already | none |
+| `features._part_boolean_result_check` | reads the new boolean's own state, which cannot be frozen when the check runs | none |
+| `freeze._in_error` | `Error`/`Invalid` only | none |
+
+Tests (red before, green after): infc `FrozenReadersTest` `query_object` and tree cases (failed with `'Freezed' is not None` and `'~frozen' not found in 'v [FUSE] Fuse (+2) !Freezed'`); external `test_query_status.py` (2) and `test_tree_text.py` frozen marker. Checks that were already green and now pinned: a fin-style input change of a frozen fuse commits `OK` with `post_verify.passed`, the fuse not in `changed`, still frozen, volume unchanged; `document_recompute` and `verify_recompute` pass on that document.
+
+Evidence: full infc `Ran 1792 tests` `OK (skipped=1)`; external export 2432 passed, the same 16 failed (cua_wrapper 13, py_wrapper 2, uat_runner_container 1), 6 skipped; ruff, `check_skill_shape`, `check_provenance` clean; on the rebuilt image `run_mcp_e2e` 29/29 and `run_mcp_edge_cases` 14/14; live GUI (`round2-live.txt`): a frozen box reads `query_object` `error: null`, `frozen: true`, and the tree line `v [BOX] Box ~frozen`.
 
 ## Smell check
 

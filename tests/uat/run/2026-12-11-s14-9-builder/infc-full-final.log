@@ -880,14 +880,14 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_ne5q8_h9/box.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_gy96giwq/box.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_ne5q8_h9/box.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_gy96giwq/box.step(170 ents)  Write  Done
 
 OCCT(trace):       ...    Steok
 test_should_fail_schema_check_with_null_measured_when_file_has_no_file_schema (infc.test_export_tools.ExportStepSchemaTest.test_should_fail_schema_check_with_null_measured_when_file_has_no_file_schema) ... ok
 test_should_leave_scheme_preference_unchanged_when_exporting (infc.test_export_tools.ExportStepSchemaTest.test_should_leave_scheme_preference_unchanged_when_exporting) ... ok
-test_should_restore_occ_default_schema_when_export_step_raises (infc.test_export_tools.ExportStepSchemaTest.test_should_restore_occ_default_schema_when_export_step_raises) ... p File Reading : '/tmp/FCB_TMP_export_test_ne5q8_h9/box.step'      ...    STEP File   Read    ...
+test_should_restore_occ_default_schema_when_export_step_raises (infc.test_export_tools.ExportStepSchemaTest.test_should_restore_occ_default_schema_when_export_step_raises) ... p File Reading : '/tmp/FCB_TMP_export_test_gy96giwq/box.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -914,11 +914,11 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_sd1ybc0o/box.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_eyle9npt/box.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_sd1ybc0o/box.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_eyle9npt/box.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_sd1ybc0o/box.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_eyle9npt/box.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    256 records (entities,sub-lists,scopes), 739 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -945,9 +945,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_z5w9gqdt/ap242.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_r349mqws/ap242.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_z5w9gqdt/ap242.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_r349mqws/ap242.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -971,9 +971,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_z5w9gqdt/ap214.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_r349mqws/ap214.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_z5w9gqdt/ap214.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_r349mqws/ap214.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -999,9 +999,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File could not be created : /tmp/FCB_TMP_export_test_bcdtv347/missing-folder/bridge.step
+[32;1m Step File could not be created : /tmp/FCB_TMP_export_test_2wsugo0e/missing-folder/bridge.step
 [0m
-OCCT:  Step File could not be created : /tmp/FCB_TMP_export_test_bcdtv347/missing-folder/bridge.step
+OCCT:  Step File could not be created : /tmp/FCB_TMP_export_test_2wsugo0e/missing-folder/bridge.step
 
 [32;1m
 *******************************************************************
@@ -1025,9 +1025,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_bcdtv347/plain.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_2wsugo0e/plain.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_bcdtv347/plain.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2wsugo0e/plain.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1051,9 +1051,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_322gbq3d/bridge.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_owbyqw1r/bridge.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_322gbq3d/bridge.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_owbyqw1r/bridge.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1077,9 +1077,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_322gbq3d/plain.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_owbyqw1r/plain.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_322gbq3d/plain.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_owbyqw1r/plain.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1105,9 +1105,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_2l2qykbw/bridge.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_wpmpa9q3/bridge.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2l2qykbw/bridge.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_wpmpa9q3/bridge.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1131,9 +1131,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_2l2qykbw/plain.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_wpmpa9q3/plain.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2l2qykbw/plain.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_wpmpa9q3/plain.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1157,9 +1157,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_q0e9nbp8/bridge.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_kgeincno/bridge.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_q0e9nbp8/bridge.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_kgeincno/bridge.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1183,9 +1183,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_q0e9nbp8/plain.step(173 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_kgeincno/plain.step(173 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_q0e9nbp8/plain.step(173 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_kgeincno/plain.step(173 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1212,9 +1212,9 @@ test_should_write_ap242_file_schema_when_ap_omitted (infc.test_export_tools.Expo
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File could not be created : /tmp/FCB_TMP_export_test_6lhgzsxs/missing-folder/bridge.step
+[32;1m Step File could not be created : /tmp/FCB_TMP_export_test_hndevko3/missing-folder/bridge.step
 [0m
-OCCT:  Step File could not be created : /tmp/FCB_TMP_export_test_6lhgzsxs/missing-folder/bridge.step
+OCCT:  Step File could not be created : /tmp/FCB_TMP_export_test_hndevko3/missing-folder/bridge.step
 
 [32;1m
 *******************************************************************
@@ -1238,9 +1238,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_r5251vzv/bridge.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_864rw8w5/bridge.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_r5251vzv/bridge.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_864rw8w5/bridge.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1264,9 +1264,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_r5251vzv/plain.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_864rw8w5/plain.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_r5251vzv/plain.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_864rw8w5/plain.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1290,11 +1290,11 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_5zkjot4w/box.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_wdxdfhko/box.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_5zkjot4w/box.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_wdxdfhko/box.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_5zkjot4w/box.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_wdxdfhko/box.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1323,11 +1323,11 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_3t8fwveg/box.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_ocg5yasu/box.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_3t8fwveg/box.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_ocg5yasu/box.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_3t8fwveg/box.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_ocg5yasu/box.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1354,9 +1354,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_39sc6q_w/first.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_c0h18hit/first.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_39sc6q_w/first.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_c0h18hit/first.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1380,11 +1380,11 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_39sc6q_w/second.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_c0h18hit/second.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_39sc6q_w/second.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_c0h18hit/second.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_39sc6q_w/second.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_c0h18hit/second.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1411,13 +1411,13 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_nz05pw0f/box.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_esqdux0x/box.step(170 ents)  Write  Done
 [0m
 OCCT:  Step File Name : /tmp/FCB_TMP_exportok
 test_verify_export_step_detects_dropped_solid (infc.test_export_tools.ExportStepTest.test_verify_export_step_detects_dropped_solid) ... ok
 test_verify_export_step_round_trip_passes_with_banner (infc.test_export_tools.ExportStepTest.test_verify_export_step_round_trip_passes_with_banner) ... ok
 test_Should_export_a_compound_and_not_its_visible_children_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_export_a_compound_and_not_its_visible_children_When_objects_are_omitted) ... ok
-test_Should_export_a_visible_mirror_source_with_the_mirror_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_export_a_visible_mirror_source_with_the_mirror_When_objects_are_omitted) ... _test_nz05pw0f/box.step(170 ents)  Write  Done
+test_Should_export_a_visible_mirror_source_with_the_mirror_When_objects_are_omitted (infc.test_export_tools.MultiObjectExportTest.test_Should_export_a_visible_mirror_source_with_the_mirror_When_objects_are_omitted) ... _test_esqdux0x/box.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1441,11 +1441,11 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_6da4qm2y/box.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_s3558jq_/box.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_6da4qm2y/box.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_s3558jq_/box.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_6da4qm2y/box.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_s3558jq_/box.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1472,11 +1472,11 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_vbuqdr8t/box.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_knrh9zfr/box.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_vbuqdr8t/box.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_knrh9zfr/box.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_vbuqdr8t/box.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_knrh9zfr/box.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1503,9 +1503,9 @@ OCCT: ******        Transferring Shape, ShapeType = 0                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_594mr5wr/cmp.step(320 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_fv9kjsnj/cmp.step(320 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_594mr5wr/cmp.step(320 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_fv9kjsnj/cmp.step(320 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1541,9 +1541,9 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_qh4dfbm7/mirror.step(366 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_z9og31hy/mirror.step(366 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_qh4dfbm7/mirror.step(366 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_z9og31hy/mirror.step(366 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1567,9 +1567,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_389q9wfm/dup.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_3619iflr/dup.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_389q9wfm/dup.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_3619iflr/dup.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1603,9 +1603,9 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_qysnhkuh/all.step(689 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_idtvhlp0/all.step(689 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_qysnhkuh/all.step(689 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_idtvhlp0/all.step(689 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1629,9 +1629,9 @@ OCCT: ******        Transferring Shape, ShapeType = 0                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_4_3ypsq7/cut.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_j_wscqhe/cut.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_4_3ypsq7/cut.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_j_wscqhe/cut.step(170 ents)  Write  Done
 
 [32;1m
 *******ok
@@ -1657,9 +1657,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_g3f2efrv/only.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_a6179jm9/only.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_g3f2efrv/only.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_a6179jm9/only.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1693,11 +1693,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_q7am_bni/three.step(304 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_b37c0tra/three.step(304 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_q7am_bni/three.step(304 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_b37c0tra/three.step(304 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_q7am_bni/three.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_b37c0tra/three.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    484 records (entities,sub-lists,scopes), 1295 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1734,11 +1734,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test__tsg1p8w/three.step(304 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_nf42i46m/three.step(304 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test__tsg1p8w/three.step(304 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_nf42i46m/three.step(304 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test__tsg1p8w/three.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_nf42i46m/three.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    484 records (entities,sub-lists,scopes), 1295 ok
 test_Should_fail_the_name_check_When_a_recorded_product_name_is_not_in_the_file (infc.test_export_tools.MultiObjectExportTest.test_Should_fail_the_name_check_When_a_recorded_product_name_is_not_in_the_file) ... ok
@@ -1778,11 +1778,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_foi492co/three.step(304 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_zlb59zqo/three.step(304 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_foi492co/three.step(304 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_zlb59zqo/three.step(304 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_foi492co/three.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_zlb59zqo/three.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    484 records (entities,sub-lists,scopes), 1295 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1817,11 +1817,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_uw9cmjkm/mixed.step(228 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_prg9od9n/mixed.step(228 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_uw9cmjkm/mixed.step(228 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_prg9od9n/mixed.step(228 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_uw9cmjkm/mixed.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_prg9od9n/mixed.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    362 records (entities,sub-lists,scopes), 974 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1863,9 +1863,9 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_s2elhm4f/all.step(442 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_0uotziw7/all.step(442 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_s2elhm4f/all.step(442 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_0uotziw7/all.step(442 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -1889,11 +1889,11 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_9s2xqfrz/one.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_vhkpf83x/one.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_9s2xqfrz/one.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_vhkpf83x/one.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_9s2xqfrz/one.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_vhkpf83x/one.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1928,11 +1928,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_5bnplvs3/fuse.step(378 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_ga8rlmvd/fuse.step(378 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_5bnplvs3/fuse.step(378 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_ga8rlmvd/fuse.step(378 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_5bnplvs3/fuse.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_ga8rlmvd/fuse.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    575 records (entities,sub-lists,scopes), 1623 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -1970,11 +1970,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_2bcngfbd/shared.step(366 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_gjzia_rm/shared.step(366 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2bcngfbd/shared.step(366 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_gjzia_rm/shared.step(366 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_2bcngfbd/shared.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_gjzia_rm/shared.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    557 records (entities,sub-lists,scopes), 1578 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -2009,11 +2009,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_yo0da68r/blank.step(366 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_tj17sq2m/blank.step(366 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_yo0da68r/blank.step(366 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_tj17sq2m/blank.step(366 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_yo0da68r/blank.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_tj17sq2m/blank.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    557 records (entities,sub-lists,scopes), 1578 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -2050,9 +2050,9 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_ly2vc5yb/root.step(304 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_jev_mdih/root.step(304 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_ly2vc5yb/root.step(304 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_jev_mdih/root.step(304 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -2099,11 +2099,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_c74gbb1d/labels.step(885 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_j9n6zu3v/labels.step(885 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_c74gbb1d/labels.step(885 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_j9n6zu3v/labels.step(885 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_c74gbb1d/labels.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_j9n6zu3v/labels.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    1325 records (entities,sub-lists,scopes), 3807 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -2140,11 +2140,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_0mrwnr42/three.step(304 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_tvictdzv/three.step(304 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_0mrwnr42/three.step(304 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_tvictdzv/three.step(304 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_0mrwnr42/three.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_tvictdzv/three.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    484 records (entities,sub-lists,scopes), 1295 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -2171,9 +2171,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_x0kyqabo/shown.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_5j48t7u1/shown.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_x0kyqabo/shown.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_5j48t7u1/shown.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -2201,9 +2201,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_2yer2pti/shown.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_761zd408/shown.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_2yer2pti/shown.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_761zd408/shown.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -2227,9 +2227,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_kyrkuysj/shown.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_xus1yspi/shown.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_kyrkuysj/shown.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_xus1yspi/shown.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -2263,11 +2263,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_zi1ek1h4/pinned.step(304 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_rnt6ab08/pinned.step(304 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_zi1ek1h4/pinned.step(304 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_rnt6ab08/pinned.step(304 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_zi1ek1h4/pinned.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_rnt6ab08/pinned.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    484 records (entities,sub-lists,scopes), 1295 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -3194,10 +3194,10 @@ ok
 test_a_chamfer_naming_a_droppable_edge_is_rejected_before_the_bracket (infc.test_feature_tools.DressUpDropTest.test_a_chamfer_naming_a_droppable_edge_is_rejected_before_the_bracket) ... ok
 test_a_request_whose_every_edge_would_be_dropped_is_rejected_before_the_bracket (infc.test_feature_tools.DressUpDropTest.test_a_request_whose_every_edge_would_be_dropped_is_rejected_before_the_bracket) ... ok
 test_the_dropped_edge_would_otherwise_commit_a_silently_smaller_chamfer (infc.test_feature_tools.DressUpDropTest.test_the_dropped_edge_would_otherwise_commit_a_silently_smaller_chamfer)
-Without the guard the two-edge request builds the same solid as a one-edge request. ... <PartDesign> FeatureDressUp.cpp(282): feature_tools#SeamPlusKeeper: skip edge ;Edge1;:H5d0,E.Edge1 that is not C0 continuous
+Without the guard the two-edge request builds the same solid as a one-edge request. ... <PartDesign> FeatureDressUp.cpp(282): feature_tools#SeamPlusKeeper: skip edge ;Edge1;:H9a6,E.Edge1 that is not C0 continuous
 ok
 test_the_in_bracket_face_count_catches_a_drop_the_pre_bracket_guard_missed (infc.test_feature_tools.DressUpDropTest.test_the_in_bracket_face_count_catches_a_drop_the_pre_bracket_guard_missed)
-The pre-bracket guard predicts the drop; this one counts what FreeCAD actually did. ... <PartDesign> FeatureDressUp.cpp(282): feature_tools#Backstop: skip edge ;Edge1;:H2d7,E.Edge1 that is not C0 continuous
+The pre-bracket guard predicts the drop; this one counts what FreeCAD actually did. ... <PartDesign> FeatureDressUp.cpp(282): feature_tools#Backstop: skip edge ;Edge1;:Hb36,E.Edge1 that is not C0 continuous
 ok
 test_the_rejection_names_the_dropped_edge (infc.test_feature_tools.DressUpDropTest.test_the_rejection_names_the_dropped_edge) ... ok
 test_a_chamfer_on_both_cylinder_rims_removes_two_frustum_rings (infc.test_feature_tools.DressUpTest.test_a_chamfer_on_both_cylinder_rims_removes_two_frustum_rings) ... ok
@@ -3458,6 +3458,10 @@ test_should_rebuild_and_leave_the_set_when_the_unfrozen_object_is_recomputed (in
 test_should_refuse_and_leave_the_selection_and_undo_when_a_name_is_unknown (infc.test_freeze.FreezeStateTest.test_should_refuse_and_leave_the_selection_and_undo_when_a_name_is_unknown) ... ok
 test_should_report_the_error_and_leave_the_selection_and_undo_when_it_is_in_error (infc.test_freeze.FreezeStateTest.test_should_report_the_error_and_leave_the_selection_and_undo_when_it_is_in_error) ... E: Length of box too small
 ok
+test_should_commit_and_leave_the_fuse_unbuilt_when_an_input_of_a_frozen_fuse_changes (infc.test_freeze.FrozenReadersTest.test_should_commit_and_leave_the_fuse_unbuilt_when_an_input_of_a_frozen_fuse_changes) ... ok
+test_should_mark_frozen_and_name_no_error_when_the_tree_shows_a_frozen_object (infc.test_freeze.FrozenReadersTest.test_should_mark_frozen_and_name_no_error_when_the_tree_shows_a_frozen_object) ... ok
+test_should_pass_when_the_document_recompute_and_verify_recompute_meet_a_frozen_fuse (infc.test_freeze.FrozenReadersTest.test_should_pass_when_the_document_recompute_and_verify_recompute_meet_a_frozen_fuse) ... ok
+test_should_report_frozen_and_no_error_when_query_object_reads_a_frozen_object (infc.test_freeze.FrozenReadersTest.test_should_report_frozen_and_no_error_when_query_object_reads_a_frozen_object) ... ok
 test_should_capture_and_restore_with_modified_when_the_rollback_is_proven (infc.test_freeze.RollbackRestoreTest.test_should_capture_and_restore_with_modified_when_the_rollback_is_proven) ... A: Length of box too small
 ok
 test_should_capture_only_when_the_edit_commits (infc.test_freeze.RollbackRestoreTest.test_should_capture_only_when_the_edit_commits) ... ok
@@ -3681,11 +3685,11 @@ OCCT(trace): Info: Check for colors assigned to components in assembly
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/FCB_TMP_export_test_avn9qilg/asm.step(228 ents)  Write  Done
+[32;1m Step File Name : /tmp/FCB_TMP_export_test_zgb_4ldq/asm.step(228 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/FCB_TMP_export_test_avn9qilg/asm.step(228 ents)  Write  Done
+OCCT:  Step File Name : /tmp/FCB_TMP_export_test_zgb_4ldq/asm.step(228 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_avn9qilg/asm.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/FCB_TMP_export_test_zgb_4ldq/asm.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    362 records (entities,sub-lists,scopes), 974 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -4185,7 +4189,7 @@ test_Should_report_two_undo_steps_When_the_script_opens_its_own_transaction (inf
 test_Should_revert_only_the_pending_change_When_the_script_calls_doc_undo (infc.test_script_exec_bracket.BracketTest.test_Should_revert_only_the_pending_change_When_the_script_calls_doc_undo) ... ok
 test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable (infc.test_script_exec_bracket.BracketTest.test_Should_run_the_script_with_zero_steps_When_undo_is_unavailable) ... ok
 test_Should_use_the_bare_prefix_When_the_code_has_no_non_blank_line (infc.test_script_exec_bracket.BracketTest.test_Should_use_the_bare_prefix_When_the_code_has_no_non_blank_line) ... ok
-test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects (infc.test_script_exec_bracket.CostTest.test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects) ... script_exec on 30 objects x 406 faces took 5.07 s
+test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects (infc.test_script_exec_bracket.CostTest.test_Should_finish_within_the_budget_When_the_document_holds_30_heavy_objects) ... script_exec on 30 objects x 406 faces took 5.61 s
 ok
 test_Should_pass_recompute_false_through_the_handler_When_the_caller_sets_it (infc.test_script_exec_bracket.DispatchTest.test_Should_pass_recompute_false_through_the_handler_When_the_caller_sets_it) ... ok
 test_Should_serve_the_next_call_When_a_script_raises_system_exit_through_the_registry (infc.test_script_exec_bracket.DispatchTest.test_Should_serve_the_next_call_When_a_script_raises_system_exit_through_the_registry) ... ok
@@ -4477,9 +4481,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-urt7z5ec/a.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-taxpbgpq/a.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-urt7z5ec/a.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-taxpbgpq/a.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -4503,9 +4507,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-nj24iref/a.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-7q8v7g3k/a.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-nj24iref/a.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-7q8v7g3k/a.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -4529,9 +4533,9 @@ OCCT: ******        Transferring Shape, ShapeType = 0                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-6l5h22th/c.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-pwi3sx_m/c.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-6l5h22th/c.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-pwi3sx_m/c.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -4570,9 +4574,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-ksylhspg/f.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-321hokjl/f.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-ksylhspg/f.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-321hokjl/f.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -4596,9 +4600,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-s3p2jxyr/a.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-ixywlpsh/a.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-s3p2jxyr/a.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-ixywlpsh/a.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -4622,9 +4626,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-nmc0wnox/b.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-97shhoqw/b.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-nmc0wnox/b.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-97shhoqw/b.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -4648,9 +4652,9 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-vg5ksphc/clean.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-u6gfkskh/clean.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-vg5ksphc/clean.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-u6gfkskh/clean.step(170 ents)  Write  Done
 
 [32;1m
 *******************************************************************
@@ -4677,47 +4681,16 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-vg5ksphc/stale.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-u6gfkskh/stale.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-vg5ksphc/stale.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-u6gfkskh/stale.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-vg5ksphc/clean.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-u6gfkskh/clean.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
   STEP Loading done : 170 Entities
-OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-vg5ksphc/stale.step'      ...    STEP File   Read    ...
-      ... Step File loaded  ...
-   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
-      ...   Objects analysed  ...
-  STEP Loading done : 170 Entities
-[32;1m
-*******************************************************************
-******        Statistics on Transfer (Write)                 ******
-
-*******************************************************************
-******        Transfer Mode = 0  I.E.  As Is       ******
-[0m
-OCCT: 
-*******************************************************************
-******        Statistics on Transfer (Write)                 ******
-
-*******************************************************************
-******        Transfer Mode = 0  I.E.  As Is       ******
-
-[32;1m******        Transferring Shape, ShapeType = 2                      ******
-[0m
-OCCT: ******        Transferring Shape, ShapeType = 2                      ******
-
-[32;1m** WorkSession : Sending all data
-[0m
-OCCT: ** WorkSession : Sending all data
-
-[32;1m Step File Name : /tmp/fcb-unverified-3ke6p9yy/a.step(170 ents)  Write  Done
-[0m
-OCCT:  Step File Name : /tmp/fcb-unverified-3ke6p9yy/a.step(170 ents)  Write  Done
-
-OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-3ke6p9yy/a.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-u6gfkskh/stale.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -4744,11 +4717,42 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-n5cao209/a.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-khhls454/a.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-n5cao209/a.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-khhls454/a.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-n5cao209/a.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-khhls454/a.step'      ...    STEP File   Read    ...
+      ... Step File loaded  ...
+   258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
+      ...   Objects analysed  ...
+  STEP Loading done : 170 Entities
+[32;1m
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+[0m
+OCCT: 
+*******************************************************************
+******        Statistics on Transfer (Write)                 ******
+
+*******************************************************************
+******        Transfer Mode = 0  I.E.  As Is       ******
+
+[32;1m******        Transferring Shape, ShapeType = 2                      ******
+[0m
+OCCT: ******        Transferring Shape, ShapeType = 2                      ******
+
+[32;1m** WorkSession : Sending all data
+[0m
+OCCT: ** WorkSession : Sending all data
+
+[32;1m Step File Name : /tmp/fcb-unverified-ig5eukux/a.step(170 ents)  Write  Done
+[0m
+OCCT:  Step File Name : /tmp/fcb-unverified-ig5eukux/a.step(170 ents)  Write  Done
+
+OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-ig5eukux/a.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
@@ -5131,7 +5135,7 @@ test_should_report_the_solved_dof_when_the_sketch_is_opened_from_a_file (infc.te
 test_under_constrained_sketch_hard_fails (infc.test_verify_tools.VerifySketchTest.test_under_constrained_sketch_hard_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 1788 tests in 199.247s
+Ran 1792 tests in 184.529s
 
 OK (skipped=1)
 *        Transfer Mode = 0  I.E.  As Is       ******
@@ -5151,11 +5155,11 @@ OCCT: ******        Transferring Shape, ShapeType = 2                      *****
 [0m
 OCCT: ** WorkSession : Sending all data
 
-[32;1m Step File Name : /tmp/fcb-unverified-svyrsezl/a.step(170 ents)  Write  Done
+[32;1m Step File Name : /tmp/fcb-unverified-kjkeir64/a.step(170 ents)  Write  Done
 [0m
-OCCT:  Step File Name : /tmp/fcb-unverified-svyrsezl/a.step(170 ents)  Write  Done
+OCCT:  Step File Name : /tmp/fcb-unverified-kjkeir64/a.step(170 ents)  Write  Done
 
-OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-svyrsezl/a.step'      ...    STEP File   Read    ...
+OCCT(trace):       ...    Step File Reading : '/tmp/fcb-unverified-kjkeir64/a.step'      ...    STEP File   Read    ...
       ... Step File loaded  ...
    258 records (entities,sub-lists,scopes), 741 parameters      ... Parameters prepared ...
       ...   Objects analysed  ...
