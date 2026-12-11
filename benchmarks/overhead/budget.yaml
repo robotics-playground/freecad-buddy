@@ -2,7 +2,9 @@
 # together: a change to the fixture or the host changes the basis, so all of them change in one
 # commit. budget_ms is the median four-phase sum per mutation (gate fingerprint, snapshot,
 # fingerprint after, post-verify); while it is null the leg reports and does not fail.
-budget_ms: null
+# Fixed from the first CI measurement on this basis (run 48776984384, n=20): median 7.78 ms,
+# samples 6.34-13.38 ms. Budget = median x 1.5 for shared-runner noise, rounded up to 10 ms.
+budget_ms: 20
 fixture: overhead/reference.FCStd
 fixture_sha256: "48322c9255e0fa3f2bb4469ec8ca704b52b9ad0a1742bfd7d7c2c6aa29c63789"
 host: ci.yml/headless

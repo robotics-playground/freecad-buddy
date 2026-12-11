@@ -1,5 +1,13 @@
 # FreeCAD Buddy
 
+![FreeCAD Buddy: typed MCP tools for AI agents in FreeCAD](docs/images/hero.png)
+
+[![ci](https://github.com/robotics-playground/freecad-buddy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/robotics-playground/freecad-buddy/actions/workflows/ci.yml)
+[![FreeCAD 26.3](https://img.shields.io/badge/FreeCAD-26.3-1565C0)](https://www.freecad.org/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-1565C0)](https://www.python.org/)
+[![MCP server](https://img.shields.io/badge/MCP-server-37474F)](https://modelcontextprotocol.io/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-37474F)](LICENSE)
+
 FreeCAD addon and MCP server for AI agents. An agent uses typed tools to read, build, check and
 export FreeCAD models. Every change runs in a checked transaction and rolls back on failure. The
 agent does not guess that a part is right: it measures it.
@@ -14,12 +22,16 @@ The addon runs inside the FreeCAD GUI. It serves an MCP endpoint on
 `http://127.0.0.1:8765/mcp` while FreeCAD is open. Any MCP client on the same computer can
 connect to it.
 
+![An AI agent calls typed tools through the MCP proxy, which forwards one call at a time to the addon inside FreeCAD](docs/images/architecture.svg)
+
 | Tool group | Tools | Use |
 |------------|-------|-----|
-| Documents | `document_create`, `document_open`, `document_save`, `document_close`, `document_list`, `document_recompute`, `document_undo` | Open and manage `.FCStd` files |
-| Queries | `query_tree_summary`, `query_object`, `query_placement`, `query_mass_properties`, `query_dependencies`, `query_sketch_info`, `query_screenshot`, `query_capabilities` | Read the model and render it |
+| Documents | `document_create`, `document_open`, `document_save`, `document_close`, `document_list`, `document_recompute`, `document_undo`, `document_object_delete` | Open and manage `.FCStd` files |
+| Batch | `document_batch` | Run many typed steps as one checked change with one undo step |
+| Queries | `query_tree_summary`, `query_object`, `query_placement`, `query_mass_properties`, `query_dependencies`, `query_parameters`, `query_section`, `query_interference`, `query_sketch_info`, `query_screenshot`, `query_capabilities` | Read the model and render it |
 | Sketches | `sketch_create`, `sketch_add_geometry`, `sketch_add_constraint`, `sketch_set_datum`, `sketch_add_external_geometry`, `sketch_toggle_construction`, `sketch_remove_geometry`, `sketch_remove_constraint` | Build constrained sketches |
-| Features | `feature_body_create`, `feature_pad`, `feature_pocket`, `feature_revolve`, `feature_hole`, `feature_fillet`, `feature_chamfer`, `feature_mirror`, `feature_pattern`, `feature_datum`, `feature_set_parameters` | Build PartDesign solids |
+| Features | `feature_body_create`, `feature_pad`, `feature_pocket`, `feature_revolve`, `feature_loft`, `feature_sweep`, `feature_hole`, `feature_fillet`, `feature_chamfer`, `feature_mirror`, `feature_pattern`, `feature_datum`, `feature_parameters_define`, `feature_set_parameters`, `feature_set_expression`, `feature_part_primitive`, `feature_part_boolean` | Build PartDesign and Part solids, and drive parameters |
+| Freeze | `feature_freeze`, `feature_unfreeze` (GUI only) | Take a heavy object out of recompute, and put it back |
 | Preview | `preview_dry_run` | Measure a change before you apply it |
 | Verify | `verify_shape`, `verify_sketch`, `verify_recompute` | Check the model against stated expectations |
 | Export | `export_step`, `export_stl`, `export_3mf` | Write exchange files |
@@ -35,9 +47,42 @@ connect to it.
 4. Export it, then verify the file. An export tool returns `verified: false`. The export is done
    only when its paired `verify_export_*` tool passes.
 
+![One checked change: gate, snapshot, operation, recompute, post-verify; on failure it aborts, proves the rollback, and restores the snapshot when needed](docs/images/checked-change.svg)
+
+`script_exec` runs Python inside FreeCAD for an operation that no typed tool covers (see
+[Security](#security)).
+
 The `skills/` folder holds 15 agent skills: FreeCAD fundamentals, sketch strategy, PartDesign,
 datums, verification, troubleshooting, URDF/SDF export and more. They teach an agent how to use
 the tools well.
+
+### Speed and long calls
+
+The checks cost time on a large document, so the bridge keeps that cost low:
+
+![Call time before and after Epic 14: one small edit 26.1 s to 2.1 s; backup copy 10.8 s to 1.9 s; four edits 104 s to 2.8 s; fin change with the heavy part frozen 73.4 s to 3.1 s](docs/images/speed-before-after.svg)
+
+
+- **Fast checks.** The rollback snapshot is written in binary BRep, and the document fingerprint
+  reuses unchanged objects. On a 117-object reference document, one small edit takes about 2 s,
+  down from about 26 s.
+- **Batch.** `document_batch` runs many typed steps as one change. It recomputes and fully checks
+  every step, makes one undo step, and rolls the whole batch back when a step fails. It names the
+  failed step in `failed_step`.
+- **Deferred recompute.** A mutating tool accepts `recompute: false`. The changed objects then go
+  into an "unverified" set. The next call that recomputes checks them first. `verify_*`,
+  `export_*` and the measuring `query_*` tools warn about unverified objects in scope
+  (`stale.unverified`).
+- **Freeze.** `feature_freeze` keeps a heavy object out of recompute until `feature_unfreeze`.
+  Results and checks warn about frozen objects (`stale.frozen`). The freeze is saved in the file,
+  and `document_undo` does not revert it. A freeze is refused while a task dialog is open in the
+  GUI.
+- **One call at a time.** FreeCAD runs one call at a time. A call that cannot start at once gets
+  `bridge.busy` with `started: false`, and nothing changes. Read tools carry `readOnlyHint`, so
+  a client can run them in parallel.
+- **Long calls.** Each call has a run budget (most tools: 120 s). `script_exec` takes `timeout_s`
+  (default 120 s, capped by the operator maximum). While a call runs, the server sends an MCP
+  progress notification every 5 s, so the client does not time out.
 
 ## Requirements
 
