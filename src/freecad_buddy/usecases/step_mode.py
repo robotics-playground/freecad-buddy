@@ -28,7 +28,7 @@ class StepRun:
     handle: str
     document: object
     index: int = 0
-    # The step after which the last recompute ran: steps since it may have caused a failure.
+    # The first step applied since the last recompute: steps from it on may have caused a failure.
     since: int = 0
     suspects: tuple[int, int] | None = None
     # True once every step has been applied: only then does a failure belong to a step.
@@ -101,6 +101,7 @@ def apply_step(
     run.deleted.update(deleted or ())
     for name in deleted or ():
         run.deleted_at[name] = run.index
+        run.state_readers.pop(name, None)
     run.in_op = True
     try:
         touched = list(op(run.document) or [])
@@ -115,7 +116,8 @@ def apply_step(
     if report is not None:
         run.reports[run.index] = report
     if state_name:
-        run.state_readers[state_name] = state_reader
+        # The first reader stays: a sketch edited again by a feature tool is still a sketch.
+        run.state_readers.setdefault(state_name, state_reader)
     return touched
 
 

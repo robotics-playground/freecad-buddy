@@ -273,14 +273,26 @@ def document_batch(
         results: list[dict] = []
         failed_step: list[int] = []
 
-        def check(checked: object) -> None:
+        checked: set[int] = set()
+
+        def check(checked_document: object, applied: int) -> None:
+            """Run the checks of the steps not yet checked, as of the recompute that just ran.
+
+            A step's check reads the document right after the recompute that follows its step,
+            so a later step that rewrites the same value cannot fail it: such a step reads
+            geometry and recomputes first.
+            """
             for index, owners, recompute_check in run.recompute_checks:
-                if _overwritten_later(run, index, owners):
+                if index in checked or index > applied:
+                    continue
+                checked.add(index)
+                if _deleted_later(run, index, owners):
                     continue
                 try:
-                    recompute_check(checked)
+                    recompute_check(checked_document)
                 except Exception:
                     failed_step.append(index)
+                    run.suspects = (index, applied)
                     raise
 
         def op(batch_document: object) -> list[str]:
@@ -291,13 +303,20 @@ def document_batch(
                 if stale and unverified.reads_geometry(tool):
                     try:
                         batch_document.recompute()
-                    except Exception:
+                    except Exception as exc:
                         failed_step.append(index - 1)
-                        raise
+                        run.suspects = (run.since, index - 1)
+                        raise transaction.RecomputeFailure(
+                            RECOMPUTE_ERROR_CODE,
+                            f"the recompute after step {index - 1} raised {type(exc).__name__}: "
+                            f"{exc}; the cause is one of steps {run.since}..{index - 1}",
+                        ) from exc
                     stale = False
                     _refuse_broken_recompute(
                         batch_document, broken_before, run, index - 1, failed_step
                     )
+                    if recompute:
+                        check(batch_document, index - 1)
                     run.since = index
                 run.index = index
                 try:
@@ -331,7 +350,7 @@ def document_batch(
             state_probe=_batch_state(recompute),
             # Filled by the steps' prechecks while the bracket runs; the audit reads it afterwards.
             deleted=run.deleted,
-            recompute_check=check,
+            recompute_check=lambda final_document: check(final_document, len(steps) - 1),
             removed_bindings=run.removed_bindings,
             recompute=recompute,
         )
@@ -358,21 +377,13 @@ def document_batch(
     return envelope
 
 
-def _overwritten_later(run: step_mode.StepRun, index: int, owners: list[str]) -> bool:
-    """Whether a later step touched or deleted every object step ``index`` reports on.
+def _deleted_later(run: step_mode.StepRun, index: int, owners: list[str]) -> bool:
+    """Whether a later step deleted every object step ``index`` reports on.
 
-    A step's recompute check reads the document as it stood right after that step, but the batch
-    runs it after the final recompute: a later write to the same object would fail it for a value
-    the later step set on purpose, and a deleted object has nothing left to check. An object an
-    earlier step deleted and this step created again is not overwritten.
+    The object is gone, so its check has nothing to read. An object an earlier step deleted and
+    this step created again is not deleted later.
     """
-    if not owners:
-        return False
-    return all(
-        run.deleted_at.get(owner, -1) > index
-        or any(owner in names for later, names in run.touched_by_step.items() if later > index)
-        for owner in owners
-    )
+    return bool(owners) and all(run.deleted_at.get(owner, -1) > index for owner in owners)
 
 
 def _shape_result(
@@ -396,13 +407,7 @@ def _shape_result(
     block = content["mutation"]
     index = None if passed or not failed_step else failed_step[0]
     suspects = run.suspects
-    if (
-        index is None
-        and not passed
-        and run.applied_all
-        and block["rolled_back"]
-        and block["post_verify"]["passed"] is False
-    ):
+    if index is None and not passed and run.applied_all and block["post_verify"]["passed"] is False:
         # The final recompute or check failed: the last step ran before it. A recompute failure
         # was caused by a step since the previous recompute; a validity or constraint failure
         # (the recompute was clean) can come from any step.
@@ -493,8 +498,7 @@ def _read_results_again(
         content = results[index]["result"]
         if "undo_steps" in content:
             content["undo_steps"] = 0
-        if _overwritten_later(run, index, run.owners.get(index, [])):
-            # A later step rewrote or deleted the object; a new reading would show its value.
+        if _deleted_later(run, index, run.owners.get(index, [])):
             continue
         if recompute:
             try:

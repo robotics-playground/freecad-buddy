@@ -792,6 +792,62 @@ class TwoWritesToOneObjectTest(_BatchFixture):
         self.assertAlmostEqual(float(document.getObject("Pad").Length), 10.0)
 
 
+class EarlierCheckSurvivesTest(TwoWritesToOneObjectTest):
+    """A later step that touches an object must not switch off an earlier step's check."""
+
+    def plant_refusal(self, owner):
+        from freecad_buddy.usecases import transaction
+
+        real = batch.step_mode.apply_step
+
+        def planted(run, op, precheck, deleted, bindings, check, name, reader, *rest):
+            if name == owner and check is not None:
+
+                def refuse(_document):
+                    raise transaction.RecomputeFailure("test.refused", "planted")
+
+                check = refuse
+            return real(run, op, precheck, deleted, bindings, check, name, reader, *rest)
+
+        batch.step_mode.apply_step = planted
+        return lambda: setattr(batch.step_mode, "apply_step", real)
+
+    def test_should_still_run_an_earlier_check_when_a_later_step_only_touches_the_object(self):
+        # Arrange
+        self.padded_body()
+        relabel = {
+            "tool": "feature_set_parameters",
+            "params": {"feature": "Pad", "parameters": {"Label": "Rail"}},
+        }
+        restore = self.plant_refusal("Pad")
+        try:
+            # Act
+            envelope = self.run_batch([self.set_length(15.0), relabel])
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["detail"]["code"], "test.refused")
+        self.assertEqual(envelope["structured_content"]["failed_step"], 0)
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [0, 0])
+
+    def test_should_name_the_steps_from_the_failed_check_to_the_last_when_the_final_check_fails(
+        self,
+    ):
+        # Arrange
+        self.padded_body()
+        restore = self.plant_refusal("Pad")
+        try:
+            # Act
+            envelope = self.run_batch([self.set_length(15.0), _box("Late")])
+        finally:
+            restore()
+
+        # Assert
+        self.assertEqual(envelope["structured_content"]["failed_step"], 0)
+        self.assertEqual(envelope["detail"]["data"]["suspect_steps"], [0, 1])
+
+
 class StepBoundaryTest(_BatchFixture):
     def test_should_run_a_single_tool_in_its_own_bracket_when_a_batch_ended_before_it(self):
         from freecad_buddy.usecases import features
@@ -1062,6 +1118,19 @@ class UndoAndTokenTest(_BatchFixture):
             operation={"tool": "document_batch", "args": {"steps": steps}},
         )
         return previewed["structured_content"]["preview_id"]
+
+    def test_should_refuse_an_apply_that_changes_the_recompute_mode_of_the_previewed_batch(self):
+        # Arrange
+        steps = [_box("A")]
+        token = self.apply_previewed(steps)
+
+        # Act
+        act = lambda: self.run_batch(steps, recompute=False, confirm={"preview_id": token})  # noqa: E731
+
+        # Assert
+        with self.assertRaises(ValidationError):
+            act()
+        self.assertIsNone(self.document().getObject("A"))
 
     def test_should_refuse_a_second_apply_when_the_token_was_spent_by_a_passing_batch(self):
         # Arrange

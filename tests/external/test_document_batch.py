@@ -307,3 +307,40 @@ def test_Should_not_raise_When_a_preview_operation_is_malformed(operation):
     # Assert
     expected = 60.0 + 120.0 if isinstance(operation, dict) and operation else 180.0
     assert budget == expected
+
+
+def test_Should_run_every_step_tool_through_the_step_seam_When_it_is_a_typed_tool():
+    # Arrange
+    import ast
+    import inspect
+
+    from freecad_buddy.usecases import features, sketches
+
+    seams = {"_feature_mutation", "_sketch_mutation"}
+    # Tools that read the document under the registry lock before their bracket; the batch gives
+    # them `HeldRegistry` and an infc test runs each one in a batch.
+    reads_before_bracket = {
+        "feature_set_parameters",
+        "feature_parameters_define",
+        "feature_set_expression",
+    }
+
+    for tool in sorted(batch.step_tools()):
+        module = sketches if tool.startswith("sketch_") else features
+
+        # Act
+        source = inspect.getsource(getattr(module, tool))
+        names = {
+            node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
+            for node in ast.walk(ast.parse(source))
+            if isinstance(node, ast.Call)
+        }
+        helper_names = {name for name in names if name.startswith("_") and name.endswith("_tool")}
+
+        # Assert
+        assert "run_mutation" not in names, f"{tool} opens its own bracket"
+        goes_through_seam = bool(seams & names) or bool(helper_names)
+        assert goes_through_seam, f"{tool} does not reach the step seam"
+        assert ("with_document" in names) == (tool in reads_before_bracket), (
+            f"{tool} reads the document under the registry lock: add it to the batch lock test"
+        )
