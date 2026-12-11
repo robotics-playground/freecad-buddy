@@ -372,6 +372,23 @@ def test_should_pass_the_leg_with_n_in_the_banner_when_it_reads_what_the_measure
     )
 
 
+def test_should_measure_on_the_budget_host_label_when_ci_runs_the_overhead_step():
+    # Arrange
+    workflow = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8"))
+    budget = overhead.load_budget()
+
+    # Act
+    commands = [
+        step["run"]
+        for step in workflow["jobs"]["headless"]["steps"]
+        if "measure_overhead.py" in step.get("run", "")
+    ]
+
+    # Assert
+    assert len(commands) == 1
+    assert f"--host {budget.host}'" in commands[0]
+
+
 def test_should_parse_the_committed_budget_whose_hash_is_the_committed_fixture():
     # Arrange
     budget_text = overhead.BUDGET_PATH.read_text(encoding="utf-8")

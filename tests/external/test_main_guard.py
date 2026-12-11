@@ -7,11 +7,14 @@ script dies with ``NameError`` unguarded and runs to its end guarded.
 
 from __future__ import annotations
 
+import ast
 import os
 import subprocess
 import sys
 import textwrap
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -91,6 +94,66 @@ def test_should_rerun_under_the_file_stem_with_its_exit_code_when_the_script_is_
     # Assert
     assert completed.returncode == 3, completed.stderr
     assert completed.stdout.strip() == '{"name": "scorer"}'
+
+
+# The in-FreeCAD scripts proven to die as ``__main__`` on 26.3, plus the two overhead scripts.
+# Their opt-in check reads only the flag, so one that loses its guard exits 0 without running.
+_GUARDED_SCRIPTS = (
+    "benchmarks/g0/collect_evidence_infc.py",
+    "benchmarks/g0/export-fault-injection/score_export_verify.py",
+    "benchmarks/g0/fault-injection/score_verify_shape.py",
+    "benchmarks/g2/fault-injection/score_g2_infc.py",
+    "benchmarks/overhead/build_reference.py",
+    "benchmarks/overhead/measure_overhead.py",
+)
+_FREECAD_SIDE_MODULES = ("FreeCAD", "Part", "freecad_buddy")
+
+
+def _guard_position(tree: ast.Module) -> tuple[int | None, int | None, str | None]:
+    """The module-level index of the guard call, of the first FreeCAD-side import, and the flag
+    string the guard passes (``None`` for each that is absent)."""
+    flags: dict[str, str] = {}
+    guard_at = first_import_at = flag = None
+    for index, node in enumerate(tree.body):
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and isinstance(node.value.value, str):
+                    flags[target.id] = node.value.value
+        modules = []
+        if isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            modules = [node.module]
+        if first_import_at is None and any(
+            m.split(".")[0] in _FREECAD_SIDE_MODULES for m in modules
+        ):
+            first_import_at = index
+        call = node.value if isinstance(node, ast.Expr) else None
+        if (
+            guard_at is None
+            and isinstance(call, ast.Call)
+            and ast.unparse(call.func) == "main_guard.rerun_outside_main"
+            and [ast.unparse(arg) for arg in call.args[:2]] == ["__name__", "__file__"]
+            and len(call.args) == 3
+            and isinstance(call.args[2], ast.Name)
+        ):
+            guard_at = index
+            flag = flags.get(call.args[2].id)
+    return guard_at, first_import_at, flag
+
+
+@pytest.mark.parametrize("script", _GUARDED_SCRIPTS)
+def test_should_guard_before_any_freecad_import_when_the_script_runs_in_freecad(script):
+    # Arrange
+    tree = ast.parse((REPO_ROOT / script).read_text(encoding="utf-8"))
+
+    # Act
+    guard_at, first_import_at, flag = _guard_position(tree)
+
+    # Assert
+    assert guard_at is not None, f"{script} lost its main_guard.rerun_outside_main call"
+    assert first_import_at is None or guard_at < first_import_at
+    assert flag and flag.startswith("FREECAD_BUDDY_"), f"{script} guard flag {flag!r}"
 
 
 def test_should_return_at_once_when_the_caller_is_not_main(monkeypatch):

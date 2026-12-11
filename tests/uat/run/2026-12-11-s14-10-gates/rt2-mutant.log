@@ -1,0 +1,2 @@
+7462effa mutant derive_verdict -> registry pin: 1 passed, 15 deselected in 0.32s
+3e430fef mutant derive_verdict -> registry pin: 1 failed, 20 deselected in 0.32s
