@@ -23,7 +23,7 @@ context:
 
 **Always:** Decisions 1-52 hold. Rollback proof outcome, its record and every check stay as they are (AD-5). The proof fingerprints stay `fresh=True`. Success-path cost stays at the 14.10 basis (`measure_overhead.py`, about 7-9 ms median). FreeCAD runs only in `fcb-desktop`; timing on private copies of `tests/uat/run/2026-12-09-s14-1-baseline/copy.FCStd`. Registry == hasher for every entry after re-scoring in the container.
 
-**Never:** No change to the AD-5 order (abort, recompute, re-hash, restore on mismatch). No cut of the abort's recompute or of the snapshot-restore fingerprint. No committed FCStd copy of the reference; the CAP-7 build script stays uncommitted under `tests/uat/run/2026-12-11-s14-10b-*/`. No py-spy or sampler.
+**Never:** No change to the AD-5 order (abort, recompute, re-hash, restore on mismatch). No cut of the abort's recompute or of the snapshot-restore fingerprint. No committed FCStd copy of the reference; the CAP-7 build scripts under `tests/uat/run/2026-12-11-s14-10b-cap7/` hold no FCStd and are committed as evidence (red team RT-1, leader). No py-spy or sampler.
 
 ## I/O & Edge-Case Matrix
 
