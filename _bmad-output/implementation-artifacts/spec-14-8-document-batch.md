@@ -102,3 +102,5 @@ Round 2 (leader's three items, before the second lens round):
 | Blame on a failed recompute | `_refuse_broken_recompute` after a mid-batch recompute; the final failure names the last step; `suspect_steps`, text | 4 infc tests, mutant dies |
 | Stale step values | reports read again after the final recompute; `not_measured` with `recompute: false`; step `undo_steps` 0, batch `undo_steps` 1 | 3 infc tests, mutant dies |
 | `maxItems` and preview budget | `MAX_STEPS = 50` (100 min of main-thread budget at 120 s a step); preview budget = 60 s + batch sum | 3 external tests |
+
+Round 2 lenses: see `build-14-8.md`. Patched: unique undo label, refused batch preview, check ownership by all reported objects, blame only when every step ran and the rollback is proven, token spend, step-table override in a preview. Not patched: document-wide `set_expression` check, unchanged-path values.
