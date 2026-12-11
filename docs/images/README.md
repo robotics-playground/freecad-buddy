@@ -4,7 +4,6 @@
 | --- | --- | --- |
 | `architecture.svg` | How an agent reaches the FreeCAD document | `render_diagrams.py` |
 | `checked-change.svg` | The steps of one checked change, and its rollback | `render_diagrams.py` |
-| `speed-before-after.svg` | Call time before and after Epic 14 | hand-written chart |
 | `hero.png` | README banner | generated image |
 
 Regenerate the diagrams after you edit the script (never edit the SVG by hand):

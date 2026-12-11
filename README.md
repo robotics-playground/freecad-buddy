@@ -58,19 +58,19 @@ the tools well.
 
 ### Benchmark
 
-Call time on a 117-object reference document, before and after the speed work (Epic 14):
+Typical call time of the current version on a large document (117 objects):
 
-![Call time before and after Epic 14: one small edit 26.1 s to 2.1 s; backup copy 10.8 s to 1.9 s; four edits 104 s to 2.8 s; fin change with the heavy part frozen 73.4 s to 3.1 s](docs/images/speed-before-after.svg)
+| Operation | Time |
+|-----------|-----:|
+| One small edit (`sketch_create`) | 2.1 s |
+| 4 edits in one `document_batch` | 2.8 s |
+| 8 edits in one `document_batch` | 3.0 s |
+| Parameter change with the heavy part frozen (`feature_freeze`) | 3.1 s |
+| Bridge overhead per edit (small CI fixture) | 8-11 ms |
 
-| Case | Before | After |
-|------|-------:|------:|
-| One small edit (`sketch_create`) | 26.1 s | 2.1 s |
-| Rollback snapshot per edit | 10.8 s | 1.9 s |
-| Four edits: 4 single calls, then one `document_batch` | 104 s | 2.8 s |
-| Fin change with the heavy part: unfrozen, then frozen (`feature_freeze`) | 73.4 s | 3.1 s |
-
-Measured in the FreeCAD 26.3 test container (amd64 under emulation); native runs are faster. CI
-also fails when the bridge's own cost per edit grows past its budget (`benchmarks/overhead/`).
+Times are medians, measured in the FreeCAD 26.3 test container (amd64 under emulation); native
+runs are faster. CI fails when the bridge overhead per edit grows past its budget
+(`benchmarks/overhead/`).
 
 ## Requirements
 
