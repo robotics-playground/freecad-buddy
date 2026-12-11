@@ -126,3 +126,8 @@ context:
 | 21 | Blind, VG | `main_guard` leaves the flag in env; exits 0 when the script returns | low | Flag leak rejected (no scorer spawns a child that imports another scorer); docstring patch |
 | 22 | Blind | unrelated fixes mixed into the diff | false | Items (a) and (b) are in scope (decision 52); commits are split per item |
 | 23 | Edge | AC says `freecadcmd` but guard only covers plain-Python `__main__` | low | Rejected (fix edits the spec AC); Implementation Notes record what the guard covers |
+| 24 | Red team RT-1 | samples with no basis fields pass a fixed budget | medium | Fixed 8ef9bf66: missing/malformed basis fails; real host/fixture mismatch reports (§3.3); other op fails |
+| 25 | Red team RT-2 | `derive_verdict` not in the export/shape hashed sources | medium | Fixed 3e430fef + container re-score; mutant killed |
+| 26 | Red team RT-3 | `ci-check` checks only cited registry entries | low | Fixed 7462effa |
+| 27 | Red team RT-4 | collector leaks into asyncio tasks; nested collectors | low | Rejected: no product caller of `collect()` |
+| 28 | Verifier D1 | guarded script without its guard exits 0 silently | low | Fixed 2d81fd7f: static guard test, mutant fails it |

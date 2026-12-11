@@ -85,3 +85,18 @@ Three fresh lenses (Blind Hunter opus/high, Edge Case Hunter opus/high, Verifica
 - Re-scoring rewrote run ids and dates on registry blocks whose sha did not change.
 - Any later edit to a hashed source stales the registry; the pinned test then fails until the scorer is re-run in the container.
 - Not verified: the new ci.yml steps on GitHub Actions (only the conda 26.3/py3.11 throwaway container, amd64 under Rosetta); the G3 replay step was not re-run (its sources and registry entry are unchanged).
+
+## Round 2: red team (redteam-14-10.md) and verifier (verify-14-10.md D1)
+
+Commits 8ef9bf66 + 9336f537 (RT-1), 7462effa (RT-3), 3e430fef (RT-2), 2d81fd7f (D1, host label). No change under `src/`, so the image, the full infc run and the sweeps of round 1 still hold.
+
+| Item | Fix | Red before / green after |
+| --- | --- | --- |
+| RT-1 medium: samples with no `host`/`op`/`fixture_sha256` passed a fixed budget | `_read_samples` rejects a basis field that is missing, null, empty or not a string: with a fixed budget the leg FAILs as missing evidence; with a null budget it reports. A real host or fixture-hash mismatch stays report-only (§3.3 says so). §3.3 is silent on op, so another op FAILs a fixed budget (strict reading) | 14 new test cases red on 42b8f25f, green after |
+| RT-2 medium: `derive_verdict` (`contracts/report.py`) not hashed for the export and shape verifiers | `contracts/report.py` added to `score_export_verify.VALIDATOR_SOURCES`, `score_verify_shape.VALIDATOR_SOURCES` and the runner sets; re-scored in `fcb-desktop` through the real scorers as `__main__` (`rescore-rt2.log`): export 3 × sensitivity 1.0 / false alarm 0.0, shape 11/11; new shas export f1223426…, shape a416eda7… | new source test 4 red, green after; mutant `derive_verdict` → always `"OK"` (`rt2-mutant.log`): registry pin passes at 7462effa (mutant survives), fails at 3e430fef (mutant killed) |
+| RT-3 low: `ci-check G0` checked only cited validators | `ci-check` also fails, naming the entry, when any uncited registry entry does not match its source hash | new test red, green after |
+| D1 low: a guarded script without its guard exits 0 silently | static test: each of the six guarded scripts calls `main_guard.rerun_outside_main(__name__, __file__, <FREECAD_BUDDY_* flag>)` before its first FreeCAD-side import | mutant with the guard removed from `score_verify_shape.py` fails the test (`d1-mutant.log`) |
+| Host label (verifier note) | the CI host is the literal `--host ci.yml/headless` in the ci.yml step; a test requires it to equal `budget.yaml` `host` | mutant `--host ci-headless` fails the test (`host-mutant.log`) |
+| RT-4 low (collector leaks into an asyncio task; nested collector hides inner phases) | no change: no product code calls `collect()`; only `measure_overhead.py` and tests do | n/a |
+
+Gates at 2d81fd7f: ruff clean; 5 script checks rc 0; external export 15 failed / 2515 passed / 6 skipped (the 15 = cua_wrapper 13 + py_wrapper 2, `external-r2.log`); ci.yml g0 replay (`g0-gates-r2.log`): stub legs rc 1, `run G0` wrote 5 reports, `ci-check G0` PASS with the report-only banner; temporary 20 ms budget: 6.7 ms PASS, injected 76.9 ms FAIL, no samples FAIL.
