@@ -1,96 +1,97 @@
 {
-  "version": 2,
   "skills": {
     "architecture-design": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "commit": "16381ecb76b71d2b4d51f9519de7df6ff9eb090d",
+      "computedHash": "dd85dfdefb2e8b72c867eda3ca2e33119a1c966b601cfd96501c728f1555da8b",
       "skillPath": "skills/architecture-design/SKILL.md",
-      "computedHash": "dd85dfdefb2e8b72c867eda3ca2e33119a1c966b601cfd96501c728f1555da8b"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "bmad-leader": {
-      "source": "bmad-labs/skills",
       "commit": "561b02ccf2111ef7aaa9889821990006c1e59ff1",
-      "sourceType": "github",
+      "computedHash": "4080f2a5f5fda6ab24fd7f9c50d4eeece5700831af34db0754bde72cc522d0fb",
       "skillPath": "skills/bmad-leader/SKILL.md",
-      "computedHash": "4080f2a5f5fda6ab24fd7f9c50d4eeece5700831af34db0754bde72cc522d0fb"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "close-loop-dev-setup": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "e347c7487bdd7e86717172f0ffd023697d74fd07023f8704d9b431a3e01a4a84",
       "skillPath": "skills/close-loop-dev-setup/SKILL.md",
-      "computedHash": "e347c7487bdd7e86717172f0ffd023697d74fd07023f8704d9b431a3e01a4a84"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "create-intent": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "92cf1a175367c7159ecec489e533673d5e4efecbc9ddebb7123ccc25ed59e634",
       "skillPath": "skills/create-intent/SKILL.md",
-      "computedHash": "92cf1a175367c7159ecec489e533673d5e4efecbc9ddebb7123ccc25ed59e634"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "github-sync": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "af78372508f94877914e214061108af8bd3a354bc44111627c6e9fa27b066058",
       "skillPath": "skills/github-sync/SKILL.md",
-      "computedHash": "af78372508f94877914e214061108af8bd3a354bc44111627c6e9fa27b066058"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "load-docs": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "aeda6a384d5335ce5c1f5b86a9f326a4207c6017fafe53b96f07274de2d4063c",
       "skillPath": "skills/load-docs/SKILL.md",
-      "computedHash": "aeda6a384d5335ce5c1f5b86a9f326a4207c6017fafe53b96f07274de2d4063c"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "manual-testing": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "988562890ac4ab1b900735249773dec78db1e37989e1553614b2cd68dead0c44",
       "skillPath": "skills/manual-testing/SKILL.md",
-      "computedHash": "988562890ac4ab1b900735249773dec78db1e37989e1553614b2cd68dead0c44"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "release-please": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "6330523f3aa15c45715a48b402b1ab84a3fecfc6d21430ef742d9547af8f3c3c",
       "skillPath": "skills/release-please/SKILL.md",
-      "computedHash": "6330523f3aa15c45715a48b402b1ab84a3fecfc6d21430ef742d9547af8f3c3c"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "software-research": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "7c4c32b77eb464613a0a6ba7fbb1ef04aaca2052559d44298794a7d99d2b9805",
       "skillPath": "skills/software-research/SKILL.md",
-      "computedHash": "7c4c32b77eb464613a0a6ba7fbb1ef04aaca2052559d44298794a7d99d2b9805"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "to-markdown": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "122369d1c44e83cd6775f9f2517b103f6fbf1191ab7f291cefdc7a0aead9dacc",
       "skillPath": "skills/to-markdown/SKILL.md",
-      "computedHash": "122369d1c44e83cd6775f9f2517b103f6fbf1191ab7f291cefdc7a0aead9dacc"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "to-wiki": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "95969db0fd9396ec5283308ea2997bfcaf1b746a911d535a2c09d59833f5c447",
       "skillPath": "skills/to-wiki/SKILL.md",
-      "computedHash": "95969db0fd9396ec5283308ea2997bfcaf1b746a911d535a2c09d59833f5c447"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "typescript-clean-code": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "cb029ad5e7807d5d4d48210e1e74a4cda5d63fbff7bf692df43e8918554d978c",
       "skillPath": "skills/typescript-clean-code/SKILL.md",
-      "computedHash": "cb029ad5e7807d5d4d48210e1e74a4cda5d63fbff7bf692df43e8918554d978c"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "typescript-e2e-testing": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "8f89ad8197dcbfa2cd7967f52bf5ce0eff353af4d8b5a4d0a8aea1a77b3f86a3",
       "skillPath": "skills/typescript-e2e-testing/SKILL.md",
-      "computedHash": "8f89ad8197dcbfa2cd7967f52bf5ce0eff353af4d8b5a4d0a8aea1a77b3f86a3"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "typescript-unit-testing": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "6492f7861b0cfd97c7cb85b388141019c2532a41ab4c8a169e0b2f1b4927d188",
       "skillPath": "skills/typescript-unit-testing/SKILL.md",
-      "computedHash": "6492f7861b0cfd97c7cb85b388141019c2532a41ab4c8a169e0b2f1b4927d188"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     },
     "ultrathink-protocol": {
-      "source": "bmad-labs/skills",
-      "sourceType": "github",
+      "computedHash": "3cca6c54d411bdd1381a7868e9a6ff39ed8c71cbba8be13f6f71c10ec741f88d",
       "skillPath": "skills/ultrathink-protocol/SKILL.md",
-      "computedHash": "3cca6c54d411bdd1381a7868e9a6ff39ed8c71cbba8be13f6f71c10ec741f88d"
+      "source": "bmad-labs/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
