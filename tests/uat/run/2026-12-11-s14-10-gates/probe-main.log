@@ -1,0 +1,10 @@
+base rc=1 benchmarks/g0/export-fault-injection/score_export_verify.py :: NameError: name 'stats' is not defined 
+base rc=1 benchmarks/g0/fault-injection/score_verify_shape.py :: NameError: name 'verify' is not defined 
+base rc=0 benchmarks/g0/render-fault-injection/score_render_tone.py ::   planted=6 detected=6 sensitivity=1.000   wrote /tmp/fcb-1410-probe/base/benchmarks/_registry/validators.yaml 
+base rc=1 benchmarks/g0/collect_evidence_infc.py :: NameError: name 'Path' is not defined 
+base rc=1 benchmarks/g2/fault-injection/score_g2_infc.py :: NameError: name 're' is not defined. Did you forget to import 're'? 
+head rc=0 benchmarks/g0/export-fault-injection/score_export_verify.py ::   verify_export_stl: sensitivity=1.000 false_alarm=0.000 wilson=[0.722, 1.000]   verify_export_3mf: sensitivity=1.000 false_alarm=0.000 wilson=[0.722, 1.000] 
+head rc=0 benchmarks/g0/fault-injection/score_verify_shape.py ::   planted=11 detected=11 sensitivity=1.000   wrote /tmp/fcb-1410-probe/head/benchmarks/_registry/validators.yaml 
+head rc=0 benchmarks/g0/render-fault-injection/score_render_tone.py ::   planted=6 detected=6 sensitivity=1.000   wrote /tmp/fcb-1410-probe/head/benchmarks/_registry/validators.yaml 
+head rc=0 benchmarks/g0/collect_evidence_infc.py :: collect_evidence_infc: wrote G0.3 + G0.5 into /tmp/fcb-1410-probe/head/benchmarks/gate-artifacts/g0/probe/evidence 
+head rc=1 benchmarks/g2/fault-injection/score_g2_infc.py ::   assertions         planted= 8 controls= 3 detected= 8 flagged= 0 sensitivity=1.000 false_alarm=0.000   audit_references   planted= 3 controls= 6 detected= 3 flagged= 0 sensitivity=1.000 false_alarm=0.000 

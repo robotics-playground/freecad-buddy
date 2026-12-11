@@ -1,14 +1,16 @@
-"""The pure four-leg gate verdict function (FreeCAD-free, network-free, contracts-only).
+"""The pure gate verdict function (FreeCAD-free, network-free, contracts-only).
 
 ``compute_verdict`` reads ONLY stored files (``reports/<id>.json`` + ``human/*.json`` +
-the passed ``validators`` mapping + the exit run's ``dev_rate.json``) and computes the
-global-protocol legs:
+the passed ``validators`` mapping + the exit run's ``dev_rate.json`` + the run's
+``overhead/samples.json``) and computes the global-protocol legs:
   (a) every expected criterion's stored report re-derives to ``OK``;
   (b) every cited validator's fault run is current (source-hash match) at >=95% / <=5%;
   (c) held-out exit leg — for a ``verdict.heldout: sealed`` gate every stored exit report banner
       carries ``wilson_ci.r >= 10`` (R>=10 majority-of-R evidence) AND ``dev_rate.json`` is
       present with a dev/held-out pass-rate gap <=15pp; inert for a ``heldout: inert`` gate;
-  (d) every required human token is present and run-bound (``hmac.compare_digest``) + PASS.
+  (d) every required human token is present and run-bound (``hmac.compare_digest``) + PASS;
+  (e) the bridge overhead per mutation is within its fixed budget, when the caller passes one
+      (``harness.overhead``).
 
 No stored ``verdict`` field is ever trusted: leg-a re-derives from ``checks`` via
 ``derive_verdict`` (AD-13). Re-running on identical files reproduces an identical result.
@@ -23,6 +25,7 @@ import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from benchmarks.harness import overhead
 from freecad_buddy.contracts.report import derive_verdict
 
 _SENSITIVITY_BAR = 0.95
@@ -40,6 +43,7 @@ class VerdictResult:
     passed: bool
     per_criterion: dict[str, str] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
+    banner: list[str] = field(default_factory=list)
 
 
 def bind_hash(reports: list[dict]) -> str:
@@ -246,13 +250,21 @@ def check_exit_run(run_dir: Path, gate_def: dict, reports: list[dict]) -> list[s
     return failures
 
 
-def compute_verdict(run_dir: Path, gate_def: dict, validators: dict, hasher) -> VerdictResult:
-    """Compose legs a/b/d (c inert for G0) into a ``VerdictResult`` — pure over stored files.
+def compute_verdict(
+    run_dir: Path,
+    gate_def: dict,
+    validators: dict,
+    hasher,
+    overhead_budget: overhead.Budget | None = None,
+) -> VerdictResult:
+    """Compose legs a/b/d/e (c inert for G0) into a ``VerdictResult`` — pure over stored files.
 
     Leg-a resolves each expected criterion to its ``reports/<id>.json`` (matched by filename
     id, carried in ``expected_ids`` order), verifies the body's ``subject.criterion == id``
     (a mismatch is a leg-a FAIL, never a ``{}``->OK fallback), and RE-DERIVES the verdict from
     ``checks`` via ``derive_verdict`` — the stored ``verdict`` field is never read.
+
+    Leg-e runs only with an ``overhead_budget``; its banner lines go to ``VerdictResult.banner``.
     """
     expected_ids = [
         c["id"] for c in gate_def.get("criteria", []) if isinstance(c, dict) and "id" in c
@@ -286,6 +298,12 @@ def compute_verdict(run_dir: Path, gate_def: dict, validators: dict, hasher) -> 
     token_failures = check_token(run_dir, reports, required_tokens)
     for failure in token_failures:
         result.failures.append(f"leg-d: {failure}")
+
+    if overhead_budget is not None:
+        leg = overhead.evaluate(overhead_budget, run_dir)
+        result.banner.extend(leg.banner)
+        if leg.failure is not None:
+            result.failures.append(f"leg-e: {leg.failure}")
 
     result.passed = not result.failures
     return result

@@ -36,7 +36,7 @@ from freecad_buddy.contracts import (
     fingerprints_equal,
     massprops_equal,
 )
-from freecad_buddy.usecases import confirm, result_projection, shim, tnp_guard, verify
+from freecad_buddy.usecases import confirm, phase_clock, result_projection, shim, tnp_guard, verify
 from freecad_buddy.usecases.documents import ValidationError, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
 
@@ -455,13 +455,23 @@ def recompute_and_verify(
 
     :param refs_before: the references of the whole document as the op found it.
     """
-    refs_written = _written_references(document, touched, refs_before)
-    document.recompute()
-    if recompute_check is not None:
-        recompute_check(document)
-    return post_verify(
-        document, handle, touched, refs_before, refs_written, deleted, removed_bindings, live_out
-    )
+    with phase_clock.phase("post_verify"):
+        refs_written = _written_references(document, touched, refs_before)
+    with phase_clock.phase("recompute"):
+        document.recompute()
+    with phase_clock.phase("post_verify"):
+        if recompute_check is not None:
+            recompute_check(document)
+        return post_verify(
+            document,
+            handle,
+            touched,
+            refs_before,
+            refs_written,
+            deleted,
+            removed_bindings,
+            live_out,
+        )
 
 
 def _rollback_status(block: PostVerifyBlock) -> TerminalStatus:
@@ -863,12 +873,15 @@ def _bracket(
 
     snapshot_path = None
     try:
-        # A batch verifies each step itself and reads the references it needs.
-        refs_before = [] if verified_report is not None else tnp_guard.snapshot_references(document)
-        state_before = state_probe(document) if state_probe is not None else None
-        snapshot_path = temp_snapshot_path(document)
-        with shim.snapshot_save_settings():
-            document.saveCopy(snapshot_path)
+        with phase_clock.phase("snapshot"):
+            # A batch verifies each step itself and reads the references it needs.
+            refs_before = (
+                [] if verified_report is not None else tnp_guard.snapshot_references(document)
+            )
+            state_before = state_probe(document) if state_probe is not None else None
+            snapshot_path = temp_snapshot_path(document)
+            with shim.snapshot_save_settings():
+                document.saveCopy(snapshot_path)
     except Exception as exc:  # noqa: BLE001 - setup failure must not escape as a raw exception
         if snapshot_path is not None:
             _delete_snapshot(snapshot_path)
@@ -925,7 +938,8 @@ def _bracket(
         # The after-fingerprint is taken while the snapshot still exists: it serializes every shape
         # and can raise, and the snapshot is the only pre-mutation copy until it succeeds.
         try:
-            fp_after = fingerprint(document)
+            with phase_clock.phase("fingerprint_after"):
+                fp_after = fingerprint(document)
         except Exception as exc:  # noqa: BLE001 - the commit already landed; report, never raise
             # The mutation IS committed and the document permanently changed, so this is not a
             # rollback: the snapshot is kept and named so an operator can restore deliberately.

@@ -1,0 +1,1 @@
+mutant ci.yml --host ci-headless: 1 failed, 50 deselected in 0.10s

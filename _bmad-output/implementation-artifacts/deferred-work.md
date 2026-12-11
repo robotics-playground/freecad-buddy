@@ -2471,7 +2471,7 @@ resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole
   evidence: FreeCAD 26.3 in fcb-desktop, 178-object drawer copy, `Length 0` edit; `tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/tc-16-04-rr-before.png` vs `tc-16-04-rr-after.png`. Not proven a 26.3 regression (no 1.1.4 container baseline).
   blocker: Story 14.9 (AD-38) builds the human-selection restore; the same GUI-state restore (selection, modified flag) should wrap rollback.
   unblock: Story 14.9 — extend its selection restore to the rollback path and clear the modified flag when the proof shows the document unchanged; UAT TC-16-04 re-run.
-  status: open
+  status: closed by Story 14.9 (merge 7e313177): selection, pick points, Model tree expansion and scroll, and the modified flag are restored after a proven rollback; UAT TC-16-04 PASS (verify-14-9.md)
 
 - source_spec: `_bmad-output/implementation-artifacts/verify-14-2.md` (defect D2)
   summary: The plain-object `isEqual` fingerprint cache keeps the serialization a shape had when it was first cached; a box's serialization changes once an array links it, so on such documents the cached digest differs from a fresh one and `document_undo` matches by invariants, not byte-exact.
@@ -2487,3 +2487,11 @@ resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole
 - source_spec: `_bmad-output/implementation-artifacts/spec-14-9-feature-freeze.md`
   summary: An object that is both frozen and in error reads as in error (`getStatusString` gives the error text first), so `feature_unfreeze` reports it `state: error` and never toggles it, and `frozen` lists leave it out.
   evidence: AD-38 and mcp-tools-design §3.11 mandate one detector (`getStatusString() == "Freezed"`) and the error-first reading; a second detector (for example property read-only status) is banned. Reachable only when an object is already in error when frozen (human freeze, or a file). Needs a design decision at epic close.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-10-overhead-budget-leg.md`
+  summary: The phase-clock tests check which phase names a mutation records, not which work each phase wraps; moving `document.recompute()` into a `post_verify` block would still pass and make the budget count FreeCAD's recompute.
+  evidence: `tests/infc/test_phase_clock.py` asserts the recorded name set equals the five phases; `tests/external/test_overhead_leg.py` proves `evaluate` ignores `recompute` only on synthetic samples. A placement test needs a slow recompute (for example a feature with a known slow rebuild) and an assertion that `recompute` carries the time and `post_verify` does not. Matters once `budget_ms` is fixed (decision 52).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-10-overhead-budget-leg.md`
+  summary: validation-harness-design §3.2/§3.3 differ from the built overhead leg: the durations come from a `phase_clock` ContextVar collector (gate fingerprint timed in `confirm.gate_mutation`, not in `run_mutation`), the measurement is its own CI step (`measure_overhead.py`), not a runner step after Spin bridge, and the overhead line is printed by `verdict`/`ci-check` and not stored in each `ValidationReport` banner (`ReportBanner` has no budget field).
+  evidence: Story 14.10 review (blind lens). Installed code wins; doc correction at epic close through correct-course. Storing the line in `ReportBanner` is an additive contracts + schema change (AD-28) that no consumer needs yet.

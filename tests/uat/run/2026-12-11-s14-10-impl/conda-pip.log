@@ -1,0 +1,34 @@
+Obtaining file:///tmp/w
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Installing backend dependencies: started
+  Installing backend dependencies: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: freecad-buddy
+  Building editable for freecad-buddy (pyproject.toml): started
+  Building editable for freecad-buddy (pyproject.toml): finished with status 'done'
+  Created wheel for freecad-buddy: filename=freecad_buddy-0.2.0-py3-none-any.whl size=7823 sha256=d63eeb574b08bf80ececaebd95fde2831122b7bf4ca6d6db77fa64d6b89a4f9c
+  Stored in directory: /tmp/pip-ephem-wheel-cache-3iai8xpd/wheels/93/d7/54/2955b572a424fe2d236afad2f6dcbedad989a380b21699e72d
+Successfully built freecad-buddy
+Installing collected packages: freecad-buddy
+Successfully installed freecad-buddy-0.2.0
+Collecting trimesh==4.*
+  Downloading trimesh-4.12.2-py3-none-any.whl.metadata (13 kB)
+Collecting lib3mf==2.*
+  Downloading lib3mf-2.5.0-py3-none-manylinux2014_x86_64.whl.metadata (6.2 kB)
+Requirement already satisfied: pyyaml in /opt/conda/envs/fc/lib/python3.11/site-packages (6.0.3)
+Requirement already satisfied: numpy>=1.20 in /opt/conda/envs/fc/lib/python3.11/site-packages (from trimesh==4.*) (2.4.6)
+Downloading trimesh-4.12.2-py3-none-any.whl (741 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 741.0/741.0 kB 6.7 MB/s  0:00:00
+Downloading lib3mf-2.5.0-py3-none-manylinux2014_x86_64.whl (1.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 7.9 MB/s  0:00:00
+Installing collected packages: lib3mf, trimesh
+
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+freecad-buddy 0.2.0 requires mcp<2,>=1.28, which is not installed.
+Successfully installed lib3mf-2.5.0 trimesh-4.12.2

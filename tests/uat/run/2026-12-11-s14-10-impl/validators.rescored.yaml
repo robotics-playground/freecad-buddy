@@ -1,0 +1,190 @@
+# Per-validator fault-suite binding (validation-harness-design.md §6).
+# Written by benchmarks/g0/fault-injection/score_verify_shape.py; a score is citable
+# only while validator_sha matches the working tree (edit the validator to stale it).
+
+verify_shape:
+  suite: g0/fault-injection/
+  validator_sha: "4c22a6a710ee7c37aebfe7323bed4cc2a479d2e09d4f639fbf0406628792ae25"
+  last_run:
+    run_id: fr-2026-12-11-1
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    wilson_ci:
+      rate: 1.0
+      low: 0.7412
+      high: 1.0
+      n: 11
+      r: 11
+
+verify_export_stl:
+  suite: g0/export-fault-injection/
+  validator_sha: "11e784548575e197f7ad23bf65f15d85e127dbea02e42be26438c0c8a74282d1"
+  last_run:
+    run_id: er-2026-12-11-1
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    wilson_ci:
+      rate: 1.0
+      low: 0.7225
+      high: 1.0
+      n: 10
+      r: 10
+
+verify_export_3mf:
+  suite: g0/export-fault-injection/
+  validator_sha: "11e784548575e197f7ad23bf65f15d85e127dbea02e42be26438c0c8a74282d1"
+  last_run:
+    run_id: er-2026-12-11-1
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    wilson_ci:
+      rate: 1.0
+      low: 0.7225
+      high: 1.0
+      n: 10
+      r: 10
+
+verify_export_step:
+  suite: g0/export-fault-injection/
+  validator_sha: "11e784548575e197f7ad23bf65f15d85e127dbea02e42be26438c0c8a74282d1"
+  last_run:
+    run_id: er-2026-12-11-1
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    wilson_ci:
+      rate: 1.0
+      low: 0.7412
+      high: 1.0
+      n: 11
+      r: 11
+
+grader:
+  suite: g1/fault-injection/
+  validator_sha: "ebc364c45a681601cfbb7fdfb7b93775f9072e98ed35285ff194aeaa1c992d47"
+  last_run:
+    run_id: gr-2026-11-26-1
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-11-26
+    wilson_ci:
+      rate: 1.0
+      low: 0.8064
+      high: 1.0
+      n: 16
+      r: 16
+
+assertions:
+  suite: g2/fault-injection/
+  validator_sha: "f8efae2632d82e0a66a0bb393da3ca4bc576aa060f8688fc2d902358f1beb1d6"
+  last_run:
+    run_id: g2-2026-12-11-1
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    wilson_ci:
+      rate: 1.0
+      low: 0.6756
+      high: 1.0
+      n: 8
+      r: 8
+
+audit_references:
+  suite: g2/fault-injection/
+  validator_sha: "b5c27391c249cfb18442d1ddad82f7cc4f31b2e7f7b8c1e73cdf9aa62fdade09"
+  last_run:
+    run_id: g2-2026-12-11-1
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    skipped_cases: 4
+    wilson_ci:
+      rate: 1.0
+      low: 0.4385
+      high: 1.0
+      n: 3
+      r: 3
+
+fingerprint:
+  suite: g2/fault-injection/
+  validator_sha: "adef4df22c6c6d7d888018990173824ce24a40d69ad719f17f7c47de596c410c"
+  last_run:
+    run_id: g2-2026-12-11-1
+    sensitivity: 0.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    not_scored: "no fault case targets this validator"
+    wilson_ci:
+      rate: 0.0
+      low: 0.0
+      high: 1.0
+      n: 0
+      r: 0
+
+run_mutation:
+  suite: g2/fault-injection/
+  validator_sha: "ec5e8fb56ba32ce49d45b83bdca4b5c5f6bc845891d155c65ddf3b5f8c135f40"
+  last_run:
+    run_id: g2-2026-12-11-1
+    sensitivity: 0.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    not_scored: "no driveable planted defect: 2 clean control(s) ran and 2 planted case(s) were skipped, so sensitivity is unmeasured rather than zero"
+    skipped_cases: 2
+    wilson_ci:
+      rate: 0.0
+      low: 0.0
+      high: 1.0
+      n: 0
+      r: 0
+
+verify_sketch:
+  suite: g2/fault-injection/
+  validator_sha: "685457f2bc0eac33470a4f0e3dcef1b1e7784304607ffef1cfa4f0ff06441c14"
+  last_run:
+    run_id: g2-2026-12-11-1
+    sensitivity: 0.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    not_scored: "no fault case targets this validator"
+    wilson_ci:
+      rate: 0.0
+      low: 0.0
+      high: 1.0
+      n: 0
+      r: 0
+
+verify_render_tone:
+  suite: g0/render-fault-injection/
+  validator_sha: "016f1204c553a3f58ba0de51eaebb61a8658511f1a3606a85b2d9bb6ffefac7a"
+  last_run:
+    run_id: rt-2026-12-11-1
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-12-11
+    wilson_ci:
+      rate: 1.0
+      low: 0.6097
+      high: 1.0
+      n: 6
+      r: 6
+
+spec_assertions:
+  suite: g3/fault-injection/corrupted-plan/
+  validator_sha: "e8daeed3304b7d4a74e4fcaf359e4fd70a919da35d9cf68c310413bec0e513b6"
+  last_run:
+    run_id: g3r-2026-12-10-26.3
+    sensitivity: 1.0
+    false_alarm: 0.0
+    date: 2026-12-10
+    planted: 10
+    controls: 14
+    wilson_ci:
+      rate: 1.0
+      low: 0.7225
+      high: 1.0
+      n: 10
+      r: 10
