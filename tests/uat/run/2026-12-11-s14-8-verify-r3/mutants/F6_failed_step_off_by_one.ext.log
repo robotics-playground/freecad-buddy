@@ -1,0 +1,21 @@
+......................................................................F. [ 52%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+_ test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built _
+
+    def test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built():
+        # Arrange
+        document = _sweep_document(datum_moved=True)
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, [PAD, SWEEP, PAD3])
+    
+        # Assert
+        assert envelope["status"] == "RECOMPUTE_ERROR"
+>       assert envelope["structured_content"]["failed_step"] == 1
+E       assert 0 == 1
+
+../../export/tests/external/test_document_batch_fake.py:263: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built
+1 failed, 137 passed in 0.24s

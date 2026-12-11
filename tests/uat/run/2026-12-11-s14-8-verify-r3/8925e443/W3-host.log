@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_Should_refuse_the_mutation_When_an_inner_recompute_drops_an_unreported_reference _
+
+    def test_Should_refuse_the_mutation_When_an_inner_recompute_drops_an_unreported_reference():
+        # Arrange
+        # A fillet or chamfer recomputes inside its op. FreeCAD rewrites ``Sk2.ExternalGeometry``
+        # there;
+        # the op reports only ``Fillet`` and ``Body``. The audit grades the unreported owner against
+        # what it held before the op, as it does for a pad, which recomputes nowhere inside its op.
+        document = batch_fake.Doc(["Pad", "Sk2", "Body"])
+        key = ("Sk2", "ExternalGeometry", "Pad")
+        document.refs[key] = ["Edge1", "Edge2"]
+    
+        def dress_up(doc):
+            doc.addObject("PartDesign::Fillet", "Fillet")
+            doc.refs[key] = ["Edge1"]
+            doc.recompute()
+            return ["Fillet", "Body"]
+    
+        # Act
+        _, envelope = transaction.run_mutation(
+            document, "h", "fillet", dress_up, fp_before=batch_fake.FP
+        )
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+tests/external/test_document_batch_fake.py:845: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_mutation_When_an_inner_recompute_drops_an_unreported_reference
+1 failed in 0.18s

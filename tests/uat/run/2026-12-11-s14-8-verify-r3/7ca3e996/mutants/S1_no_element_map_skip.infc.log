@@ -1,0 +1,40 @@
+test_should_name_the_step_when_its_recompute_check_fails (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_name_the_step_when_its_recompute_check_fails) ... ok
+test_should_pass_when_a_later_step_deletes_the_object_an_earlier_step_edited (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_pass_when_a_later_step_deletes_the_object_an_earlier_step_edited) ... ok
+test_should_pass_when_a_later_step_rewrites_the_value_an_earlier_step_set (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_pass_when_a_later_step_rewrites_the_value_an_earlier_step_set) ... ok
+test_should_prove_the_rollback_of_a_deferred_single_call_when_a_body_exists (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_prove_the_rollback_of_a_deferred_single_call_when_a_body_exists) ... FAIL
+test_should_prove_the_rollback_of_a_recreated_bound_object_when_a_body_exists (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_prove_the_rollback_of_a_recreated_bound_object_when_a_body_exists) ... FAIL
+test_should_still_fail_the_proof_when_a_user_property_differs_after_the_restore (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_still_fail_the_proof_when_a_user_property_differs_after_the_restore) ... ok
+
+======================================================================
+FAIL: test_should_prove_the_rollback_of_a_deferred_single_call_when_a_body_exists (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_prove_the_rollback_of_a_deferred_single_call_when_a_body_exists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-148c/m/S1_no_element_map_skip/tests/infc/test_document_batch.py", line 1176, in test_should_prove_the_rollback_of_a_deferred_single_call_when_a_body_exists
+    self.assertTrue(block["rolled_back"], envelope["text"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Mutation failed and its rollback could not be proven: /tmp/fcb-verify-148c/run-S1_no_element_map_skip/workdir/tmp/FCB_TMP_session_3803_9fee62ce/FCB_TMP_snap_t1v2l1n_/feature_tools.FCStd.
+
+======================================================================
+FAIL: test_should_prove_the_rollback_of_a_recreated_bound_object_when_a_body_exists (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_prove_the_rollback_of_a_recreated_bound_object_when_a_body_exists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-148c/m/S1_no_element_map_skip/tests/infc/test_document_batch.py", line 1152, in test_should_prove_the_rollback_of_a_recreated_bound_object_when_a_body_exists
+    self.assertEqual(envelope["status"], "INVALID_INPUT", envelope.get("detail"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'SPEC_FAILED' != 'INVALID_INPUT'
+- SPEC_FAILED
++ INVALID_INPUT
+ : {'code': 'mutation.spec_failed', 'message': 'ValidationError: unknown object in body: X; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint f930afbc0a557e8d906e70e8326f6dbb04db66248505a170b44ce55210d87d5d or the pre-mutation property state'}
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.869s
+
+FAILED (failures=2)
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+rc=1

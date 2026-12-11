@@ -1,0 +1,129 @@
+...............................................................F.......F [ 52%]
+FF.........F......................................................       [100%]
+=================================== FAILURES ===================================
+_ test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_between_steps _
+
+    def test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_between_steps():
+        # Arrange
+        document = _filleted_document()
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD], recompute=False)
+    
+        # Assert
+        assert envelope["status"] == "SPEC_FAILED"
+        assert "Fillet.Base DROPPED" in envelope["text"]
+        assert envelope["structured_content"]["failed_step"] == 0
+>       assert envelope["detail"]["data"]["suspect_steps"] == [0, 0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'data'
+
+../../export/tests/external/test_document_batch_fake.py:110: KeyError
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps0-1] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 1
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+    
+        # Assert
+        assert envelope["status"] == "RECOMPUTE_ERROR"
+        assert envelope["structured_content"]["failed_step"] == 0
+        assert envelope["detail"]["code"] == "sweep.degenerate"
+>       assert envelope["detail"]["data"]["suspect_steps"] == [0, last]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'data'
+
+../../export/tests/external/test_document_batch_fake.py:284: KeyError
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps1-2] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad2'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 2
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+    
+        # Assert
+        assert envelope["status"] == "RECOMPUTE_ERROR"
+        assert envelope["structured_content"]["failed_step"] == 0
+        assert envelope["detail"]["code"] == "sweep.degenerate"
+>       assert envelope["detail"]["data"]["suspect_steps"] == [0, last]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'data'
+
+../../export/tests/external/test_document_batch_fake.py:284: KeyError
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps2-3] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad2'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad3'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 3
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+    
+        # Assert
+        assert envelope["status"] == "RECOMPUTE_ERROR"
+        assert envelope["structured_content"]["failed_step"] == 0
+        assert envelope["detail"]["code"] == "sweep.degenerate"
+>       assert envelope["detail"]["data"]["suspect_steps"] == [0, last]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'data'
+
+../../export/tests/external/test_document_batch_fake.py:284: KeyError
+_ test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge[False] _
+
+recompute = False
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge(
+        recompute,
+    ):
+        # Arrange
+        document = _external_geometry_document()
+    
+        # Act
+        envelope = _run(
+            document, SKETCH_STEPS, SCHEMAS, [DATUM, PAD, ADD_GEOMETRY], recompute=recompute
+        )
+    
+        # Assert
+        assert envelope["status"] == "SPEC_FAILED"
+        assert "Sk2.ExternalGeometry DROPPED" in envelope["text"]
+        assert envelope["structured_content"]["mutation"]["rolled_back"] is True
+        assert envelope["structured_content"]["failed_step"] == 0
+        suspects = envelope["detail"].get("data", {}).get("suspect_steps")
+>       assert suspects == (None if recompute else [0, 0])
+E       assert None == [0, 0]
+
+../../export/tests/external/test_document_batch_fake.py:489: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_between_steps
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps0-1]
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps1-2]
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps2-3]
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge[False]
+5 failed, 133 passed in 0.21s

@@ -1,0 +1,15 @@
+    3.709561842988478,
+    3.447308106988203,
+    3.6725759980035946,
+    3.544398933998309
+  ],
+  "median_single_seconds": 21.493272907013306,
+  "median_batch_seconds": 3.6725759980035946,
+  "ratio": 5.852369813094953,
+  "median_single_call_seconds": 2.6866591133766633,
+  "batch_over_one_call": 1.3669676140594573
+}
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+

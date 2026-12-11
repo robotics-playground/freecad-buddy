@@ -1,0 +1,60 @@
+........................................................................ [ 52%]
+............F.......F.............................................       [100%]
+=================================== FAILURES ===================================
+_ test_Should_commit_When_a_step_creates_again_the_name_an_earlier_step_deleted[True] _
+
+recompute = True
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_commit_When_a_step_creates_again_the_name_an_earlier_step_deleted(recompute):
+        # Arrange
+        document, table = _delete_and_fillet_document()
+        steps = [
+            {"tool": "document_object_delete", "params": {"objects": ["F"]}},
+            {"tool": "feature_fillet", "params": {"name": "F"}},
+        ]
+    
+        # Act
+        envelope = _run(document, table, SCHEMAS, steps, recompute=recompute)
+    
+        # Assert
+>       assert envelope["status"] == "OK"
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+../../export/tests/external/test_document_batch_fake.py:534: AssertionError
+_ test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107a1d550>
+
+    def test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes(
+        monkeypatch,
+    ):
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+        reads = []
+        real = tnp_guard.snapshot_references
+    
+        def counting(doc, owners=None):
+            reads.append(owners)
+            return real(doc, owners)
+    
+        monkeypatch.setattr(tnp_guard, "snapshot_references", counting)
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD, PAD3])
+    
+        # Assert
+        assert envelope["status"] == "OK"
+>       assert len(reads) == 1 + 2 * 3
+E       assert 10 == (1 + (2 * 3))
+E        +  where 10 = len([None, None, None, None, None, None, ...])
+
+../../export/tests/external/test_document_batch_fake.py:663: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_commit_When_a_step_creates_again_the_name_an_earlier_step_deleted[True]
+FAILED tests/external/test_document_batch_fake.py::test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes
+2 failed, 136 passed in 0.32s

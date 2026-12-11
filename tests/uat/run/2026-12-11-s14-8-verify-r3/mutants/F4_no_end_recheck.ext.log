@@ -1,0 +1,100 @@
+.......................................................................F [ 52%]
+FFF...............................................................       [100%]
+=================================== FAILURES ===================================
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps0-1] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 1
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+    
+        # Assert
+>       assert envelope["status"] == "RECOMPUTE_ERROR"
+E       AssertionError: assert 'OK' == 'RECOMPUTE_ERROR'
+E         
+E         - RECOMPUTE_ERROR
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:281: AssertionError
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps1-2] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad2'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 2
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+    
+        # Assert
+>       assert envelope["status"] == "RECOMPUTE_ERROR"
+E       AssertionError: assert 'OK' == 'RECOMPUTE_ERROR'
+E         
+E         - RECOMPUTE_ERROR
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:281: AssertionError
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps2-3] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad2'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad3'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 3
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+    
+        # Assert
+>       assert envelope["status"] == "RECOMPUTE_ERROR"
+E       AssertionError: assert 'OK' == 'RECOMPUTE_ERROR'
+E         
+E         - RECOMPUTE_ERROR
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:281: AssertionError
+_ test_Should_run_a_result_check_again_after_the_last_step_When_no_step_breaks_it _
+
+    def test_Should_run_a_result_check_again_after_the_last_step_When_no_step_breaks_it():
+        # Arrange
+        document = _sweep_document()
+        CHECKS.clear()
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, PAD])
+    
+        # Assert
+        assert envelope["status"] == "OK"
+>       assert CHECKS == ["sweep", "sweep"]
+E       AssertionError: assert ['sweep'] == ['sweep', 'sweep']
+E         
+E         Right contains one more item: 'sweep'
+E         Use -v to get more diff
+
+../../export/tests/external/test_document_batch_fake.py:298: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps0-1]
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps1-2]
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps2-3]
+FAILED tests/external/test_document_batch_fake.py::test_Should_run_a_result_check_again_after_the_last_step_When_no_step_breaks_it
+4 failed, 134 passed in 0.23s

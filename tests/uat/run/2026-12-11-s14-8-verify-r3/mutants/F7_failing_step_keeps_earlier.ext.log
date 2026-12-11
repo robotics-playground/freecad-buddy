@@ -1,0 +1,141 @@
+..............................................................F.F.F...F. [ 52%]
+..........F.......................................................       [100%]
+=================================== FAILURES ===================================
+_ test_Should_flag_the_dropped_reference_When_a_geometry_step_makes_the_batch_recompute_between _
+
+    def test_Should_flag_the_dropped_reference_When_a_geometry_step_makes_the_batch_recompute_between():
+        # Arrange
+        document = _filleted_document()
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD])
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:93: AssertionError
+_ test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step[True] _
+
+recompute = True
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step(
+        recompute,
+    ):
+        # Arrange
+        document = batch_fake.Doc(["Pad0", "Sk"])
+        document.datum_moved = False
+        created = ("Round", "Base", "Pad0")
+    
+        def make_round(doc, _params):
+            doc.addObject("PartDesign::Fillet", "Round")
+            doc.refs[created] = ["Edge1", "Edge2", "Edge3"]
+            return ["Round"]
+    
+        def drop_an_edge(doc):
+            if doc.datum_moved and created in doc.refs:
+                doc.refs[created] = ["Edge1", "Edge2"]
+    
+        document.on_recompute.append(drop_an_edge)
+        table = {
+            **REFERENCE_STEPS,
+            "feature_fillet": batch_fake.step_tool("feature_fillet", make_round),
+        }
+        schemas = {**SCHEMAS, "feature_fillet": batch_fake.schema("name")}
+        fillet = {"tool": "feature_fillet", "params": {"name": "Round"}}
+    
+        # Act
+        envelope = _run(document, table, schemas, [fillet, DATUM, PAD], recompute=recompute)
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:143: AssertionError
+_ test_Should_flag_the_dropped_reference_When_a_later_step_touches_the_owner[True] _
+
+recompute = True
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_flag_the_dropped_reference_When_a_later_step_touches_the_owner(recompute):
+        # Arrange
+        document = _filleted_document()
+    
+        def set_radius(doc, _params):
+            return ["Fillet"]
+    
+        table = {
+            **REFERENCE_STEPS,
+            "feature_set_parameters": batch_fake.step_tool("feature_set_parameters", set_radius),
+        }
+        schemas = {**SCHEMAS, "feature_set_parameters": batch_fake.schema("name")}
+        radius = {"tool": "feature_set_parameters", "params": {"name": "Fillet2"}}
+    
+        # Act
+        envelope = _run(document, table, schemas, [DATUM, radius], recompute=recompute)
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:169: AssertionError
+_ test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built _
+
+    def test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built():
+        # Arrange
+        document = _sweep_document(datum_moved=True)
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, [PAD, SWEEP, PAD3])
+    
+        # Assert
+        assert envelope["status"] == "RECOMPUTE_ERROR"
+        assert envelope["structured_content"]["failed_step"] == 1
+        assert envelope["detail"]["code"] == "sweep.degenerate"
+>       assert "suspect_steps" not in envelope["detail"].get("data", {})
+E       AssertionError: assert 'suspect_steps' not in {'suspect_steps': [1, 2]}
+E        +  where {'suspect_steps': [1, 2]} = <built-in method get of dict object at 0x10924d180>('data', {})
+E        +    where <built-in method get of dict object at 0x10924d180> = {'code': 'sweep.degenerate', 'message': 'S added no volume (0 mm^3)', 'data': {'suspect_steps': [1, 2]}}.get
+
+../../export/tests/external/test_document_batch_fake.py:265: AssertionError
+_ test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge[True] _
+
+recompute = True
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge(
+        recompute,
+    ):
+        # Arrange
+        document = _external_geometry_document()
+    
+        # Act
+        envelope = _run(
+            document, SKETCH_STEPS, SCHEMAS, [DATUM, PAD, ADD_GEOMETRY], recompute=recompute
+        )
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:484: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_a_geometry_step_makes_the_batch_recompute_between
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step[True]
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_a_later_step_touches_the_owner[True]
+FAILED tests/external/test_document_batch_fake.py::test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge[True]
+5 failed, 133 passed in 0.29s

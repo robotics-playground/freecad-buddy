@@ -1,0 +1,54 @@
+...FF..................................................F................ [ 52%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+________ test_Should_sum_the_step_budgets_When_the_batch_has_four_steps ________
+
+    def test_Should_sum_the_step_budgets_When_the_batch_has_four_steps():
+        # Arrange
+        steps = [_box(f"B{index}") for index in range(4)]
+        expected = sum(_spec("feature_part_primitive").run_budget_s({}) for _ in steps)
+    
+        # Act
+        budget = _spec(batch.TOOL).run_budget_s({"steps": steps})
+    
+        # Assert
+>       assert budget == expected == 480.0
+E       assert 120.0 == 480.0
+
+../../export/tests/external/test_document_batch.py:69: AssertionError
+_ test_Should_price_an_unknown_step_at_the_default_When_the_budget_is_derived __
+
+    def test_Should_price_an_unknown_step_at_the_default_When_the_budget_is_derived():
+        # Arrange
+        steps = [_box("A"), {"tool": "nope", "params": {}}, "junk"]
+    
+        # Act
+        budget = _spec(batch.TOOL).run_budget_s({"steps": steps})
+    
+        # Assert
+>       assert budget == 360.0
+E       assert 120.0 == 360.0
+
+../../export/tests/external/test_document_batch.py:80: AssertionError
+________ test_Should_follow_the_batch_budget_When_a_batch_is_previewed _________
+
+    def test_Should_follow_the_batch_budget_When_a_batch_is_previewed():
+        # Arrange
+        steps = [_box(f"B{index}") for index in range(5)]
+        operation = {"tool": "document_batch", "args": {"steps": steps}}
+        single = {"tool": "feature_part_primitive", "args": _box("A")["params"]}
+    
+        # Act
+        batch_budget = _spec("preview_dry_run").run_budget_s({"doc": "d", "operation": operation})
+        single_budget = _spec("preview_dry_run").run_budget_s({"doc": "d", "operation": single})
+    
+        # Assert
+>       assert batch_budget == 60.0 + 5 * 120.0
+E       assert 180.0 == (60.0 + (5 * 120.0))
+
+../../export/tests/external/test_document_batch.py:292: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch.py::test_Should_sum_the_step_budgets_When_the_batch_has_four_steps
+FAILED tests/external/test_document_batch.py::test_Should_price_an_unknown_step_at_the_default_When_the_budget_is_derived
+FAILED tests/external/test_document_batch.py::test_Should_follow_the_batch_budget_When_a_batch_is_previewed
+3 failed, 135 passed in 0.21s

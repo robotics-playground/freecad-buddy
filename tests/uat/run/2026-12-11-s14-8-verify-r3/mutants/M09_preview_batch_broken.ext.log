@@ -1,0 +1,18 @@
+.F...................................................................... [ 52%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+___ test_Should_list_the_batch_in_the_preview_table_When_the_table_is_built ____
+
+    def test_Should_list_the_batch_in_the_preview_table_When_the_table_is_built():
+        # Arrange / Act
+        table = tool_catalog.preview_op_table()
+    
+        # Assert
+>       assert batch.TOOL in table
+E       AssertionError: assert 'document_batch' in {'sketch_create': <function sketch_create at 0x1075daac0>, 'sketch_add_geometry': <function sketch_add_geometry at 0x1... sketch_remove_geometry at 0x1075dafc0>, 'sketch_add_constraint': <function sketch_add_constraint at 0x1075db060>, ...}
+E        +  where 'document_batch' = batch.TOOL
+
+../../export/tests/external/test_document_batch.py:47: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch.py::test_Should_list_the_batch_in_the_preview_table_When_the_table_is_built
+1 failed, 137 passed in 0.19s
