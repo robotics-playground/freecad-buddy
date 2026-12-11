@@ -242,8 +242,9 @@ def document_batch(
     :param step_schemas: ``{tool name: input schema}`` of the same tools, for the top-level check.
     :param steps: ``[{"tool": str, "params": dict}]``; ``params`` is the tool's input without
         ``doc``, ``confirm`` and ``recompute``.
-    :param recompute: ``False`` skips the final recompute and post-verify; the touched objects
-        join the unverified set. A step that reads geometry still gets its recompute first.
+    :param recompute: ``False`` skips the recompute and post-verify after each step; the touched
+        objects join the unverified set. Before a step that reads geometry the batch closes the
+        steps applied since its last close.
     :param confirm: the ``preview_id`` of a preview of this batch.
     :raises ValidationError: ``steps`` is not a non-empty list, or the call is not authorized.
     """
@@ -295,11 +296,12 @@ def document_batch(
             # The objects a deferred batch touched since its last close, and the step that began it.
             members: list[str] = []
             since = 0
+            applied = 0
             for index, step in enumerate(steps):
                 tool = step["tool"]
                 if members and unverified.reads_geometry(tool):
                     _close_applied_steps(
-                        batch_document, handle, members, since, index - 1, run, failed_step
+                        batch_document, handle, members, since, applied, run, failed_step
                     )
                     members = []
                 run.index = index
@@ -332,7 +334,8 @@ def document_batch(
                 if not recompute and run.last is not None:
                     if not members:
                         since = index
-                    members.extend(run.last.touched)
+                    applied = index
+                    members.extend(name for name in run.last.touched if name not in members)
             if recompute:
                 _recheck_results(batch_document, run, failed_step, len(steps) - 1)
             run.applied_all = True
@@ -377,7 +380,7 @@ def document_batch(
 def _deleted_later(run: step_mode.StepRun, index: int, owners: list[str]) -> bool:
     """Whether a later step deleted every object step ``index`` reports on.
 
-    The object is gone, so its check has nothing to read. An object an earlier step deleted and
+    The object is gone, so its result has nothing to read. An object an earlier step deleted and
     this step created again is not deleted later.
     """
     return bool(owners) and all(run.deleted_at.get(owner, -1) > index for owner in owners)
@@ -474,21 +477,17 @@ def _close_applied_steps(
     shapes. The recompute and the post-verify of the steps since the last close run here; the
     cause of a failure is one of those steps, so the failure names the last one with the range.
     """
-    present = [name for name in members if document.getObject(name) is not None]
-    refs_before = tnp_guard.snapshot_references(document)
+    present = unverified.unfrozen_members(document, members)
     run.suspects = (since, last_applied)
     failed_step.append(last_applied)
-    try:
-        document.recompute()
-    except Exception as exc:
+    report, _ = unverified.check_members(document, handle, present)
+    if not report["passed"]:
+        if "recompute_clean" in report:
+            raise transaction.StepVerifyFailed(report)
         raise transaction.RecomputeFailure(
             RECOMPUTE_ERROR_CODE,
-            f"the recompute after step {last_applied} raised {type(exc).__name__}: {exc}; "
-            f"the cause is one of steps {since}..{last_applied}",
-        ) from exc
-    block = transaction.post_verify(document, handle, present, refs_before)
-    if not block["passed"]:
-        raise transaction.StepVerifyFailed(block)
+            f"{report['explanation']}; the cause is one of steps {since}..{last_applied}",
+        )
     failed_step.pop()
     run.suspects = None
 

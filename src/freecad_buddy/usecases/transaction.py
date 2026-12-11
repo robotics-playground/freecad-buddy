@@ -842,8 +842,8 @@ def _bracket(
         failure_code = exc.code
         report = _block(False, NOT_MEASURED, None, _unrun_tnp_audit(), False, str(exc))
     except Exception as exc:  # noqa: BLE001 - any op failure maps to the proven-rollback path
-        audit = getattr(exc, "tnp_audit", None) or _unrun_tnp_audit()
-        report = _block(True, False, None, audit, False, f"{type(exc).__name__}: {exc}")
+        explanation = f"{type(exc).__name__}: {exc}"
+        report = _block(True, False, None, _unrun_tnp_audit(), False, explanation)
 
     if report["passed"]:
         try:

@@ -33,4 +33,6 @@ class BatchResult(TypedDict, total=False):
     states: dict[str, dict]
     # 1 when the batch committed one undo step, else 0. A step's own `undo_steps` reads 0.
     undo_steps: int
-    mutation: MutationBlock  # required; the one block for the whole batch
+    # required; the one block for the whole batch. Its `post_verify` is the block of the last
+    # step that ran; every step's own block is in `steps`.
+    mutation: MutationBlock

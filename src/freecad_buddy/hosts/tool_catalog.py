@@ -1487,11 +1487,13 @@ def _batch_spec() -> ToolSpec:
             "additionalProperties": False,
         },
         description="Run several typed mutation steps in order as ONE mutation: one gate, one "
-        "snapshot, one undo step, one post-verify. Use it to chain edits (parameters, sketch "
+        "snapshot, one undo step. Use it to chain edits (parameters, sketch "
         "geometry, features) in one call instead of one call per edit. Each step is "
         "{tool, params} with that tool's own input; steps skip their own recompute, and the "
         "batch recomputes after every step and runs that step's full post-verify, as a chain of "
-        "single calls would. The first step that fails is failed_step; it rolls back the whole "
+        "single calls would, so give a sketch its constraints in the step that adds its geometry "
+        "(an under-constrained sketch fails its step; recompute false defers the check). The first "
+        "step that fails is failed_step; it rolls back the whole "
         "batch. A sweep, loft or boolean result is checked again after the last step; a failure "
         "there names the step that built it and detail.data.suspect_steps [that step, last]. "
         "With recompute false no step is checked: the batch closes the earlier steps "

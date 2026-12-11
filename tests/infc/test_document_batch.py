@@ -358,6 +358,33 @@ class RecomputeBlameTest(_BatchFixture):
         self.assertEqual(envelope["structured_content"]["failed_step"], 1)
         self.assertIn("Old", envelope["text"])
 
+    def test_should_leave_no_range_when_a_step_after_a_passed_close_fails(self):
+        # Arrange
+        bad = {"tool": "feature_pad", "params": {"body": "X", "profile": "Y", "name": "Z"}}
+        steps = [_box("A"), _box("B"), self.fuse(), bad]
+
+        # Act
+        envelope = self.run_batch(steps, recompute=False)
+
+        # Assert
+        self.assertEqual(envelope["structured_content"]["failed_step"], 3)
+        self.assertNotIn("suspect_steps", envelope["detail"].get("data") or {})
+
+    def test_should_close_a_deferred_batch_without_the_objects_a_later_step_deleted(self):
+        # Arrange
+        delete = {"tool": "document_object_delete", "params": {"objects": ["A"]}}
+        relabel = {
+            "tool": "feature_set_parameters",
+            "params": {"feature": "B", "parameters": {"Label": "Second"}},
+        }
+
+        # Act
+        envelope = self.run_batch([_box("A"), _box("B"), delete, relabel], recompute=False)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertIsNone(self.document().getObject("A"))
+
     def fuse_with(self, base, tool):
         return {
             "tool": "feature_part_boolean",
@@ -613,7 +640,9 @@ class RecomputeTest(_BatchFixture):
         # Assert
         entries = envelope["structured_content"]["steps"]
         self.assertEqual([entry["post_verify"]["passed"] for entry in entries], [True, True])
-        self.assertEqual(envelope["structured_content"]["mutation"]["post_verify"]["passed"], True)
+        self.assertEqual(
+            envelope["structured_content"]["mutation"]["post_verify"], entries[-1]["post_verify"]
+        )
 
     def test_should_join_the_unverified_set_and_skip_the_final_check_when_recompute_is_false(self):
         # Arrange
@@ -750,6 +779,27 @@ class RegistryLockTest(_BatchFixture):
         # Assert
         with self.assertRaises(ValidationError):
             act()
+
+
+class NoOpStepTest(_BatchFixture):
+    def test_should_report_no_post_verify_for_a_step_that_finds_nothing_to_change(self):
+        # Arrange
+        define = {
+            "tool": "feature_parameters_define",
+            "params": {
+                "varset": "Params",
+                "parameters": [{"name": "width", "type": "length", "value": mm(5)}],
+            },
+        }
+
+        # Act
+        envelope = self.run_batch([define, define])
+
+        # Assert
+        entries = envelope["structured_content"]["steps"]
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertIn("post_verify", entries[0])
+        self.assertNotIn("post_verify", entries[1])
 
 
 class TwoWritesToOneObjectTest(_BatchFixture):

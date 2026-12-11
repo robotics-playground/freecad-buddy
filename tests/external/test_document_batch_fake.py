@@ -14,6 +14,7 @@ SCHEMAS = {
     "feature_pad": batch_fake.schema("name"),
     "sketch_add_geometry": batch_fake.schema("sketch"),
     "feature_fillet": batch_fake.schema("name"),
+    "feature_set_parameters": batch_fake.schema("name", "edges"),
     "feature_sweep": batch_fake.schema("name"),
     "feature_part_boolean": batch_fake.schema("name", "operation", "base", "tools"),
     "document_object_delete": batch_fake.schema("objects"),
@@ -483,6 +484,9 @@ def test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_droppe
     assert envelope["status"] == "SPEC_FAILED"
     assert "Sk2.ExternalGeometry DROPPED" in envelope["text"]
     assert envelope["structured_content"]["mutation"]["rolled_back"] is True
+    assert envelope["structured_content"]["failed_step"] == 0
+    suspects = envelope["detail"].get("data", {}).get("suspect_steps")
+    assert suspects == (None if recompute else [0, 0])
 
 
 def _delete_and_fillet_document():
@@ -542,10 +546,61 @@ def test_Should_report_the_post_verify_of_each_step_When_the_batch_recomputes():
     # Assert
     entries = envelope["structured_content"]["steps"]
     assert [entry["post_verify"]["passed"] for entry in entries] == [True, True]
+    assert envelope["structured_content"]["mutation"]["post_verify"] == entries[-1]["post_verify"]
     assert document.recomputes == 2
-    assert (
-        "post_verify"
-        not in _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM], False)["structured_content"][
-            "steps"
-        ][0]
-    )
+
+
+def test_Should_report_no_post_verify_of_a_step_When_the_batch_does_not_recompute():
+    # Arrange
+    document = _filleted_document()
+    document.on_recompute.clear()
+
+    # Act
+    envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM], recompute=False)
+
+    # Assert
+    assert "post_verify" not in envelope["structured_content"]["steps"][0]
+
+
+def _narrow_to(document, params):
+    document.refs[FILLET_BASE] = list(params["edges"])
+    return ["Fillet"]
+
+
+@pytest.mark.parametrize("recompute", [True, False])
+def test_Should_commit_When_a_later_step_rewrites_a_reference_an_earlier_step_wrote(recompute):
+    # Arrange
+    document = _filleted_document()
+    document.on_recompute.clear()
+    table = {
+        **REFERENCE_STEPS,
+        "feature_set_parameters": batch_fake.step_tool("feature_set_parameters", _narrow_to),
+    }
+    steps = [
+        {
+            "tool": "feature_set_parameters",
+            "params": {"name": "Fillet", "edges": ["Edge1", "Edge2"]},
+        },
+        {"tool": "feature_set_parameters", "params": {"name": "Fillet", "edges": ["Edge1"]}},
+    ]
+
+    # Act
+    envelope = _run(document, table, SCHEMAS, steps, recompute=recompute)
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert document.refs[FILLET_BASE] == ["Edge1"]
+
+
+def test_Should_not_run_a_result_check_When_a_deferred_batch_closes_before_a_geometry_step():
+    # Arrange
+    # The close of a chain of deferred calls runs the post-verify of the members only.
+    document = _sweep_document(datum_moved=True)
+    CHECKS.clear()
+
+    # Act
+    envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, PAD], recompute=False)
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert CHECKS == []
