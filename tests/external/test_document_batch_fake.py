@@ -663,6 +663,8 @@ def test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_ba
     # Assert
     assert envelope["status"] == "OK"
     assert len(reads) == 1 + 2 * 3
+    # The reading of what a step wrote covers only the objects it touched.
+    assert [owners for owners in reads if owners is not None] == [{"Sk"}, {"Pad2"}, {"Pad3"}]
 
 
 class _SetRegistry(batch_fake.Registry):
@@ -792,3 +794,27 @@ def test_Should_flag_a_reference_a_recompute_made_and_a_later_recompute_dropped(
     assert envelope["status"] == "SPEC_FAILED"
     assert envelope["structured_content"]["failed_step"] == 1
     assert "Sk2.ExternalGeometry DROPPED" in envelope["text"]
+
+
+def test_Should_refuse_the_batch_When_a_step_writes_a_reference_of_an_object_it_did_not_report():
+    # Arrange
+    document = _filleted_document()
+    document.on_recompute.clear()
+
+    def narrow_without_saying_so(doc, _params):
+        doc.refs[FILLET_BASE] = ["Edge1", "Edge2"]
+        return ["Sk"]
+
+    table = {
+        **REFERENCE_STEPS,
+        "sketch_set_datum": batch_fake.step_tool(
+            "sketch_set_datum", narrow_without_saying_so, state_name="Sk"
+        ),
+    }
+
+    # Act
+    envelope = _run(document, table, SCHEMAS, [DATUM, PAD])
+
+    # Assert
+    assert envelope["status"] == "SPEC_FAILED"
+    assert "Fillet.Base DROPPED" in envelope["text"]

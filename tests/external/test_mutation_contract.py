@@ -194,7 +194,9 @@ def test_run_mutation_captures_the_written_references_before_recompute():
     bracket = inspect.getsource(transaction._bracket)
     verify = inspect.getsource(transaction.recompute_and_verify)
     assert bracket.index("touched = list(op(document)") < bracket.index("recompute_and_verify(")
-    capture_line = verify.index("refs_written = tnp_guard.snapshot_references(document)")
+    capture_line = verify.index(
+        "refs_written = _written_references(document, touched, refs_before)"
+    )
     assert capture_line < verify.index("document.recompute()")
 
 

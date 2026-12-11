@@ -383,6 +383,18 @@ def post_verify(
     return _block(True, True, fully_constrained, tnp_audit, True, None)
 
 
+def _written_references(document: object, touched: list[str], refs_before: list) -> list:
+    """The references the op left: read for the objects it touched, as found for all others.
+
+    Nothing but the op runs between ``refs_before`` and this reading, so an untouched object
+    still holds the references it had. A write the op made to an object it did not report is then
+    no excused write: the audit grades it against the old value and refuses it.
+    """
+    owners = set(touched)
+    unchanged = [record for record in refs_before if record["owner"] not in owners]
+    return unchanged + tnp_guard.snapshot_references(document, owners)
+
+
 def recompute_and_verify(
     document: object,
     handle: str,
@@ -398,8 +410,10 @@ def recompute_and_verify(
     The references the op left are read before the recompute, so the audit can tell what the op
     wrote from what FreeCAD changed underneath it. ``recompute_check`` raises
     ``RecomputeFailure`` to fail the mutation with a code.
+
+    :param refs_before: the references of the whole document as the op found it.
     """
-    refs_written = tnp_guard.snapshot_references(document)
+    refs_written = _written_references(document, touched, refs_before)
     document.recompute()
     if recompute_check is not None:
         recompute_check(document)
