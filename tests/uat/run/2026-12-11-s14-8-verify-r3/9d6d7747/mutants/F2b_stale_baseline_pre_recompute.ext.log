@@ -1,0 +1,68 @@
+........................................................................ [ 50%]
+....................F...F.............................................   [100%]
+=================================== FAILURES ===================================
+_ test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3d9780>
+
+    def test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes(
+        monkeypatch,
+    ):
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+        reads = []
+        real = tnp_guard.snapshot_references
+    
+        def counting(doc, owners=None):
+            reads.append(owners)
+            return real(doc, owners)
+    
+        monkeypatch.setattr(tnp_guard, "snapshot_references", counting)
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD, PAD3])
+    
+        # Assert
+        assert envelope["status"] == "OK"
+>       assert len(reads) == 1 + 2 * 3
+E       assert 10 == (1 + (2 * 3))
+E        +  where 10 = len([None, None, None, None, None, None, ...])
+
+../../export3/tests/external/test_document_batch_fake.py:665: AssertionError
+_ test_Should_flag_a_reference_a_recompute_made_and_a_later_recompute_dropped __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3da3c0>
+
+    def test_Should_flag_a_reference_a_recompute_made_and_a_later_recompute_dropped(monkeypatch):
+        # Arrange
+        # The first recompute makes ``Sk2.ExternalGeometry`` appear (an attachment that resolves); the
+        # second drops one of its edges. Step 1 must grade it against the document as step 0's
+        # recompute left it. A baseline read before that recompute has no such reference, so the drop
+        # would go unseen.
+        document = batch_fake.Doc(["Sk0", "Pad0", "Sk2"])
+        key = ("Sk2", "ExternalGeometry", "Pad0")
+        state = {"recomputes": 0}
+    
+        def resolve_then_drop(doc):
+            state["recomputes"] += 1
+            doc.refs[key] = ["Edge1", "Edge2"] if state["recomputes"] == 1 else ["Edge1"]
+    
+        document.on_recompute.append(resolve_then_drop)
+        document.datum_moved = False
+    
+        # Act
+        envelope = _run(document, SKETCH_STEPS, SCHEMAS, [DATUM, PAD])
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export3/tests/external/test_document_batch_fake.py:792: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_a_reference_a_recompute_made_and_a_later_recompute_dropped
+2 failed, 140 passed in 0.31s

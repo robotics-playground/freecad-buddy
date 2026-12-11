@@ -9,7 +9,7 @@ result is plain text. The first line is the status and the counts, for example
 ## Line format
 
 ```
-<prefix><v|-> [<CODE>] <Name>[ "<Label>"][ (+N)][ *tip][ !<status>]
+<prefix><v|-> [<CODE>] <Name>[ "<Label>"][ (+N)][ *tip][ ~frozen][ !<status>]
 ```
 
 | Part | Meaning |
@@ -21,6 +21,7 @@ result is plain text. The first line is the status and the counts, for example
 | `(+N)` | The node is closed. It has N children that are not shown. |
 | `(+N more)` | The node is open only along a path. It shows the path child; N other children are not shown. |
 | `*tip` | The object is the Tip of its Body: the Body's solid. |
+| `~frozen` | The object is frozen. FreeCAD does not rebuild it, so its shape can be out of date. `feature_unfreeze` ends this. |
 | `!<status>` | The object is in an error state. The text is FreeCAD's status string. |
 | `-> <target>` | Ends an `App::Link` line. The tool does not open the link target. |
 

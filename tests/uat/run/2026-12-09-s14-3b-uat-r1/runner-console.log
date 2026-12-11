@@ -1,0 +1,4 @@
+72 scenarios: 5 PASS, 3 FAIL, 64 ESCALATE.
+run errors: 0
+summary: /repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/runner/summary.md
+exit=1

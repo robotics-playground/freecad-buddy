@@ -1,0 +1,39 @@
+....Link: Link broken!
+........................FF............BadFillet: No object linked
+BadFillet: No object linked
+...............................................BadPad: No object linked
+..BadPad: No object linked
+........................BadPad: No object linked
+......
+======================================================================
+FAIL: test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m4b-undo-before-only/tests/infc/test_fingerprint_link_cache.py", line 510, in test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone
+    self.assertEqual(link_cache_flags, [False, False])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [True, False] != [False, False]
+
+First differing element 0:
+True
+False
+
+- [True, False]
++ [False, False]
+
+======================================================================
+FAIL: test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m4b-undo-before-only/tests/infc/test_fingerprint_link_cache.py", line 488, in test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned
+    self.assertEqual(structured["fingerprint_before"], true_digest)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'd69a0d87e5f7a298a95412da2893c541c40a6709c39b33c61cc75f42e1e55e48' != '2c4f0267c38cf2ea33e14775a701fc79e86667380668d841f1621a844e6d5662'
+- d69a0d87e5f7a298a95412da2893c541c40a6709c39b33c61cc75f42e1e55e48
++ 2c4f0267c38cf2ea33e14775a701fc79e86667380668d841f1621a844e6d5662
+
+
+----------------------------------------------------------------------
+Ran 121 tests in 1.364s
+
+FAILED (failures=2)

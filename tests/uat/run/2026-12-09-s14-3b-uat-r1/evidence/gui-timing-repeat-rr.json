@@ -1,0 +1,48 @@
+{
+  "document": "/repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/drawer-timing.FCStd",
+  "feature": "duct_pilot",
+  "lengths": [
+    6.0,
+    5.5
+  ],
+  "mode": "gui",
+  "objects": 178,
+  "samples": [
+    {
+      "tool_seconds": 28.78519535099622,
+      "recompute_seconds": 15.81367281099665,
+      "overhead_seconds": 12.971522539999569
+    },
+    {
+      "tool_seconds": 25.06391039799928,
+      "recompute_seconds": 14.474761280005623,
+      "overhead_seconds": 10.589149117993657
+    },
+    {
+      "tool_seconds": 22.397628965001786,
+      "recompute_seconds": 15.616260920003697,
+      "overhead_seconds": 6.781368044998089
+    },
+    {
+      "tool_seconds": 23.502181272997404,
+      "recompute_seconds": 14.287147571994865,
+      "overhead_seconds": 9.21503370100254
+    },
+    {
+      "tool_seconds": 24.48234450300515,
+      "recompute_seconds": 14.88190411299729,
+      "overhead_seconds": 9.600440390007861
+    }
+  ],
+  "median_tool_seconds": 24.48234450300515,
+  "median_recompute_seconds": 14.88190411299729,
+  "median_overhead_seconds": 9.600440390007861,
+  "abort": {
+    "seconds": 26.350655364003615,
+    "status": "SPEC_FAILED",
+    "rollback_proven": "rolled_back_verified",
+    "same_document": true,
+    "close_document_calls": [],
+    "passed": true
+  }
+}

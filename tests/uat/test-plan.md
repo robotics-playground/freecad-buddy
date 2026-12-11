@@ -2,11 +2,11 @@
 
 ## 1. Overview
 
-This suite validates the **shipped** tool surface of the FreeCAD MCP bridge: the **45 typed tools**
+This suite validates the **shipped** tool surface of the FreeCAD MCP bridge: the **55 typed tools**
 returned by `tool_specs()`, plus `script_exec`. `script_exec` is on by default. It is off when
 `FREECAD_BUDDY_SCRIPT_EXEC=0` is set or the **Allow script_exec** preference is cleared, and when
 `FREECAD_BUDDY_UNATTENDED=1` is set without `FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED=1`. A run reads
-the tool count from `tools/list` (46 by default) and the FreeCAD version from
+the tool count from `tools/list` (56 by default) and the FreeCAD version from
 `query_capabilities.freecad_version`; no test case writes either as a literal. It covers the
 work of Epics 1-3 (Phases 0-2) across all three hosts: the GUI addon path, the H1 headless host
 (a front process and a FreeCAD worker), and the H2 external HTTP proxy on
@@ -117,7 +117,7 @@ Every test case file has this shape, and nothing else:
      the scenario is proving a framing defect, the proxy is deliberately down, or the fit returns
      anything but `OK` — fit through the GUI instead. This path touches none of the code under test.
 
-     **On FreeCAD 1.1.x the GUI fit is a toolbar click, not a menu call.**
+     **On FreeCAD 26.3 the GUI fit is a toolbar click, not a menu call.**
      `invoke_menu(["View","Fit All"])` and `["View","Fit all"]` are both **refused** with
      `menu_path_unavailable`: Fit All is under `View > Standard Views`. Use the **Fit All** toolbar button
      resolved by `element_token` from a fresh `get_window_state` snapshot, which returns
@@ -224,7 +224,7 @@ document.
 
 ### Prerequisites
 - **The GUI legs run in the `fcb-desktop` container, never on the host**
-  (`tests/close-loop/README.md`). It runs FreeCAD 1.1.4 (Linux AppImage) with the release addon
+  (`tests/close-loop/README.md`). It runs FreeCAD 26.3 (Linux AppImage) with the release addon
   built from the code under test (`dist/addon/`). The build under test is the live version, read
   from `query_capabilities.freecad_version` at the start of the run
 - MCP server `freecad-buddy-docker` (`http://127.0.0.1:18765/mcp`, relayed to the container proxy
@@ -272,8 +272,8 @@ export RUN_DIR="$PROJECT_ROOT/tests/uat/run/$(date +%F)-01"     # absolute; pick
 export MSYS_NO_PATHCONV=1                                       # Git Bash on Windows: keep /opt/... in docker exec arguments
 export FCB_PYTHON="$PROJECT_ROOT/scripts/automation/fcb_py.sh"  # runs the container's fcb-py (FreeCAD + mcp) from a host shell
 export FCB_CUA="$PROJECT_ROOT/scripts/automation/fcb_cua.sh"      # runs the container's cua-driver from a host shell
-export FCB_USER_DIR=/home/cua/.local/share/FreeCAD/v1-1           # FreeCAD user data in the container (container path)
-export FCB_CONFIG_DIR=/home/cua/.config/FreeCAD/v1-1              # FreeCAD user.cfg folder in the container (container path)
+export FCB_USER_DIR=/home/cua/.local/share/FreeCAD/v26-3           # FreeCAD user data in the container (container path)
+export FCB_CONFIG_DIR=/home/cua/.config/FreeCAD/v26-3              # FreeCAD user.cfg folder in the container (container path)
 export RUN_DIR_C="/repo${RUN_DIR#$PROJECT_ROOT}"                  # RUN_DIR as the container sees it (for docker exec -e)
 mkdir -p "$RUN_DIR/evidence"
 ```
@@ -290,7 +290,7 @@ written under the run folder.
 
 To start FreeCAD with a `FREECAD_BUDDY_*` variable, pass it to the helper:
 `docker exec -u cua -e NAME=value fcb-desktop fcb-freecad start`. In the container, the GUI
-defaults below that name a user data folder are under `$FCB_USER_DIR` (`/home/cua/.local/share/FreeCAD/v1-1/`).
+defaults below that name a user data folder are under `$FCB_USER_DIR` (`/home/cua/.local/share/FreeCAD/v26-3/`).
 
 The GUI host reads its operator settings once, at bridge start, from Edit > Preferences >
 **FreeCAD Buddy**. A `FREECAD_BUDDY_*` variable that is set in the environment FreeCAD inherits wins
@@ -304,8 +304,8 @@ only **Round numbers to FreeCAD display precision** applies at once.
 | `RUN_DIR` | this run's folder, absolute; every evidence path is written against it | `$PROJECT_ROOT/tests/uat/run/2026-09-13-01` |
 | `FCB_PYTHON` | wrapper that runs the container's `fcb-py` (the AppImage's Python with FreeCAD and `mcp`) for the H1 legs; it rewrites `$PROJECT_ROOT` to `/repo` in its arguments and `FREECAD_BUDDY_*` values | `$PROJECT_ROOT/scripts/automation/fcb_py.sh` |
 | `FCB_CUA` | wrapper that runs the container's `cua-driver` for the GUI legs: `echo '<json>' \| "$FCB_CUA" <tool>`; it maps the host `$PROJECT_ROOT` and `$RUN_DIR` in the JSON to `/repo/...`, and passes `status`, `doctor`, `list-tools`, `describe` through | `$PROJECT_ROOT/scripts/automation/fcb_cua.sh` |
-| `FCB_USER_DIR` | FreeCAD user data folder in the container (addon log, discovery file, `Mod/`, `FreeCADBuddy/venv`); read it with `docker exec -u cua fcb-desktop` | `/home/cua/.local/share/FreeCAD/v1-1` |
-| `FCB_CONFIG_DIR` | FreeCAD config folder in the container (`user.cfg`, read only) | `/home/cua/.config/FreeCAD/v1-1` |
+| `FCB_USER_DIR` | FreeCAD user data folder in the container (addon log, discovery file, `Mod/`, `FreeCADBuddy/venv`); read it with `docker exec -u cua fcb-desktop` | `/home/cua/.local/share/FreeCAD/v26-3` |
+| `FCB_CONFIG_DIR` | FreeCAD config folder in the container (`user.cfg`, read only) | `/home/cua/.config/FreeCAD/v26-3` |
 | `RUN_DIR_C` | `RUN_DIR` as the container sees it; use it in `docker exec -e NAME=...` values | `/repo/tests/uat/run/2026-09-13-01` |
 | `FREECAD_BUDDY_SCRIPT_EXEC` | `script_exec` switch: unset or `"1"` = on; any other value (use `"0"`) = off. Overrides the **Allow script_exec** preference (`ScriptExec`, default on) | `0` |
 | `FREECAD_BUDDY_UNATTENDED` | marks an unattended run; exactly `"1"` turns `script_exec` off unless `FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED=1`. Any other value is off | `1` |
@@ -433,6 +433,7 @@ directory of FreeCAD is the container's `/tmp`.
 | TC-16 | Lean agent loop (Epic 11) | Critical | Mutation/Output | spine §AD-5, §AD-6, §AD-7, §AD-10, §AD-17 |
 | TC-17 | `query_interference` touching solids (Story 13-fu) | High | Query/Verification | decision 41, mcp-tools-design §3.2.3 |
 | TC-18 | TNP audit: reference rides its moved support (Epic 13) | Critical | Mutation/Verification | verification-design §3.2 Layer 1, decision 017 |
+| TC-19 | Freeze, unfreeze and the GUI state after a rollback (Story 14.9) | Critical | Mutation/GUI | spine §AD-38, mcp-tools-design §3.11, decision 50 |
 | TC-20 | `feature_set_parameters` placements and strings (Story 13-16) | High | Mutation | tool-contracts T-4, decisions 34, 38 |
 | TC-21 | Part primitives and Part booleans (Story 13-17) | Critical | Mutation | tool-contracts T-9, mcp-tools-design §3.7.5, decisions 24, 44 |
 | TC-99 | AD conformance gaps (EXPECTED-FAIL) | Informational | Conformance | spine §AD-3, §AD-25 |

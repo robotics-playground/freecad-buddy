@@ -1,0 +1,171 @@
+..............................................................F......... [ 52%]
+..F..F....F...F....F..............................................       [100%]
+=================================== FAILURES ===================================
+_ test_Should_flag_the_dropped_reference_When_a_geometry_step_makes_the_batch_recompute_between _
+
+    def test_Should_flag_the_dropped_reference_When_a_geometry_step_makes_the_batch_recompute_between():
+        # Arrange
+        document = _filleted_document()
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD])
+    
+        # Assert
+        assert envelope["status"] == "SPEC_FAILED"
+        assert _audit(envelope)["status"] == "FLAGGED"
+>       assert envelope["structured_content"]["failed_step"] == 0
+E       assert 1 == 0
+
+../../export/tests/external/test_document_batch_fake.py:95: AssertionError
+_ test_Should_run_a_result_check_again_after_the_last_step_When_no_step_breaks_it _
+
+    def test_Should_run_a_result_check_again_after_the_last_step_When_no_step_breaks_it():
+        # Arrange
+        document = _sweep_document()
+        CHECKS.clear()
+    
+        # Act
+        envelope = _run(document, SWEEP_STEPS, SCHEMAS, [SWEEP, PAD])
+    
+        # Assert
+        assert envelope["status"] == "OK"
+>       assert CHECKS == ["sweep", "sweep"]
+E       AssertionError: assert ['sweep'] == ['sweep', 'sweep']
+E         
+E         Right contains one more item: 'sweep'
+E         Use -v to get more diff
+
+../../export/tests/external/test_document_batch_fake.py:298: AssertionError
+_____ test_Should_skip_the_sweep_check_When_a_later_step_deleted_the_sweep _____
+
+    def test_Should_skip_the_sweep_check_When_a_later_step_deleted_the_sweep():
+        # Arrange
+        document = _sweep_document()
+        CHECKS.clear()
+        deleted: set = set()
+    
+        def forget_the_sweep(_document):
+            deleted.update(["S"])
+    
+        def delete(doc, params):
+            for name in params["objects"]:
+                doc.removeObject(name)
+            return list(params["objects"])
+    
+        table = {
+            **SWEEP_STEPS,
+            "document_object_delete": batch_fake.step_tool(
+                "document_object_delete",
+                delete,
+                precheck=forget_the_sweep,
+                deleted=deleted,
+                report=lambda _doc: {"deleted": ["S"]},
+            ),
+        }
+        steps = [SWEEP, DATUM, {"tool": "document_object_delete", "params": {"objects": ["S"]}}]
+    
+        # Act
+        envelope = _run(document, table, SCHEMAS, steps)
+    
+        # Assert
+        assert envelope["status"] == "OK"
+>       assert CHECKS == ["sweep"]
+E       AssertionError: assert [] == ['sweep']
+E         
+E         Right contains one more item: 'sweep'
+E         Use -v to get more diff
+
+../../export/tests/external/test_document_batch_fake.py:362: AssertionError
+_ test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge[True] _
+
+recompute = True
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge(
+        recompute,
+    ):
+        # Arrange
+        document = _external_geometry_document()
+    
+        # Act
+        envelope = _run(
+            document, SKETCH_STEPS, SCHEMAS, [DATUM, PAD, ADD_GEOMETRY], recompute=recompute
+        )
+    
+        # Assert
+        assert envelope["status"] == "SPEC_FAILED"
+        assert "Sk2.ExternalGeometry DROPPED" in envelope["text"]
+        assert envelope["structured_content"]["mutation"]["rolled_back"] is True
+>       assert envelope["structured_content"]["failed_step"] == 0
+E       assert 1 == 0
+
+../../export/tests/external/test_document_batch_fake.py:487: AssertionError
+__ test_Should_report_the_post_verify_of_each_step_When_the_batch_recomputes ___
+
+    def test_Should_report_the_post_verify_of_each_step_When_the_batch_recomputes():
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD])
+    
+        # Assert
+        entries = envelope["structured_content"]["steps"]
+        assert [entry["post_verify"]["passed"] for entry in entries] == [True, True]
+        assert envelope["structured_content"]["mutation"]["post_verify"] == entries[-1]["post_verify"]
+>       assert document.recomputes == 2
+E       assert 1 == 2
+E        +  where 1 = <batch_fake.Doc object at 0x107aec260>.recomputes
+
+../../export/tests/external/test_document_batch_fake.py:550: AssertionError
+__ test_Should_start_each_step_from_the_references_the_previous_step_ended_in __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10796c830>
+
+    def test_Should_start_each_step_from_the_references_the_previous_step_ended_in(monkeypatch):
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+        found = []
+        given = []
+    
+        def narrow(doc, params):
+            found.append(batch_fake.fake_snapshot_references(doc))
+            doc.refs[FILLET_BASE] = list(params["edges"])
+            return ["Fillet"]
+    
+        real = transaction.recompute_and_verify
+    
+        def spy(doc, handle, touched, refs_before, *rest):
+            given.append(refs_before)
+            return real(doc, handle, touched, refs_before, *rest)
+    
+        monkeypatch.setattr(transaction, "recompute_and_verify", spy)
+        table = {"feature_set_parameters": batch_fake.step_tool("feature_set_parameters", narrow)}
+        steps = [
+            {"tool": "feature_set_parameters", "params": {"name": "Fillet", "edges": edges}}
+            for edges in (["Edge1", "Edge2"], ["Edge1"])
+        ]
+    
+        # Act
+        envelope = _run(document, table, SCHEMAS, steps)
+    
+        # Assert
+        assert envelope["status"] == "OK"
+>       assert given == found
+E       AssertionError: assert [[{'owner': '...None}], ...}]] == [[{'owner': '...None}], ...}]]
+E         
+E         At index 0 diff: [{'owner': 'Fillet', 'prop': 'Base', 'target': 'Pad0', 'entries': [{'mapped': None, 'indexed': 'Edge1', 'missing': False, 'witness': None}, {'mapped': None, 'indexed': 'Edge2', 'missing': False, 'witness': None}], 'element_map_version': '1', 'target_witness': None, 'target_counts': None}] != [{'owner': 'Fillet', 'prop': 'Base', 'target': 'Pad0', 'entries': [{'mapped': None, 'indexed': 'Edge1', 'missing': False, 'witness': None}, {'mapped': None, 'indexed': 'Edge2', 'missing': False, 'witness': None}, {'mapped': None, 'indexed': 'Edge3', 'missing': False...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+../../export/tests/external/test_document_batch_fake.py:639: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_a_geometry_step_makes_the_batch_recompute_between
+FAILED tests/external/test_document_batch_fake.py::test_Should_run_a_result_check_again_after_the_last_step_When_no_step_breaks_it
+FAILED tests/external/test_document_batch_fake.py::test_Should_skip_the_sweep_check_When_a_later_step_deleted_the_sweep
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge[True]
+FAILED tests/external/test_document_batch_fake.py::test_Should_report_the_post_verify_of_each_step_When_the_batch_recomputes
+FAILED tests/external/test_document_batch_fake.py::test_Should_start_each_step_from_the_references_the_previous_step_ended_in
+6 failed, 132 passed in 0.21s

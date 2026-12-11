@@ -1,0 +1,106 @@
+SRC /repo/tests/uat/run/2026-12-10-s14-1-verify/export/src/freecad_buddy/__init__.py
+BadPad: No object linked
+BadPad: No object linked
+BadPad: No object linked
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+Bin----------------------------------------------------------------------
+Ran 135 tests in 2.554s
+
+OK
+MUT export ran 135 failures 0
+Tools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology

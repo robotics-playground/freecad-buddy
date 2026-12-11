@@ -1,0 +1,7 @@
+== ruff on mutant (unused import appended to contracts/status.py)
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.
+== check_imports on mutant (contracts imports adapters)
+contracts/status.py:31 -- outward import: contracts/ must not import 'adapters/' (dependencies point inward only)
+exit=0

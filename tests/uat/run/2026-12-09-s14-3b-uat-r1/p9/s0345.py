@@ -1,0 +1,30 @@
+import sys; sys.path.insert(0,"/repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/p9")
+from lib import *
+import os
+# TC-09-03
+h=begin("03","box-10-20-30"); print(call("query_tree_summary",doc=h).get("text"))
+r("no_path",call("export_step",doc=h,objects=["Box"]))
+r("no_doc",call("verify_shape",object="Box"))
+r("no_export_id",call("verify_export_stl",doc=h))
+r("no_object",call("query_object",doc=h))
+r("contrast",call("verify_export_stl",doc=h,export_id="fcb-export:bogus"))
+after("03",h,[h])
+# TC-09-04
+h=begin("04","box-10-20-30")
+r("depth_str",call("query_tree_summary",doc=h,depth="1"))
+r("path_num",call("export_step",doc=h,path=42,objects=["Box"]))
+r("objs_obj",call("export_step",doc=h,path=RUN+"/evidence/tc-09-04-t.step",objects={"0":"Box"}))
+r("linear_str",call("export_stl",doc=h,path=RUN+"/evidence/tc-09-04-t.stl",linear="0.1"))
+print("files",[f for f in os.listdir(EV) if f.startswith("tc-09-04-t.")])
+after("04",h,[h])
+# TC-09-05
+h=begin("05","box-10-20-30")
+d=json.load(open(EV+"/tc-09-05-tool_surface.json")); print("addProps not False:",sorted(k for k,v in d.items() if v['addProps'] is not False))
+r("verify_shape",call("verify_shape",doc=h,object="Box",strict=True))
+r("tree",call("query_tree_summary",doc=h,max_nodes=50))
+r("export",call("export_step",doc=h,path=RUN+"/evidence/tc-09-05-u.step",overwrite=True))
+r("close",call("document_close",doc=h,force=True))
+print("list", [x["doc"] for x in sc(docs())["documents"]], h)
+r("caps",call("query_capabilities",verbose=True))
+print("files",[f for f in os.listdir(EV) if f.startswith("tc-09-05-u")])
+after("05",h,[h])

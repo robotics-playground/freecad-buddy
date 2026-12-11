@@ -1,0 +1,2 @@
+{"actor": "operator", "event": "mutation", "fingerprint_before": null, "params_digest": "e8d2fb93617673fe912f57b52dd18a769333f87b80ebe1c0ca539df926f87e35", "schema": "fcb.audit-record/1", "tool": "document_open", "ts": "2026-12-09T21:02:15.451852+00:00"}
+{"actor": "operator", "event": "mutation", "fingerprint_after": null, "fingerprint_before": null, "params_digest": "e8d2fb93617673fe912f57b52dd18a769333f87b80ebe1c0ca539df926f87e35", "rollback": null, "schema": "fcb.audit-record/1", "tool": "document_open", "ts": "2026-12-09T21:02:15.452793+00:00", "verify_verdict": "OK"}

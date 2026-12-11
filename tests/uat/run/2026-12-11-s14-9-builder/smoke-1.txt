@@ -1,0 +1,42 @@
+### document_create {"label":"tc19smoke"}  (0.28 s)
+OK null
+{"doc": "fcb-doc:7T__YS-PHME11dO2d7MFRA", "name": "tc19smoke1", "label": "tc19smoke"}
+### feature_part_primitive {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","kind":"box","name":"C","length":{"value":10,"unit":"mm"},"width":{"va  (0.21 s)
+OK null
+{"mutation": {"schema": "fcb.mutation/2", "fingerprint_before": {"digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "serializer": "exportBinary"}, "fingerprint_after": {"digest": "2efb20d74ac9d1baf89cf05b8612a2ba06cd8222ea1651d6b6afd0eb89037e2a", "serializer": "exportBinary"}, "changed": [{"name": "C", "volume": 1000.0, "area": 600.0, "com": [5.0, 5.0, 5.0]}], "post_verify": {"recompute_clean": true, "is_valid": true, "fully_constrained": null, "tnp_audit": {"status": "CLEAN", "element_map_version": "15.70200.5", "counts": {}, "findings": []}, "passed": true, "explanation": null}, "rolled_back": false, "rollback_proven": null, "touched": ["C"], "unverified": [], "frozen": []}, "feature": "C", "feature_state": {"schema": "fcb.feature-state/1", "feature": "C", "readable": true, "body": "", "is_tip": false, "shape_summary": {"solid_count": 1, "face_count": 6, "edg
+### feature_part_primitive {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","kind":"cylinder","name":"D","radius":{"value":3,"unit":"mm"},"height"  (0.12 s)
+OK null
+{"mutation": {"schema": "fcb.mutation/2", "fingerprint_before": {"digest": "2efb20d74ac9d1baf89cf05b8612a2ba06cd8222ea1651d6b6afd0eb89037e2a", "serializer": "exportBinary"}, "fingerprint_after": {"digest": "c93379ca0a1e17f1ac80a55a233681dd8fcdf52d018e09d60b488a78826f7f93", "serializer": "exportBinary"}, "changed": [{"name": "D", "volume": 565.49, "area": 433.54, "com": [0.0, 0.0, 10.0]}], "post_verify": {"recompute_clean": true, "is_valid": true, "fully_constrained": null, "tnp_audit": {"status": "CLEAN", "element_map_version": "15.70200.5", "counts": {}, "findings": []}, "passed": true, "explanation": null}, "rolled_back": false, "rollback_proven": null, "touched": ["D"], "unverified": [], "frozen": []}, "feature": "D", "feature_state": {"schema": "fcb.feature-state/1", "feature": "D", "readable": true, "body": "", "is_tip": false, "shape_summary": {"solid_count": 1, "face_count": 3, "e
+### feature_part_boolean {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","operation":"fuse","base":"C","tools":["D"],"name":"F"}  (0.29 s)
+OK null
+{"mutation": {"schema": "fcb.mutation/2", "fingerprint_before": {"digest": "c93379ca0a1e17f1ac80a55a233681dd8fcdf52d018e09d60b488a78826f7f93", "serializer": "exportBinary"}, "fingerprint_after": {"digest": "dfa4fde5f8bfdc3012aa9710bda086254ab1900c812e3b88c77110889028bfac", "serializer": "exportBinary"}, "changed": [{"name": "F", "volume": 1494.8, "area": 912.28, "com": [3.28, 3.28, 6.89]}], "post_verify": {"recompute_clean": true, "is_valid": true, "fully_constrained": null, "tnp_audit": {"status": "CLEAN", "element_map_version": "15.70200.5", "counts": {}, "findings": []}, "passed": true, "explanation": null}, "rolled_back": false, "rollback_proven": null, "touched": ["F"], "unverified": [], "frozen": []}, "feature": "F", "feature_state": {"schema": "fcb.feature-state/1", "feature": "F", "readable": true, "body": "", "is_tip": false, "shape_summary": {"solid_count": 1, "face_count": 8, 
+### feature_freeze {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","objects":["F"]}  (0.10 s)
+OK null
+{"doc": "fcb-doc:7T__YS-PHME11dO2d7MFRA", "objects": [{"name": "F", "state": "frozen", "status": null, "toggled": true}], "frozen": ["F"], "unverified": []}
+### feature_freeze {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","objects":["F"]}  (0.10 s)
+OK null
+{"doc": "fcb-doc:7T__YS-PHME11dO2d7MFRA", "objects": [{"name": "F", "state": "frozen", "status": null, "toggled": false}], "frozen": ["F"], "unverified": []}
+### feature_set_parameters {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","feature":"C","parameters":{"Length":{"value":30,"unit":"mm"}}}  (0.04 s)
+OK null
+{"mutation": {"schema": "fcb.mutation/2", "fingerprint_before": {"digest": "dfa4fde5f8bfdc3012aa9710bda086254ab1900c812e3b88c77110889028bfac", "serializer": "exportBinary"}, "fingerprint_after": {"digest": "e28121187ca615520cb2ba5fbe6ef026e69f8e60f95764e374ea5e3f232a2eb4", "serializer": "exportBinary"}, "changed": [{"name": "C", "volume": 3000.0, "area": 1400.0, "com": [15.0, 5.0, 5.0]}], "post_verify": {"recompute_clean": true, "is_valid": true, "fully_constrained": null, "tnp_audit": {"status": "CLEAN", "element_map_version": "15.70200.5", "counts": {}, "findings": []}, "passed": true, "explanation": null}, "rolled_back": false, "rollback_proven": null, "touched": ["C"], "unverified": [], "frozen": ["F"]}, "feature": "C", "feature_state": {"schema": "fcb.feature-state/1", "feature": "C", "readable": true, "body": "", "is_tip": false, "shape_summary": {"solid_count": 1, "face_count": 6,
+### feature_set_parameters {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","feature":"F","parameters":{"Refine":true}}  (0.03 s)
+INVALID_INPUT {"code": "INVALID_INPUT", "message": "F.Refine is read-only", "data": {"exception": "ValidationError", "traceback": "Traceback (most recent call last):\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py\", line 206, in _invoke\n    return method.ha
+{}
+### verify_shape {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","object":"F"}  (0.06 s)
+OK null
+{"subject": {"object": "F"}, "checks": [{"id": "shape.volume", "measured": 1494.8, "passed": true}, {"id": "shape.bbox", "measured": [13.0, 13.0, 20.0], "passed": true}, {"id": "shape.solid_count", "measured": 1, "passed": true}, {"id": "shape.valid", "measured": true, "passed": true}, {"id": "shape.watertight", "measured": true, "passed": true}], "schema": "fcb.validation-report/1", "banner": {"freecad_version": "26.3.0", "element_map_version": 15, "anchor_frame": {"kind": "global", "ref": null, "entity": null, "origin": [0.0, 0.0, 0.0], "axes": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], "units": "mm"}}, "verdict": "OK", "warnings": [{"id": "stale.frozen", "passed": false, "detail": {"message": "F is frozen and FreeCAD never rebuilds it", "objects": ["F"]}}]}
+### feature_unfreeze {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","objects":["F","Nope"]}  (0.05 s)
+INVALID_INPUT {"code": "INVALID_INPUT", "message": "unknown object: Nope", "data": {"exception": "ValidationError", "traceback": "Traceback (most recent call last):\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py\", line 206, in _invoke\n    return method.han
+{}
+### feature_unfreeze {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","objects":["F"]}  (0.06 s)
+OK null
+{"doc": "fcb-doc:7T__YS-PHME11dO2d7MFRA", "objects": [{"name": "F", "state": "unfrozen", "status": null, "toggled": true}], "frozen": [], "unverified": ["F"]}
+### query_mass_properties {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","object":"F"}  (0.02 s)
+OK null
+{"name": "F", "solid": true, "volume": {"value": 1494.8, "unit": "mm^3"}, "area": {"value": 912.28, "unit": "mm^2"}, "bbox": {"xmin": {"value": -3.0, "unit": "mm"}, "xmax": {"value": 10.0, "unit": "mm"}, "ymin": {"value": -3.0, "unit": "mm"}, "ymax": {"value": 10.0, "unit": "mm"}, "zmin": {"value": 0.0, "unit": "mm"}, "zmax": {"value": 20.0, "unit": "mm"}}, "com": null, "counts": {"faces": 8, "edges": 17, "vertices": 11, "solids": 1}, "is_valid": true, "warnings": [{"id": "stale.unverified", "passed": false, "detail": {"message": "F was edited with recompute false and no close has verified it", "objects": ["F"]}}]}
+### document_recompute {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA"}  (0.06 s)
+OK null
+{"doc": "fcb-doc:7T__YS-PHME11dO2d7MFRA", "name": "tc19smoke1", "touched": 0, "errors": [], "unverified": [], "frozen": []}
+### query_mass_properties {"doc":"fcb-doc:7T__YS-PHME11dO2d7MFRA","object":"F"}  (0.03 s)
+OK null
+{"name": "F", "solid": true, "volume": {"value": 3494.8, "unit": "mm^3"}, "area": {"value": 1712.28, "unit": "mm^2"}, "bbox": {"xmin": {"value": -3.0, "unit": "mm"}, "xmax": {"value": 30.0, "unit": "mm"}, "ymin": {"value": -2.99, "unit": "mm"}, "ymax": {"value": 10.0, "unit": "mm"}, "zmin": {"value": 0.0, "unit": "mm"}, "zmax": {"value": 20.0, "unit": "mm"}}, "com": null, "counts": {"faces": 8, "edges": 17, "vertices": 11, "solids": 1}, "is_valid": true}

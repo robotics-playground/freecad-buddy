@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run FreeCAD 1.1.4 inside the container desktop.
+# Run FreeCAD 26.3 inside the container desktop.
 #   fcb-freecad start [file...]  launch the GUI in the XFCE session, opening the files; the addon then
 #                         starts the MCP proxy
 #   fcb-freecad stop      close the GUI (window close first, kill after 20 s)

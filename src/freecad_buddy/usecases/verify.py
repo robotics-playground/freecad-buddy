@@ -25,17 +25,12 @@ from freecad_buddy.contracts import (
     derive_verdict,
     summary_text,
 )
-from freecad_buddy.usecases import assertions, shim
-from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
-
-# FreeCAD marks a failed object with "Invalid"/"Error" in obj.State; an object still "Touched"
-# after a full recompute was silently skipped (dependencies unresolved) — also an error state.
-_RECOMPUTE_ERROR_STATES = frozenset({"Invalid", "Error", "Touched"})
-
-
-def _recompute_error_state(state: list) -> bool:
-    """Whether an object's post-recompute ``State`` indicates it did not compute cleanly."""
-    return any(token in _RECOMPUTE_ERROR_STATES for token in state)
+from freecad_buddy.usecases import assertions, shim, stale
+from freecad_buddy.usecases.documents import (
+    DocumentRegistry,
+    ValidationError,
+    recompute_error_state,
+)
 
 
 def _banner() -> dict:
@@ -299,9 +294,15 @@ def verify_shape(
     refused, naming them. The banner records the resolved frame. Never recomputes. An unknown
     object, a null ``Shape``, or a malformed check or frame raises ``ValidationError``.
     """
-    return registry.with_document(
-        doc, lambda _h, document: read_shape(document, object, checks, anchor_frame)
-    )
+
+    def read(handle: str, document: object) -> ResultEnvelope:
+        envelope = read_shape(document, object, checks, anchor_frame)
+        measured = envelope["structured_content"].get("subject", {}).get("object")
+        return stale.attach_stale_warnings(
+            envelope, registry, handle, document, stale.objects_named(document, [measured])
+        )
+
+    return registry.with_document(doc, read)
 
 
 def read_shape(
@@ -422,7 +423,34 @@ def verify_sketch(
     constraints are WARN only. No constraint is ever auto-removed. A non-sketch object raises
     ``ValidationError``.
     """
-    return registry.with_document(doc, lambda _h, document: read_sketch(document, sketch))
+
+    def read(handle: str, document: object) -> ResultEnvelope:
+        from freecad_buddy.usecases import unverified
+
+        refusal = unverified.close_unverified(registry, handle, document)
+        if refusal is not None:
+            return refusal
+        envelope = read_sketch(document, sketch)
+        measured = envelope["structured_content"].get("subject", {}).get("sketch")
+        return stale.attach_stale_warnings(
+            envelope, registry, handle, document, stale.objects_named(document, [measured])
+        )
+
+    return registry.with_document(doc, read)
+
+
+def _geometry_signature(obj: object) -> tuple | None:
+    """The bounding box of each geometry of ``obj``, rounded; ``None`` when it cannot be read."""
+    try:
+        return tuple(
+            tuple(
+                round(value, 9)
+                for value in (box.XMin, box.YMin, box.ZMin, box.XMax, box.YMax, box.ZMax)
+            )
+            for box in (geometry.toShape().BoundBox for geometry in obj.Geometry)
+        )
+    except Exception:  # noqa: BLE001 - a sketch without readable geometry has no signature
+        return None
 
 
 def read_sketch(document: object, sketch: str | None = None) -> ResultEnvelope:
@@ -444,7 +472,22 @@ def read_sketch(document: object, sketch: str | None = None) -> ResultEnvelope:
     # re-execute an untouched sketch opened from a file, so it would read 0. FreeCAD itself
     # solves when no recompute runs (SketchObject.cpp:922).
     solve = getattr(obj, "solve", None)
+    was_touched = "Touched" in getattr(obj, "State", ())
+    signature_before = _geometry_signature(obj)
     solve_code = int(solve()) if callable(solve) else 0
+    purge_touched = getattr(obj, "purgeTouched", None)
+    if (
+        not was_touched
+        and "Touched" in getattr(obj, "State", ())
+        and callable(purge_touched)
+        and signature_before is not None
+        and _geometry_signature(obj) == signature_before
+    ):
+        # A successful solve() writes the solved geometry back
+        # (SketchObjectConstraints.cpp:164-170), which marks the sketch Touched although its
+        # geometry is unchanged. Grading is read-only. A solve that moved the geometry keeps the
+        # flag, so the next recompute rebuilds what depends on the sketch.
+        purge_touched()
 
     dof = int(getattr(obj, "DoF", getattr(obj, "DoFs", 0)) or 0)
     # solve() writes FullyConstrained only when it returns 0 (SketchObject.cpp:611-623); after
@@ -532,13 +575,18 @@ def verify_recompute(registry: DocumentRegistry, doc: str | None = None) -> Resu
     ``RECOMPUTE_ERROR``. A clean document yields a single passed check.
     """
 
-    def read(_handle: str, document: object) -> ResultEnvelope:
+    def read(handle: str, document: object) -> ResultEnvelope:
+        from freecad_buddy.usecases import unverified
+
+        refusal = unverified.close_unverified(registry, handle, document)
+        if refusal is not None:
+            return refusal
         document.recompute()
 
         failing = [
             {"name": obj.Name, "status": _status_string(obj)}
             for obj in document.Objects
-            if _recompute_error_state(list(getattr(obj, "State", None) or []))
+            if recompute_error_state(obj)
         ]
 
         if failing:
@@ -574,7 +622,10 @@ def verify_recompute(registry: DocumentRegistry, doc: str | None = None) -> Resu
         report["schema"] = "fcb.validation-report/1"
         report["banner"] = _banner()
         report["verdict"] = derive_verdict(report)
-        return _report_envelope(report, summarize_recompute(report))
+        envelope = _report_envelope(report, summarize_recompute(report))
+        return stale.attach_stale_warnings(
+            envelope, registry, handle, document, document.Objects, closure=False
+        )
 
     return registry.with_document(doc, read)
 

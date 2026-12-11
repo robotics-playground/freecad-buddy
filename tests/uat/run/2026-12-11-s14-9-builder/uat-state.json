@@ -1,0 +1,14 @@
+{
+ "frz": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+ "other": "fcb-doc:jXfe_mWJxXhibj9w3NTs3g",
+ "other_name": "tc19_other",
+ "frz_name": "tc19_frz",
+ "sel_before": "[('tc19_other', 'B', ['Face1'])]",
+ "undo_before": "['buddy: part cylinder Cyl', 'buddy: part box Box']",
+ "err": "fcb-doc:eaRcFX0YIwi72CfwF_67GA",
+ "err_sel": "[]",
+ "err_undo": "['script_exec # break Bad', 'buddy: part box Bad', 'buddy: part box Good']",
+ "gate": "fcb-doc:FcPx7aXgoVFhVfFCc3Hjdg",
+ "drawer": "fcb-doc:2FUXaAId_ZeEggdxIZaoPQ",
+ "drawer_sel": "[('drawer_uat', 'duct_cover', [''])]"
+}

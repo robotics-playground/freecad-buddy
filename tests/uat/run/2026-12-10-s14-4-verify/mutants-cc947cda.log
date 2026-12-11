@@ -1,0 +1,10 @@
+M1 queue limit ignored: KILLED | FAILED tests/external/test_call_queue.py::test_Should_refuse_with_bridge_busy_When_a_call_waits_the_queue_limit || 1 failed in 20.46s
+M2 refusal sends the call anyway: KILLED | FAILED tests/external/test_call_queue.py::test_Should_refuse_with_bridge_busy_When_a_call_waits_the_queue_limit || 1 failed in 10.55s
+M3 refusal sets a suspect mark: KILLED | FAILED tests/external/test_call_queue.py::test_Should_not_mark_the_document_suspect_When_a_mutating_call_is_refused_as_busy || 1 failed, 19 passed in 3.48s
+M4 proxy read timeout claims started false: KILLED | FAILED tests/external/test_rpc_client.py::test_Should_return_a_timeout_that_warns_against_a_blind_resend_When_the_read_times_out || 1 failed, 50 passed in 1.34s
+M5 GUI read margin 0: SURVIVED | 244 passed, 4 skipped in 25.98s
+M6 headless read margin 5: SURVIVED | 244 passed, 4 skipped in 25.82s
+M7 timeout_s over cap clamped: KILLED | FAILED tests/external/test_call_queue.py::test_Should_refuse_with_invalid_input_When_the_script_budget_is_over_the_cap_or_not_positive[601] || 1 failed, 9 passed in 0.85s
+M8 default 30 not 120: KILLED | FAILED tests/external/test_call_queue.py::test_Should_read_for_the_script_budget_plus_the_margin_When_script_exec_is_called[5.0-params2-125.0] || 1 failed, 7 passed in 0.74s
+M9 handshake timeout to WORKER_CRASHED: KILLED | FAILED tests/external/test_rpc_client.py::test_Should_return_bridge_busy_without_sending_the_call_When_the_hello_gets_no_answer || 1 failed, 51 passed in 1.73s
+M10 logger propagate True: KILLED | FAILED tests/external/test_proxy_logging.py::test_Should_write_a_record_once_When_a_library_installs_a_root_handler || 1 failed, 52 passed in 2.03s

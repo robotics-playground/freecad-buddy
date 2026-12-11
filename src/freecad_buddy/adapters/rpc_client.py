@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import socket
 import sys
 from collections.abc import Iterator
@@ -34,20 +35,20 @@ _HELLO_TIMEOUT_S = 5.0
 # listener answers only after its 0.2 s grace (rpc_listener._BUSY_GRACE_S), so the probe stays
 # pending and the quarantined call is refused after at most this wait.
 _PROBE_REASK_WAIT_S = 0.1
-_DEFAULT_READ_TIMEOUT_S = 130.0
 _MAX_FRAME_BYTES = 16 * 1024 * 1024
 
 
-def _appdata_dir() -> Path:
+def _appdata_dirs() -> list[Path]:
+    """The base directories that may hold the ``freecad-buddy/`` discovery folder, best first."""
     # The listener writes its discovery file under FreeCAD.getUserAppDataDir(), which on Windows
-    # is the versioned ...\FreeCAD\v1-1\ dir — not the bare %APPDATA%. The external client cannot
+    # is the versioned ...\FreeCAD\v26-3\ dir — not the bare %APPDATA%. The external client cannot
     # import FreeCAD to resolve that, so FREECAD_BUDDY_RPC_DIR overrides the base directory that
     # holds the "freecad-buddy/" discovery folder; otherwise the known FreeCAD-versioned appdata
     # layout is probed before the bare base fallback. The base is %APPDATA% on Windows, else
-    # $XDG_DATA_HOME, else ~/.local/share, where Linux FreeCAD keeps ...FreeCAD/v1-1/.
+    # $XDG_DATA_HOME, else ~/.local/share, where Linux FreeCAD keeps ...FreeCAD/v26-3/.
     override = os.environ.get("FREECAD_BUDDY_RPC_DIR")
     if override:
-        return Path(override)
+        return [Path(override)]
     base = os.environ.get("APPDATA") or os.environ.get("XDG_DATA_HOME")
     if base:
         base_path = Path(base)
@@ -57,14 +58,18 @@ def _appdata_dir() -> Path:
         base_path = Path.home() / ".local" / "share"
     freecad_root = base_path / "FreeCAD"
     if freecad_root.is_dir():
-        # Newest versioned dir (e.g. v1-1) whose freecad-buddy/ discovery folder exists.
+        # Versioned dirs (e.g. v26-3) that hold a freecad-buddy/ discovery folder, newest first.
+        # The version compares as numbers: as text, v26-10 would sort below v26-3. Every one is
+        # a candidate, because a stale record in a newer folder must not hide a live listener in
+        # an older one: records rank by file time across all of them.
         versioned = sorted(
             (d for d in freecad_root.glob("v*") if (d / "freecad-buddy").is_dir()),
+            key=lambda d: tuple(int(part) for part in re.findall(r"\d+", d.name)),
             reverse=True,
         )
         if versioned:
-            return versioned[0]
-    return base_path
+            return versioned
+    return [base_path]
 
 
 def _worker_crashed(message: str, *, unreachable: bool = False) -> ResultEnvelope:
@@ -106,6 +111,30 @@ def _channel_error_envelope(error: object) -> ResultEnvelope:
     }
 
 
+_READ_TIMEOUT_MESSAGE = (
+    "listener read timed out. The call may still be running in FreeCAD. Do not re-send a "
+    "mutation until a query_* read shows the document state."
+)
+
+
+_HELLO_TIMEOUT_MESSAGE = (
+    "FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for "
+    "example by a modal dialog opened from a script. The call was not sent; send it again later."
+)
+
+
+def bridge_busy_envelope(message: str) -> ResultEnvelope:
+    """A ``TIMEOUT`` for a call that was never sent (AD-27): no quarantine, safe to send again."""
+    structured: dict = {}
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "TIMEOUT",
+        "detail": {"code": "bridge.busy", "message": message, "data": {"started": False}},
+        "structured_content": structured,
+        "text": mirror_text(structured),
+    }
+
+
 def _timeout_envelope(message: str) -> ResultEnvelope:
     structured: dict = {}
     return {
@@ -122,22 +151,34 @@ def _timeout_envelope(message: str) -> ResultEnvelope:
 
 
 def _live_records(appdata_dir: str | Path | None) -> Iterator[dict]:
-    """The discovery records whose ``pid`` is alive, newest first."""
-    base = Path(appdata_dir) if appdata_dir is not None else _appdata_dir()
-    directory = base / "freecad-buddy"
-    try:
-        files = sorted(directory.glob("rpc-*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
-    except OSError:
-        return
-    for path in files:
+    """The discovery records whose ``pid`` is alive, newest file first across every folder."""
+    bases = [Path(appdata_dir)] if appdata_dir is not None else _appdata_dirs()
+    dated: list[tuple[float, Path]] = []
+    for base in bases:
+        try:
+            for path in (base / "freecad-buddy").glob("rpc-*.json"):
+                try:
+                    dated.append((path.stat().st_mtime, path))
+                except OSError:
+                    continue  # the listener removed its file while this scan ran
+        except OSError:
+            continue
+    for _modified, path in sorted(dated, key=lambda entry: entry[0], reverse=True):
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):  # RecursionError: deeply nested JSON
+            continue
+        if not isinstance(record, dict):
             continue
         pid = record.get("pid")
-        if not isinstance(pid, int) or not pid_alive(pid):
+        if not isinstance(pid, int) or isinstance(pid, bool):
             continue
-        yield record
+        try:
+            alive = pid_alive(pid)
+        except OverflowError:  # a pid beyond the platform range makes os.kill raise
+            continue
+        if alive:
+            yield record
 
 
 def discover(appdata_dir: str | Path | None = None) -> dict | None:
@@ -159,7 +200,7 @@ class RpcClient:
         appdata_dir: str | Path | None = None,
         contract_version: str = "1",
         client: str = "freecad-buddy-external",
-        read_timeout_s: float | None = _DEFAULT_READ_TIMEOUT_S,
+        read_timeout_s: float | None = None,
         endpoint: dict | None = None,
         pin: bool = False,
     ) -> None:
@@ -268,6 +309,8 @@ class RpcClient:
         self._send(self._hello_request(token))
         try:
             resp = self._read_frame()
+        except socket.timeout:
+            return _HELLO_TIMEOUT_MESSAGE
         except (ValueError, OSError):
             return "handshake rejected"
         if _is_hello_accepted(resp):
@@ -368,6 +411,8 @@ class RpcClient:
         try:
             if not self._ensure_connected():
                 # A busy bridge is reachable; only its session slot is taken.
+                if self._connect_error == _HELLO_TIMEOUT_MESSAGE:
+                    return bridge_busy_envelope(_HELLO_TIMEOUT_MESSAGE)
                 busy = self._connect_error == RPC_BUSY_MESSAGE
                 return _worker_crashed(self._connect_error or "unreachable", unreachable=not busy)
             assert self._sock is not None
@@ -384,7 +429,7 @@ class RpcClient:
             resp = self._read_frame()
         except socket.timeout:
             self._close()
-            return _timeout_envelope("listener read timed out")
+            return _timeout_envelope(_READ_TIMEOUT_MESSAGE)
         except (ValueError, OSError) as exc:
             self._close()
             logger.warning("listener connection dropped during %s: %s", method, exc)
@@ -458,4 +503,4 @@ def _is_busy(resp) -> bool:
     )
 
 
-__all__ = ["RpcClient", "discover"]
+__all__ = ["RpcClient", "bridge_busy_envelope", "discover"]

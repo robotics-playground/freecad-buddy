@@ -1,0 +1,12 @@
+from lib import *
+call("query_capabilities")
+r=call("query_capabilities"); print(sc(r).get("freecad_version"))
+print([x for x in [pid,win]])
+doc=new_doc("T0801")
+show("verify_sketch", call("verify_sketch",doc=doc,sketch="Sketch"),500)
+print(fit(doc)); shot("01","before")
+p=call("preview_dry_run",doc=doc,operation={"tool":"feature_pad","args":PAD30})
+show("preview",p,3500)
+print(fit(doc)); shot("01","after")
+print("tmp",tmp(doc))
+close(doc)

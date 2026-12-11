@@ -14,6 +14,7 @@ from freecad_buddy.hosts.tool_catalog import preview_op_table
 from freecad_buddy.usecases import features, preview, shim, tnp_guard, transaction
 from freecad_buddy.usecases.documents import ValidationError
 from freecad_buddy.usecases.fingerprint import fingerprint
+from infc.rollback_plant import abort_restores_nothing
 from infc.test_feature_tools import _FeatureFixture, _snapshot_leftovers
 
 HAS_DEPENDENTS = "delete.has_dependents"
@@ -469,7 +470,11 @@ class ContainerTest(_DeleteFixture):
             container = self._box_in(type_id)
             envelope = self.delete(["Loose"])
             outcomes.append((type_id, envelope["status"], container.Name in self.names()))
+            # A bare removeObject leaves FreeCAD 26.3's automatic "Delete" transaction open
+            # (measured: HasPendingTransaction stays True) and the next call joins it.
+            self.document().openTransaction("cleanup")
             self.document().removeObject("Holder")
+            self.document().commitTransaction()
 
         # Assert
         self.assertEqual(outcomes, [(type_id, "OK", True) for type_id in holders])
@@ -749,16 +754,15 @@ class RollbackTest(_DeleteFixture):
         self,
     ):
         # Arrange
-        # A VarSet has no shape, and with undo off the abort restores nothing: the shape
-        # fingerprint still compares equal, so only the object-set read-back sees the leftover.
+        # A VarSet has no shape, and when the abort restores nothing the shape fingerprint still
+        # compares equal, so only the object-set read-back sees the leftover.
         document = self.document()
         document.addObject("App::VarSet", "Lone")
         document.addObject("App::VarSet", "Lone2")
         document.recompute()
-        document.UndoMode = 0
 
         # Act
-        with mock.patch.object(shim, "enable_undo", return_value=False):
+        with abort_restores_nothing(self.registry, self.handle):
             with self._fail_on_second_removal():
                 envelope = self.delete(["Lone", "Lone2"])
 

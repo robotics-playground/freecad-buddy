@@ -27,16 +27,19 @@ from freecad_buddy.contracts import (
     CHECK_OPTIONAL_KEYS,
     CHECK_REQUIRED_KEYS,
     VERIFY_SHAPE_FNS,
+    GuiSessionPort,
     RenderPort,
     ViewportPort,
     with_framing_text,
 )
 from freecad_buddy.usecases import script_exec as script_exec_uc
 from freecad_buddy.usecases import (
+    batch,
     confirm,
     exports,
     features,
     framing,
+    freeze,
     preview,
     queries,
     screenshot,
@@ -55,6 +58,11 @@ from freecad_buddy.usecases.exports import ExportRegistry
 from freecad_buddy.usecases.parameter_types import PARAMETER_PROPERTY_TYPES
 
 _DOC_SCHEMA = {"type": "string", "description": "opaque fcb-doc handle"}
+# What a step the budget function cannot price adds: a typed tool's own default budget.
+_DEFAULT_STEP_BUDGET_S = 120.0
+# A preview saves a copy, reopens it, runs the operation and renders: 60 s around the operation.
+_PREVIEW_OVERHEAD_S = 60.0
+_PREVIEW_BUDGET_S = _PREVIEW_OVERHEAD_S + _DEFAULT_STEP_BUDGET_S
 
 # HandlerFactory returns the raw, un-marshaled handler for a tool given the use-case registries,
 # capabilities, and the two host-injected ports: the ``RenderPort`` (offscreen renders, every
@@ -78,6 +86,12 @@ class ToolSpec:
     mutating: bool = False
     audit_event: str = "mutation"
     structured_output: bool = True
+    # Derives one call's run budget from its params; ``None``: ``timeout_s`` is the budget.
+    budget: Callable[[dict], float] | None = None
+
+    def run_budget_s(self, params: dict) -> float:
+        """The seconds one call may run once sent."""
+        return self.timeout_s if self.budget is None else self.budget(params)
 
 
 def _mesh_verify_handler(doc_registry, export_registry, marshal: Marshal | None, fmt):
@@ -298,6 +312,18 @@ _SUBELEMENT_SELECTOR_SCHEMA = {
     "required": ["kind", "object"],
     "additionalProperties": False,
 }
+_RECOMPUTE_SCHEMA = {
+    "type": "boolean",
+    "default": True,
+    "description": (
+        "false commits the edit without a recompute and without checking it; its objects join "
+        "the document's unverified set, which the bridge checks in one 'close unverified' "
+        "transaction before the next recomputing call (AD-5). The result's post_verify then "
+        "carries deferred: true, so passed states no check result. A tool that reads existing "
+        "geometry (a face, edge or shape reference, a profile, a base solid) closes the set "
+        "first even with recompute false, so it reads no stale shape."
+    ),
+}
 # The confirm gate's wire shape. `autoApprove` is deliberately absent: the posture is an
 # operator-set environment flag carried on the capability record, and a client that could ask for
 # it on the wire would be self-approving its own mutation.
@@ -408,7 +434,12 @@ def _sketch_schema(properties, required):
     """
     return {
         "type": "object",
-        "properties": {"doc": _DOC_SCHEMA, **properties, "confirm": _CONFIRM_SCHEMA},
+        "properties": {
+            "doc": _DOC_SCHEMA,
+            **properties,
+            "recompute": _RECOMPUTE_SCHEMA,
+            "confirm": _CONFIRM_SCHEMA,
+        },
         "required": ["doc", *required],
         "additionalProperties": False,
     }
@@ -591,7 +622,12 @@ def _feature_schema(properties, required, conditional=None):
     """
     schema = {
         "type": "object",
-        "properties": {"doc": _DOC_SCHEMA, **properties, "confirm": _CONFIRM_SCHEMA},
+        "properties": {
+            "doc": _DOC_SCHEMA,
+            **properties,
+            "recompute": _RECOMPUTE_SCHEMA,
+            "confirm": _CONFIRM_SCHEMA,
+        },
         "required": ["doc", *required],
         "additionalProperties": False,
     }
@@ -1249,6 +1285,68 @@ def _view_fit_spec():
     )
 
 
+_FREEZE_INPUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "doc": _DOC_SCHEMA,
+        "objects": {
+            "type": "array",
+            "items": {"type": "string"},
+            "minItems": 1,
+            "description": "immutable object Names",
+        },
+    },
+    "required": ["doc", "objects"],
+    "additionalProperties": False,
+}
+
+
+def gui_session_specs(gui_session: GuiSessionPort | None = None) -> list[ToolSpec]:
+    """The GUI-host-only specs: ``feature_freeze`` and ``feature_unfreeze`` (AD-38).
+
+    Not in ``tool_specs()``: the headless hosts never list them, and they are never a batch step
+    or a preview operation. ``mutating=True`` with no ``confirm``: ``Std_ToggleFreeze`` is its own
+    audited step outside the AD-5 bracket. The GUI proxy builds them with no ``gui_session``, since
+    it only forwards; the listener's handlers need the one the addon built.
+    """
+
+    def factory(use_case):
+        def make(doc_registry, export_registry, caps, render_port, viewport_port):  # noqa: ARG001
+            return lambda **p: use_case(doc_registry, gui_session, **p)
+
+        return make
+
+    return [
+        ToolSpec(
+            name="feature_freeze",
+            make_handler=factory(freeze.feature_freeze),
+            input_schema=_FREEZE_INPUT_SCHEMA,
+            description="Freeze objects so FreeCAD skips them on every recompute (FreeCAD's "
+            "Std_ToggleFreeze), e.g. a slow fuse whose inputs you are still changing. A frozen "
+            "shape is not rebuilt and can be out of date: verify_* and export_* warn stale.frozen. "
+            "document_undo does not revert a freeze; only feature_unfreeze does. Idempotent: an "
+            "object already frozen is not toggled; an object in error is reported, not toggled. "
+            "The human's selection is restored. Refused, nothing started, while a FreeCAD task "
+            "dialog is open (the human is editing). GUI only.",
+            timeout_s=120.0,
+            mutating=True,
+        ),
+        ToolSpec(
+            name="feature_unfreeze",
+            make_handler=factory(freeze.feature_unfreeze),
+            input_schema=_FREEZE_INPUT_SCHEMA,
+            description="Unfreeze objects frozen with feature_freeze (or in the file). Each object "
+            "unfrozen joins the unverified set (listed in `unverified`): the next call that "
+            "recomputes rebuilds and verifies it once; document_recompute forces that now. "
+            "Idempotent: an object already unfrozen is not toggled; an object in error is "
+            "reported, not toggled. The human's selection is restored. Refused, nothing started, "
+            "while a FreeCAD task dialog is open (the human is editing). GUI only.",
+            timeout_s=120.0,
+            mutating=True,
+        ),
+    ]
+
+
 # The read-only assistant profile (G1.6): an explicit allow-list of tool names the Phase-1
 # assistant may register. It is NOT a `mutating=False` negation — `document_open`/`close`
 # carry `mutating=True` (they open/close documents) yet perform no geometry mutation and the
@@ -1269,8 +1367,8 @@ _PREVIEW_INPUT_SCHEMA = {
             "properties": {
                 "tool": {
                     "type": "string",
-                    "description": "a registered sketch_, feature_ or document_object_delete "
-                    "mutation tool",
+                    "description": "a registered sketch_, feature_, document_object_delete or "
+                    "document_batch mutation tool",
                 },
                 "args": {
                     "type": "object",
@@ -1300,13 +1398,43 @@ def preview_op_table() -> dict:
     The entries are the bare use-case functions, not the wired handlers: the handlers close over
     the live registry, while the preview must supply its own document handle at call time.
     """
+    table = step_op_table()
+    table[batch.TOOL] = _preview_batch(table, _step_schemas())
+    return table
+
+
+def _preview_batch(op_table: dict, step_schemas: dict) -> Callable:
+    """``document_batch`` with the step tables bound, taking only the batch's own arguments.
+
+    A preview passes the operation's ``args`` as keywords, so the tables cannot be keyword
+    defaults an argument of the same name could override.
+    """
+
+    def run(registry, doc=None, steps=None, recompute=True, confirm=None, audit_sink=None):
+        return batch.document_batch(
+            registry, op_table, step_schemas, doc, steps, recompute, confirm, audit_sink
+        )
+
+    return run
+
+
+def step_op_table() -> dict:
+    """The ``{tool name: use-case function}`` table of the typed tools a batch runs as steps."""
     table = {}
-    for spec in (*_sketch_specs(), *_feature_specs(), *_object_edit_specs()):
+    for spec in _step_specs():
         module = sketches if spec.name.startswith("sketch_") else features
         fn = getattr(module, spec.name, None)
         if fn is not None:
             table[spec.name] = fn
     return table
+
+
+def _step_specs() -> list[ToolSpec]:
+    return [*_sketch_specs(), *_feature_specs(), *_object_edit_specs()]
+
+
+def _step_schemas() -> dict[str, dict]:
+    return {spec.name: spec.input_schema for spec in _step_specs()}
 
 
 def _object_edit_specs():
@@ -1350,6 +1478,123 @@ def _object_edit_specs():
     ]
 
 
+def _batch_budget_s(params: dict) -> float:
+    """The run budget of a batch: the sum of its steps' budgets (AD-36).
+
+    A step this cannot price (unknown tool, malformed entry) adds the default typed-tool budget
+    and is not refused here: the use case refuses it with ``batch.invalid_step``, which a refusal
+    raised by a budget function could not carry.
+    """
+    specs = {spec.name: spec for spec in _step_specs()}
+    steps = params.get("steps")
+    total = 0.0
+    for step in steps if isinstance(steps, list) else []:
+        tool = step.get("tool") if isinstance(step, dict) else None
+        step_params = step.get("params") if isinstance(step, dict) else None
+        spec = specs.get(tool) if isinstance(tool, str) else None
+        total += (
+            spec.run_budget_s(step_params if isinstance(step_params, dict) else {})
+            if spec
+            else _DEFAULT_STEP_BUDGET_S
+        )
+    return total or _DEFAULT_STEP_BUDGET_S
+
+
+def _batch_spec() -> ToolSpec:
+    """The ``document_batch`` spec, closing over the step table built here."""
+    op_table = step_op_table()
+    step_schemas = _step_schemas()
+
+    def make(doc_registry, export_registry, caps, render_port, viewport_port):  # noqa: ARG001
+        return lambda **p: batch.document_batch(doc_registry, op_table, step_schemas, **p)
+
+    return ToolSpec(
+        name=batch.TOOL,
+        make_handler=make,
+        input_schema={
+            "type": "object",
+            "properties": {
+                "doc": _DOC_SCHEMA,
+                "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": batch.MAX_STEPS,
+                    "description": "ordered steps, applied as one mutation; at most "
+                    f"{batch.MAX_STEPS} (a longer chain is two batches)",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "tool": {
+                                "type": "string",
+                                "description": "a typed mutating tool: sketch_*, feature_* or "
+                                "document_object_delete",
+                            },
+                            "params": {
+                                "type": "object",
+                                "description": "exactly that tool's input without doc, confirm "
+                                "and recompute",
+                            },
+                        },
+                        "required": ["tool", "params"],
+                        "additionalProperties": False,
+                    },
+                },
+                "recompute": {
+                    "type": "boolean",
+                    "default": True,
+                    "description": "batch-level; false skips the recompute and post-verify "
+                    "after each step and the touched objects join the unverified set (AD-5)",
+                },
+                "confirm": _CONFIRM_SCHEMA,
+            },
+            "required": ["doc", "steps"],
+            "additionalProperties": False,
+        },
+        description="Run several typed mutation steps in order as ONE mutation: one gate, one "
+        "snapshot, one undo step. Use it to chain edits (parameters, sketch "
+        "geometry, features) in one call instead of one call per edit. Each step is "
+        "{tool, params} with that tool's own input; steps skip their own recompute, and the "
+        "batch recomputes after every step and runs that step's full post-verify, as a chain of "
+        "single calls would, so give a sketch its constraints in the step that adds its geometry "
+        "(an under-constrained sketch fails its step; recompute false defers the check). The first "
+        "step that fails is failed_step; it rolls back the whole "
+        "batch. A sweep, loft or boolean result is checked again after the last step; a failure "
+        "there names the step that built it and detail.data.suspect_steps [that step, last]. "
+        "With recompute false no step is checked: the batch closes the earlier steps "
+        "before a step that reads geometry, and a failure there names the last of them and "
+        "detail.data.suspect_steps [first, last], the steps since the previous close. "
+        f"At most {batch.MAX_STEPS} steps. Refused before it starts "
+        "(INVALID_INPUT, started false): batch.invalid_step (unknown or non-step tool, params "
+        "carrying doc/confirm/recompute, an unknown or missing top-level key) and "
+        "batch.name_collision (a name a step creates repeats in the batch or is already an "
+        "object). Result {doc, steps: [{tool, result, post_verify}], failed_step, states, "
+        "undo_steps, mutation}; states holds the final state of each object the steps built and "
+        "a step's recompute-dependent values (a bound expression value) are read after the final "
+        "recompute (not_measured with recompute false); undo_steps is 1 for the whole batch. "
+        "A step's feature_state/sketch_state is the object's FINAL state after the batch, not its "
+        "state after that step. "
+        "The run budget is the sum of the steps' budgets. Previewable with preview_dry_run.",
+        timeout_s=120.0,
+        mutating=True,
+        budget=_batch_budget_s,
+    )
+
+
+def _preview_budget_s(params: dict) -> float:
+    """The run budget of a preview: the copy and render cost plus the previewed batch's budget.
+
+    A typed tool's preview keeps the catalog-fixed ``_PREVIEW_BUDGET_S``, which is that cost plus
+    one typed tool's 120 s. A batch preview runs every step on the copy, so it adds the batch's
+    summed budget instead.
+    """
+    operation = params.get("operation")
+    if isinstance(operation, dict) and operation.get("tool") == batch.TOOL:
+        args = operation.get("args")
+        steps = args.get("steps") if isinstance(args, dict) else None
+        return _PREVIEW_OVERHEAD_S + _batch_budget_s({"steps": steps})
+    return _PREVIEW_BUDGET_S
+
+
 def _preview_spec():
     """The ``preview_dry_run`` spec, closing over the op table built here.
 
@@ -1366,12 +1611,16 @@ def _preview_spec():
         name="preview_dry_run",
         make_handler=make,
         input_schema=_PREVIEW_INPUT_SCHEMA,
-        description="Run a proposed sketch_, feature_ or document_object_delete mutation on a "
+        description="Run a proposed sketch_, feature_, document_object_delete or document_batch "
+        "mutation on a "
         "throwaway copy of the document and return a structured geometry diff plus a "
-        "preview_id. The live document is never mutated.",
-        timeout_s=180.0,
+        "preview_id. The live document and its unverified set are never changed. When the "
+        "document holds unverified edits (recompute false), the throwaway copy settles them "
+        "first, as an apply would on the live document.",
+        timeout_s=_PREVIEW_BUDGET_S,
         mutating=False,
         audit_event="preview",
+        budget=_preview_budget_s,
     )
 
 
@@ -1537,6 +1786,7 @@ SCRIPT_EXEC_SPEC = ToolSpec(
             params.get("doc"),
             params.get("code", ""),
             params.get("recompute") is not False,
+            params.get("timeout_s"),
         )
     ),
     input_schema={
@@ -1548,6 +1798,12 @@ SCRIPT_EXEC_SPEC = ToolSpec(
                 "type": "boolean",
                 "description": "Default true: recompute after the script when an object is "
                 "Touched. false leaves it Touched and new_errors as the script left them.",
+            },
+            "timeout_s": {
+                "type": "number",
+                "description": "Run budget in seconds. Default 120. The operator maximum "
+                "(default 600) caps it: a value over the cap or 0 or less is INVALID_INPUT, never "
+                "clamped. Past the budget the call returns TIMEOUT but the script may still run.",
             },
         },
         "required": ["doc", "code"],
@@ -1576,9 +1832,10 @@ SCRIPT_EXEC_SPEC = ToolSpec(
     "commits and nothing aborts it; run a query_* read before the next mutation. Check "
     "geometry with `verify_*` afterwards. Every call is audit-logged with its source. Before "
     "using it, check the typed tool families in the server instructions.",
-    timeout_s=30.0,
+    timeout_s=script_exec_uc.DEFAULT_TIMEOUT_S,
     mutating=True,
     audit_event="exec",
+    budget=lambda params: script_exec_uc.resolve_run_budget_s(params.get("timeout_s")),
 )
 
 
@@ -1739,9 +1996,11 @@ def tool_specs() -> list[ToolSpec]:
             "Document tree as plain text in the shape of FreeCAD's Model panel (containment, "
             "not dependencies), as plain text: a '<STATUS>: <summary>' line, a 'framing:' line "
             "when a viewport is open, then the tree. One object per line: "
-            "'<v|-> [CODE] Name[ \"Label\"][ (+N)][ *tip][ !status]'. v = visible, - = hidden; "
+            "'<v|-> [CODE] Name[ \"Label\"][ (+N)][ *tip][ ~frozen][ !status]'. v = visible, "
+            "- = hidden; "
             "CODE = type code (BODY, PAD, SKETCH, DPLANE...); (+N) = N children not shown; "
             "(+N more) = an ancestor opened only along a path; *tip = the Body's Tip; "
+            "~frozen = frozen, FreeCAD does not rebuild it (feature_unfreeze); "
             "!status = error state; an App::Link line ends '-> target'. Capped at 200 lines. "
             "The one-line text names every errored object in the start subtree.",
             structured_output=False,
@@ -1756,7 +2015,8 @@ def tool_specs() -> list[ToolSpec]:
                 "required": ["doc", "object"],
                 "additionalProperties": False,
             },
-            "Report an object's name, label, type, property values, and error state.",
+            "Report an object's name, label, type, property values, error state, and frozen flag "
+            "(a frozen object is not an error).",
         ),
         _query_method(
             "query_mass_properties",
@@ -2055,6 +2315,7 @@ def tool_specs() -> list[ToolSpec]:
         *_sketch_specs(),
         *_feature_specs(),
         *_object_edit_specs(),
+        _batch_spec(),
         _preview_spec(),
     ]
 
@@ -2159,6 +2420,7 @@ def build_inline_handlers(
     apply_posture: bool = True,
     *,
     viewport_port: ViewportPort | None = None,
+    gui_session: GuiSessionPort | None = None,
 ) -> MethodRegistry:
     """Build a ``MethodRegistry`` from the shared catalog.
 
@@ -2170,6 +2432,8 @@ def build_inline_handlers(
     ``viewport_port`` is the AD-29 live-camera seam: the GUI addon injects a live port, every
     other host injects ``None``. It is threaded into every ``make_handler``; a host without one
     passes ``None`` and ``view_fit_viewport``, its only consumer, degrades honestly.
+
+    ``gui_session`` given (the GUI addon) → the freeze tools are registered too (AD-38).
 
     With a ``marshal``, ``script_exec`` alone gets an inner bounded marshal so its body runs on a
     worker thread and its budget is enforced; every other tool stays on the calling thread.
@@ -2195,24 +2459,26 @@ def build_inline_handlers(
 
         return handler
 
-    def bound_off_main_thread(raw, timeout_s):
+    def bound_off_main_thread(raw, spec):
         """Run ``raw`` on a worker thread, raising ``MarshalTimeout`` once the budget elapses."""
         if bounded is None:
             return raw
 
         def handler(**params):
-            return bounded.call(lambda: raw(**params), timeout_s)
+            return bounded.call(lambda: raw(**params), spec.run_budget_s(params))
 
         return handler
 
     specs = list(tool_specs())
     if exec_registered(caps):
         specs.append(SCRIPT_EXEC_SPEC)
+    if gui_session is not None:
+        specs.extend(gui_session_specs(gui_session))
 
     for spec in specs:
         raw = spec.make_handler(doc_registry, export_registry, caps, port, viewport_port)
         if spec.name == "script_exec":
-            raw = bound_off_main_thread(raw, spec.timeout_s)
+            raw = bound_off_main_thread(raw, spec)
         framed = with_framing(raw, doc_registry, viewport_port, fresh=spec.name == "script_exec")
         methods.register(
             RpcMethod(
@@ -2224,6 +2490,7 @@ def build_inline_handlers(
                 mutating=spec.mutating,
                 audit_event=spec.audit_event,
                 structured_output=spec.structured_output,
+                budget=spec.budget,
             )
         )
 
@@ -2283,5 +2550,6 @@ __all__ = [
     "ToolSpec",
     "build_inline_handlers",
     "build_readonly_profile",
+    "gui_session_specs",
     "tool_specs",
 ]

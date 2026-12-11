@@ -57,6 +57,13 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+_RUN_FLAG = "FREECAD_BUDDY_RUN_FAULT_SCORER"
+
+from benchmarks.harness import main_guard  # noqa: E402
+
+main_guard.rerun_outside_main(__name__, __file__, _RUN_FLAG)
+
 # The export scorer owns the shared read-merge-write for validators.yaml; import it by path so
 # every scorer writes through one merge-writer and none full-clobbers another's blocks.
 _EXPORT_SCORER_DIR = REPO_ROOT / "benchmarks" / "g0" / "export-fault-injection"
@@ -486,24 +493,19 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-_RUN_FLAG = "FREECAD_BUDDY_RUN_FAULT_SCORER"
-
-
 def _run_requested_in(env: Mapping[str, str]) -> bool:
     """Whether ``env`` carries the explicit scoring-run opt-in."""
     return env.get(_RUN_FLAG) == "1"
 
 
 def _run_requested() -> bool:
-    """Whether direct execution or an explicit opt-in asked for a scoring run.
+    """Whether the launched script or an explicit opt-in asked for a scoring run.
 
-    An import never scores: ``__name__`` is the module name and the flag is absent. FreeCADCmd
-    sets ``__name__`` to the file stem rather than ``"__main__"``, so the launched-script path is
-    matched against ``sys.argv[1]`` too.
+    An import never scores: the flag is absent. FreeCADCmd sets ``__name__`` to the file stem
+    rather than ``"__main__"``, so the launched-script path is matched against ``sys.argv[1]``
+    too. A ``__main__`` run never reaches this: ``main_guard`` re-ran it with the opt-in set.
     """
     if _run_requested_in(os.environ):
-        return True
-    if __name__ == "__main__":
         return True
     if len(sys.argv) > 1:
         try:

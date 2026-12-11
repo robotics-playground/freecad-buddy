@@ -7,20 +7,23 @@ values are analytic (hand-computed box geometry, the pre-mutation fingerprint th
 captured before the op ran), never captured from a verify tool.
 """
 
+import copy
 import glob
 import hashlib
 import os
 import unittest
+import zipfile
 
 import FreeCAD as App
 import Part
 import Sketcher
 
-from freecad_buddy.contracts import fingerprints_equal
+from freecad_buddy.contracts import fingerprints_equal, massprops_equal
 from freecad_buddy.usecases import confirm, shim, tnp_guard, transaction, verify
+from freecad_buddy.usecases import fingerprint as fingerprint_module
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
-from infc.rollback_plant import abort_proof_mismatch
+from infc.rollback_plant import abort_proof_mismatch, abort_restores_nothing
 
 BOX_L = 10.0
 BOX_W = 20.0
@@ -110,9 +113,13 @@ def _raise_after_add(document):
     raise RuntimeError("planted op failure")
 
 
-def _add_with_undo_disabled(document):
-    """The #6031 pattern: undo is switched off mid-transaction, so abort restores nothing."""
-    document.UndoMode = 0
+def _add_then_fail(document):
+    """The op of the #6031 pattern, where the abort leaves the document unlike its pre-state.
+
+    FreeCAD 26.3 cannot switch undo off (``Document.UndoMode`` always reads 1 and a write is a
+    no-op, ``DocumentPyImp.cpp:975-983``), so the abort always restores this op. The tests that
+    need the abort to fail run it under ``abort_proof_mismatch``.
+    """
     document.addObject("Part::Sphere", "Sph6031")
     raise RuntimeError("planted #6031 rollback-boundary failure")
 
@@ -192,12 +199,14 @@ class RollbackProofTest(_MutationFixture):
 
     def test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path(self):
         before = fingerprint(self.document)
-        document, envelope = self._run("6031 pattern", _add_with_undo_disabled)
+        with abort_proof_mismatch():
+            document, envelope = self._run("6031 pattern", _add_then_fail)
 
         block = envelope["structured_content"]["mutation"]
         self.assertTrue(block["rolled_back"])
         self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
         self.assertIsNotNone(block["snapshot_path"])
+        self.assertIsNot(document, self.document, "no snapshot restore ran")
         self.assertTrue(fingerprints_equal(fingerprint(document), before))
         self.assertNotIn("Sph6031", [obj.Name for obj in document.Objects])
 
@@ -264,8 +273,8 @@ class RollbackProofTest(_MutationFixture):
         real = transaction.fingerprint
         records = []
 
-        def recording(document, fresh=False):
-            record = real(document, fresh)
+        def recording(document, fresh=False, **options):
+            record = real(document, fresh, **options)
             records.append((fresh, record))
             return record
 
@@ -313,13 +322,17 @@ class RollbackProofTest(_MutationFixture):
 
     def test_snapshot_restore_preserves_the_document_label(self):
         label = self.document.Label
-        document, _ = self._run("6031 pattern", _add_with_undo_disabled)
+        with abort_proof_mismatch():
+            document, _ = self._run("6031 pattern", _add_then_fail)
+        self.assertIsNot(document, self.document, "no snapshot restore ran")
         self.assertEqual(document.Label, label)
 
     def test_rollback_deletes_the_snapshot_on_both_proof_paths(self):
         document, _ = self._run("raising op", _raise_after_add)
         self.assertEqual(_snapshot_leftovers(), [])
-        self._run("6031 pattern", _add_with_undo_disabled, document=document)
+        with abort_proof_mismatch():
+            restored, _ = self._run("6031 pattern", _add_then_fail, document=document)
+        self.assertIsNot(restored, document, "no snapshot restore ran")
         self.assertEqual(_snapshot_leftovers(), [])
 
     def test_rollback_leaves_no_open_transaction(self):
@@ -339,7 +352,8 @@ class RollbackProofTest(_MutationFixture):
 
         transaction._restore_from_snapshot = _restore_to_a_divergent_state
         try:
-            document, envelope = self._run("6031 pattern", _add_with_undo_disabled)
+            with abort_proof_mismatch():
+                document, envelope = self._run("6031 pattern", _add_then_fail)
         finally:
             transaction._restore_from_snapshot = restore
 
@@ -354,6 +368,128 @@ class RollbackProofTest(_MutationFixture):
         self.assertIsNone(unrestored[0]["before"])
         self.assertGreater(unrestored[0]["after"]["volume"], 0.0)
         del document
+
+
+class EarlyStopProofTest(_MutationFixture):
+    """The in-place proof pass stops at the first object whose mass properties differ."""
+
+    def _add_named_box(self, name, size):
+        box = self.document.addObject("Part::Box", name)
+        box.Length = box.Width = box.Height = size
+        self.document.recompute()
+        return box
+
+    def _add_link(self):
+        link = self.document.addObject("App::Link", "Link")
+        link.LinkedObject = self.document.getObject("Box")
+        link.Placement = App.Placement(App.Vector(50, 0, 0), App.Rotation())
+        self.document.recompute()
+        return link
+
+    def test_Should_stop_the_proof_pass_at_the_first_changed_object_When_the_abort_keeps_a_change(
+        self,
+    ):
+        # Arrange
+        self._add_named_box("Above", 1.0)
+        self._add_named_box("Zenith", 2.0)
+        fp_before = fingerprint(self.document)
+        real_fingerprint = transaction.fingerprint
+        real_massprops = fingerprint_module._massprops
+        proof_records, proof_volumes, cache_kept = [], [], []
+
+        def measuring(shape):
+            proof_volumes.append(round(float(shape.Volume), 3))
+            return real_massprops(shape)
+
+        def proof_pass(document, fresh=False, **options):
+            if options.get("expected") is None:
+                return real_fingerprint(document, fresh, **options)
+            cache_before = fingerprint_module._ENTRY_CACHE.get(document.Name)
+            fingerprint_module._massprops = measuring
+            try:
+                record = real_fingerprint(document, fresh, **options)
+            finally:
+                fingerprint_module._massprops = real_massprops
+            cache_kept.append(fingerprint_module._ENTRY_CACHE.get(document.Name) is cache_before)
+            proof_records.append(record)
+            return record
+
+        def lengthen_then_fail(document):
+            document.getObject("Box").Length = 99.0
+            raise RuntimeError("planted failure after a geometry change")
+
+        transaction.fingerprint = proof_pass
+
+        # Act
+        try:
+            with abort_restores_nothing(self.registry, self.handle):
+                wrapped = self.registry.with_document(self.handle, lambda _h, d: d)
+                document, envelope = self._run("lengthen", lengthen_then_fail, document=wrapped)
+        finally:
+            transaction.fingerprint = real_fingerprint
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(proof_records, [None])
+        self.assertEqual(proof_volumes, [1.0, 99.0 * BOX_W * BOX_H])
+        self.assertEqual(cache_kept, [True])
+        self.assertTrue(block["rolled_back"], block["post_verify"]["explanation"])
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        restored = fingerprint(document, fresh=True)
+        self.assertEqual(block["fingerprint_after"]["digest"], restored["digest"])
+        self.assertTrue(massprops_equal(restored, fp_before))
+        self.assertEqual(document.getObject("Box").Length.Value, BOX_L)
+
+    def test_Should_return_the_plain_fresh_record_When_no_entry_differs(self):
+        # Arrange
+        self._add_link()
+        expected = fingerprint(self.document, fresh=True)
+
+        # Act
+        record = fingerprint(self.document, fresh=True, expected=expected)
+
+        # Assert
+        self.assertEqual(record, fingerprint(self.document, fresh=True))
+
+    def test_Should_return_the_full_record_When_only_the_bytes_differ(self):
+        # Arrange
+        self._add_link()
+        plain = fingerprint(self.document, fresh=True)
+        expected = copy.deepcopy(plain)
+        for entry in expected["objects"]:
+            entry["brep_sha256"] = "0" * 64
+
+        # Act
+        record = fingerprint(self.document, fresh=True, expected=expected)
+
+        # Assert
+        self.assertEqual(record, plain)
+
+    def test_Should_stop_without_a_cache_write_When_a_link_entry_differs(self):
+        # Arrange
+        self._add_link()
+        expected = copy.deepcopy(fingerprint(self.document))
+        next(e for e in expected["objects"] if e["name"] == "Link")["massprops"]["volume"] += 1.0
+        cache_before = fingerprint_module._ENTRY_CACHE.get(self.document.Name)
+
+        # Act
+        record = fingerprint(self.document, fresh=True, expected=expected)
+
+        # Assert
+        self.assertIsNone(record)
+        self.assertIs(fingerprint_module._ENTRY_CACHE.get(self.document.Name), cache_before)
+
+    def test_Should_stop_When_expected_lacks_an_object(self):
+        # Arrange
+        self._add_named_box("Zenith", 2.0)
+        expected = copy.deepcopy(fingerprint(self.document, fresh=True))
+        expected["objects"] = [e for e in expected["objects"] if e["name"] != "Zenith"]
+
+        # Act
+        record = fingerprint(self.document, fresh=True, expected=expected)
+
+        # Assert
+        self.assertIsNone(record)
 
 
 class _FailingDocument:
@@ -974,6 +1110,226 @@ class ApplicationTransactionTest(_MutationFixture):
 
         # Assert
         self.assertIsNone(App.getActiveTransaction())
+
+
+_DOCUMENT_PARAMETERS = "User parameter:BaseApp/Preferences/Document"
+
+
+class _SaveCopySpy:
+    """Delegates to a real document and records what ``saveCopy`` ran under and wrote.
+
+    ``seen`` holds the Document settings at the call; ``entries`` the zip entry names of the file
+    it wrote. With ``fail`` the call raises after reading the settings, as a full disk would.
+    """
+
+    def __init__(self, inner, fail=False):
+        object.__setattr__(self, "_inner", inner)
+        object.__setattr__(self, "_fail", fail)
+        object.__setattr__(self, "seen", [])
+        object.__setattr__(self, "entries", [])
+
+    def __getattr__(self, item):
+        return getattr(object.__getattribute__(self, "_inner"), item)
+
+    def __setattr__(self, item, value):
+        setattr(object.__getattribute__(self, "_inner"), item, value)
+
+    def saveCopy(self, path):  # noqa: N802 - FreeCAD's name
+        parameters = App.ParamGet(_DOCUMENT_PARAMETERS)
+        self.seen.append(
+            (
+                parameters.GetBool("SaveBinaryBrep", False),
+                parameters.GetInt("CompressionLevel", -1),
+                parameters.GetBool("SaveThumbnail", True),
+            )
+        )
+        if object.__getattribute__(self, "_fail"):
+            raise _PlantedFailure("planted saveCopy failure")
+        object.__getattribute__(self, "_inner").saveCopy(path)
+        with zipfile.ZipFile(path) as archive:
+            self.entries.extend(entry.filename for entry in archive.infolist())
+
+
+def _shape_entry_names(archive):
+    return [entry.filename for entry in archive.infolist() if not entry.filename.endswith(".xml")]
+
+
+class SnapshotSaveSettingsTest(_MutationFixture):
+    """The snapshot is written as binary BRep at a low zip level; the operator's values survive."""
+
+    OPERATOR_LEVEL = 9
+
+    def setUp(self):
+        super().setUp()
+        self.parameters = App.ParamGet(_DOCUMENT_PARAMETERS)
+        profile_before = {
+            "binary": self._stored(
+                "SaveBinaryBrep", self.parameters.GetBools, self.parameters.GetBool
+            ),
+            "level": self._stored(
+                "CompressionLevel", self.parameters.GetInts, self.parameters.GetInt
+            ),
+            "thumbnail": self._stored(
+                "SaveThumbnail", self.parameters.GetBools, self.parameters.GetBool
+            ),
+        }
+        self.addCleanup(self._put_back_profile, profile_before)
+        self.parameters.SetBool("SaveBinaryBrep", False)
+        self.parameters.SetInt("CompressionLevel", self.OPERATOR_LEVEL)
+
+    @staticmethod
+    def _stored(key, listing, read):
+        return read(key) if key in listing() else None
+
+    def _put_back_profile(self, profile_before):
+        self._remove_settings()
+        if profile_before["binary"] is not None:
+            self.parameters.SetBool("SaveBinaryBrep", profile_before["binary"])
+        if profile_before["level"] is not None:
+            self.parameters.SetInt("CompressionLevel", profile_before["level"])
+        if profile_before["thumbnail"] is not None:
+            self.parameters.SetBool("SaveThumbnail", profile_before["thumbnail"])
+
+    def _remove_settings(self):
+        self.parameters.RemBool("SaveBinaryBrep")
+        self.parameters.RemInt("CompressionLevel")
+        self.parameters.RemBool("SaveThumbnail")
+
+    def _operator_settings(self):
+        return (
+            self.parameters.GetBool("SaveBinaryBrep", True),
+            self.parameters.GetInt("CompressionLevel", -1),
+        )
+
+    def test_should_write_the_snapshot_as_binary_brep_at_the_low_level_When_a_mutation_runs(self):
+        # Arrange
+        spy = _SaveCopySpy(self.document)
+
+        # Act
+        _, envelope = self._run("spied snapshot", _add_cylinder, document=spy)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK")
+        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL, False)])
+        self.assertTrue([name for name in spy.entries if name.endswith(".bin")], spy.entries)
+        self.assertFalse([name for name in spy.entries if name.endswith(".brp")], spy.entries)
+
+    def test_should_restore_the_operator_settings_When_a_mutation_commits(self):
+        # Arrange
+        expected = self._operator_settings()
+
+        # Act
+        self._run("commit", _add_cylinder)
+
+        # Assert
+        self.assertEqual(self._operator_settings(), expected)
+
+    def test_should_remove_the_keys_When_the_operator_never_set_them(self):
+        # Arrange
+        self._remove_settings()
+
+        # Act
+        self._run("commit without keys", _add_cylinder)
+
+        # Assert
+        self.assertNotIn("SaveBinaryBrep", self.parameters.GetBools())
+        self.assertNotIn("CompressionLevel", self.parameters.GetInts())
+
+    def test_should_turn_the_thumbnail_off_inside_saveCopy_and_restore_it_When_the_operator_set_it(
+        self,
+    ):  # noqa: N802
+        # Arrange
+        self.parameters.SetBool("SaveThumbnail", True)
+        spy = _SaveCopySpy(self.document)
+
+        # Act
+        self._run("thumbnail set", _add_cylinder, document=spy)
+
+        # Assert
+        self.assertEqual([thumbnail for _, _, thumbnail in spy.seen], [False])
+        self.assertTrue(self.parameters.GetBool("SaveThumbnail", False))
+
+    def test_should_remove_the_thumbnail_key_When_the_operator_never_set_it(self):
+        # Arrange
+        self.parameters.RemBool("SaveThumbnail")
+
+        # Act
+        self._run("thumbnail absent", _add_cylinder)
+
+        # Assert
+        self.assertNotIn("SaveThumbnail", self.parameters.GetBools())
+
+    def test_should_restore_the_operator_settings_When_saveCopy_raises(self):  # noqa: N802
+        # Arrange
+        expected = self._operator_settings()
+        spy = _SaveCopySpy(self.document, fail=True)
+
+        # Act
+        _, envelope = self._run("failing snapshot", _add_cylinder, document=spy)
+
+        # Assert
+        self.assertEqual(envelope["status"], "SPEC_FAILED")
+        self.assertEqual(spy.seen, [(True, shim.SNAPSHOT_COMPRESSION_LEVEL, False)])
+        self.assertEqual(self._operator_settings(), expected)
+
+    def test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot(self):
+        # Arrange
+        self._add_padded_body()
+        pad_volume = self.document.getObject("Pad").Shape.Volume
+        before = fingerprint(self.document)
+
+        # Act
+        with abort_proof_mismatch():
+            document, envelope = self._run("forced pad rollback", _raise_after_add)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        self.assertIsNot(document, self.document)
+        restored = document.getObject("Pad").Shape
+        self.assertFalse(restored.isNull())
+        self.assertAlmostEqual(restored.Volume, pad_volume, places=6)
+        self.assertEqual(
+            [entry["name"] for entry in fingerprint(document)["objects"]],
+            [entry["name"] for entry in before["objects"]],
+        )
+
+    def test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot(self):
+        # Arrange
+        before = fingerprint(self.document)
+        expected = self._operator_settings()
+
+        # Act
+        with abort_proof_mismatch():
+            document, envelope = self._run("forced snapshot rollback", _add_then_fail)
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        self.assertIsNot(document, self.document)
+        self.assertTrue(fingerprints_equal(fingerprint(document), before))
+        self.assertEqual(self._operator_settings(), expected)
+
+    def test_should_save_with_the_operator_settings_When_document_save_follows_a_mutation(self):
+        # Arrange
+        self._run("commit", _add_cylinder)
+        expected = self._operator_settings()
+        saved_path = os.path.join(temp_dir(), "operator_settings_save.FCStd")
+        control_path = os.path.join(temp_dir(), "operator_settings_control.FCStd")
+        self.document.saveCopy(control_path)
+
+        # Act
+        saved = self.registry.document_save(doc=self.handle, path=saved_path)
+
+        # Assert
+        self.assertEqual(saved["status"], "OK")
+        self.assertEqual(self._operator_settings(), expected)
+        with zipfile.ZipFile(saved_path) as archive, zipfile.ZipFile(control_path) as control:
+            # Document.xml differs by the save-as label, so only the shape entries are compared.
+            names = _shape_entry_names(archive)
+            control_names = _shape_entry_names(control)
+        self.assertFalse([name for name in names if name.endswith(".bin")], names)
+        self.assertEqual(names, control_names)
 
 
 if __name__ == "__main__":

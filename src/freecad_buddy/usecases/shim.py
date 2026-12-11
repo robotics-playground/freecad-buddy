@@ -27,6 +27,20 @@ _STEP_PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/Part/STEP"
 _FREECAD_STEP_SCHEMES = frozenset({"AP203", "AP214CD", "AP214DIS", "AP214IS", "AP242DIS"})
 _OCC_DEFAULT_STEP_SCHEME = "AP214IS"
 _UNITS_PARAM_PATH = "User parameter:BaseApp/Preferences/Units"
+_DOCUMENT_PARAM_PATH = "User parameter:BaseApp/Preferences/Document"
+_SAVE_BINARY_BREP_KEY = "SaveBinaryBrep"
+_COMPRESSION_LEVEL_KEY = "CompressionLevel"
+_SAVE_THUMBNAIL_KEY = "SaveThumbnail"
+# Zip level of the snapshot ``saveCopy``. With SaveBinaryBrep on, the shape payload is already
+# compact, so the deflate pass costs CPU for little gain. Measured on a copy of
+# sherpa-pico-sensor.FCStd (123 objects, FreeCAD 26.3, fcb-desktop, headless), snapshot seconds,
+# n=3 per level: 0 -> 1.8/1.9/3.2, 1 -> 2.4/2.4/2.2, 3 -> 2.3/2.3/2.3, 6 -> 3.0/3.8/3.8; the stock
+# settings (ASCII BRep, level 7) took 11.7 s mean (n=5). Levels 0, 1 and 3 are equal within the
+# noise of n=3; 1 is the value AD-5 research measured, and level 6 is slower. Only levels 0, 1, 3
+# and 6 were measured, with binary BRep, so 2, 4, 5 and 7-9 are untested. File sizes per level
+# were not measured.
+SNAPSHOT_COMPRESSION_LEVEL = 1
+
 # The addon's own preferences, edited on its page in Edit > Preferences.
 BUDDY_PARAM_PATH = "User parameter:BaseApp/Preferences/Mod/FreeCADBuddy"
 ROUND_TO_DISPLAY_KEY = "RoundToDisplay"
@@ -36,6 +50,8 @@ AUTO_START_MCP_KEY = "AutoStartMcp"
 MCP_COMMAND_KEY = "McpCommand"
 UV_PATH_KEY = "UvPath"
 AUDIT_LOG_PATH_KEY = "AuditLogPath"
+QUEUE_LIMIT_KEY = "QueueLimit"
+SCRIPT_EXEC_MAX_TIMEOUT_KEY = "ScriptExecMaxTimeout"
 
 # The (type_id, property) pairs the feature tools validate against a live enumeration. A caller
 # cannot know the legal set without reading it from the running build.
@@ -107,6 +123,74 @@ def notifications_muted() -> Iterator[None]:
         for level, status in saved.items():
             if status is not None:
                 console.SetStatus(_NOTIFICATION_OBSERVER, level, status)
+
+
+def _set_scoped(parameters: object, kind: str, key: str, value: object) -> Callable[[], None]:
+    """Set ``key`` (``kind`` is ``"Bool"`` or ``"Int"``) and return the call that undoes it.
+
+    The undo writes the previous value back, or removes the key when it was absent.
+    """
+    previous = (
+        getattr(parameters, f"Get{kind}")(key)
+        if key in getattr(parameters, f"Get{kind}s")()
+        else None
+    )
+    getattr(parameters, f"Set{kind}")(key, value)
+    if previous is None:
+        return lambda: getattr(parameters, f"Rem{kind}")(key)
+    return lambda: getattr(parameters, f"Set{kind}")(key, previous)
+
+
+@contextmanager
+def snapshot_save_settings(parameters: object | None = None) -> Iterator[None]:
+    """Write a throwaway ``saveCopy`` as binary BRep, low zip level, no thumbnail, then undo it.
+
+    ``saveCopy`` reads ``SaveBinaryBrep``, ``CompressionLevel`` and, in the GUI, ``SaveThumbnail``
+    from the Document preference group. Each previous value comes back on exit, even when the
+    block raises, and a key that was absent is removed, so ``document_save`` keeps the operator's
+    own settings (AD-5). The GUI thumbnail renders the 3D view, which a snapshot never needs
+    (FreeCAD's recovery writer turns it off the same way).
+
+    :param parameters: the Document parameter group; the FreeCAD one when omitted.
+    """
+    if parameters is None:
+        import FreeCAD
+
+        parameters = FreeCAD.ParamGet(_DOCUMENT_PARAM_PATH)
+    restores: list[Callable[[], None]] = []
+    try:
+        # Registered one by one: every key already set is undone, whichever step raises.
+        for kind, key, value in (
+            ("Bool", _SAVE_BINARY_BREP_KEY, True),
+            ("Int", _COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL),
+            ("Bool", _SAVE_THUMBNAIL_KEY, False),
+        ):
+            restores.append(_set_scoped(parameters, kind, key, value))
+        yield
+    except BaseException:
+        # A failed restore must not replace the error already in flight (``saveCopy``'s).
+        _undo_all(restores)
+        raise
+    failure = _undo_all(restores)
+    if failure is not None:
+        raise failure
+
+
+def _undo_all(restores: list[Callable[[], None]]) -> Exception | None:
+    """Run every undo, last set first; one that raises does not stop the others.
+
+    ``SetInt`` parses a C ``int`` while ``GetInt`` returns a C ``long`` (``Base/ParameterPy.cpp``),
+    so a stored value above ``INT_MAX`` reads back but cannot be written back.
+
+    :return: the first error raised, or ``None``.
+    """
+    first_error: Exception | None = None
+    for restore in reversed(restores):
+        try:
+            restore()
+        except Exception as error:
+            first_error = first_error or error
+    return first_error
 
 
 @contextmanager
@@ -408,6 +492,90 @@ def property_enums() -> dict[str, dict[str, list[str]]]:
     return found
 
 
+def is_frozen(obj: object) -> bool:
+    """Whether FreeCAD skips ``obj`` on recompute because the object is frozen.
+
+    ``getStatusString`` reports an error text before ``"Freezed"``, so an object that is both
+    frozen and in error reads as in error and is not reported frozen.
+    """
+    getter = getattr(obj, "getStatusString", None)
+    if not callable(getter):
+        return False
+    try:
+        return getter() == "Freezed"
+    except Exception:  # noqa: BLE001 - a dead object reports nothing
+        return False
+
+
+def frozen_objects(document: object) -> list[str]:
+    """Names of the frozen objects of ``document``, sorted."""
+    return sorted(obj.Name for obj in document.Objects if is_frozen(obj))
+
+
+def touch_objects(document: object, names: Iterable[str]) -> None:
+    """Mark each unfrozen object in ``names`` ``Touched``, so a saved file carries it.
+
+    An op that recomputes inside its bracket purges the flag, and the file records only that
+    flag, so a member the open-time seed could not find would leave the unverified set.
+    """
+    for name in names:
+        obj = document.getObject(name)
+        if obj is None or is_frozen(obj):
+            continue
+        try:
+            obj.touch()
+        except Exception:  # noqa: BLE001 - an object that cannot be touched has no flag to save
+            continue
+
+
+# Property types whose value is a shape or a derived mesh: reading them is slow and the shape
+# fingerprint already covers them.
+_UNSTABLE_PROPERTY = "_ElementMapVersion"
+_SKIPPED_PROPERTY_TYPES = (
+    "PropertyPartShape",
+    "PropertyShapeHistory",
+    "PropertyMeshKernel",
+    # Their text carries an object address that changes on every read or reopen.
+    "PropertyMaterial",
+    "PropertyPythonObject",
+)
+
+
+def _property_text(value: object) -> str:
+    """Text for a property value; a linked object reads by ``Name``, since its repr is the type."""
+    if hasattr(value, "TypeId") and hasattr(value, "Name"):
+        return f"<{value.TypeId} {value.Name}>"
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_property_text(item) for item in value) + "]"
+    return repr(value)
+
+
+def properties_snapshot(document: object) -> dict[str, dict[str, str]]:
+    """Every object's property values as text, shapes left out.
+
+    A rollback proof that rests on the shape fingerprint alone cannot see a property write that
+    changes no shape, as a ``recompute: false`` edit does not. A mismatch sends the proof to the
+    snapshot restore and, once restored, fails it: a text form that is not stable across a reopen
+    makes a sound rollback unprovable. ``_ElementMapVersion`` is such a property: a reopened Body
+    reads it empty and a recompute that rebuilds nothing leaves it so. FreeCAD writes it itself,
+    never an edit.
+    """
+    snapshot: dict[str, dict[str, str]] = {}
+    for obj in document.Objects:
+        values: dict[str, str] = {}
+        for name in obj.PropertiesList:
+            if name == _UNSTABLE_PROPERTY:
+                continue
+            try:
+                if any(kind in obj.getTypeIdOfProperty(name) for kind in _SKIPPED_PROPERTY_TYPES):
+                    continue
+                values[name] = _property_text(getattr(obj, name))
+            except Exception:  # noqa: BLE001 - an unreadable property compares equal to itself
+                values[name] = "<unreadable>"
+        snapshot[obj.Name] = values
+    return snapshot
+
+
 def close_pending_transaction(name: str) -> None:
     """Close the application-level transaction ``name`` that a commit or abort left open.
 
@@ -425,6 +593,37 @@ def close_pending_transaction(name: str) -> None:
     active = FreeCAD.getActiveTransaction()
     if active is not None and active[0] == name:
         FreeCAD.closeActiveTransaction(True)
+
+
+def open_transactions_on_other_documents(document: object, name: str) -> list:
+    """Open the transaction ``name`` on every other open document and return those documents.
+
+    ``Document::openTransaction`` books a transaction for that document alone: on FreeCAD 26.3 it
+    leaves the application's active transaction unset (``Document.cpp:445-482``; measured:
+    ``getActiveTransaction()`` is ``None`` after it, and a write to a second document records no
+    undo step). ``setActiveTransaction`` reaches only the active document
+    (``App/AutoTransaction.cpp:59-66``). Booking on each document makes a script's change to
+    another document undoable whichever document is active. A document that already holds a
+    pending transaction is left alone: booking again would commit work a person has not finished.
+    """
+    import FreeCAD
+
+    opened = []
+    for other in FreeCAD.listDocuments().values():
+        if other.Name == document.Name or getattr(other, "HasPendingTransaction", False):
+            continue
+        other.openTransaction(name)
+        opened.append(other)
+    return opened
+
+
+def commit_transactions(documents: list) -> None:
+    """Commit the transaction each of ``documents`` holds; a document closed since is skipped."""
+    for document in documents:
+        try:
+            document.commitTransaction()
+        except Exception:  # noqa: BLE001 - a document the script closed has nothing to commit
+            continue
 
 
 def commit_active_transaction() -> None:
@@ -534,6 +733,10 @@ def read_operator_preferences() -> PreferenceValues:
             mcp_command=preferences.GetString(MCP_COMMAND_KEY, defaults.mcp_command),
             uv_path=preferences.GetString(UV_PATH_KEY, defaults.uv_path),
             audit_log_path=preferences.GetString(AUDIT_LOG_PATH_KEY, defaults.audit_log_path),
+            queue_limit_s=preferences.GetFloat(QUEUE_LIMIT_KEY, defaults.queue_limit_s),
+            script_exec_max_timeout_s=preferences.GetFloat(
+                SCRIPT_EXEC_MAX_TIMEOUT_KEY, defaults.script_exec_max_timeout_s
+            ),
         )
     except Exception:  # noqa: BLE001 - no FreeCAD or an unreadable group: run on the defaults
         return defaults

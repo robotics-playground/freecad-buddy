@@ -1,0 +1,4 @@
+MAIN rc=0 benchmarks/g0/export-fault-injection/score_export_verify.py ::   verify_export_3mf: sensitivity=1.000 false_alarm=0.000 wilson=[0.722, 1.000]   verify_export_step: sensitivity=1.000 false_alarm=0.000 wilson=[0.741, 1.000]   wrote /tmp/w/benchmarks/_registry/validators.yaml (verify_export_stl, verify_export_3mf, verify_export_step) 
+MAIN rc=0 benchmarks/g0/fault-injection/score_verify_shape.py ::   planted=11 detected=11 sensitivity=1.000   wrote /tmp/w/benchmarks/_registry/validators.yaml 
+MAIN rc=0 benchmarks/g0/collect_evidence_infc.py :: collect_evidence_infc: wrote G0.3 + G0.5 into /tmp/w/benchmarks/gate-artifacts/g0/conda-probe/evidence 
+done

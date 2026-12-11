@@ -1,0 +1,182 @@
+<!doctype html>
+<!--
+  Review pack template — bmad-leader.
+
+  Copy this file next to the work it reviews, for example
+  .ai-aftifacts/implementation-artifacts/diagrams/<batch>-review.html, then replace
+  every {{PLACEHOLDER}} and every "Example:" block. Keep the structure and the CSS:
+  they carry the reading rules (colour meaning, review rows, tooltips).
+
+  Rules that this template encodes. Read references/review-pack.md before you fill it.
+    1. Neutral tone. State facts. No pitch, no "the value is", no "smooth".
+    2. Highlight means an inline mark: colour, bold, badge, label. Never a summary block.
+    3. Before and after are two complete diagrams with the same layout, never one
+       diagram annotated with only the delta.
+    4. Every "Where" cell carries path:line plus a plain description.
+    5. Every item that needs the User's answer carries a "decision" badge and a review row.
+    6. Every specialist term gets a tooltip on first use. There is no glossary section.
+    7. A legend at the top names every mark the document uses.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Epic 14 targets: CAP-1 speed target and AD-5 close list</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 1160px; padding: 40px 24px 90px;
+         font: 15.5px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         color: #1c1c1c; background: #fcfcfb; }
+  header { border-bottom: 2px solid #1c1c1c; padding-bottom: 16px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.015em; }
+  h2 { font-size: 20px; margin: 54px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #ddd; }
+  h3 { font-size: 16.5px; margin: 28px 0 6px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 6px 0 16px; padding-left: 24px; }
+  li { margin-bottom: 6px; }
+  .meta { color: #5d5d5d; font-size: 13.5px; }
+  .badge { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+           padding: 2px 8px; border-radius: 999px; border: 1px solid; margin-left: 8px; vertical-align: 3px; }
+  .badge.done { color: #0a7d32; border-color: #0a7d32; background: #eef7f0; }
+  .badge.open { color: #8a6a00; border-color: #8a6a00; background: #faf5e6; }
+  .badge.need { color: #8a2b00; border-color: #8a2b00; background: #fdf0e8; }
+  .v-ok { color: #0a7d32; font-weight: 600; }
+  .v-watch { color: #8a2b00; font-weight: 600; }
+  ol li .badge { margin-right: 6px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         font-size: 12.5px; background: #f1f1ee; padding: 1px 4px; border-radius: 4px; }
+  pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px; line-height: 1.45; background: #fff; border: 1px solid #e3e3e0;
+        border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 8px 0 14px; }
+  .del { color: #b3122b; }
+  .add { color: #0a7d32; }
+  .chg { color: #7a5800; }
+  .note { color: #6b6b6b; }
+  strong.hl { background: #fbf3cf; padding: 0 2px; }
+  .nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; margin: 18px 0 0; }
+  .nav a { color: #1a4f8a; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; margin: 14px 0 0; font-size: 13px;
+            background: #fff; border: 1px solid #e3e3e0; border-radius: 8px; padding: 10px 14px; }
+  .card { background: #fff; border: 1px solid #e3e3e0; border-radius: 10px; padding: 18px 20px;
+          margin: 16px 0; }
+  .card h3 { margin-top: 0; }
+  .card dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 14px; margin: 10px 0 0; }
+  .card dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6f6f6f;
+             padding-top: 2px; }
+  .card dd { margin: 0 0 6px; }
+  .card .diagram { margin: 14px 0 0; }
+  .card .pair pre { font-size: 11.5px; padding: 10px 12px; }
+  .review { display: flex; gap: 22px; align-items: center; flex-wrap: wrap;
+            border-top: 1px solid #ececea; margin-top: 14px; padding-top: 11px; font-size: 13px; }
+  .review label { display: flex; gap: 7px; align-items: center; }
+  .review input[type="checkbox"] { width: 15px; height: 15px; accent-color: #0a7d32; }
+  .review select { font: inherit; font-size: 13px; padding: 3px 7px; border: 1px solid #cfcfcb;
+                   border-radius: 6px; background: #fff; }
+  .progress { font-size: 13.5px; color: #4a4a4a; margin: 2px 0 0; }
+  .scroll { overflow-x: auto; border: 1px solid #e3e3e0; border-radius: 8px; background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid #ececea; }
+  th { background: #f4f4f1; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: #4a4a4a; }
+  tbody tr:last-child td { border-bottom: none; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 20px; }
+  .pair pre { margin: 0; min-width: 0; }
+  .label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: #6f6f6f;
+           margin: 0 0 5px; }
+  .term { border-bottom: 1px dotted #8a8a8a; cursor: help; position: relative; }
+  .term:hover::after, .term:focus::after {
+    content: attr(data-tip); position: absolute; left: 0; top: 1.55em; z-index: 20;
+    width: max-content; max-width: 330px; white-space: normal;
+    background: #23231f; color: #f6f6f2; font-size: 12.5px; line-height: 1.45;
+    padding: 8px 10px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .term:hover::before, .term:focus::before {
+    content: ""; position: absolute; left: 10px; top: 1.05em; z-index: 21;
+    border: 6px solid transparent; border-bottom-color: #23231f; }
+  table .term:hover::after { left: auto; right: 0; }
+  details { margin: 18px 0; border: 1px solid #e3e3e0; border-radius: 8px; background: #fff; padding: 0 16px; }
+  summary { cursor: pointer; padding: 13px 0; font-weight: 600; font-size: 14px; }
+  details[open] summary { border-bottom: 1px solid #ececea; margin-bottom: 14px; }
+  footer { margin-top: 50px; padding-top: 14px; border-top: 1px solid #ddd; font-size: 12px; color: #777; }
+  @media print { body { background: #fff; } .nav { display: none; } }
+</style>
+</head>
+<body>
+<header><h1>Epic 14 targets: CAP-1 speed target and AD-5 close list</h1>
+<p class="meta">freecad-buddy · 2026-12-09 · 11 clauses in 2 batches · source tree <code>e8aac7ea</code></p>
+<nav class="nav"><a href="#overview">Overview</a><a href="#behaviour">Behaviour changes</a><a href="#documents">Document-only changes</a><a href="#impact">Impact</a><a href="#decisions">Decisions</a></nav>
+<div class="legend"><span><b class="del">red</b> — removed</span><span><b class="add">green</b> — added</span><span><strong class="hl">highlighted</strong> — the deciding fact</span></div></header>
+<h2 id="overview">1. Overview</h2>
+<table><tbody>
+<tr><td style="width:170px"><b>Scope</b></td><td><b>11 clauses</b>: 6 behaviour (A: 4, B: 2) and 5 mirrors. <b>11 applied</b>, <b>0 proposed</b>. Not committed.</td></tr>
+<tr><td><b>Reason</b></td><td>The 9.3 s target needs a <strong class="hl">rejected mass-properties skip</strong>. <code>verify_recompute</code> recomputes outside <code>run_mutation</code> with no close.</td></tr>
+<tr><td><b>Effect on the user's work</b></td><td><b class="v-ok">No change.</b> Text edits only. No code.</td></tr>
+<tr><td><b>Status</b></td><td>Change A <span class="badge done">approved</span> (decision-log row 2) · Change B <span class="badge done">approved</span> (row 4)</td></tr>
+</tbody></table>
+<h2 id="behaviour">3. Behaviour changes</h2>
+<p class="progress">Reviewed <span id="reviewed">0</span> of 2</p>
+<div class="card" id="item-a"><h3>3.1 CAP-1 target becomes relative <span class="badge done">approved by user</span> <span class="badge open">clauses 1-4</span></h3>
+<dl><dt>Current</dt><dd><span class="del">≤ 9.3 s absolute</span></dd><dt>After</dt><dd><span class="add">at least 50% faster than the baseline measured in the same container on the same build before the change (24.6 s → about 11.4 s)</span></dd><dt>Reason</dt><dd><strong class="hl">Research 9.3 s used a mass-properties skip that AD-6 and the SPEC non-goal reject.</strong></dd><dt>Observed by</dt><dd><b>Builder Agent</b> (stories 1, 2), <b>verifier</b>.</dd></dl>
+<div class="review"><label><input type="checkbox" data-key="a-done"> Reviewed</label></div></div>
+<div class="card" id="item-b"><h3>3.2 verify_recompute closes the unverified set first <span class="badge done">approved by user</span> <span class="badge open">clauses 5, 6</span></h3>
+<dl><dt>Current</dt><dd><span class="del">only verify_sketch and script_exec close first</span></dd><dt>After</dt><dd><span class="add">verify_recompute closes first; both verify tools keep readOnlyHint: true</span></dd><dt>Reason</dt><dd><strong class="hl">verify.py:536 recomputes with no close, so unverified edits get rebuilt unchecked.</strong> The close settles only the agent's own earlier edits.</dd><dt>Observed by</dt><dd><b>Builder Agent</b> (story 7), <b>MCP client</b>.</dd></dl>
+<div class="review"><label><input type="checkbox" data-key="b-done"> Reviewed</label></div></div>
+<h2 id="documents">4. Document-only changes</h2>
+<p>5 clauses mirror change B. <b>No decision is needed from you in this section.</b></p>
+<div class="scroll"><table><thead><tr><th>#</th><th>Where</th><th>Stated before</th><th>Actual</th><th>Effect if unchanged</th></tr></thead><tbody>
+<tr><td>7</td><td><code>design/verification-design.md:130</code> — close trigger 4</td><td><span class="del">verify_sketch (§4), and the script_exec bracket</span></td><td><span class="add">+ verify_recompute, + readOnlyHint clause</span></td><td><b>Docs disagree with AD-5.</b> mirror of 5, 6</td></tr>
+<tr><td>8</td><td><code>design/mcp-tools-design.md:109</code> — close of the unverified set</td><td><span class="del">names the script_exec bracket only</span></td><td><span class="add">+ verify_sketch, verify_recompute, readOnlyHint clause</span></td><td><b>Docs disagree with AD-5.</b> mirror of 5, 6</td></tr>
+<tr><td>9</td><td><code>design/data-contracts-design.md:80</code> — close_failed source</td><td><span class="del">before verify_sketch</span></td><td><span class="add">before verify_sketch or verify_recompute</span></td><td><b>Docs disagree with AD-5.</b> mirror of 5</td></tr>
+<tr><td>10</td><td><code>SPEC.md:38</code> — CAP-5 intent</td><td><span class="del">before any later recompute</span></td><td><span class="add">+ including verify_sketch and verify_recompute, readOnlyHint true</span></td><td><b>Docs disagree with AD-5.</b> mirror of 5, 6</td></tr>
+<tr><td>11</td><td><code>stories.yaml:76</code> — story 7 description</td><td><span class="del">verify_sketch and document_recompute</span></td><td><span class="add">verify_sketch, verify_recompute and document_recompute</span></td><td><b>Docs disagree with AD-5.</b> mirror of 5</td></tr>
+</tbody></table></div>
+<h2 id="impact">5. Impact</h2>
+<div class="scroll"><table><thead><tr><th style="width:200px">Area</th><th>Impact</th></tr></thead><tbody>
+<tr><td>User's work</td><td><b class="v-ok">No change.</b></td></tr>
+<tr><td>Intent and PRD</td><td><b class="v-ok">No clause.</b></td></tr>
+<tr><td>Architecture</td><td><span class="v-watch">1 AD amended in place.</span> AD-5 Rule; AD ids stable; 3 design docs mirror it.</td></tr>
+<tr><td>Agent behaviour</td><td><span class="v-watch">1 change:</span> <code>verify_recompute</code> closes first (built in story 7).</td></tr>
+<tr><td>Stored data</td><td><b class="v-ok">No change.</b> Additive only (AD-28).</td></tr>
+<tr><td>Rollback</td><td><b class="v-ok">One commit.</b> Revert it.</td></tr>
+<tr><td>If not applied</td><td><span class="v-watch">Stories 1, 2 chase a rejected target; story 7 misses a path.</span></td></tr>
+</tbody></table></div>
+<h2 id="decisions">8. Decisions</h2>
+<p>None open. Both changes carry the user's answer in <code>epic-14-decisions.md</code> rows 2 and 4.</p>
+<h2 id="appendix">Appendix — full clause list</h2>
+<details><summary>11 clauses with path, line, before, after, change and reason</summary><div class="scroll"><table>
+<thead><tr><th>#</th><th>Where</th><th>Before</th><th>After</th><th>Change</th><th>Reason</th></tr></thead><tbody>
+<tr><td>1</td><td><code>specs/spec-gui-responsiveness/SPEC.md:27</code> — CAP-1 success</td><td><span class="del">≤ 9.3 s headless on 26.3 (from 24.6 s)</span></td><td><span class="add">at least 50% faster than the same-container baseline (24.6 s → about 11.4 s on the native host)</span></td><td>change</td><td><strong class="hl">9.3 s used a rejected mass-properties skip</strong></td></tr>
+<tr><td>2</td><td><code>SPEC.md:65</code> — Success signal</td><td><span class="del">≤ 9.3 s (from 24.6 s)</span></td><td><span class="add">at least 50% less than the same-container baseline</span></td><td>change</td><td>same as 1</td></tr>
+<tr><td>3</td><td><code>stories.yaml</code> story 1 — snapshot target</td><td><span class="del">4.7-7.4 s → about 1.9 s</span></td><td><span class="add">measure before and after in fcb-desktop, never on the host</span></td><td>change</td><td>same as 1</td></tr>
+<tr><td>4</td><td><code>stories.yaml:21-23</code> story 2 — fingerprint target</td><td><span class="del">3.8 s → about 0 s; sketch_create ≤ 9.3 s</span></td><td><span class="add">measure before and after in fcb-desktop; sketch_create at least 50% faster</span></td><td>change</td><td>same as 1</td></tr>
+<tr><td>5</td><td><code>ARCHITECTURE-SPINE.md:77</code> — AD-5 close list</td><td><span class="del">verify_sketch, and the script_exec bracket</span></td><td><span class="add">verify_sketch, verify_recompute, and the script_exec bracket</span></td><td>add</td><td><strong class="hl">verify.py:536 recomputes outside run_mutation</strong></td></tr>
+<tr><td>6</td><td><code>ARCHITECTURE-SPINE.md:77</code> — AD-5 readOnlyHint clause</td><td><span class="del">no statement</span></td><td><span class="add">verify_sketch and verify_recompute keep readOnlyHint: true (AD-37)</span></td><td>add</td><td>the close settles only the agent's own earlier edits; the queue serializes calls</td></tr>
+<tr><td>7</td><td><code>design/verification-design.md:130</code> — close trigger 4</td><td><span class="del">verify_sketch (§4), and the script_exec bracket</span></td><td><span class="add">+ verify_recompute, + readOnlyHint clause</span></td><td>add</td><td>mirror of 5, 6</td></tr>
+<tr><td>8</td><td><code>design/mcp-tools-design.md:109</code> — close of the unverified set</td><td><span class="del">names the script_exec bracket only</span></td><td><span class="add">+ verify_sketch, verify_recompute, readOnlyHint clause</span></td><td>add</td><td>mirror of 5, 6</td></tr>
+<tr><td>9</td><td><code>design/data-contracts-design.md:80</code> — close_failed source</td><td><span class="del">before verify_sketch</span></td><td><span class="add">before verify_sketch or verify_recompute</span></td><td>add</td><td>mirror of 5</td></tr>
+<tr><td>10</td><td><code>SPEC.md:38</code> — CAP-5 intent</td><td><span class="del">before any later recompute</span></td><td><span class="add">+ including verify_sketch and verify_recompute, readOnlyHint true</span></td><td>add</td><td>mirror of 5, 6</td></tr>
+<tr><td>11</td><td><code>stories.yaml:76</code> — story 7 description</td><td><span class="del">verify_sketch and document_recompute</span></td><td><span class="add">verify_sketch, verify_recompute and document_recompute</span></td><td>add</td><td>mirror of 5</td></tr>
+</tbody></table></div></details>
+<footer>Sources: epic-14-decisions.md rows 2, 4; plan-epic-14.md B1, B4, Q1, Q3; sprint-change-proposal-2026-12-09-epic14-targets.md.</footer>
+<script>
+(function () {
+  var KEY = 'review-pack-freecad-buddy-epic14-2026-12-09';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.review input[type="checkbox"]'));
+  var selects = Array.prototype.slice.call(document.querySelectorAll('.review select'));
+  var counter = document.getElementById('reviewed');
+  function refresh() { if (counter) counter.textContent = boxes.filter(function (b) { return b.checked; }).length; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} refresh(); }
+  boxes.forEach(function (b) {
+    b.checked = !!state[b.dataset.key];
+    b.addEventListener('change', function () { state[b.dataset.key] = b.checked; save(); });
+  });
+  selects.forEach(function (s) {
+    if (state[s.dataset.key]) s.value = state[s.dataset.key];
+    s.addEventListener('change', function () { state[s.dataset.key] = s.value; save(); });
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

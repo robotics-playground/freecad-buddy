@@ -1,0 +1,6363 @@
+{
+ "run": {
+  "git_commit": "f7d27529b8126d2ea307658dd87610c3df72b811",
+  "git_dirty": true,
+  "freecad_apprun": "/opt/freecad/AppRun",
+  "freecad_version": "26.3.0",
+  "addon": {
+   "path": "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy",
+   "exists": true,
+   "linked": false,
+   "target": "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy"
+  },
+  "started": "2026-12-09T16:54:32+00:00",
+  "ended": "2026-12-09T16:55:05+00:00",
+  "groups": [
+   {
+    "launch": {},
+    "scenarios": [
+     "TC-03-20",
+     "TC-04-18"
+    ],
+    "error": null,
+    "freecad_pid": 32488,
+    "freecad_version": "26.3.0",
+    "addon": {
+     "path": "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy",
+     "exists": true,
+     "linked": false,
+     "target": "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy"
+    }
+   },
+   {
+    "launch": {
+     "FREECAD_BUDDY_AUTO_APPROVE": "0"
+    },
+    "scenarios": [
+     "TC-05-08"
+    ],
+    "error": null,
+    "freecad_pid": 32684,
+    "freecad_version": "26.3.0",
+    "addon": {
+     "path": "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy",
+     "exists": true,
+     "linked": false,
+     "target": "/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy"
+    }
+   }
+  ],
+  "errors": [],
+  "sample_seed": 331533412,
+  "sample_seed_source": "drawn"
+ },
+ "scenarios": [
+  {
+   "id": "TC-03-20",
+   "tc": "TC-03",
+   "title": "A moved external-geometry source that rides its support commits with a clean audit",
+   "file": "/repo/tests/uat/scenarios/tc-03-20.json",
+   "launch": {},
+   "steps": [
+    {
+     "name": "create",
+     "mcp": "document_create",
+     "args": {
+      "label": "BracketPlate"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+       "name": "BracketPlate",
+       "label": "BracketPlate"
+      },
+      "text": "doc: fcb-doc:YAlZbxGL8KMjhhbMiGc18w\nlabel: BracketPlate\nname: BracketPlate"
+     }
+    },
+    {
+     "name": "body",
+     "mcp": "feature_body_create",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "name": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "2980ee29ef79c1f160e98834036bb557169763c7227adeee41c43e70f63a7bc0",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateBody",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": null,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateBody"
+        ]
+       },
+       "feature": "PlateBody",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "PlateBody",
+        "readable": false
+       }
+      },
+      "text": "Mutation committed; fingerprint 2980ee29ef79.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "profile",
+     "mcp": "sketch_create",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "name": "PlateProfile",
+      "plane": "XY",
+      "body": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "2980ee29ef79c1f160e98834036bb557169763c7227adeee41c43e70f63a7bc0",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "12eb0031e3a1a08270a6c2e53f2ba3a303909933bea2d6692810213582799c86",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateProfile"
+        ]
+       },
+       "sketch": "PlateProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "PlateProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 0,
+        "constraint_count": 0,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint 12eb0031e3a1.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "rect",
+     "mcp": "sketch_add_geometry",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "sketch": "PlateProfile",
+      "geometry": [
+       {
+        "kind": "line_segment",
+        "start": [
+         0,
+         0
+        ],
+        "end": [
+         60,
+         0
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         60,
+         0
+        ],
+        "end": [
+         60,
+         40
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         60,
+         40
+        ],
+        "end": [
+         0,
+         40
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         0,
+         40
+        ],
+        "end": [
+         0,
+         0
+        ]
+       }
+      ],
+      "constraints": [
+       {
+        "type": "Coincident",
+        "first": 0,
+        "first_pos": 2,
+        "second": 1,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 1,
+        "first_pos": 2,
+        "second": 2,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 2,
+        "first_pos": 2,
+        "second": 3,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 3,
+        "first_pos": 2,
+        "second": 0,
+        "second_pos": 1
+       },
+       {
+        "type": "Horizontal",
+        "first": 0
+       },
+       {
+        "type": "Horizontal",
+        "first": 2
+       },
+       {
+        "type": "Vertical",
+        "first": 1
+       },
+       {
+        "type": "Vertical",
+        "first": 3
+       },
+       {
+        "type": "Coincident",
+        "first": 0,
+        "first_pos": 1,
+        "second": -1,
+        "second_pos": 1
+       },
+       {
+        "type": "DistanceX",
+        "first": 0,
+        "first_pos": 1,
+        "second": 0,
+        "second_pos": 2,
+        "value": {
+         "value": 60,
+         "unit": "mm"
+        },
+        "name": "PlateWidth"
+       },
+       {
+        "type": "DistanceY",
+        "first": 1,
+        "first_pos": 1,
+        "second": 1,
+        "second_pos": 2,
+        "value": {
+         "value": 40,
+         "unit": "mm"
+        },
+        "name": "PlateDepth"
+       }
+      ]
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "12eb0031e3a1a08270a6c2e53f2ba3a303909933bea2d6692810213582799c86",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "1e431bb295472227e3b0875fb348dd91f68060520b9058e720542e545c28793b",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           30.0,
+           20.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateProfile"
+        ]
+       },
+       "sketch": "PlateProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "PlateProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 4,
+        "constraint_count": 11,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       },
+       "geo_ids": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "constraint_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+       ]
+      },
+      "text": "Mutation committed; fingerprint 1e431bb29547.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "pad",
+     "mcp": "feature_pad",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "body": "PlateBody",
+      "profile": "PlateProfile",
+      "name": "PlatePad",
+      "length": {
+       "value": 5,
+       "unit": "mm"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "1e431bb295472227e3b0875fb348dd91f68060520b9058e720542e545c28793b",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "9d3ba9746aa3b9cf014fd0e0cfbbf9009751684415eae949ff841adc33907470",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateBody",
+          "volume": 12000.0,
+          "area": 5800.0,
+          "com": [
+           30.0,
+           20.0,
+           2.5
+          ]
+         },
+         {
+          "name": "PlatePad",
+          "volume": 12000.0,
+          "area": 5800.0,
+          "com": [
+           30.0,
+           20.0,
+           2.5
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlatePad",
+         "PlateBody"
+        ]
+       },
+       "feature": "PlatePad",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "PlatePad",
+        "readable": true,
+        "body": "PlateBody",
+        "is_tip": true,
+        "shape_summary": {
+         "solid_count": 1,
+         "face_count": 6,
+         "edge_count": 12,
+         "vertex_count": 8,
+         "is_valid": true,
+         "volume": 12000.0,
+         "area": 5800.0,
+         "bbox": [
+          60.0,
+          40.0,
+          5.0
+         ]
+        }
+       }
+      },
+      "text": "Mutation committed; fingerprint 9d3ba9746aa3.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "mass_given",
+     "mcp": "query_mass_properties",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "object": "PlatePad"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "name": "PlatePad",
+       "solid": true,
+       "volume": {
+        "value": 12000.0,
+        "unit": "mm^3"
+       },
+       "area": {
+        "value": 5800.0,
+        "unit": "mm^2"
+       },
+       "bbox": {
+        "xmin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "xmax": {
+         "value": 60.0,
+         "unit": "mm"
+        },
+        "ymin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "ymax": {
+         "value": 40.0,
+         "unit": "mm"
+        },
+        "zmin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "zmax": {
+         "value": 5.0,
+         "unit": "mm"
+        }
+       },
+       "com": {
+        "x": {
+         "value": 30.0,
+         "unit": "mm"
+        },
+        "y": {
+         "value": 20.0,
+         "unit": "mm"
+        },
+        "z": {
+         "value": 2.5,
+         "unit": "mm"
+        }
+       },
+       "counts": {
+        "faces": 6,
+        "edges": 12,
+        "vertices": 8,
+        "solids": 1
+       },
+       "is_valid": true
+      },
+      "text": "PlatePad: volume 12000.0 mm^3 (solid), 6 faces, 12 edges.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "boss",
+     "mcp": "sketch_create",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "name": "BossProfile",
+      "face": {
+       "kind": "mapped_name",
+       "object": "PlatePad",
+       "mapped_name": "Face6"
+      },
+      "body": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "9d3ba9746aa3b9cf014fd0e0cfbbf9009751684415eae949ff841adc33907470",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "be03e75e171be70a18661c9b8400b1ac8bceac472d67b04c2f5b3907bba77b93",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "BossProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 1
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "BossProfile"
+        ]
+       },
+       "sketch": "BossProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "BossProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 0,
+        "constraint_count": 0,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint be03e75e171b.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "circle",
+     "mcp": "sketch_add_geometry",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "sketch": "BossProfile",
+      "geometry": [
+       {
+        "kind": "circle",
+        "center": [
+         30,
+         20
+        ],
+        "radius": {
+         "value": 5,
+         "unit": "mm"
+        }
+       }
+      ],
+      "constraints": [
+       {
+        "type": "DistanceX",
+        "first": 0,
+        "first_pos": 3,
+        "value": {
+         "value": 30,
+         "unit": "mm"
+        }
+       },
+       {
+        "type": "DistanceY",
+        "first": 0,
+        "first_pos": 3,
+        "value": {
+         "value": 20,
+         "unit": "mm"
+        }
+       },
+       {
+        "type": "Radius",
+        "first": 0,
+        "value": {
+         "value": 5,
+         "unit": "mm"
+        },
+        "name": "BossRadius"
+       }
+      ]
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "be03e75e171be70a18661c9b8400b1ac8bceac472d67b04c2f5b3907bba77b93",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "6638d2d13bb61161d20566f26466da80a3ef1a847dd305baefbf9076b3a3383c",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "BossProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           30.0,
+           20.0,
+           5.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 2
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "BossProfile"
+        ]
+       },
+       "sketch": "BossProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "BossProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 1,
+        "constraint_count": 3,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       },
+       "geo_ids": [
+        0
+       ],
+       "constraint_ids": [
+        1,
+        2,
+        3
+       ]
+      },
+      "text": "Mutation committed; fingerprint 6638d2d13bb6.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "boss_verify",
+     "mcp": "verify_sketch",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "sketch": "BossProfile"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "subject": {
+        "sketch": "BossProfile",
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 1,
+        "constraint_count": 3,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       },
+       "checks": [
+        {
+         "id": "sketch.fully_constrained",
+         "measured": true,
+         "expected": true,
+         "passed": true,
+         "detail": {
+          "message": "dof=0, conflicting=0, malformed=0, evaluate_bad=False, degenerate=0"
+         }
+        }
+       ],
+       "warnings": [],
+       "schema": "fcb.validation-report/1",
+       "banner": {
+        "freecad_version": "26.3.0",
+        "element_map_version": 15
+       },
+       "verdict": "OK"
+      },
+      "text": "banner: {2 fields}\nchecks: [1 items]\nschema: fcb.validation-report/1\nsubject: {10 fields}\nverdict: OK\nwarnings: [0 items]\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "edge_oracle",
+     "mcp": "script_exec",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "code": "e = doc.getObject('PlatePad').Shape.getElement('Edge3')\nresult = round(e.Length, 3)"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+       "stdout": "",
+       "value_repr": "60.0",
+       "fingerprint_before": "6638d2d13bb61161d20566f26466da80a3ef1a847dd305baefbf9076b3a3383c",
+       "fingerprint_after": "6638d2d13bb61161d20566f26466da80a3ef1a847dd305baefbf9076b3a3383c",
+       "changed": [],
+       "new_errors": [],
+       "undo_steps": 0
+      },
+      "text": "changed: [0 items]\ndoc: fcb-doc:YAlZbxGL8KMjhhbMiGc18w\nfingerprint_after: 6638d2d13bb61161d20566f26466da80a3ef1a847dd305baefbf9076b3a3383c\nfingerprint_before: 6638d2d13bb61161d20566f26466da80a3ef1a847dd305baefbf9076b3a3383c\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 60.0\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "project",
+     "mcp": "sketch_add_external_geometry",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "sketch": "BossProfile",
+      "edge": {
+       "kind": "mapped_name",
+       "object": "PlatePad",
+       "mapped_name": "Edge3"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "6638d2d13bb61161d20566f26466da80a3ef1a847dd305baefbf9076b3a3383c",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "6638d2d13bb61161d20566f26466da80a3ef1a847dd305baefbf9076b3a3383c",
+         "serializer": "exportBinary"
+        },
+        "changed": [],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 2
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "BossProfile"
+        ]
+       },
+       "sketch": "BossProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "BossProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 1,
+        "constraint_count": 3,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint 6638d2d13bb6.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "cached",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "dependencies",
+     "mcp": "query_dependencies",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "object": "BossProfile"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "object": "BossProfile",
+       "in_list": [
+        "PlateBody"
+       ],
+       "out_list": [
+        "PlatePad"
+       ]
+      },
+      "text": "BossProfile: 1 upstream, 1 downstream.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "move",
+     "mcp": "feature_set_parameters",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "feature": "PlatePad",
+      "parameters": {
+       "Length": {
+        "value": 30,
+        "unit": "mm"
+       }
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "6638d2d13bb61161d20566f26466da80a3ef1a847dd305baefbf9076b3a3383c",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "441ef4a62c0ab5fdc5f8086eedf028b42c6f5d1f6387a0e02ae9b2aa1e82ee04",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "BossProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           30.0,
+           20.0,
+           30.0
+          ]
+         },
+         {
+          "name": "PlateBody",
+          "volume": 72000.0,
+          "area": 10800.0,
+          "com": [
+           30.0,
+           20.0,
+           15.0
+          ]
+         },
+         {
+          "name": "PlatePad",
+          "volume": 72000.0,
+          "area": 10800.0,
+          "com": [
+           30.0,
+           20.0,
+           15.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 3
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlatePad",
+         "PlateBody"
+        ]
+       },
+       "feature": "PlatePad",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "PlatePad",
+        "readable": true,
+        "body": "PlateBody",
+        "is_tip": true,
+        "shape_summary": {
+         "solid_count": 1,
+         "face_count": 6,
+         "edge_count": 12,
+         "vertex_count": 8,
+         "is_valid": true,
+         "volume": 72000.0,
+         "area": 10800.0,
+         "bbox": [
+          60.0,
+          40.0,
+          30.0
+         ]
+        }
+       },
+       "undo_steps": 1
+      },
+      "text": "Mutation committed; fingerprint 441ef4a62c0a.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "mass",
+     "mcp": "query_mass_properties",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "object": "PlatePad"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "name": "PlatePad",
+       "solid": true,
+       "volume": {
+        "value": 72000.0,
+        "unit": "mm^3"
+       },
+       "area": {
+        "value": 10800.0,
+        "unit": "mm^2"
+       },
+       "bbox": {
+        "xmin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "xmax": {
+         "value": 60.0,
+         "unit": "mm"
+        },
+        "ymin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "ymax": {
+         "value": 40.0,
+         "unit": "mm"
+        },
+        "zmin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "zmax": {
+         "value": 30.0,
+         "unit": "mm"
+        }
+       },
+       "com": {
+        "x": {
+         "value": 30.0,
+         "unit": "mm"
+        },
+        "y": {
+         "value": 20.0,
+         "unit": "mm"
+        },
+        "z": {
+         "value": 15.0,
+         "unit": "mm"
+        }
+       },
+       "counts": {
+        "faces": 6,
+        "edges": 12,
+        "vertices": 8,
+        "solids": 1
+       },
+       "is_valid": true
+      },
+      "text": "PlatePad: volume 72000.0 mm^3 (solid), 6 faces, 12 edges.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "boss_z",
+     "mcp": "script_exec",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "code": "result = round(doc.getObject('BossProfile').Placement.Base.z, 3)"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+       "stdout": "",
+       "value_repr": "30.0",
+       "fingerprint_before": "441ef4a62c0ab5fdc5f8086eedf028b42c6f5d1f6387a0e02ae9b2aa1e82ee04",
+       "fingerprint_after": "441ef4a62c0ab5fdc5f8086eedf028b42c6f5d1f6387a0e02ae9b2aa1e82ee04",
+       "changed": [],
+       "new_errors": [],
+       "undo_steps": 0
+      },
+      "text": "changed: [0 items]\ndoc: fcb-doc:YAlZbxGL8KMjhhbMiGc18w\nfingerprint_after: 441ef4a62c0ab5fdc5f8086eedf028b42c6f5d1f6387a0e02ae9b2aa1e82ee04\nfingerprint_before: 441ef4a62c0ab5fdc5f8086eedf028b42c6f5d1f6387a0e02ae9b2aa1e82ee04\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 30.0\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "recompute",
+     "mcp": "verify_recompute",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "subject": {
+        "failing_objects": []
+       },
+       "checks": [
+        {
+         "id": "recompute.clean",
+         "measured": 0,
+         "expected": 0,
+         "passed": true,
+         "detail": {
+          "message": "no object left in an error state"
+         }
+        }
+       ],
+       "schema": "fcb.validation-report/1",
+       "banner": {
+        "freecad_version": "26.3.0",
+        "element_map_version": 15
+       },
+       "verdict": "OK"
+      },
+      "text": "Recompute clean: no errors.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "harmless",
+     "mcp": "sketch_set_datum",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w",
+      "sketch": "BossProfile",
+      "constraint": "BossRadius",
+      "value": {
+       "value": 4,
+       "unit": "mm"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "441ef4a62c0ab5fdc5f8086eedf028b42c6f5d1f6387a0e02ae9b2aa1e82ee04",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "635d58125ae64a664b268c61b78cc64acf1f283186e3b7591388a9737a89f2ca",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "BossProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           30.0,
+           20.0,
+           30.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 3
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "BossProfile"
+        ]
+       },
+       "sketch": "BossProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "BossProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 1,
+        "constraint_count": 3,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint 635d58125ae6.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "fit",
+     "mcp": "view_fit_viewport",
+     "args": {
+      "doc": "fcb-doc:YAlZbxGL8KMjhhbMiGc18w"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "fitted": true,
+       "document": "BracketPlate",
+       "camera_recorded": true
+      },
+      "text": "fitted the live viewport to 'BracketPlate'",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    }
+   ],
+   "findings": [],
+   "disagreements": [],
+   "errors": [],
+   "capture": "/repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/runner-r0b/captures/TC-03-20.png",
+   "agent_check": "The runner takes no before capture (the test case takes it in edit mode with the Isometric view, in the Given, and again presses Isometric after reopening edit mode, because closing edit mode restores the earlier camera), and the projected external curve is drawn only in Sketcher edit mode: judge the capture as one whole plate 30 mm thick (the committed length), no torn, missing or black face, with the BossProfile circle on its top face; then open BossProfile in edit mode (test case Preconditions), press the `Isometric` push button by its element token and the Fit All toolbar button, wait 8 s, and judge the circle at radius 4 and the external curve along a real plate edge, not hanging in space; no error dialog or red error marker. The script does not check these Thens; check each one in the gate run: Given: whole-document query_dependencies has edge BossProfile -> PlatePad (encoded as the object form) (comparison op); Given: intact state captured (tc-03-20-before.png) (GUI action).",
+   "probe_snapshot": {
+    "freecad_version": "26.3.0",
+    "active_document": "BracketPlate",
+    "documents": [
+     {
+      "modified": true,
+      "name": "BracketPlate",
+      "label": "BracketPlate",
+      "objects": [
+       {
+        "name": "PlateBody",
+        "type": "PartDesign::Body",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 72000.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          40.0,
+          30.0
+         ]
+        },
+        "screen_center": [
+         932,
+         563
+        ]
+       },
+       {
+        "name": "Origin",
+        "type": "App::Origin",
+        "visibility": false,
+        "shape": null,
+        "screen_center": null
+       },
+       {
+        "name": "X_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100,
+          0.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         546,
+         652
+        ]
+       },
+       {
+        "name": "Y_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100,
+          0.0
+         ]
+        },
+        "screen_center": [
+         546,
+         652
+        ]
+       },
+       {
+        "name": "Z_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         546,
+         652
+        ]
+       },
+       {
+        "name": "XY_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          -1e+100,
+          0.0,
+          1e+100,
+          1e+100,
+          0.0
+         ]
+        },
+        "screen_center": [
+         546,
+         652
+        ]
+       },
+       {
+        "name": "XZ_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          0.0,
+          -1e+100,
+          1e+100,
+          0.0,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         546,
+         652
+        ]
+       },
+       {
+        "name": "YZ_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          -1e+100,
+          -1e+100,
+          0.0,
+          1e+100,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         546,
+         652
+        ]
+       },
+       {
+        "name": "Origin001",
+        "type": "App::Point",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         546,
+         652
+        ]
+       },
+       {
+        "name": "PlateProfile",
+        "type": "Sketcher::SketchObject",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          40.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         932,
+         697
+        ]
+       },
+       {
+        "name": "PlatePad",
+        "type": "PartDesign::Pad",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 72000.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          40.0,
+          30.0
+         ]
+        },
+        "screen_center": [
+         932,
+         563
+        ]
+       },
+       {
+        "name": "BossProfile",
+        "type": "Sketcher::SketchObject",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          26.005303640460678,
+          16.001326129942747,
+          30.0,
+          34.0,
+          23.998673870057253,
+          30.0
+         ]
+        },
+        "screen_center": [
+         932,
+         429
+        ]
+       }
+      ]
+     }
+    ],
+    "view": {
+     "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 52.561775 -2.4882698 37.588707\n  orientation 0.74290609 0.30772209 0.59447283  1.2171158\n  nearDistance 0.52295983\n  farDistance 77.656609\n  aspectRatio 1\n  focalDistance 39.051247\n  height 68.755119\n\n}\n",
+     "size": [
+      1334,
+      752
+     ],
+     "visible_size": [
+      1334,
+      752
+     ],
+     "clipped": false,
+     "rect": [
+      266,
+      187,
+      1334,
+      752
+     ]
+    }
+   },
+   "golden": null,
+   "pixel": {
+    "view_box": [
+     260,
+     133,
+     1568,
+     870
+    ],
+    "samples": {
+     "BracketPlate.PlatePad": {
+      "point": [
+       913,
+       501
+      ],
+      "rgb": [
+       159,
+       165,
+       170
+      ],
+      "geometry": true
+     }
+    },
+    "extent": {
+     "box": [
+      532,
+      157,
+      1292,
+      853
+     ],
+     "fraction": 0.9443690637720489,
+     "touches_edge": false
+    }
+   },
+   "verdict": "ESCALATE",
+   "reasons": [
+    "agent check: The runner takes no before capture (the test case takes it in edit mode with the Isometric view, in the Given, and again presses Isometric after reopening edit mode, because closing edit mode restores the earlier camera), and the projected external curve is drawn only in Sketcher edit mode: judge the capture as one whole plate 30 mm thick (the committed length), no torn, missing or black face, with the BossProfile circle on its top face; then open BossProfile in edit mode (test case Preconditions), press the `Isometric` push button by its element token and the Fit All toolbar button, wait 8 s, and judge the circle at radius 4 and the external curve along a real plate edge, not hanging in space; no error dialog or red error marker. The script does not check these Thens; check each one in the gate run: Given: whole-document query_dependencies has edge BossProfile -> PlatePad (encoded as the object form) (comparison op); Given: intact state captured (tc-03-20-before.png) (GUI action)."
+   ],
+   "review": "escalate"
+  },
+  {
+   "id": "TC-04-18",
+   "tc": "TC-04",
+   "title": "feature_pattern occurrences and conditional requirements",
+   "file": "/repo/tests/uat/scenarios/tc-04-18.json",
+   "launch": {},
+   "steps": [
+    {
+     "name": "create",
+     "mcp": "document_create",
+     "args": {
+      "label": "Plate"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+       "name": "Plate",
+       "label": "Plate"
+      },
+      "text": "doc: fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA\nlabel: Plate\nname: Plate"
+     }
+    },
+    {
+     "name": "body",
+     "mcp": "feature_body_create",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "name": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "2980ee29ef79c1f160e98834036bb557169763c7227adeee41c43e70f63a7bc0",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateBody",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": null,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateBody"
+        ]
+       },
+       "feature": "PlateBody",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "PlateBody",
+        "readable": false
+       }
+      },
+      "text": "Mutation committed; fingerprint 2980ee29ef79.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "profile",
+     "mcp": "sketch_create",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "name": "PlateProfile",
+      "plane": "XY",
+      "body": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "2980ee29ef79c1f160e98834036bb557169763c7227adeee41c43e70f63a7bc0",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "12eb0031e3a1a08270a6c2e53f2ba3a303909933bea2d6692810213582799c86",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateProfile"
+        ]
+       },
+       "sketch": "PlateProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "PlateProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 0,
+        "constraint_count": 0,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint 12eb0031e3a1.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "geometry",
+     "mcp": "sketch_add_geometry",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "sketch": "PlateProfile",
+      "geometry": [
+       {
+        "kind": "line_segment",
+        "start": [
+         0,
+         0
+        ],
+        "end": [
+         60,
+         0
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         60,
+         0
+        ],
+        "end": [
+         60,
+         40
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         60,
+         40
+        ],
+        "end": [
+         0,
+         40
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         0,
+         40
+        ],
+        "end": [
+         0,
+         0
+        ]
+       }
+      ],
+      "constraints": [
+       {
+        "type": "Coincident",
+        "first": 0,
+        "first_pos": 2,
+        "second": 1,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 1,
+        "first_pos": 2,
+        "second": 2,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 2,
+        "first_pos": 2,
+        "second": 3,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 3,
+        "first_pos": 2,
+        "second": 0,
+        "second_pos": 1
+       },
+       {
+        "type": "Horizontal",
+        "first": 0
+       },
+       {
+        "type": "Horizontal",
+        "first": 2
+       },
+       {
+        "type": "Vertical",
+        "first": 1
+       },
+       {
+        "type": "Vertical",
+        "first": 3
+       },
+       {
+        "type": "Coincident",
+        "first": 0,
+        "first_pos": 1,
+        "second": -1,
+        "second_pos": 1
+       },
+       {
+        "type": "DistanceX",
+        "first": 0,
+        "first_pos": 1,
+        "second": 0,
+        "second_pos": 2,
+        "value": {
+         "value": 60,
+         "unit": "mm"
+        }
+       },
+       {
+        "type": "DistanceY",
+        "first": 1,
+        "first_pos": 1,
+        "second": 1,
+        "second_pos": 2,
+        "value": {
+         "value": 40,
+         "unit": "mm"
+        }
+       }
+      ]
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "12eb0031e3a1a08270a6c2e53f2ba3a303909933bea2d6692810213582799c86",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "1e431bb295472227e3b0875fb348dd91f68060520b9058e720542e545c28793b",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           30.0,
+           20.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateProfile"
+        ]
+       },
+       "sketch": "PlateProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "PlateProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 4,
+        "constraint_count": 11,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       },
+       "geo_ids": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "constraint_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+       ]
+      },
+      "text": "Mutation committed; fingerprint 1e431bb29547.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "pad",
+     "mcp": "feature_pad",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "body": "PlateBody",
+      "profile": "PlateProfile",
+      "name": "PlatePad",
+      "length": {
+       "value": 5,
+       "unit": "mm"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "1e431bb295472227e3b0875fb348dd91f68060520b9058e720542e545c28793b",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "9d3ba9746aa3b9cf014fd0e0cfbbf9009751684415eae949ff841adc33907470",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateBody",
+          "volume": 12000.0,
+          "area": 5800.0,
+          "com": [
+           30.0,
+           20.0,
+           2.5
+          ]
+         },
+         {
+          "name": "PlatePad",
+          "volume": 12000.0,
+          "area": 5800.0,
+          "com": [
+           30.0,
+           20.0,
+           2.5
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlatePad",
+         "PlateBody"
+        ]
+       },
+       "feature": "PlatePad",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "PlatePad",
+        "readable": true,
+        "body": "PlateBody",
+        "is_tip": true,
+        "shape_summary": {
+         "solid_count": 1,
+         "face_count": 6,
+         "edge_count": 12,
+         "vertex_count": 8,
+         "is_valid": true,
+         "volume": 12000.0,
+         "area": 5800.0,
+         "bbox": [
+          60.0,
+          40.0,
+          5.0
+         ]
+        }
+       }
+      },
+      "text": "Mutation committed; fingerprint 9d3ba9746aa3.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "hole_sketch",
+     "mcp": "sketch_create",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "name": "HoleProfile",
+      "face": {
+       "kind": "mapped_name",
+       "object": "PlatePad",
+       "mapped_name": "Face6"
+      },
+      "body": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "9d3ba9746aa3b9cf014fd0e0cfbbf9009751684415eae949ff841adc33907470",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "e0c4fcda867af7c2e4894c46c85b32b799d47839abcf881aa53789775b042b65",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "HoleProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 1
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "HoleProfile"
+        ]
+       },
+       "sketch": "HoleProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "HoleProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 0,
+        "constraint_count": 0,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint e0c4fcda867a.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "hole_point",
+     "mcp": "sketch_add_geometry",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "sketch": "HoleProfile",
+      "geometry": [
+       {
+        "kind": "point",
+        "start": [
+         10,
+         20
+        ]
+       }
+      ],
+      "constraints": [
+       {
+        "type": "DistanceX",
+        "first": -1,
+        "first_pos": 1,
+        "second": 0,
+        "second_pos": 1,
+        "value": {
+         "value": 10,
+         "unit": "mm"
+        }
+       },
+       {
+        "type": "DistanceY",
+        "first": -1,
+        "first_pos": 1,
+        "second": 0,
+        "second_pos": 1,
+        "value": {
+         "value": 20,
+         "unit": "mm"
+        }
+       }
+      ]
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "e0c4fcda867af7c2e4894c46c85b32b799d47839abcf881aa53789775b042b65",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "ef7001656f3813e4a3b17948506ba3c0bf9ccd4f7bff6ad492c5e47a438ef27d",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "HoleProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           10.0,
+           20.0,
+           5.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 2
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "HoleProfile"
+        ]
+       },
+       "sketch": "HoleProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "HoleProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 1,
+        "constraint_count": 2,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       },
+       "geo_ids": [
+        0
+       ],
+       "constraint_ids": [
+        1,
+        2
+       ]
+      },
+      "text": "Mutation committed; fingerprint ef7001656f38.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "hole",
+     "mcp": "feature_hole",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "body": "PlateBody",
+      "profile": "HoleProfile",
+      "name": "ClearanceHole",
+      "diameter": {
+       "value": 5.5,
+       "unit": "mm"
+      },
+      "depth_type": "ThroughAll"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "ef7001656f3813e4a3b17948506ba3c0bf9ccd4f7bff6ad492c5e47a438ef27d",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "75ba0d8c0717ca1aba14b39ad8348d7f1c40fe3373c20f730e6d761a4ace78b5",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "ClearanceHole",
+          "volume": 11881.21,
+          "area": 5838.88,
+          "com": [
+           30.2,
+           20.0,
+           2.5
+          ]
+         },
+         {
+          "name": "PlateBody",
+          "volume": 11881.21,
+          "area": 5838.88,
+          "com": [
+           30.2,
+           20.0,
+           2.5
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 2
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "ClearanceHole",
+         "PlateBody"
+        ]
+       },
+       "feature": "ClearanceHole",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "ClearanceHole",
+        "readable": true,
+        "body": "PlateBody",
+        "is_tip": true,
+        "shape_summary": {
+         "solid_count": 1,
+         "face_count": 7,
+         "edge_count": 15,
+         "vertex_count": 10,
+         "is_valid": true,
+         "volume": 11881.21,
+         "area": 5838.88,
+         "bbox": [
+          60.0,
+          40.0,
+          5.0
+         ]
+        }
+       }
+      },
+      "text": "Mutation committed; fingerprint 75ba0d8c0717.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "given",
+     "mcp": "verify_shape",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "object": "ClearanceHole"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "subject": {
+        "object": "ClearanceHole"
+       },
+       "checks": [
+        {
+         "id": "shape.volume",
+         "measured": 11881.21,
+         "passed": true
+        },
+        {
+         "id": "shape.bbox",
+         "measured": [
+          60.0,
+          40.0,
+          5.0
+         ],
+         "passed": true
+        },
+        {
+         "id": "shape.solid_count",
+         "measured": 1,
+         "passed": true
+        },
+        {
+         "id": "shape.valid",
+         "measured": true,
+         "passed": true
+        },
+        {
+         "id": "shape.watertight",
+         "measured": true,
+         "passed": true
+        }
+       ],
+       "schema": "fcb.validation-report/1",
+       "banner": {
+        "freecad_version": "26.3.0",
+        "element_map_version": 15,
+        "anchor_frame": {
+         "kind": "global",
+         "ref": null,
+         "entity": null,
+         "origin": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "axes": [
+          [
+           1.0,
+           0.0,
+           0.0
+          ],
+          [
+           0.0,
+           1.0,
+           0.0
+          ],
+          [
+           0.0,
+           0.0,
+           1.0
+          ]
+         ],
+         "units": "mm"
+        }
+       },
+       "verdict": "OK"
+      },
+      "text": "ClearanceHole: shape checks passed (OK).\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "tree_given",
+     "mcp": "query_tree_summary",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "depth": 3
+     },
+     "result": {
+      "text": "OK: 13 objects, 13 shown.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.\nframing: does not fit, cached, served from cache; unverified key component(s): geometry\nv [BODY] PlateBody\n|-- - [ORIGIN] Origin\n|   |-- v [AXIS] X_Axis \"X-axis\"\n|   |-- v [AXIS] Y_Axis \"Y-axis\"\n|   |-- v [AXIS] Z_Axis \"Z-axis\"\n|   |-- v [PLANE] XY_Plane \"XY-plane\"\n|   |-- v [PLANE] XZ_Plane \"XZ-plane\"\n|   |-- v [PLANE] YZ_Plane \"YZ-plane\"\n|   `-- v [POINT] Origin001 \"Origin-Point\"\n|-- - [PAD] PlatePad\n|   `-- v [SKETCH] PlateProfile\n`-- v [HOLE] ClearanceHole *tip\n    `-- v [SKETCH] HoleProfile",
+      "is_error": false
+     }
+    },
+    {
+     "name": "fit_before",
+     "mcp": "view_fit_viewport",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "fitted": true,
+       "document": "Plate",
+       "camera_recorded": true
+      },
+      "text": "fitted the live viewport to 'Plate'",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "one",
+     "mcp": "feature_pattern",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "body": "PlateBody",
+      "name": "OnePattern",
+      "kind": "linear",
+      "direction": {
+       "kind": "mapped_name",
+       "object": "PlateProfile",
+       "mapped_name": "H_Axis"
+      },
+      "length": {
+       "value": 40,
+       "unit": "mm"
+      },
+      "occurrences": 1
+     },
+     "result": {
+      "text": "Input validation error: 1 is less than the minimum of 2",
+      "is_error": true
+     }
+    },
+    {
+     "name": "zero",
+     "mcp": "feature_pattern",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "body": "PlateBody",
+      "name": "ZeroPattern",
+      "kind": "linear",
+      "direction": {
+       "kind": "mapped_name",
+       "object": "PlateProfile",
+       "mapped_name": "H_Axis"
+      },
+      "length": {
+       "value": 40,
+       "unit": "mm"
+      },
+      "occurrences": 0
+     },
+     "result": {
+      "text": "Input validation error: 0 is less than the minimum of 2",
+      "is_error": true
+     }
+    },
+    {
+     "name": "no_direction",
+     "mcp": "feature_pattern",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "body": "PlateBody",
+      "name": "NoDirection",
+      "kind": "linear",
+      "length": {
+       "value": 40,
+       "unit": "mm"
+      },
+      "occurrences": 3
+     },
+     "result": {
+      "text": "Input validation error: 'direction' is a required property",
+      "is_error": true
+     }
+    },
+    {
+     "name": "no_axis",
+     "mcp": "feature_pattern",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "body": "PlateBody",
+      "name": "NoAxis",
+      "kind": "polar",
+      "angle": {
+       "value": 360,
+       "unit": "deg"
+      },
+      "occurrences": 4
+     },
+     "result": {
+      "text": "Input validation error: 'axis' is a required property",
+      "is_error": true
+     }
+    },
+    {
+     "name": "huge",
+     "mcp": "feature_pattern",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "body": "PlateBody",
+      "name": "HugePattern",
+      "kind": "linear",
+      "direction": {
+       "kind": "mapped_name",
+       "object": "PlateProfile",
+       "mapped_name": "H_Axis"
+      },
+      "length": {
+       "value": 40,
+       "unit": "mm"
+      },
+      "occurrences": 5000
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "INVALID_INPUT",
+      "detail": {
+       "code": "INVALID_INPUT",
+       "message": "occurrences must be an integer between 2 and 1000, got 5000",
+       "data": {
+        "exception": "ValidationError",
+        "traceback": "Traceback (most recent call last):\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py\", line 171, in _invoke\n    return method.handler(**params)\n           ~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py\", line 2090, in handler\n    envelope = raw(**params)\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py\", line 618, in <lambda>\n    return lambda **p: fn(doc_registry, **p)\n                       ~~^^^^^^^^^^^^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/features.py\", line 1944, in feature_pattern\n    raise ValidationError(\n        f\"occurrences must be an integer between 2 and {_MAX_OCCURRENCES}, got {occurrences!r}\"\n    )\nfreecad_buddy.usecases.documents.ValidationError: occurrences must be an integer between 2 and 1000, got 5000\n"
+       }
+      },
+      "structured_content": {},
+      "text": ""
+     }
+    },
+    {
+     "name": "tree",
+     "mcp": "query_tree_summary",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA",
+      "depth": 3
+     },
+     "result": {
+      "text": "OK: 13 objects, 13 shown.\nframing: fits, ratio 0.95, computed\nv [BODY] PlateBody\n|-- - [ORIGIN] Origin\n|   |-- v [AXIS] X_Axis \"X-axis\"\n|   |-- v [AXIS] Y_Axis \"Y-axis\"\n|   |-- v [AXIS] Z_Axis \"Z-axis\"\n|   |-- v [PLANE] XY_Plane \"XY-plane\"\n|   |-- v [PLANE] XZ_Plane \"XZ-plane\"\n|   |-- v [PLANE] YZ_Plane \"YZ-plane\"\n|   `-- v [POINT] Origin001 \"Origin-Point\"\n|-- - [PAD] PlatePad\n|   `-- v [SKETCH] PlateProfile\n`-- v [HOLE] ClearanceHole *tip\n    `-- v [SKETCH] HoleProfile",
+      "is_error": false
+     }
+    },
+    {
+     "name": "side",
+     "mcp": "document_create",
+     "args": {
+      "label": "PatternValid"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+       "name": "PatternValid",
+       "label": "PatternValid"
+      },
+      "text": "doc: fcb-doc:BHerZeouA7zU7DljMqg0UA\nlabel: PatternValid\nname: PatternValid"
+     }
+    },
+    {
+     "name": "side_body",
+     "mcp": "feature_body_create",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+      "name": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "2980ee29ef79c1f160e98834036bb557169763c7227adeee41c43e70f63a7bc0",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateBody",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": null,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateBody"
+        ]
+       },
+       "feature": "PlateBody",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "PlateBody",
+        "readable": false
+       }
+      },
+      "text": "Mutation committed; fingerprint 2980ee29ef79.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "side_profile",
+     "mcp": "sketch_create",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+      "name": "PlateProfile",
+      "plane": "XY",
+      "body": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "2980ee29ef79c1f160e98834036bb557169763c7227adeee41c43e70f63a7bc0",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "12eb0031e3a1a08270a6c2e53f2ba3a303909933bea2d6692810213582799c86",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateProfile"
+        ]
+       },
+       "sketch": "PlateProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "PlateProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 0,
+        "constraint_count": 0,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint 12eb0031e3a1.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "side_geometry",
+     "mcp": "sketch_add_geometry",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+      "sketch": "PlateProfile",
+      "geometry": [
+       {
+        "kind": "line_segment",
+        "start": [
+         0,
+         0
+        ],
+        "end": [
+         60,
+         0
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         60,
+         0
+        ],
+        "end": [
+         60,
+         40
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         60,
+         40
+        ],
+        "end": [
+         0,
+         40
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         0,
+         40
+        ],
+        "end": [
+         0,
+         0
+        ]
+       }
+      ],
+      "constraints": [
+       {
+        "type": "Coincident",
+        "first": 0,
+        "first_pos": 2,
+        "second": 1,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 1,
+        "first_pos": 2,
+        "second": 2,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 2,
+        "first_pos": 2,
+        "second": 3,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 3,
+        "first_pos": 2,
+        "second": 0,
+        "second_pos": 1
+       },
+       {
+        "type": "Horizontal",
+        "first": 0
+       },
+       {
+        "type": "Horizontal",
+        "first": 2
+       },
+       {
+        "type": "Vertical",
+        "first": 1
+       },
+       {
+        "type": "Vertical",
+        "first": 3
+       },
+       {
+        "type": "Coincident",
+        "first": 0,
+        "first_pos": 1,
+        "second": -1,
+        "second_pos": 1
+       },
+       {
+        "type": "DistanceX",
+        "first": 0,
+        "first_pos": 1,
+        "second": 0,
+        "second_pos": 2,
+        "value": {
+         "value": 60,
+         "unit": "mm"
+        }
+       },
+       {
+        "type": "DistanceY",
+        "first": 1,
+        "first_pos": 1,
+        "second": 1,
+        "second_pos": 2,
+        "value": {
+         "value": 40,
+         "unit": "mm"
+        }
+       }
+      ]
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "12eb0031e3a1a08270a6c2e53f2ba3a303909933bea2d6692810213582799c86",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "1e431bb295472227e3b0875fb348dd91f68060520b9058e720542e545c28793b",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           30.0,
+           20.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlateProfile"
+        ]
+       },
+       "sketch": "PlateProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "PlateProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 4,
+        "constraint_count": 11,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       },
+       "geo_ids": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "constraint_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+       ]
+      },
+      "text": "Mutation committed; fingerprint 1e431bb29547.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "side_pad",
+     "mcp": "feature_pad",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+      "body": "PlateBody",
+      "profile": "PlateProfile",
+      "name": "PlatePad",
+      "length": {
+       "value": 5,
+       "unit": "mm"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "1e431bb295472227e3b0875fb348dd91f68060520b9058e720542e545c28793b",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "9d3ba9746aa3b9cf014fd0e0cfbbf9009751684415eae949ff841adc33907470",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "PlateBody",
+          "volume": 12000.0,
+          "area": 5800.0,
+          "com": [
+           30.0,
+           20.0,
+           2.5
+          ]
+         },
+         {
+          "name": "PlatePad",
+          "volume": 12000.0,
+          "area": 5800.0,
+          "com": [
+           30.0,
+           20.0,
+           2.5
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "PlatePad",
+         "PlateBody"
+        ]
+       },
+       "feature": "PlatePad",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "PlatePad",
+        "readable": true,
+        "body": "PlateBody",
+        "is_tip": true,
+        "shape_summary": {
+         "solid_count": 1,
+         "face_count": 6,
+         "edge_count": 12,
+         "vertex_count": 8,
+         "is_valid": true,
+         "volume": 12000.0,
+         "area": 5800.0,
+         "bbox": [
+          60.0,
+          40.0,
+          5.0
+         ]
+        }
+       }
+      },
+      "text": "Mutation committed; fingerprint 9d3ba9746aa3.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "side_hole_sketch",
+     "mcp": "sketch_create",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+      "name": "HoleProfile",
+      "face": {
+       "kind": "mapped_name",
+       "object": "PlatePad",
+       "mapped_name": "Face6"
+      },
+      "body": "PlateBody"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "9d3ba9746aa3b9cf014fd0e0cfbbf9009751684415eae949ff841adc33907470",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "e0c4fcda867af7c2e4894c46c85b32b799d47839abcf881aa53789775b042b65",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "HoleProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 1
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "HoleProfile"
+        ]
+       },
+       "sketch": "HoleProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "HoleProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 0,
+        "constraint_count": 0,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint e0c4fcda867a.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "side_hole_point",
+     "mcp": "sketch_add_geometry",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+      "sketch": "HoleProfile",
+      "geometry": [
+       {
+        "kind": "point",
+        "start": [
+         10,
+         20
+        ]
+       }
+      ],
+      "constraints": [
+       {
+        "type": "DistanceX",
+        "first": -1,
+        "first_pos": 1,
+        "second": 0,
+        "second_pos": 1,
+        "value": {
+         "value": 10,
+         "unit": "mm"
+        }
+       },
+       {
+        "type": "DistanceY",
+        "first": -1,
+        "first_pos": 1,
+        "second": 0,
+        "second_pos": 1,
+        "value": {
+         "value": 20,
+         "unit": "mm"
+        }
+       }
+      ]
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "e0c4fcda867af7c2e4894c46c85b32b799d47839abcf881aa53789775b042b65",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "ef7001656f3813e4a3b17948506ba3c0bf9ccd4f7bff6ad492c5e47a438ef27d",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "HoleProfile",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           10.0,
+           20.0,
+           5.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 2
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "HoleProfile"
+        ]
+       },
+       "sketch": "HoleProfile",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "HoleProfile",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 1,
+        "constraint_count": 2,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       },
+       "geo_ids": [
+        0
+       ],
+       "constraint_ids": [
+        1,
+        2
+       ]
+      },
+      "text": "Mutation committed; fingerprint ef7001656f38.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "side_hole",
+     "mcp": "feature_hole",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+      "body": "PlateBody",
+      "profile": "HoleProfile",
+      "name": "ClearanceHole",
+      "diameter": {
+       "value": 5.5,
+       "unit": "mm"
+      },
+      "depth_type": "ThroughAll"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "ef7001656f3813e4a3b17948506ba3c0bf9ccd4f7bff6ad492c5e47a438ef27d",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "75ba0d8c0717ca1aba14b39ad8348d7f1c40fe3373c20f730e6d761a4ace78b5",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "ClearanceHole",
+          "volume": 11881.21,
+          "area": 5838.88,
+          "com": [
+           30.2,
+           20.0,
+           2.5
+          ]
+         },
+         {
+          "name": "PlateBody",
+          "volume": 11881.21,
+          "area": 5838.88,
+          "com": [
+           30.2,
+           20.0,
+           2.5
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 2
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "ClearanceHole",
+         "PlateBody"
+        ]
+       },
+       "feature": "ClearanceHole",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "ClearanceHole",
+        "readable": true,
+        "body": "PlateBody",
+        "is_tip": true,
+        "shape_summary": {
+         "solid_count": 1,
+         "face_count": 7,
+         "edge_count": 15,
+         "vertex_count": 10,
+         "is_valid": true,
+         "volume": 11881.21,
+         "area": 5838.88,
+         "bbox": [
+          60.0,
+          40.0,
+          5.0
+         ]
+        }
+       }
+      },
+      "text": "Mutation committed; fingerprint 75ba0d8c0717.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "valid",
+     "mcp": "feature_pattern",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+      "body": "PlateBody",
+      "name": "ValidPattern",
+      "kind": "linear",
+      "direction": {
+       "kind": "mapped_name",
+       "object": "PlateProfile",
+       "mapped_name": "H_Axis"
+      },
+      "length": {
+       "value": 40,
+       "unit": "mm"
+      },
+      "occurrences": 2
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "75ba0d8c0717ca1aba14b39ad8348d7f1c40fe3373c20f730e6d761a4ace78b5",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "ea2910978e65839b84ff687d17100a544e64fbcb2cf24bc0d91ce61777843ef2",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "ValidPattern",
+          "volume": 11762.42,
+          "area": 5877.75,
+          "com": [
+           30.0,
+           20.0,
+           2.5
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "PASS": 3
+          },
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "ValidPattern",
+         "PlateBody"
+        ]
+       },
+       "feature": "ValidPattern",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "ValidPattern",
+        "readable": true,
+        "body": "PlateBody",
+        "is_tip": false,
+        "shape_summary": {
+         "solid_count": 1,
+         "face_count": 8,
+         "edge_count": 18,
+         "vertex_count": 12,
+         "is_valid": true,
+         "volume": 11762.42,
+         "area": 5877.75,
+         "bbox": [
+          60.0,
+          40.0,
+          5.0
+         ]
+        }
+       }
+      },
+      "text": "Mutation committed; fingerprint ea2910978e65.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "side_close",
+     "mcp": "document_close",
+     "args": {
+      "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:BHerZeouA7zU7DljMqg0UA",
+       "name": "PatternValid",
+       "closed": true
+      },
+      "text": "Closed PatternValid (doc=fcb-doc:BHerZeouA7zU7DljMqg0UA)."
+     }
+    },
+    {
+     "name": "fit",
+     "mcp": "view_fit_viewport",
+     "args": {
+      "doc": "fcb-doc:i2cXfI0n8ZbzMhBZmt9EvA"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "fitted": true,
+       "document": "Plate",
+       "camera_recorded": true
+      },
+      "text": "fitted the live viewport to 'Plate'",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    }
+   ],
+   "findings": [],
+   "disagreements": [],
+   "errors": [],
+   "capture": "/repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/runner-r0b/captures/TC-04-18.png",
+   "agent_check": "The runner takes no before capture: capture the plate after the first fit, before the refused calls, and compare it with the runner's capture; the hole count must be one in both, any extra bore means a refused pattern partly ran.",
+   "probe_snapshot": {
+    "freecad_version": "26.3.0",
+    "active_document": "Plate",
+    "documents": [
+     {
+      "modified": true,
+      "name": "Plate",
+      "label": "Plate",
+      "objects": [
+       {
+        "name": "PlateBody",
+        "type": "PartDesign::Body",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 11881.208527786135,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          40.0,
+          5.0
+         ]
+        },
+        "screen_center": [
+         932,
+         563
+        ]
+       },
+       {
+        "name": "Origin",
+        "type": "App::Origin",
+        "visibility": false,
+        "shape": null,
+        "screen_center": null
+       },
+       {
+        "name": "X_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100,
+          0.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         370,
+         530
+        ]
+       },
+       {
+        "name": "Y_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100,
+          0.0
+         ]
+        },
+        "screen_center": [
+         370,
+         530
+        ]
+       },
+       {
+        "name": "Z_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         370,
+         530
+        ]
+       },
+       {
+        "name": "XY_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          -1e+100,
+          0.0,
+          1e+100,
+          1e+100,
+          0.0
+         ]
+        },
+        "screen_center": [
+         370,
+         530
+        ]
+       },
+       {
+        "name": "XZ_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          0.0,
+          -1e+100,
+          1e+100,
+          0.0,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         370,
+         530
+        ]
+       },
+       {
+        "name": "YZ_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          -1e+100,
+          -1e+100,
+          0.0,
+          1e+100,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         370,
+         530
+        ]
+       },
+       {
+        "name": "Origin001",
+        "type": "App::Point",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         370,
+         530
+        ]
+       },
+       {
+        "name": "PlateProfile",
+        "type": "Sketcher::SketchObject",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          40.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         932,
+         595
+        ]
+       },
+       {
+        "name": "PlatePad",
+        "type": "PartDesign::Pad",
+        "visibility": false,
+        "shape": {
+         "valid": true,
+         "volume": 12000.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          40.0,
+          5.0
+         ]
+        },
+        "screen_center": [
+         932,
+         563
+        ]
+       },
+       {
+        "name": "HoleProfile",
+        "type": "Sketcher::SketchObject",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          10.0,
+          20.0,
+          5.0,
+          10.0,
+          20.0,
+          5.0
+         ]
+        },
+        "screen_center": [
+         707,
+         400
+        ]
+       },
+       {
+        "name": "ClearanceHole",
+        "type": "PartDesign::Hole",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 11881.208527786135,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          40.0,
+          5.0
+         ]
+        },
+        "screen_center": [
+         932,
+         563
+        ]
+       }
+      ]
+     }
+    ],
+    "view": {
+     "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 50.881008 -0.81297874 23.405933\n  orientation 0.74290609 0.30772209 0.59447283  1.2171158\n  nearDistance 4.8263607\n  farDistance 67.520439\n  aspectRatio 1\n  focalDistance 36.142082\n  height 47.292301\n\n}\n",
+     "size": [
+      1334,
+      752
+     ],
+     "visible_size": [
+      1334,
+      752
+     ],
+     "clipped": false,
+     "rect": [
+      266,
+      187,
+      1334,
+      752
+     ]
+    }
+   },
+   "golden": null,
+   "pixel": {
+    "view_box": [
+     260,
+     133,
+     1568,
+     870
+    ],
+    "samples": {
+     "Plate.ClearanceHole": {
+      "point": [
+       913,
+       501
+      ],
+      "rgb": [
+       159,
+       165,
+       170
+      ],
+      "geometry": true
+     }
+    },
+    "extent": {
+     "box": [
+      364,
+      157,
+      1468,
+      853
+     ],
+     "fraction": 0.9443690637720489,
+     "touches_edge": false
+    }
+   },
+   "verdict": "ESCALATE",
+   "reasons": [
+    "agent check: The runner takes no before capture: capture the plate after the first fit, before the refused calls, and compare it with the runner's capture; the hole count must be one in both, any extra bore means a refused pattern partly ran."
+   ],
+   "review": "escalate"
+  },
+  {
+   "id": "TC-05-08",
+   "tc": "TC-05",
+   "title": "Undo unavailable is recorded, not misread as the #6031 defect",
+   "file": "/repo/tests/uat/scenarios/tc-05-08.json",
+   "launch": {
+    "FREECAD_BUDDY_AUTO_APPROVE": "0"
+   },
+   "steps": [
+    {
+     "name": "create",
+     "mcp": "document_create",
+     "args": {
+      "label": "TC0508"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+       "name": "TC0508",
+       "label": "TC0508"
+      },
+      "text": "doc: fcb-doc:uSfoBYY_N5JOKL-zCmPuUw\nlabel: TC0508\nname: TC0508"
+     }
+    },
+    {
+     "name": "prev_body",
+     "mcp": "preview_dry_run",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "operation": {
+       "tool": "feature_body_create",
+       "args": {
+        "name": "Body"
+       }
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6ImQxMmJmMjNmMDljZDY1ODI2ODZhZWM0YTQzZThlYmZhZTczMDIwYThlNGI1NWM3M2NhYzBjYWY3YmJjYzQzY2IiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTUsImZpbmdlcnByaW50X2JlZm9yZSI6IjRmNTNjZGExOGMyYmFhMGMwMzU0YmI1ZjlhM2VjYmU1ZWQxMmFiNGQ4ZTExYmE4NzNjMmYxMTE2MTIwMmI5NDUiLCJqdGkiOiJ4TDJyVVBwYUZMSjlUUjNJS3U0d2lBIiwidG9vbCI6ImZlYXR1cmVfYm9keV9jcmVhdGUifQ.gj6yr71ropi5thmD9ZkAOs8SKQeXAjAL-r5gppT5jtk",
+       "diff": {
+        "schema": "fcb.geometry-diff/2",
+        "op": {
+         "tool": "feature_body_create"
+        },
+        "doc": {
+         "handle": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+        },
+        "deltas": {
+         "volume": {
+          "before": 0.0,
+          "after": 0.0,
+          "delta": 0.0,
+          "units": "mm^3"
+         },
+         "area": {
+          "before": 0.0,
+          "after": 0.0,
+          "delta": 0.0,
+          "units": "mm^2"
+         },
+         "bbox": {
+          "before": [
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0
+          ],
+          "after": [
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0
+          ],
+          "center_shift": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "units": "mm"
+         },
+         "com": {
+          "before": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "after": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "shift": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "units": "mm"
+         }
+        },
+        "counts": {
+         "faces": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         },
+         "edges": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         },
+         "vertices": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         },
+         "solids": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         }
+        },
+        "touched": [
+         "Body"
+        ],
+        "new": [
+         "Body",
+         "Origin",
+         "Origin001",
+         "XY_Plane",
+         "XZ_Plane",
+         "X_Axis",
+         "YZ_Plane",
+         "Y_Axis",
+         "Z_Axis"
+        ],
+        "deleted": [],
+        "validity": {
+         "is_valid": true,
+         "recompute_clean": true,
+         "recompute_errors": [],
+         "pre_existing_errors": [],
+         "status": "OK",
+         "explanation": null
+        },
+        "tnp_precheck": {
+         "status": "CLEAN",
+         "element_map_version": "15.70200.5",
+         "counts": {},
+         "findings": []
+        },
+        "fingerprint_before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "render": {
+         "available": true,
+         "reason": null
+        }
+       },
+       "expires_at": "2026-12-09T17:09:55.652896+00:00"
+      },
+      "text": "Preview: volume +0.0 mm^3, faces +0, valid=True, tnp=CLEAN.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "body",
+     "mcp": "feature_body_create",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "name": "Body",
+      "confirm": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6ImQxMmJmMjNmMDljZDY1ODI2ODZhZWM0YTQzZThlYmZhZTczMDIwYThlNGI1NWM3M2NhYzBjYWY3YmJjYzQzY2IiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTUsImZpbmdlcnByaW50X2JlZm9yZSI6IjRmNTNjZGExOGMyYmFhMGMwMzU0YmI1ZjlhM2VjYmU1ZWQxMmFiNGQ4ZTExYmE4NzNjMmYxMTE2MTIwMmI5NDUiLCJqdGkiOiJ4TDJyVVBwYUZMSjlUUjNJS3U0d2lBIiwidG9vbCI6ImZlYXR1cmVfYm9keV9jcmVhdGUifQ.gj6yr71ropi5thmD9ZkAOs8SKQeXAjAL-r5gppT5jtk"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "283569b3f78233cacadd208e597407eecb7eefe09151a7e7d7e9914a912d0338",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "Body",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": null,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "Body"
+        ]
+       },
+       "feature": "Body",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "Body",
+        "readable": false
+       }
+      },
+      "text": "Mutation committed; fingerprint 283569b3f782.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "prev_sketch",
+     "mcp": "preview_dry_run",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "operation": {
+       "tool": "sketch_create",
+       "args": {
+        "name": "Sketch",
+        "plane": "XY",
+        "body": "Body"
+       }
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6IjM2NjA4YWNlZjU3ZjUyOTdiZWM2YzNjYWQwMGQyNjE4N2QxMzQzYmY1N2ZmMjI0ZDI4NzVlNWE0Y2E3YWJiMmYiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTYsImZpbmdlcnByaW50X2JlZm9yZSI6IjI4MzU2OWIzZjc4MjMzY2FjYWRkMjA4ZTU5NzQwN2VlY2I3ZWVmZTA5MTUxYTdlN2Q3ZTk5MTRhOTEyZDAzMzgiLCJqdGkiOiJNck5LSzhuM181TVdtVjVxTFR5Q1N3IiwidG9vbCI6InNrZXRjaF9jcmVhdGUifQ.OvbKaIAVq0jIhVRQrIH1BQA0HDTbXIlGAO6qQUcP8Aw",
+       "diff": {
+        "schema": "fcb.geometry-diff/2",
+        "op": {
+         "tool": "sketch_create"
+        },
+        "doc": {
+         "handle": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+        },
+        "deltas": {
+         "volume": {
+          "before": 0.0,
+          "after": 0.0,
+          "delta": 0.0,
+          "units": "mm^3"
+         },
+         "area": {
+          "before": 0.0,
+          "after": 0.0,
+          "delta": 0.0,
+          "units": "mm^2"
+         },
+         "bbox": {
+          "before": [
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0
+          ],
+          "after": [
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0
+          ],
+          "center_shift": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "units": "mm"
+         },
+         "com": {
+          "before": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "after": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "shift": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "units": "mm"
+         }
+        },
+        "counts": {
+         "faces": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         },
+         "edges": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         },
+         "vertices": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         },
+         "solids": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         }
+        },
+        "touched": [
+         "Sketch"
+        ],
+        "new": [
+         "Sketch"
+        ],
+        "deleted": [],
+        "validity": {
+         "is_valid": true,
+         "recompute_clean": true,
+         "recompute_errors": [],
+         "pre_existing_errors": [],
+         "status": "OK",
+         "explanation": null
+        },
+        "tnp_precheck": {
+         "status": "CLEAN",
+         "element_map_version": "15.70200.5",
+         "counts": {},
+         "findings": []
+        },
+        "fingerprint_before": "283569b3f78233cacadd208e597407eecb7eefe09151a7e7d7e9914a912d0338",
+        "render": {
+         "available": true,
+         "reason": null
+        }
+       },
+       "expires_at": "2026-12-09T17:09:56.390515+00:00"
+      },
+      "text": "Preview: volume +0.0 mm^3, faces +0, valid=True, tnp=CLEAN.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "sketch",
+     "mcp": "sketch_create",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "name": "Sketch",
+      "plane": "XY",
+      "body": "Body",
+      "confirm": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6IjM2NjA4YWNlZjU3ZjUyOTdiZWM2YzNjYWQwMGQyNjE4N2QxMzQzYmY1N2ZmMjI0ZDI4NzVlNWE0Y2E3YWJiMmYiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTYsImZpbmdlcnByaW50X2JlZm9yZSI6IjI4MzU2OWIzZjc4MjMzY2FjYWRkMjA4ZTU5NzQwN2VlY2I3ZWVmZTA5MTUxYTdlN2Q3ZTk5MTRhOTEyZDAzMzgiLCJqdGkiOiJNck5LSzhuM181TVdtVjVxTFR5Q1N3IiwidG9vbCI6InNrZXRjaF9jcmVhdGUifQ.OvbKaIAVq0jIhVRQrIH1BQA0HDTbXIlGAO6qQUcP8Aw"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "283569b3f78233cacadd208e597407eecb7eefe09151a7e7d7e9914a912d0338",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "3f7a8ffb0fe0fe06c48e09d4811fa3eafa0f37f4b81c5999e921d225fbcbf4b2",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "Sketch",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "Sketch"
+        ]
+       },
+       "sketch": "Sketch",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "Sketch",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 0,
+        "constraint_count": 0,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       }
+      },
+      "text": "Mutation committed; fingerprint 3f7a8ffb0fe0.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "prev_geometry",
+     "mcp": "preview_dry_run",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "operation": {
+       "tool": "sketch_add_geometry",
+       "args": {
+        "sketch": "Sketch",
+        "geometry": [
+         {
+          "kind": "line_segment",
+          "start": [
+           0,
+           0
+          ],
+          "end": [
+           20,
+           0
+          ]
+         },
+         {
+          "kind": "line_segment",
+          "start": [
+           20,
+           0
+          ],
+          "end": [
+           20,
+           20
+          ]
+         },
+         {
+          "kind": "line_segment",
+          "start": [
+           20,
+           20
+          ],
+          "end": [
+           0,
+           20
+          ]
+         },
+         {
+          "kind": "line_segment",
+          "start": [
+           0,
+           20
+          ],
+          "end": [
+           0,
+           0
+          ]
+         }
+        ],
+        "constraints": [
+         {
+          "type": "Coincident",
+          "first": 0,
+          "first_pos": 2,
+          "second": 1,
+          "second_pos": 1
+         },
+         {
+          "type": "Coincident",
+          "first": 1,
+          "first_pos": 2,
+          "second": 2,
+          "second_pos": 1
+         },
+         {
+          "type": "Coincident",
+          "first": 2,
+          "first_pos": 2,
+          "second": 3,
+          "second_pos": 1
+         },
+         {
+          "type": "Coincident",
+          "first": 3,
+          "first_pos": 2,
+          "second": 0,
+          "second_pos": 1
+         },
+         {
+          "type": "Horizontal",
+          "first": 0
+         },
+         {
+          "type": "Horizontal",
+          "first": 2
+         },
+         {
+          "type": "Vertical",
+          "first": 1
+         },
+         {
+          "type": "Vertical",
+          "first": 3
+         },
+         {
+          "type": "Coincident",
+          "first": 0,
+          "first_pos": 1,
+          "second": -1,
+          "second_pos": 1
+         },
+         {
+          "type": "DistanceX",
+          "first": 0,
+          "value": {
+           "value": 20,
+           "unit": "mm"
+          }
+         },
+         {
+          "type": "DistanceY",
+          "first": 1,
+          "value": {
+           "value": 20,
+           "unit": "mm"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6ImFjMThlMWMwMWZiMDBhZThmMmFjNTYxZWM0ZTIxODNkM2VmMjk5YjQzNGE2MDJiODQzZTMzMDgyMjVlMjE1NDUiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTcsImZpbmdlcnByaW50X2JlZm9yZSI6IjNmN2E4ZmZiMGZlMGZlMDZjNDhlMDlkNDgxMWZhM2VhZmEwZjM3ZjRiODFjNTk5OWU5MjFkMjI1ZmJjYmY0YjIiLCJqdGkiOiJlZkpQZF91aW8wblU1YVprMUxYbnNnIiwidG9vbCI6InNrZXRjaF9hZGRfZ2VvbWV0cnkifQ.RO_gX2EuDdXeMPK6OXdItahEAw7OD6-omDoHBXv3ZwA",
+       "diff": {
+        "schema": "fcb.geometry-diff/2",
+        "op": {
+         "tool": "sketch_add_geometry"
+        },
+        "doc": {
+         "handle": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+        },
+        "deltas": {
+         "volume": {
+          "before": 0.0,
+          "after": 0.0,
+          "delta": 0.0,
+          "units": "mm^3"
+         },
+         "area": {
+          "before": 0.0,
+          "after": 0.0,
+          "delta": 0.0,
+          "units": "mm^2"
+         },
+         "bbox": {
+          "before": [
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0,
+           0.0
+          ],
+          "after": [
+           0.0,
+           0.0,
+           0.0,
+           20.0,
+           20.0,
+           0.0
+          ],
+          "center_shift": [
+           10.0,
+           10.0,
+           0.0
+          ],
+          "units": "mm"
+         },
+         "com": {
+          "before": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "after": [
+           10.0,
+           10.0,
+           0.0
+          ],
+          "shift": [
+           10.0,
+           10.0,
+           0.0
+          ],
+          "units": "mm"
+         }
+        },
+        "counts": {
+         "faces": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         },
+         "edges": {
+          "before": 0,
+          "after": 4,
+          "delta": 4
+         },
+         "vertices": {
+          "before": 0,
+          "after": 4,
+          "delta": 4
+         },
+         "solids": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+         }
+        },
+        "touched": [
+         "Sketch"
+        ],
+        "new": [],
+        "deleted": [],
+        "validity": {
+         "is_valid": true,
+         "recompute_clean": true,
+         "recompute_errors": [],
+         "pre_existing_errors": [],
+         "status": "OK",
+         "explanation": null
+        },
+        "tnp_precheck": {
+         "status": "CLEAN",
+         "element_map_version": "15.70200.5",
+         "counts": {},
+         "findings": []
+        },
+        "fingerprint_before": "3f7a8ffb0fe0fe06c48e09d4811fa3eafa0f37f4b81c5999e921d225fbcbf4b2",
+        "render": {
+         "available": true,
+         "reason": null
+        }
+       },
+       "expires_at": "2026-12-09T17:09:57.188419+00:00"
+      },
+      "text": "Preview: volume +0.0 mm^3, faces +0, valid=True, tnp=CLEAN.",
+      "framing": {
+       "fits": null,
+       "ratio": null,
+       "checked": "unavailable",
+       "stale_reason": "no visible shape-bearing objects to measure"
+      }
+     }
+    },
+    {
+     "name": "geometry",
+     "mcp": "sketch_add_geometry",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "sketch": "Sketch",
+      "geometry": [
+       {
+        "kind": "line_segment",
+        "start": [
+         0,
+         0
+        ],
+        "end": [
+         20,
+         0
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         20,
+         0
+        ],
+        "end": [
+         20,
+         20
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         20,
+         20
+        ],
+        "end": [
+         0,
+         20
+        ]
+       },
+       {
+        "kind": "line_segment",
+        "start": [
+         0,
+         20
+        ],
+        "end": [
+         0,
+         0
+        ]
+       }
+      ],
+      "constraints": [
+       {
+        "type": "Coincident",
+        "first": 0,
+        "first_pos": 2,
+        "second": 1,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 1,
+        "first_pos": 2,
+        "second": 2,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 2,
+        "first_pos": 2,
+        "second": 3,
+        "second_pos": 1
+       },
+       {
+        "type": "Coincident",
+        "first": 3,
+        "first_pos": 2,
+        "second": 0,
+        "second_pos": 1
+       },
+       {
+        "type": "Horizontal",
+        "first": 0
+       },
+       {
+        "type": "Horizontal",
+        "first": 2
+       },
+       {
+        "type": "Vertical",
+        "first": 1
+       },
+       {
+        "type": "Vertical",
+        "first": 3
+       },
+       {
+        "type": "Coincident",
+        "first": 0,
+        "first_pos": 1,
+        "second": -1,
+        "second_pos": 1
+       },
+       {
+        "type": "DistanceX",
+        "first": 0,
+        "value": {
+         "value": 20,
+         "unit": "mm"
+        }
+       },
+       {
+        "type": "DistanceY",
+        "first": 1,
+        "value": {
+         "value": 20,
+         "unit": "mm"
+        }
+       }
+      ],
+      "confirm": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6ImFjMThlMWMwMWZiMDBhZThmMmFjNTYxZWM0ZTIxODNkM2VmMjk5YjQzNGE2MDJiODQzZTMzMDgyMjVlMjE1NDUiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTcsImZpbmdlcnByaW50X2JlZm9yZSI6IjNmN2E4ZmZiMGZlMGZlMDZjNDhlMDlkNDgxMWZhM2VhZmEwZjM3ZjRiODFjNTk5OWU5MjFkMjI1ZmJjYmY0YjIiLCJqdGkiOiJlZkpQZF91aW8wblU1YVprMUxYbnNnIiwidG9vbCI6InNrZXRjaF9hZGRfZ2VvbWV0cnkifQ.RO_gX2EuDdXeMPK6OXdItahEAw7OD6-omDoHBXv3ZwA"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "3f7a8ffb0fe0fe06c48e09d4811fa3eafa0f37f4b81c5999e921d225fbcbf4b2",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "9a2ff54f606c8c8c48344c97766074d355f35014a273911915cf38c14a3b3a8a",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "Sketch",
+          "volume": 0.0,
+          "area": 0.0,
+          "com": [
+           10.0,
+           10.0,
+           0.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "Sketch"
+        ]
+       },
+       "sketch": "Sketch",
+       "sketch_state": {
+        "schema": "fcb.sketch-state/1",
+        "sketch": "Sketch",
+        "readable": true,
+        "dof": 0,
+        "fully_constrained": true,
+        "geometry_count": 4,
+        "constraint_count": 11,
+        "conflicting": [],
+        "malformed": [],
+        "redundant": [],
+        "partially_redundant": [],
+        "solver_status_code": 0
+       },
+       "geo_ids": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "constraint_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+       ]
+      },
+      "text": "Mutation committed; fingerprint 9a2ff54f606c.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "prev_pad",
+     "mcp": "preview_dry_run",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "operation": {
+       "tool": "feature_pad",
+       "args": {
+        "body": "Body",
+        "profile": "Sketch",
+        "name": "Pad",
+        "length": {
+         "value": 30,
+         "unit": "mm"
+        }
+       }
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6IjZmNjljNWQyMjlhNjE0NDJmYWUzZDIxNWU5M2ZiYzRlZDZlMTdmYjkyOGMxNDBmMTQxYTJjYTBhNWIyYjVlZWMiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTcsImZpbmdlcnByaW50X2JlZm9yZSI6IjlhMmZmNTRmNjA2YzhjOGM0ODM0NGM5Nzc2NjA3NGQzNTVmMzUwMTRhMjczOTExOTE1Y2YzOGMxNGEzYjNhOGEiLCJqdGkiOiJUUmIwczBVR1p2UXlSMTZJSkZyQXZRIiwidG9vbCI6ImZlYXR1cmVfcGFkIn0.6mJ8j9uaf_nxdnkYxWWTc_ZFnq1FtTVeJq8O7XDr8RI",
+       "diff": {
+        "schema": "fcb.geometry-diff/2",
+        "op": {
+         "tool": "feature_pad"
+        },
+        "doc": {
+         "handle": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+        },
+        "deltas": {
+         "volume": {
+          "before": 0.0,
+          "after": 12000.0,
+          "delta": 12000.0,
+          "units": "mm^3"
+         },
+         "area": {
+          "before": 0.0,
+          "after": 3200.0,
+          "delta": 3200.0,
+          "units": "mm^2"
+         },
+         "bbox": {
+          "before": [
+           0.0,
+           0.0,
+           0.0,
+           20.0,
+           20.0,
+           0.0
+          ],
+          "after": [
+           0.0,
+           0.0,
+           0.0,
+           20.0,
+           20.0,
+           30.0
+          ],
+          "center_shift": [
+           0.0,
+           0.0,
+           15.0
+          ],
+          "units": "mm"
+         },
+         "com": {
+          "before": [
+           10.0,
+           10.0,
+           0.0
+          ],
+          "after": [
+           10.0,
+           10.0,
+           15.0
+          ],
+          "shift": [
+           0.0,
+           0.0,
+           15.0
+          ],
+          "units": "mm"
+         }
+        },
+        "counts": {
+         "faces": {
+          "before": 0,
+          "after": 6,
+          "delta": 6
+         },
+         "edges": {
+          "before": 4,
+          "after": 12,
+          "delta": 8
+         },
+         "vertices": {
+          "before": 4,
+          "after": 8,
+          "delta": 4
+         },
+         "solids": {
+          "before": 0,
+          "after": 1,
+          "delta": 1
+         }
+        },
+        "touched": [
+         "Body",
+         "Pad"
+        ],
+        "new": [
+         "Pad"
+        ],
+        "deleted": [],
+        "validity": {
+         "is_valid": true,
+         "recompute_clean": true,
+         "recompute_errors": [],
+         "pre_existing_errors": [],
+         "status": "OK",
+         "explanation": null
+        },
+        "tnp_precheck": {
+         "status": "CLEAN",
+         "element_map_version": "15.70200.5",
+         "counts": {},
+         "findings": []
+        },
+        "fingerprint_before": "9a2ff54f606c8c8c48344c97766074d355f35014a273911915cf38c14a3b3a8a",
+        "render": {
+         "available": true,
+         "reason": null
+        }
+       },
+       "expires_at": "2026-12-09T17:09:57.824091+00:00"
+      },
+      "text": "Preview: volume +12000.0 mm^3, faces +6, valid=True, tnp=CLEAN.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "pad",
+     "mcp": "feature_pad",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "body": "Body",
+      "profile": "Sketch",
+      "name": "Pad",
+      "length": {
+       "value": 30,
+       "unit": "mm"
+      },
+      "confirm": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6IjZmNjljNWQyMjlhNjE0NDJmYWUzZDIxNWU5M2ZiYzRlZDZlMTdmYjkyOGMxNDBmMTQxYTJjYTBhNWIyYjVlZWMiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTcsImZpbmdlcnByaW50X2JlZm9yZSI6IjlhMmZmNTRmNjA2YzhjOGM0ODM0NGM5Nzc2NjA3NGQzNTVmMzUwMTRhMjczOTExOTE1Y2YzOGMxNGEzYjNhOGEiLCJqdGkiOiJUUmIwczBVR1p2UXlSMTZJSkZyQXZRIiwidG9vbCI6ImZlYXR1cmVfcGFkIn0.6mJ8j9uaf_nxdnkYxWWTc_ZFnq1FtTVeJq8O7XDr8RI"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "9a2ff54f606c8c8c48344c97766074d355f35014a273911915cf38c14a3b3a8a",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "545078219c85d204fbc8b0b888bd62214684409bb0756dca10473ca63ee43cfb",
+         "serializer": "exportBinary"
+        },
+        "changed": [
+         {
+          "name": "Body",
+          "volume": 12000.0,
+          "area": 3200.0,
+          "com": [
+           10.0,
+           10.0,
+           15.0
+          ]
+         },
+         {
+          "name": "Pad",
+          "volume": 12000.0,
+          "area": 3200.0,
+          "com": [
+           10.0,
+           10.0,
+           15.0
+          ]
+         }
+        ],
+        "post_verify": {
+         "recompute_clean": true,
+         "is_valid": true,
+         "fully_constrained": true,
+         "tnp_audit": {
+          "status": "CLEAN",
+          "element_map_version": "15.70200.5",
+          "counts": {},
+          "findings": []
+         },
+         "passed": true,
+         "explanation": null
+        },
+        "rolled_back": false,
+        "rollback_proven": null,
+        "touched": [
+         "Pad",
+         "Body"
+        ]
+       },
+       "feature": "Pad",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "Pad",
+        "readable": true,
+        "body": "Body",
+        "is_tip": true,
+        "shape_summary": {
+         "solid_count": 1,
+         "face_count": 6,
+         "edge_count": 12,
+         "vertex_count": 8,
+         "is_valid": true,
+         "volume": 12000.0,
+         "area": 3200.0,
+         "bbox": [
+          20.0,
+          20.0,
+          30.0
+         ]
+        }
+       }
+      },
+      "text": "Mutation committed; fingerprint 545078219c85.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "mass_given",
+     "mcp": "query_mass_properties",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "object": "Pad"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "name": "Pad",
+       "solid": true,
+       "volume": {
+        "value": 12000.0,
+        "unit": "mm^3"
+       },
+       "area": {
+        "value": 3200.0,
+        "unit": "mm^2"
+       },
+       "bbox": {
+        "xmin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "xmax": {
+         "value": 20.0,
+         "unit": "mm"
+        },
+        "ymin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "ymax": {
+         "value": 20.0,
+         "unit": "mm"
+        },
+        "zmin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "zmax": {
+         "value": 30.0,
+         "unit": "mm"
+        }
+       },
+       "com": {
+        "x": {
+         "value": 10.0,
+         "unit": "mm"
+        },
+        "y": {
+         "value": 10.0,
+         "unit": "mm"
+        },
+        "z": {
+         "value": 15.0,
+         "unit": "mm"
+        }
+       },
+       "counts": {
+        "faces": 6,
+        "edges": 12,
+        "vertices": 8,
+        "solids": 1
+       },
+       "is_valid": true
+      },
+      "text": "Pad: volume 12000.0 mm^3 (solid), 6 faces, 12 edges.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "undo_off",
+     "mcp": "script_exec",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "code": "from freecad_buddy.usecases import shim\nshim._fcb_enable_undo = shim.enable_undo\nshim.enable_undo = lambda d: False\ndoc.UndoMode = 0\nresult = doc.UndoMode"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+       "stdout": "",
+       "value_repr": "1",
+       "fingerprint_before": "545078219c85d204fbc8b0b888bd62214684409bb0756dca10473ca63ee43cfb",
+       "fingerprint_after": "545078219c85d204fbc8b0b888bd62214684409bb0756dca10473ca63ee43cfb",
+       "changed": [],
+       "new_errors": [],
+       "undo_steps": 0
+      },
+      "text": "changed: [0 items]\ndoc: fcb-doc:uSfoBYY_N5JOKL-zCmPuUw\nfingerprint_after: 545078219c85d204fbc8b0b888bd62214684409bb0756dca10473ca63ee43cfb\nfingerprint_before: 545078219c85d204fbc8b0b888bd62214684409bb0756dca10473ca63ee43cfb\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 1\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change.",
+      "framing": {
+       "fits": false,
+       "ratio": null,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "undo_refused",
+     "mcp": "document_undo",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "INVALID_INPUT",
+      "detail": {
+       "code": "INVALID_INPUT",
+       "message": "undo is unavailable on TC0508: the document reports UndoMode 0",
+       "data": {
+        "exception": "ValidationError",
+        "traceback": "Traceback (most recent call last):\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/adapters/rpc_dispatch.py\", line 171, in _invoke\n    return method.handler(**params)\n           ~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/hosts/tool_catalog.py\", line 2090, in handler\n    envelope = raw(**params)\n  File \"/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/documents.py\", line 649, in document_undo\n    raise ValidationError(\n        f\"undo is unavailable on {document.Name}: the document reports UndoMode 0\"\n    )\nfreecad_buddy.usecases.documents.ValidationError: undo is unavailable on TC0508: the document reports UndoMode 0\n"
+       }
+      },
+      "structured_content": {},
+      "text": ""
+     }
+    },
+    {
+     "name": "fit_before",
+     "mcp": "view_fit_viewport",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "fitted": true,
+       "document": "TC0508",
+       "camera_recorded": true
+      },
+      "text": "fitted the live viewport to 'TC0508'",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "prev_fillet",
+     "mcp": "preview_dry_run",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "operation": {
+       "tool": "feature_fillet",
+       "args": {
+        "body": "Body",
+        "base": "Pad",
+        "name": "Fillet",
+        "edges": [
+         {
+          "kind": "mapped_name",
+          "object": "Pad",
+          "mapped_name": "Edge1"
+         }
+        ],
+        "radius": {
+         "value": 500,
+         "unit": "mm"
+        }
+       }
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6Ijg1NTRlZjVhMjdlMzdmOGU4YWQ4MzMzNDUwOWU2ZmU0ODMxYTY3NWJkNjRiMDcxOTdlYTBiMWI4Y2I0YmExYTYiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTksImZpbmdlcnByaW50X2JlZm9yZSI6IjU0NTA3ODIxOWM4NWQyMDRmYmM4YjBiODg4YmQ2MjIxNDY4NDQwOWJiMDc1NmRjYTEwNDczY2E2M2VlNDNjZmIiLCJqdGkiOiIzd1laQVJSVTFHWmdORUQ5U2lwZ1pRIiwidG9vbCI6ImZlYXR1cmVfZmlsbGV0In0.rUUSSgqlV4oxTrdVd21QutlahtzuphKA6KcBp_DVZ3s",
+       "diff": {
+        "schema": "fcb.geometry-diff/2",
+        "op": {
+         "tool": "feature_fillet"
+        },
+        "doc": {
+         "handle": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+        },
+        "deltas": {
+         "volume": {
+          "before": 12000.0,
+          "after": 12000.0,
+          "delta": 0.0,
+          "units": "mm^3"
+         },
+         "area": {
+          "before": 3200.0,
+          "after": 3200.0,
+          "delta": 0.0,
+          "units": "mm^2"
+         },
+         "bbox": {
+          "before": [
+           0.0,
+           0.0,
+           0.0,
+           20.0,
+           20.0,
+           30.0
+          ],
+          "after": [
+           0.0,
+           0.0,
+           0.0,
+           20.0,
+           20.0,
+           30.0
+          ],
+          "center_shift": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "units": "mm"
+         },
+         "com": {
+          "before": [
+           10.0,
+           10.0,
+           15.0
+          ],
+          "after": [
+           10.0,
+           10.0,
+           15.0
+          ],
+          "shift": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "units": "mm"
+         }
+        },
+        "counts": {
+         "faces": {
+          "before": 6,
+          "after": 6,
+          "delta": 0
+         },
+         "edges": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+         },
+         "vertices": {
+          "before": 8,
+          "after": 8,
+          "delta": 0
+         },
+         "solids": {
+          "before": 1,
+          "after": 1,
+          "delta": 0
+         }
+        },
+        "touched": [
+         "Body"
+        ],
+        "new": [],
+        "deleted": [],
+        "validity": {
+         "is_valid": false,
+         "recompute_clean": false,
+         "recompute_errors": [
+          {
+           "object": "Fillet",
+           "error": "BRep_API: command not done"
+          }
+         ],
+         "pre_existing_errors": [],
+         "status": "RECOMPUTE_ERROR",
+         "explanation": "recompute left 1 object(s) invalid: Fillet: BRep_API: command not done; undo unavailable on this document"
+        },
+        "tnp_precheck": {
+         "status": "FLAGGED",
+         "element_map_version": "15.70200.5",
+         "counts": {
+          "BROKEN": 1,
+          "PASS": 1
+         },
+         "findings": [
+          {
+           "owner": "Fillet",
+           "prop": "",
+           "mapped_before": null,
+           "state_after": "BRep_API: command not done",
+           "verdict": "BROKEN",
+           "layer": 0,
+           "detail": "Fillet is invalid after the mutation: BRep_API: command not done"
+          }
+         ]
+        },
+        "fingerprint_before": "545078219c85d204fbc8b0b888bd62214684409bb0756dca10473ca63ee43cfb",
+        "render": {
+         "available": true,
+         "reason": null
+        }
+       },
+       "expires_at": "2026-12-09T17:09:59.091456+00:00"
+      },
+      "text": "Preview: volume +0.0 mm^3, faces +0, valid=False, tnp=FLAGGED.",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "fillet",
+     "mcp": "feature_fillet",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "body": "Body",
+      "base": "Pad",
+      "name": "Fillet",
+      "edges": [
+       {
+        "kind": "mapped_name",
+        "object": "Pad",
+        "mapped_name": "Edge1"
+       }
+      ],
+      "radius": {
+       "value": 500,
+       "unit": "mm"
+      },
+      "confirm": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6Ijg1NTRlZjVhMjdlMzdmOGU4YWQ4MzMzNDUwOWU2ZmU0ODMxYTY3NWJkNjRiMDcxOTdlYTBiMWI4Y2I0YmExYTYiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYxOTksImZpbmdlcnByaW50X2JlZm9yZSI6IjU0NTA3ODIxOWM4NWQyMDRmYmM4YjBiODg4YmQ2MjIxNDY4NDQwOWJiMDc1NmRjYTEwNDczY2E2M2VlNDNjZmIiLCJqdGkiOiIzd1laQVJSVTFHWmdORUQ5U2lwZ1pRIiwidG9vbCI6ImZlYXR1cmVfZmlsbGV0In0.rUUSSgqlV4oxTrdVd21QutlahtzuphKA6KcBp_DVZ3s"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "RECOMPUTE_ERROR",
+      "detail": {
+       "code": "mutation.recompute_error",
+       "message": "recompute left 1 object(s) invalid: Fillet: BRep_API: command not done; undo unavailable on this document"
+      },
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "545078219c85d204fbc8b0b888bd62214684409bb0756dca10473ca63ee43cfb",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "ca246c06eb2a07b0524bfb664c81338fca36dc43d4cc8c9a39a2c06f8a01f63c",
+         "serializer": "exportBinary"
+        },
+        "changed": [],
+        "post_verify": {
+         "recompute_clean": false,
+         "is_valid": false,
+         "fully_constrained": "not_measured",
+         "tnp_audit": {
+          "status": "FLAGGED",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "BROKEN": 1,
+           "PASS": 1
+          },
+          "findings": [
+           {
+            "owner": "Fillet",
+            "prop": "",
+            "mapped_before": null,
+            "state_after": "BRep_API: command not done",
+            "verdict": "BROKEN",
+            "layer": 0,
+            "detail": "Fillet is invalid after the mutation: BRep_API: command not done"
+           }
+          ]
+         },
+         "passed": false,
+         "explanation": "recompute left 1 object(s) invalid: Fillet: BRep_API: command not done; undo unavailable on this document"
+        },
+        "rolled_back": true,
+        "rollback_proven": "rolled_back_via_snapshot",
+        "touched": [
+         "Fillet",
+         "Body"
+        ],
+        "snapshot_path": "/home/cua/.local/share/FreeCAD/v26-3/freecad-buddy/workdir/tmp/FCB_TMP_session_32684_5bc751f6/FCB_TMP_snap_v_sn1be_/TC0508.FCStd"
+       },
+       "feature": "Fillet",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "Fillet",
+        "readable": false
+       }
+      },
+      "text": "Mutation rolled back (rolled_back_via_snapshot): recompute left 1 object(s) invalid: Fillet: BRep_API: command not done; undo unavailable on this document"
+     }
+    },
+    {
+     "name": "tree",
+     "mcp": "query_tree_summary",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "depth": 3
+     },
+     "result": {
+      "text": "OK: 11 objects, 11 shown.\nframing: fits, ratio 0.95, computed\nv [BODY] Body\n|-- - [ORIGIN] Origin\n|   |-- v [AXIS] X_Axis \"X-axis\"\n|   |-- v [AXIS] Y_Axis \"Y-axis\"\n|   |-- v [AXIS] Z_Axis \"Z-axis\"\n|   |-- v [PLANE] XY_Plane \"XY-plane\"\n|   |-- v [PLANE] XZ_Plane \"XZ-plane\"\n|   |-- v [PLANE] YZ_Plane \"YZ-plane\"\n|   `-- v [POINT] Origin001 \"Origin-Point\"\n`-- v [PAD] Pad *tip\n    `-- v [SKETCH] Sketch",
+      "is_error": false
+     }
+    },
+    {
+     "name": "mass_after",
+     "mcp": "query_mass_properties",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "object": "Pad"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "name": "Pad",
+       "solid": true,
+       "volume": {
+        "value": 12000.0,
+        "unit": "mm^3"
+       },
+       "area": {
+        "value": 3200.0,
+        "unit": "mm^2"
+       },
+       "bbox": {
+        "xmin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "xmax": {
+         "value": 20.0,
+         "unit": "mm"
+        },
+        "ymin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "ymax": {
+         "value": 20.0,
+         "unit": "mm"
+        },
+        "zmin": {
+         "value": 0.0,
+         "unit": "mm"
+        },
+        "zmax": {
+         "value": 30.0,
+         "unit": "mm"
+        }
+       },
+       "com": {
+        "x": {
+         "value": 10.0,
+         "unit": "mm"
+        },
+        "y": {
+         "value": 10.0,
+         "unit": "mm"
+        },
+        "z": {
+         "value": 15.0,
+         "unit": "mm"
+        }
+       },
+       "counts": {
+        "faces": 6,
+        "edges": 12,
+        "vertices": 8,
+        "solids": 1
+       },
+       "is_valid": true
+      },
+      "text": "Pad: volume 12000.0 mm^3 (solid), 6 faces, 12 edges.",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "cached",
+       "stale_reason": "served from cache; unverified key component(s): geometry"
+      }
+     }
+    },
+    {
+     "name": "undo_on",
+     "mcp": "script_exec",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "code": "from freecad_buddy.usecases import shim\nshim.enable_undo = shim._fcb_enable_undo\ndoc.UndoMode = 1\nresult = shim.enable_undo(doc)"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+       "stdout": "",
+       "value_repr": "True",
+       "fingerprint_before": "ca246c06eb2a07b0524bfb664c81338fca36dc43d4cc8c9a39a2c06f8a01f63c",
+       "fingerprint_after": "ca246c06eb2a07b0524bfb664c81338fca36dc43d4cc8c9a39a2c06f8a01f63c",
+       "changed": [],
+       "new_errors": [],
+       "undo_steps": 0
+      },
+      "text": "changed: [0 items]\ndoc: fcb-doc:uSfoBYY_N5JOKL-zCmPuUw\nfingerprint_after: ca246c06eb2a07b0524bfb664c81338fca36dc43d4cc8c9a39a2c06f8a01f63c\nfingerprint_before: ca246c06eb2a07b0524bfb664c81338fca36dc43d4cc8c9a39a2c06f8a01f63c\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: True\nundo is unavailable on this document: document_undo cannot revert this call",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "prev_repeat",
+     "mcp": "preview_dry_run",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "operation": {
+       "tool": "feature_fillet",
+       "args": {
+        "body": "Body",
+        "base": "Pad",
+        "name": "Fillet",
+        "edges": [
+         {
+          "kind": "mapped_name",
+          "object": "Pad",
+          "mapped_name": "Edge1"
+         }
+        ],
+        "radius": {
+         "value": 500,
+         "unit": "mm"
+        }
+       }
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6Ijg1NTRlZjVhMjdlMzdmOGU4YWQ4MzMzNDUwOWU2ZmU0ODMxYTY3NWJkNjRiMDcxOTdlYTBiMWI4Y2I0YmExYTYiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYyMDAsImZpbmdlcnByaW50X2JlZm9yZSI6ImNhMjQ2YzA2ZWIyYTA3YjA1MjRiZmI2NjRjODEzMzhmY2EzNmRjNDNkNGNjOGM5YTM5YTJjMDZmOGEwMWY2M2MiLCJqdGkiOiJFbG5QQkxBR2V4R1d0cEMyTS1BY3VBIiwidG9vbCI6ImZlYXR1cmVfZmlsbGV0In0.HSDQICu2tFjgtb8wQHJZ9oIimoInC9zfMNlSmVOWvVU",
+       "diff": {
+        "schema": "fcb.geometry-diff/2",
+        "op": {
+         "tool": "feature_fillet"
+        },
+        "doc": {
+         "handle": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+        },
+        "deltas": {
+         "volume": {
+          "before": 12000.0,
+          "after": 12000.0,
+          "delta": 0.0,
+          "units": "mm^3"
+         },
+         "area": {
+          "before": 3200.0,
+          "after": 3200.0,
+          "delta": 0.0,
+          "units": "mm^2"
+         },
+         "bbox": {
+          "before": [
+           0.0,
+           0.0,
+           0.0,
+           20.0,
+           20.0,
+           30.0
+          ],
+          "after": [
+           0.0,
+           0.0,
+           0.0,
+           20.0,
+           20.0,
+           30.0
+          ],
+          "center_shift": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "units": "mm"
+         },
+         "com": {
+          "before": [
+           10.0,
+           10.0,
+           15.0
+          ],
+          "after": [
+           10.0,
+           10.0,
+           15.0
+          ],
+          "shift": [
+           0.0,
+           0.0,
+           0.0
+          ],
+          "units": "mm"
+         }
+        },
+        "counts": {
+         "faces": {
+          "before": 6,
+          "after": 6,
+          "delta": 0
+         },
+         "edges": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+         },
+         "vertices": {
+          "before": 8,
+          "after": 8,
+          "delta": 0
+         },
+         "solids": {
+          "before": 1,
+          "after": 1,
+          "delta": 0
+         }
+        },
+        "touched": [
+         "Body"
+        ],
+        "new": [],
+        "deleted": [],
+        "validity": {
+         "is_valid": false,
+         "recompute_clean": false,
+         "recompute_errors": [
+          {
+           "object": "Fillet",
+           "error": "BRep_API: command not done"
+          }
+         ],
+         "pre_existing_errors": [],
+         "status": "RECOMPUTE_ERROR",
+         "explanation": "recompute left 1 object(s) invalid: Fillet: BRep_API: command not done"
+        },
+        "tnp_precheck": {
+         "status": "FLAGGED",
+         "element_map_version": "15.70200.5",
+         "counts": {
+          "BROKEN": 1,
+          "PASS": 1
+         },
+         "findings": [
+          {
+           "owner": "Fillet",
+           "prop": "",
+           "mapped_before": null,
+           "state_after": "BRep_API: command not done",
+           "verdict": "BROKEN",
+           "layer": 0,
+           "detail": "Fillet is invalid after the mutation: BRep_API: command not done"
+          }
+         ]
+        },
+        "fingerprint_before": "ca246c06eb2a07b0524bfb664c81338fca36dc43d4cc8c9a39a2c06f8a01f63c",
+        "render": {
+         "available": true,
+         "reason": null
+        }
+       },
+       "expires_at": "2026-12-09T17:10:00.837473+00:00"
+      },
+      "text": "Preview: volume +0.0 mm^3, faces +0, valid=False, tnp=FLAGGED.",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    },
+    {
+     "name": "repeat",
+     "mcp": "feature_fillet",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw",
+      "body": "Body",
+      "base": "Pad",
+      "name": "Fillet",
+      "edges": [
+       {
+        "kind": "mapped_name",
+        "object": "Pad",
+        "mapped_name": "Edge1"
+       }
+      ],
+      "radius": {
+       "value": 500,
+       "unit": "mm"
+      },
+      "confirm": {
+       "preview_id": "fcb-preview:eyJhcmdzX2RpZ2VzdCI6Ijg1NTRlZjVhMjdlMzdmOGU4YWQ4MzMzNDUwOWU2ZmU0ODMxYTY3NWJkNjRiMDcxOTdlYTBiMWI4Y2I0YmExYTYiLCJkb2MiOiJmY2ItZG9jOnVTZm9CWVlfTjVKT0tMLXpDbVB1VXciLCJleHAiOjE3OTY4MzYyMDAsImZpbmdlcnByaW50X2JlZm9yZSI6ImNhMjQ2YzA2ZWIyYTA3YjA1MjRiZmI2NjRjODEzMzhmY2EzNmRjNDNkNGNjOGM5YTM5YTJjMDZmOGEwMWY2M2MiLCJqdGkiOiJFbG5QQkxBR2V4R1d0cEMyTS1BY3VBIiwidG9vbCI6ImZlYXR1cmVfZmlsbGV0In0.HSDQICu2tFjgtb8wQHJZ9oIimoInC9zfMNlSmVOWvVU"
+      }
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "RECOMPUTE_ERROR",
+      "detail": {
+       "code": "mutation.recompute_error",
+       "message": "recompute left 1 object(s) invalid: Fillet: BRep_API: command not done"
+      },
+      "structured_content": {
+       "mutation": {
+        "schema": "fcb.mutation/2",
+        "fingerprint_before": {
+         "digest": "ca246c06eb2a07b0524bfb664c81338fca36dc43d4cc8c9a39a2c06f8a01f63c",
+         "serializer": "exportBinary"
+        },
+        "fingerprint_after": {
+         "digest": "a498a6378375d6b21eebcf32cdade1dcd93ab27ae2b241926d0f26e404e6ae8d",
+         "serializer": "exportBinary"
+        },
+        "changed": [],
+        "post_verify": {
+         "recompute_clean": false,
+         "is_valid": false,
+         "fully_constrained": "not_measured",
+         "tnp_audit": {
+          "status": "FLAGGED",
+          "element_map_version": "15.70200.5",
+          "counts": {
+           "BROKEN": 1,
+           "PASS": 1
+          },
+          "findings": [
+           {
+            "owner": "Fillet",
+            "prop": "",
+            "mapped_before": null,
+            "state_after": "BRep_API: command not done",
+            "verdict": "BROKEN",
+            "layer": 0,
+            "detail": "Fillet is invalid after the mutation: BRep_API: command not done"
+           }
+          ]
+         },
+         "passed": false,
+         "explanation": "recompute left 1 object(s) invalid: Fillet: BRep_API: command not done"
+        },
+        "rolled_back": true,
+        "rollback_proven": "rolled_back_verified",
+        "touched": [
+         "Fillet",
+         "Body"
+        ]
+       },
+       "feature": "Fillet",
+       "feature_state": {
+        "schema": "fcb.feature-state/1",
+        "feature": "Fillet",
+        "readable": false
+       }
+      },
+      "text": "Mutation rolled back (rolled_back_verified): recompute left 1 object(s) invalid: Fillet: BRep_API: command not done"
+     }
+    },
+    {
+     "name": "fit",
+     "mcp": "view_fit_viewport",
+     "args": {
+      "doc": "fcb-doc:uSfoBYY_N5JOKL-zCmPuUw"
+     },
+     "result": {
+      "schema": "fcb.result-envelope/1",
+      "status": "OK",
+      "detail": null,
+      "structured_content": {
+       "fitted": true,
+       "document": "TC0508",
+       "camera_recorded": true
+      },
+      "text": "fitted the live viewport to 'TC0508'",
+      "framing": {
+       "fits": true,
+       "ratio": 0.95,
+       "checked": "computed",
+       "stale_reason": null
+      }
+     }
+    }
+   ],
+   "findings": [],
+   "disagreements": [],
+   "errors": [],
+   "capture": "/repo/tests/uat/run/2026-12-09-s14-3b-uat-r1/runner-r0b/captures/TC-05-08.png",
+   "agent_check": "The script does not check these Thens; check each one in the gate run: Given: pre-mutation window framed and captured (tc-05-08-before.png) (GUI action).",
+   "probe_snapshot": {
+    "freecad_version": "26.3.0",
+    "active_document": "TC0508",
+    "documents": [
+     {
+      "modified": true,
+      "name": "TC0508",
+      "label": "TC0508",
+      "objects": [
+       {
+        "name": "Body",
+        "type": "PartDesign::Body",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 12000.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          20.0,
+          20.0,
+          30.0
+         ]
+        },
+        "screen_center": [
+         933,
+         562
+        ]
+       },
+       {
+        "name": "Origin",
+        "type": "App::Origin",
+        "visibility": false,
+        "shape": null,
+        "screen_center": null
+       },
+       {
+        "name": "X_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100,
+          0.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         685,
+         777
+        ]
+       },
+       {
+        "name": "Y_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100,
+          0.0
+         ]
+        },
+        "screen_center": [
+         685,
+         777
+        ]
+       },
+       {
+        "name": "Z_Axis",
+        "type": "App::Line",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          -1e+100,
+          0.0,
+          0.0,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         685,
+         777
+        ]
+       },
+       {
+        "name": "XY_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          -1e+100,
+          0.0,
+          1e+100,
+          1e+100,
+          0.0
+         ]
+        },
+        "screen_center": [
+         685,
+         777
+        ]
+       },
+       {
+        "name": "XZ_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          -1e+100,
+          0.0,
+          -1e+100,
+          1e+100,
+          0.0,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         685,
+         777
+        ]
+       },
+       {
+        "name": "YZ_Plane",
+        "type": "App::Plane",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          -1e+100,
+          -1e+100,
+          0.0,
+          1e+100,
+          1e+100
+         ]
+        },
+        "screen_center": [
+         685,
+         777
+        ]
+       },
+       {
+        "name": "Origin001",
+        "type": "App::Point",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         685,
+         777
+        ]
+       },
+       {
+        "name": "Sketch",
+        "type": "Sketcher::SketchObject",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 0.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          20.0,
+          20.0,
+          0.0
+         ]
+        },
+        "screen_center": [
+         933,
+         777
+        ]
+       },
+       {
+        "name": "Pad",
+        "type": "PartDesign::Pad",
+        "visibility": true,
+        "shape": {
+         "valid": true,
+         "volume": 12000.0,
+         "bbox": [
+          0.0,
+          0.0,
+          0.0,
+          20.0,
+          20.0,
+          30.0
+         ]
+        },
+        "screen_center": [
+         933,
+         562
+        ]
+       }
+      ]
+     }
+    ],
+    "view": {
+     "camera": "#Inventor V2.1 ascii\n\n\nOrthographicCamera {\n  viewportMapping ADJUST_CAMERA\n  position 21.910576 -1.8717728 26.924793\n  orientation 0.74290609 0.30772209 0.59447283  1.2171158\n  nearDistance -0.23227467\n  farDistance 41.50457\n  aspectRatio 1\n  focalDistance 20.615528\n  height 42.985569\n\n}\n",
+     "size": [
+      1334,
+      752
+     ],
+     "visible_size": [
+      1334,
+      752
+     ],
+     "clipped": false,
+     "rect": [
+      266,
+      187,
+      1334,
+      752
+     ]
+    }
+   },
+   "golden": null,
+   "pixel": {
+    "view_box": [
+     260,
+     133,
+     1568,
+     870
+    ],
+    "samples": {
+     "TC0508.Pad": {
+      "point": [
+       914,
+       500
+      ],
+      "rgb": [
+       0,
+       0,
+       0
+      ],
+      "geometry": true
+     }
+    },
+    "extent": {
+     "box": [
+      668,
+      157,
+      1156,
+      853
+     ],
+     "fraction": 0.9443690637720489,
+     "touches_edge": false
+    }
+   },
+   "verdict": "ESCALATE",
+   "reasons": [
+    "agent check: The script does not check these Thens; check each one in the gate run: Given: pre-mutation window framed and captured (tc-05-08-before.png) (GUI action)."
+   ],
+   "review": "escalate"
+  }
+ ]
+}

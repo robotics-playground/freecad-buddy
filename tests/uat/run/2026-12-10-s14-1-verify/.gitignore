@@ -1,0 +1,4 @@
+*.FCStd
+export/
+base/
+mut/

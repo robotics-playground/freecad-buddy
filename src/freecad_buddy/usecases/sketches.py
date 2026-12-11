@@ -20,7 +20,7 @@ import math
 from typing import Callable
 
 from freecad_buddy.contracts import ResultEnvelope
-from freecad_buddy.usecases import confirm, shim, transaction, verify
+from freecad_buddy.usecases import confirm, shim, step_mode, transaction, unverified, verify
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 
 # Sketcher GeoEnum: -1 is the horizontal axis (pos=none) and the root point (pos=start),
@@ -61,10 +61,11 @@ _DIMENSIONAL = _LENGTH_TYPES | _ANGLE_TYPES
 _SENSE_TYPES = frozenset({"Tangent", "Perpendicular"})
 # The radian value each named sense maps to, from the same source line.
 _SENSE_VALUES = {"autodecide": 0.0, "external": math.pi / 2, "internal": -math.pi / 2}
-# Datum sign rules verified against SketchObjectConstraints.cpp:200-204: setDatum refuses a
-# non-positive Radius/Diameter/Weight and a zero Distance, and constrains no other type.
-_POSITIVE_DATUM_TYPES = frozenset({"Radius", "Diameter", "Weight"})
-_NONZERO_DATUM_TYPES = frozenset({"Distance"})
+# Datum sign rules. SketchObjectConstraints.cpp:200-204 makes setDatum refuse a non-positive
+# Radius/Diameter/Weight and a zero Distance. A negative Distance passes setDatum but no Distance
+# form is signed in the solver (see ``_positive_datum``), so it is refused here too.
+_POSITIVE_DATUM_TYPES = frozenset({"Radius", "Diameter", "Weight", "Distance"})
+_CIRCLE_TYPE_IDS = frozenset({"Part::GeomCircle", "Part::GeomArcOfCircle"})
 
 _CONSTRAINT_TYPES = frozenset(
     {
@@ -146,21 +147,47 @@ def _datum_value(constraint_type: str, value: object) -> float:
 
 
 def _positive_datum(constraint_type: str, value: object, what: str) -> float:
-    """Convert a datum quantity and reject the values FreeCAD's ``setDatum`` refuses.
+    """Convert a datum quantity and reject the values that cannot be met.
 
-    ``SketchObjectConstraints.cpp:200-204`` returns an error for a non-positive
-    ``Radius``/``Diameter``/``Weight`` and for a zero ``Distance``; every other datum, including
-    a negative ``Angle`` or ``Distance``, is accepted. Rejecting only what the API rejects keeps
-    a sign error outside the transaction without refusing a legal value.
+    ``SketchObjectConstraints.cpp:200-204`` makes ``setDatum`` refuse a non-positive
+    ``Radius``/``Diameter``/``Weight`` and a zero ``Distance``. A negative ``Distance`` passes
+    that check, then ``solve()`` returns success on a sketch that does not meet it: the planegcs
+    error of point-to-point and line length is ``norm - distance`` (``Constraints.cpp:695-698``),
+    of arc length ``arc length - distance`` (``3208``), of point-to-circle ``radius +/- distance -
+    norm`` (``3135-3137``), and point-to-line and circle-to-line distance take ``std::abs`` of the
+    datum (``859-897``, ``3063-3066``). A norm is never negative, so the solver collapses the
+    geometry instead of failing. Only circle-to-circle (``2930``) reads a signed gap; the caller
+    skips this guard for it (``_is_circle_gap``).
+    ``DistanceX``/``DistanceY`` stay signed and ``Angle`` carries no sign rule.
     """
     datum = _datum_value(constraint_type, value)
     if constraint_type in _POSITIVE_DATUM_TYPES and datum <= 0.0:
         raise ValidationError(
             f"{what} {constraint_type} value must be positive, got {datum}"
         )
-    if constraint_type in _NONZERO_DATUM_TYPES and datum == 0.0:
-        raise ValidationError(f"{what} {constraint_type} value must be non-zero")
     return datum
+
+
+def _is_circle_gap(sketch_obj: object, constraint: object) -> bool:
+    """Whether ``constraint`` is a circle-to-circle ``Distance``, the one signed Distance form.
+
+    ``Sketch.cpp:2326-2338`` builds it when neither element carries a point position and both
+    are whole curves; its negative gap is the circles overlapping (``Constraints.cpp:2930``).
+    The constraint type alone cannot tell it from a line length, so the geometry decides.
+    """
+    if (
+        str(getattr(constraint, "Type", "")) != "Distance"
+        or constraint.FirstPos != 0
+        or constraint.SecondPos != 0
+    ):
+        return False
+    geometry = sketch_obj.Geometry
+    ids = (constraint.First, constraint.Second)
+    return all(
+        0 <= geo_id < len(geometry)
+        and str(geometry[geo_id].TypeId) in _CIRCLE_TYPE_IDS
+        for geo_id in ids
+    )
 
 
 def _point(raw: object, what: str) -> object:
@@ -489,6 +516,10 @@ def _resolve_constraint_index(sketch_obj: object, reference: object) -> int:
     raise ValidationError(f"constraint must be a 1-based id or a name, got {reference!r}")
 
 
+def _unreadable_sketch_state(sketch: str) -> dict:
+    return {"schema": "fcb.sketch-state/1", "sketch": sketch, "readable": False}
+
+
 def _sketch_state(document: object, sketch: str) -> dict:
     """Read the post-op sketch summary through ``verify.read_sketch``.
 
@@ -499,7 +530,7 @@ def _sketch_state(document: object, sketch: str) -> dict:
     subject the verify path could not populate reports ``False`` rather than an empty grade.
     ``schema``, ``sketch`` and ``readable`` are present on both paths.
     """
-    unreadable = {"schema": "fcb.sketch-state/1", "sketch": sketch, "readable": False}
+    unreadable = _unreadable_sketch_state(sketch)
     try:
         envelope = verify.read_sketch(document, sketch)
     except ValidationError:
@@ -555,6 +586,7 @@ def _sketch_mutation(
     op: Callable[[object], list[str]],
     audit_sink: object = None,
     precheck: Callable[[object], None] | None = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Run ``op`` through the mutation bracket and attach the post-op ``sketch_state``.
 
@@ -567,14 +599,41 @@ def _sketch_mutation(
     :param op: applies the typed operation and returns the names of the objects it touched.
     :param precheck: validates the request against the resolved document before the bracket
         opens, so a malformed request raises ``ValidationError`` without writing a snapshot.
+    :param recompute: ``False`` commits the edit without a recompute or check; its objects join
+        the unverified set (AD-5), and ``sketch_state`` is unread because grading recomputes.
     :raises ValidationError: the call carries no confirm authorizing it, or the request is
         malformed; neither writes a snapshot nor opens a transaction.
     """
 
+    step_run = step_mode.active()
+    if step_run is not None:
+        step_mode.apply_step(
+            step_run,
+            op,
+            precheck,
+            None,
+            (),
+            None,
+            sketch,
+            lambda document: _sketch_state(document, sketch),
+        )
+        return step_mode.step_envelope(
+            {"sketch": sketch, "sketch_state": _unreadable_sketch_state(sketch)}
+        )
+
     rebound: list = []
+    if not recompute:
+        params = {**params, "recompute": False}
 
     def call(handle: str, document: object):
-        approval, fp_before = confirm.gate_mutation(document, handle, tool, params)
+        # The close runs before the gate fingerprint: a recomputing bracket would otherwise
+        # rebuild the unverified objects and break its own rollback proof.
+        refusal, token_digest = unverified.close_before_gate(
+            registry, handle, document, tool, recompute, params
+        )
+        if refusal is not None:
+            return document, refusal
+        approval, fp_before = confirm.gate_mutation(document, handle, tool, params, token_digest)
         if precheck is not None:
             precheck(document)
         confirm.spend_confirm(approval, params)
@@ -588,15 +647,19 @@ def _sketch_mutation(
             tool=tool,
             params=params,
             fp_before=fp_before,
+            recompute=recompute,
         )
         rebound.append(result[0])
+        unverified.record_result(registry, handle, result[0], result[1], recompute)
         # The reported state is read here, in the window that produced it: reading it after this
         # one closed would let a concurrent mutation land in between and leave `sketch_state`
         # describing a document generation the `mutation` block did not create. `run_mutation`
         # may have reopened the document, so the state is read off what it returned.
         envelope = result[1]
         envelope["structured_content"]["sketch"] = sketch
-        envelope["structured_content"]["sketch_state"] = _sketch_state(result[0], sketch)
+        envelope["structured_content"]["sketch_state"] = (
+            _sketch_state(result[0], sketch) if recompute else _unreadable_sketch_state(sketch)
+        )
         return result
 
     try:
@@ -632,6 +695,7 @@ def sketch_create(
     body: str | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Create a sketch on a base plane or attached to a planar face.
 
@@ -706,6 +770,7 @@ def sketch_create(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -803,6 +868,7 @@ def sketch_add_geometry(
     constraints: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Add typed geometry to a sketch, returning the new 0-based ``geo_ids``.
 
@@ -855,6 +921,7 @@ def sketch_add_geometry(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
     # A non-committed add leaves none of its geometry addressable, so reporting the ids it held
     # mid-transaction would name geometry a caller cannot reach.
@@ -871,6 +938,7 @@ def sketch_remove_geometry(
     geo_ids: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Remove sketch geometry by 0-based ``geo_id``; FreeCAD drops its dependent constraints.
 
@@ -912,6 +980,7 @@ def sketch_remove_geometry(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -922,6 +991,7 @@ def sketch_add_constraint(
     constraints: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Add typed constraints to a sketch, returning their 1-based solver ids.
 
@@ -957,6 +1027,7 @@ def sketch_add_constraint(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
     # A non-committed add leaves none of its constraints in the sketch, so reporting the solver
     # ids it held mid-transaction would name constraints a caller cannot address.
@@ -973,6 +1044,7 @@ def sketch_remove_constraint(
     constraints: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Remove constraints named by 1-based solver id or by name.
 
@@ -1008,6 +1080,7 @@ def sketch_remove_constraint(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -1020,6 +1093,7 @@ def sketch_set_datum(
     sense: str | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Change a dimensional constraint's value, named by 1-based solver id or by name.
 
@@ -1059,7 +1133,12 @@ def sketch_set_datum(
             raise ValidationError(
                 f"constraint {index + 1} is a {constraint_type}, not a dimensional constraint"
             )
-        datum = _positive_datum(constraint_type, value, f"constraint {index + 1}")
+        if _is_circle_gap(sketch_obj, target):
+            datum = _datum_value(constraint_type, value)
+            if datum == 0.0:
+                raise ValidationError(f"constraint {index + 1} Distance value must be non-zero")
+        else:
+            datum = _positive_datum(constraint_type, value, f"constraint {index + 1}")
         return sketch_obj, index, datum
 
     def precheck(document: object) -> None:
@@ -1088,6 +1167,7 @@ def sketch_set_datum(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -1098,6 +1178,7 @@ def sketch_toggle_construction(
     geo_ids: list | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Toggle construction mode on the named 0-based sketch geometry.
 
@@ -1139,6 +1220,7 @@ def sketch_toggle_construction(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )
 
 
@@ -1149,6 +1231,7 @@ def sketch_add_external_geometry(
     edge: dict | None = None,
     confirm: dict | None = None,
     audit_sink: object = None,
+    recompute: bool = True,
 ) -> ResultEnvelope:
     """Project a model edge into a sketch as external geometry, addressed by a ``Selector``.
 
@@ -1199,4 +1282,5 @@ def sketch_add_external_geometry(
         op,
         audit_sink,
         precheck,
+        recompute=recompute,
     )

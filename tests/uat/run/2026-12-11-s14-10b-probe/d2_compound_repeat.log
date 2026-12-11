@@ -1,0 +1,3 @@
+print_core_with_deck | first 389.6 ms; same object 363.1 ms; new obj.Shape 356.8 ms | _serialize 1315.2 ms | _massprops 7373.4 ms
+sherpa_core_with_deck | first 335.3 ms; same object 312.8 ms; new obj.Shape 318.5 ms | _serialize 986.8 ms | _massprops 6131.1 ms
+print_sensor_option1 | first 123.9 ms; same object 34.0 ms; new obj.Shape 38.4 ms | _serialize 93.9 ms | _massprops 701.2 ms

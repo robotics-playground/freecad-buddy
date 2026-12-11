@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -133,7 +134,7 @@ def test_Should_drop_bridge_and_python_variables_When_building_the_launch_enviro
 
 def test_Should_find_the_discovery_file_by_pid_When_it_is_under_the_data_home(tmp_path):
     # Arrange
-    folder = tmp_path / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     wanted = folder / "probe-4242.json"
     wanted.write_text("{}", encoding="utf-8")
@@ -164,7 +165,7 @@ def test_Should_end_the_process_group_and_delete_the_discovery_file_When_stoppin
     monkeypatch, tmp_path
 ):
     # Arrange
-    folder = tmp_path / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     discovery = folder / "probe-4242.json"
     discovery.write_text("{}", encoding="utf-8")
@@ -230,9 +231,16 @@ def test_Should_map_a_repository_file_to_the_container_mount_When_building_a_too
     assert path == "/repo/benchmarks/g0/golden-models/box-10-20-30.FCStd"
 
 
-def test_Should_start_the_h1_server_in_the_container_When_building_the_sweep_command():
+def test_Should_start_the_h1_server_in_the_container_When_building_the_sweep_command(monkeypatch):
     # Arrange
     expected_tail = ["fcb-py", "-m", "freecad_buddy.hosts.main", "serve", "--mode", "inline"]
+    asked = []
+
+    def fcb_freecad_userdir(*args, **_options):
+        asked.append(args)
+        return subprocess.CompletedProcess(args, 0, stdout="/data/freecad-user\n")
+
+    monkeypatch.setattr(run_mcp_e2e, "_docker", fcb_freecad_userdir)
 
     # Act
     parameters = run_mcp_e2e.server_parameters()
@@ -242,7 +250,8 @@ def test_Should_start_the_h1_server_in_the_container_When_building_the_sweep_com
     assert parameters.args[:4] == ["exec", "-i", "-u", "cua"]
     assert "fcb-desktop" in parameters.args
     assert parameters.args[parameters.args.index("fcb-py") :][:6] == expected_tail
-    assert f"PYTHONPATH={run_mcp_e2e.CONTAINER_ADDON}" in parameters.args
+    assert asked == [("exec", "-u", "cua", "fcb-desktop", "fcb-freecad", "userdir")]
+    assert "PYTHONPATH=/data/freecad-user/Mod/FreeCADBuddy" in parameters.args
     assert not any("FCB_ENV" in part or "micromamba" in part for part in parameters.args)
 
 
@@ -377,7 +386,7 @@ def test_Should_return_the_record_of_the_freecad_below_apprun_When_healthz_names
     monkeypatch, tmp_path
 ):
     # Arrange
-    folder = tmp_path / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     (folder / "probe-11.json").write_text('{"pid": 11, "port": 1, "token": "t"}', encoding="utf-8")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
@@ -390,7 +399,7 @@ def test_Should_return_the_record_of_the_freecad_below_apprun_When_healthz_names
 
     # Assert
     assert record["pid"] == 11
-    assert record["user_app_data"] == str(tmp_path / "FreeCAD" / "v1-1")
+    assert record["user_app_data"] == str(tmp_path / "FreeCAD" / "v26-3")
 
 
 def test_Should_start_in_a_new_session_and_stop_with_the_freecad_pid_When_the_group_runs(
@@ -427,7 +436,7 @@ def test_Should_delete_the_discovery_files_of_every_started_pid_When_readiness_f
     monkeypatch, tmp_path
 ):
     # Arrange
-    folder = tmp_path / "data" / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "data" / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     leftover = folder / "probe-11.json"
     leftover.write_text("{}", encoding="utf-8")
@@ -622,7 +631,7 @@ def test_Should_see_the_process_table_before_the_kill_When_stop_collects_the_sta
     monkeypatch, tmp_path
 ):
     # Arrange
-    folder = tmp_path / "data" / "FreeCAD" / "v1-1" / "fcb-uat-probe"
+    folder = tmp_path / "data" / "FreeCAD" / "v26-3" / "fcb-uat-probe"
     folder.mkdir(parents=True)
     leftover = folder / "probe-11.json"
     leftover.write_text("{}", encoding="utf-8")
@@ -741,3 +750,20 @@ def test_Should_record_a_failed_check_When_the_edge_sweep_golden_file_does_not_o
     assert report.checks[0]["tool"] == "open:box-10-20-30"
     assert report.checks[0]["ok"] is False
     assert report.checks[0]["status"] == "INVALID_INPUT"
+
+
+def test_Should_refuse_the_addon_path_When_fcb_freecad_prints_no_user_dir(monkeypatch):
+    # Arrange
+    monkeypatch.setattr(
+        run_mcp_e2e,
+        "_docker",
+        lambda *args, **_options: subprocess.CompletedProcess(args, 0, stdout="\n"),
+    )
+
+    # Act
+    def act():
+        return run_mcp_e2e.container_addon()
+
+    # Assert
+    with pytest.raises(RuntimeError):
+        act()

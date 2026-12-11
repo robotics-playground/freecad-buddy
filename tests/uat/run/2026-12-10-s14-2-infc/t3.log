@@ -1,0 +1,239 @@
+test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off (infc.test_fingerprint_link_cache.BypassTest.test_Should_ignore_the_poisoned_entry_When_fresh_or_link_cache_is_off) ... ok
+test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.BypassTest.test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned) ... ok
+test_Should_serve_the_poisoned_entry_When_the_link_cache_is_read (infc.test_fingerprint_link_cache.BypassTest.test_Should_serve_the_poisoned_entry_When_the_link_cache_is_read) ... ok
+test_Should_still_reuse_plain_entries_When_link_cache_is_off (infc.test_fingerprint_link_cache.BypassTest.test_Should_still_reuse_plain_entries_When_link_cache_is_off) ... ok
+test_Should_not_key_a_link_When_it_names_a_sub_object (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_not_key_a_link_When_it_names_a_sub_object) ... ok
+test_Should_rebuild_the_link_every_pass_When_a_property_cannot_be_read (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_every_pass_When_a_property_cannot_be_read) ... ok
+test_Should_rebuild_the_link_every_pass_When_its_target_has_no_entry (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_every_pass_When_its_target_has_no_entry) ... ok
+test_Should_rebuild_the_link_every_pass_When_its_target_lives_in_another_document (infc.test_fingerprint_link_cache.CrossDocumentLinkTest.test_Should_rebuild_the_link_every_pass_When_its_target_lives_in_another_document) ... ok
+test_Should_rebuild_both_links_When_the_target_of_the_chain_changes (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_both_links_When_the_target_of_the_chain_changes) ... ok
+test_Should_rebuild_nothing_When_the_chain_is_unchanged (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_nothing_When_the_chain_is_unchanged) ... ok
+test_Should_rebuild_only_the_chain_When_only_the_chain_moves (infc.test_fingerprint_link_cache.LinkChainTest.test_Should_rebuild_only_the_chain_When_only_the_chain_moves) ... ok
+test_Should_keep_the_digest_format_When_the_document_has_no_link (infc.test_fingerprint_link_cache.LinkFreeDigestTest.test_Should_keep_the_digest_format_When_the_document_has_no_link) ... ok
+test_Should_rebuild_the_link_When_ElementCount_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_ElementCount_changes) ... ok
+test_Should_rebuild_the_link_When_LinkPlacement_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_LinkPlacement_changes) ... ok
+test_Should_rebuild_the_link_When_LinkTransform_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_LinkTransform_changes) ... ok
+test_Should_rebuild_the_link_When_Placement_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_Placement_changes) ... ok
+test_Should_rebuild_the_link_When_Scale_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_Scale_changes) ... ok
+test_Should_rebuild_the_link_When_an_array_element_moves (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_an_array_element_moves) ... ok
+test_Should_rebuild_the_link_When_the_linked_sub_element_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_the_linked_sub_element_changes) ... ok
+test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_in_the_same_pass_When_the_target_geometry_changes) ... ok
+test_Should_change_the_digest_When_the_link_moves_and_restore_it_When_it_moves_back (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_change_the_digest_When_the_link_moves_and_restore_it_When_it_moves_back) ... ok
+test_Should_equal_a_fresh_pass_When_the_link_entry_is_reused (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_equal_a_fresh_pass_When_the_link_entry_is_reused) ... ok
+test_Should_keep_mass_properties_on_a_reused_link_entry_When_the_link_is_unchanged (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_keep_mass_properties_on_a_reused_link_entry_When_the_link_is_unchanged) ... ok
+test_Should_list_the_moved_link_in_changed_When_only_the_link_moved (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_list_the_moved_link_in_changed_When_only_the_link_moved) ... ok
+test_Should_rebuild_no_entry_When_nothing_changed_between_two_passes (infc.test_fingerprint_link_cache.LinkReuseTest.test_Should_rebuild_no_entry_When_nothing_changed_between_two_passes) ... ok
+test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone) ... ERROR
+test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_report_the_true_digest_before_the_undo_When_the_link_cache_is_poisoned) ... ok
+test_a_malformed_expectation_is_still_refused (infc.test_document_undo.ExpectFingerprintRecordTest.test_a_malformed_expectation_is_still_refused) ... ok
+test_a_record_expectation_matches_on_geometry_when_the_bytes_differ (infc.test_document_undo.ExpectFingerprintRecordTest.test_a_record_expectation_matches_on_geometry_when_the_bytes_differ)
+Consuming a sketch as a profile makes OCCT store the edge several ways. ... ok
+test_a_record_expectation_matches_when_the_digest_matches (infc.test_document_undo.ExpectFingerprintRecordTest.test_a_record_expectation_matches_when_the_digest_matches) ... ok
+test_a_record_expectation_still_reports_a_real_geometry_change (infc.test_document_undo.ExpectFingerprintRecordTest.test_a_record_expectation_still_reports_a_real_geometry_change)
+The cross-oracle must not turn every mismatch into a pass. ... ok
+test_a_record_that_cannot_be_compared_is_refused_before_the_undo (infc.test_document_undo.ExpectFingerprintRecordTest.test_a_record_that_cannot_be_compared_is_refused_before_the_undo)
+An incomparable record would read as ``matches_pre_op: false`` for a caller error. ... ok
+test_should_compare_as_its_digest_when_the_expectation_is_a_wire_fingerprint (infc.test_document_undo.ExpectFingerprintRecordTest.test_should_compare_as_its_digest_when_the_expectation_is_a_wire_fingerprint) ... ok
+test_should_match_on_the_cached_record_when_a_published_digest_differs_in_bytes (infc.test_document_undo.ExpectFingerprintRecordTest.test_should_match_on_the_cached_record_when_a_published_digest_differs_in_bytes)
+The bracket published the pre-op digest, so the undo compares its held record. ... ok
+test_should_match_on_the_digest_when_undoing_a_pad_restores_the_sketch_bytes (infc.test_document_undo.ExpectFingerprintRecordTest.test_should_match_on_the_digest_when_undoing_a_pad_restores_the_sketch_bytes)
+FreeCAD 26.3 restores the sketch's bytes exactly, so the digest alone matches. ... ok
+test_should_refuse_before_the_undo_when_a_wire_fingerprint_digest_is_missing_or_not_hex (infc.test_document_undo.ExpectFingerprintRecordTest.test_should_refuse_before_the_undo_when_a_wire_fingerprint_digest_is_missing_or_not_hex) ... ok
+test_should_refuse_before_the_undo_when_a_wire_fingerprint_names_another_serializer (infc.test_document_undo.ExpectFingerprintRecordTest.test_should_refuse_before_the_undo_when_a_wire_fingerprint_names_another_serializer) ... ok
+test_should_state_the_byte_measurement_when_no_record_is_held_for_the_digest (infc.test_document_undo.ExpectFingerprintRecordTest.test_should_state_the_byte_measurement_when_no_record_is_held_for_the_digest)
+No record is held for the digest, so only bytes are compared, and the text says so. ... ok
+test_a_clean_undo_reports_no_errors (infc.test_document_undo.RecomputeSweepTest.test_a_clean_undo_reports_no_errors)
+The sweep must not turn an ordinary successful undo into a failure. ... ok
+test_an_undo_whose_recompute_leaves_an_object_invalid_is_not_reported_ok (infc.test_document_undo.RecomputeSweepTest.test_an_undo_whose_recompute_leaves_an_object_invalid_is_not_reported_ok)
+The mandatory recompute is swept exactly as ``document_recompute`` sweeps its own. ... BadFillet: No object linked
+BadFillet: No object linked
+ok
+test_a_document_reporting_undo_unavailable_is_refused_before_anything_is_claimed (infc.test_document_undo.RefusalTest.test_a_document_reporting_undo_unavailable_is_refused_before_anything_is_claimed)
+A document whose undo cannot be switched on would restore nothing, so it is named. ... ok
+test_a_document_with_an_open_transaction_is_refused_rather_than_undoing_the_wrong_one (infc.test_document_undo.RefusalTest.test_a_document_with_an_open_transaction_is_refused_rather_than_undoing_the_wrong_one)
+An open transaction makes both readings name a transaction ``undo()`` will not revert. ... ok
+test_a_fresh_document_with_an_empty_stack_is_refused_not_reported_as_undone (infc.test_document_undo.RefusalTest.test_a_fresh_document_with_an_empty_stack_is_refused_not_reported_as_undone)
+``Document.undo()`` is a silent no-op on an empty stack, so the count is checked. ... ok
+test_a_missing_handle_is_refused (infc.test_document_undo.RefusalTest.test_a_missing_handle_is_refused) ... ok
+test_a_refused_undo_leaves_the_document_untouched (infc.test_document_undo.RefusalTest.test_a_refused_undo_leaves_the_document_untouched) ... ok
+test_an_emptied_undo_stack_is_refused_not_faked (infc.test_document_undo.RefusalTest.test_an_emptied_undo_stack_is_refused_not_faked)
+An emptied stack must make the call refuse rather than report an undo of nothing. ... ok
+test_an_unknown_handle_is_refused (infc.test_document_undo.RefusalTest.test_an_unknown_handle_is_refused) ... ok
+test_a_digest_that_does_not_match_is_reported_false_never_claimed_restored (infc.test_document_undo.ReportedComparisonTest.test_a_digest_that_does_not_match_is_reported_false_never_claimed_restored)
+A wrong expectation must produce a measured ``false``, not an exception or a claim. ... ok
+test_a_non_string_expectation_is_refused_rather_than_reported_as_not_restored (infc.test_document_undo.ReportedComparisonTest.test_a_non_string_expectation_is_refused_rather_than_reported_as_not_restored)
+A caller type error must not read as the undo having failed to restore. ... ok
+test_a_string_that_is_not_a_digest_is_refused_before_the_undo (infc.test_document_undo.ReportedComparisonTest.test_a_string_that_is_not_a_digest_is_refused_before_the_undo) ... ok
+test_both_digests_are_reported_alongside_the_verdict (infc.test_document_undo.ReportedComparisonTest.test_both_digests_are_reported_alongside_the_verdict) ... ok
+test_the_restored_object_set_is_reported_beside_the_digests (infc.test_document_undo.ReportedComparisonTest.test_the_restored_object_set_is_reported_beside_the_digests)
+A digest mismatch from a re-serialized shape is told apart from a missing object. ... ok
+test_without_a_pre_op_digest_the_comparison_is_reported_as_unknown (infc.test_document_undo.ReportedComparisonTest.test_without_a_pre_op_digest_the_comparison_is_reported_as_unknown)
+This call never saw the pre-mutation state, so it must not claim a match. ... ok
+test_undo_count_overstates_by_one_inside_an_open_transaction (infc.test_document_undo.UndoCountInsideABracketTest.test_undo_count_overstates_by_one_inside_an_open_transaction)
+``getAvailableUndos`` counts the open transaction, so the count is read outside one. ... ok
+test_a_deeper_stack_names_the_newest_transaction_not_the_oldest (infc.test_document_undo.UndoRestoresTest.test_a_deeper_stack_names_the_newest_transaction_not_the_oldest)
+``UndoNames`` is most-recent-first, so a depth-1 stack cannot tell the ends apart. ... ok
+test_a_property_edit_is_restored_to_its_pre_mutation_value (infc.test_document_undo.UndoRestoresTest.test_a_property_edit_is_restored_to_its_pre_mutation_value) ... ok
+test_a_property_edit_undo_restores_the_exact_pre_mutation_fingerprint (infc.test_document_undo.UndoRestoresTest.test_a_property_edit_undo_restores_the_exact_pre_mutation_fingerprint) ... ok
+test_the_undo_count_falls_by_one (infc.test_document_undo.UndoRestoresTest.test_the_undo_count_falls_by_one) ... ok
+test_the_undo_recomputes_so_the_reported_state_is_not_stale (infc.test_document_undo.UndoRestoresTest.test_the_undo_recomputes_so_the_reported_state_is_not_stale)
+``Document::undo`` never recomputes; without one the shape read back is the old one. ... ok
+test_the_undo_reports_the_transaction_it_undid_by_name (infc.test_document_undo.UndoRestoresTest.test_the_undo_reports_the_transaction_it_undid_by_name) ... ok
+test_undoing_a_committed_mutation_removes_what_the_op_added (infc.test_document_undo.UndoRestoresTest.test_undoing_a_committed_mutation_removes_what_the_op_added) ... ok
+test_missing_handle_is_invalid_input (infc.test_verify_tools.BadHandleTest.test_missing_handle_is_invalid_input) ... ok
+test_a_body_survives_a_save_reload_round_trip (infc.test_verify_tools.FingerprintTest.test_a_body_survives_a_save_reload_round_trip)
+The snapshot-restore rollback path re-hashes after saveCopy + reopen. ... ok
+test_added_hole_changes_digest (infc.test_verify_tools.FingerprintTest.test_added_hole_changes_digest) ... ok
+test_cross_tag_comparison_raises (infc.test_verify_tools.FingerprintTest.test_cross_tag_comparison_raises) ... ok
+test_infinite_datum_planes_are_skipped (infc.test_verify_tools.FingerprintTest.test_infinite_datum_planes_are_skipped) ... ok
+test_mirror_changes_digest (infc.test_verify_tools.FingerprintTest.test_mirror_changes_digest) ... ok
+test_null_shape_object_is_recorded_as_empty_bytes_and_zero_massprops (infc.test_verify_tools.FingerprintTest.test_null_shape_object_is_recorded_as_empty_bytes_and_zero_massprops) ... ok
+test_one_micron_length_change_changes_digest (infc.test_verify_tools.FingerprintTest.test_one_micron_length_change_changes_digest) ... ok
+test_should_hold_four_documents_and_evict_the_least_recently_fingerprinted (infc.test_verify_tools.FingerprintTest.test_should_hold_four_documents_and_evict_the_least_recently_fingerprinted) ... ok
+test_should_recompute_the_entry_when_a_recompute_builds_a_new_shape (infc.test_verify_tools.FingerprintTest.test_should_recompute_the_entry_when_a_recompute_builds_a_new_shape) ... ok
+test_should_recompute_the_entry_when_only_the_placement_changes (infc.test_verify_tools.FingerprintTest.test_should_recompute_the_entry_when_only_the_placement_changes) ... ok
+test_should_reuse_the_entry_when_the_shape_is_unchanged (infc.test_verify_tools.FingerprintTest.test_should_reuse_the_entry_when_the_shape_is_unchanged) ... ok
+test_should_serialize_every_shape_when_fresh_is_set (infc.test_verify_tools.FingerprintTest.test_should_serialize_every_shape_when_fresh_is_set) ... ok
+test_stable_digest_across_two_hashes_of_unchanged_doc (infc.test_verify_tools.FingerprintTest.test_stable_digest_across_two_hashes_of_unchanged_doc) ... ok
+test_should_fall_back_to_its_own_centre_when_a_solid_has_zero_volume (infc.test_verify_tools.MassPropsTest.test_should_fall_back_to_its_own_centre_when_a_solid_has_zero_volume) ... ok
+test_should_keep_one_step_when_a_round_box_puts_its_scale_on_a_power_of_ten (infc.test_verify_tools.MassPropsTest.test_should_keep_one_step_when_a_round_box_puts_its_scale_on_a_power_of_ten) ... ok
+test_should_match_the_solid_matrix_when_the_tensor_is_rebuilt_from_principal_properties (infc.test_verify_tools.MassPropsTest.test_should_match_the_solid_matrix_when_the_tensor_is_rebuilt_from_principal_properties) ... ok
+test_should_not_be_massprops_equal_when_a_face_turns_about_its_centre (infc.test_verify_tools.MassPropsTest.test_should_not_be_massprops_equal_when_a_face_turns_about_its_centre) ... ok
+test_should_not_be_massprops_equal_when_a_small_part_turns_about_its_com (infc.test_verify_tools.MassPropsTest.test_should_not_be_massprops_equal_when_a_small_part_turns_about_its_com) ... ok
+test_should_not_be_massprops_equal_when_an_asymmetric_solid_turns_about_its_com (infc.test_verify_tools.MassPropsTest.test_should_not_be_massprops_equal_when_an_asymmetric_solid_turns_about_its_com) ... ok
+test_should_not_be_massprops_equal_when_an_l_shape_is_mirrored_through_its_com (infc.test_verify_tools.MassPropsTest.test_should_not_be_massprops_equal_when_an_l_shape_is_mirrored_through_its_com) ... ok
+test_should_record_occ_principal_moments_when_a_cylinder_is_tilted (infc.test_verify_tools.MassPropsTest.test_should_record_occ_principal_moments_when_a_cylinder_is_tilted) ... ok
+test_should_record_occ_principal_moments_when_a_solid_is_tilted_out_of_the_z_axis (infc.test_verify_tools.MassPropsTest.test_should_record_occ_principal_moments_when_a_solid_is_tilted_out_of_the_z_axis) ... ok
+test_should_record_the_combined_tensor_and_non_zero_moments_when_solids_form_a_compound (infc.test_verify_tools.MassPropsTest.test_should_record_the_combined_tensor_and_non_zero_moments_when_solids_form_a_compound) ... ok
+test_should_stay_massprops_equal_when_a_cube_turns_about_its_com_as_a_known_limit (infc.test_verify_tools.MassPropsTest.test_should_stay_massprops_equal_when_a_cube_turns_about_its_com_as_a_known_limit) ... ok
+test_should_stay_massprops_equal_when_an_l_shape_turns_180_degrees_as_a_known_limit (infc.test_verify_tools.MassPropsTest.test_should_stay_massprops_equal_when_an_l_shape_turns_180_degrees_as_a_known_limit) ... ok
+test_broken_object_reports_name_and_status (infc.test_verify_tools.VerifyRecomputeTest.test_broken_object_reports_name_and_status) ... Broken: Linked object is not a Part object
+ok
+test_clean_document_is_ok (infc.test_verify_tools.VerifyRecomputeTest.test_clean_document_is_ok) ... ok
+test_should_report_recompute_error_naming_the_sketch_when_it_is_redundant (infc.test_verify_tools.VerifyRecomputeTest.test_should_report_recompute_error_naming_the_sketch_when_it_is_redundant) ... Redundant: Sketch with redundant constraints
+Remove the following redundant constraint:
+4
+
+
+ok
+test_should_report_recompute_error_when_a_sketch_has_conflicting_constraints (infc.test_verify_tools.VerifyRecomputeTest.test_should_report_recompute_error_when_a_sketch_has_conflicting_constraints) ... Conflict: Over-constrained sketch
+Remove at least one of the following conflicting constraints:2
+, 4
+
+ok
+test_absent_isclosed_raises_validation_error (infc.test_verify_tools.VerifyShapeTest.test_absent_isclosed_raises_validation_error) ... ok
+test_checkless_call_reports_measured_facts (infc.test_verify_tools.VerifyShapeTest.test_checkless_call_reports_measured_facts) ... ok
+test_defect_fails_with_spec_failed (infc.test_verify_tools.VerifyShapeTest.test_defect_fails_with_spec_failed) ... ok
+test_gettolerance_raise_through_dispatch_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_gettolerance_raise_through_dispatch_is_invalid_input) ... ok
+test_golden_pass_within_band_and_banner_present (infc.test_verify_tools.VerifyShapeTest.test_golden_pass_within_band_and_banner_present) ... ok
+test_is_watertight_multi_solid_is_real_false (infc.test_verify_tools.VerifyShapeTest.test_is_watertight_multi_solid_is_real_false) ... ok
+test_is_watertight_raising_isclosed_raises_validation_error (infc.test_verify_tools.VerifyShapeTest.test_is_watertight_raising_isclosed_raises_validation_error) ... ok
+test_isclosed_raise_through_dispatch_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_isclosed_raise_through_dispatch_is_invalid_input) ... ok
+test_malformed_bbox_expect_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_malformed_bbox_expect_is_invalid_input) ... ok
+test_null_shape_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_null_shape_is_invalid_input) ... ok
+test_shape_floor_clamps_comparison_to_tolerance_floor (infc.test_verify_tools.VerifyShapeTest.test_shape_floor_clamps_comparison_to_tolerance_floor) ... ok
+test_shape_floor_missing_tolerance_attr_is_benign_zero (infc.test_verify_tools.VerifyShapeTest.test_shape_floor_missing_tolerance_attr_is_benign_zero) ... ok
+test_shape_floor_raising_tolerance_raises_validation_error (infc.test_verify_tools.VerifyShapeTest.test_shape_floor_raising_tolerance_raises_validation_error) ... ok
+test_should_compare_sorted_extents_when_expect_bbox_lists_them_in_another_order (infc.test_verify_tools.VerifyShapeTest.test_should_compare_sorted_extents_when_expect_bbox_lists_them_in_another_order) ... ok
+test_should_cut_the_candidate_list_when_object_is_omitted_on_twelve_shapes (infc.test_verify_tools.VerifyShapeTest.test_should_cut_the_candidate_list_when_object_is_omitted_on_twelve_shapes) ... ok
+test_should_keep_the_earlier_error_when_object_is_omitted_and_no_object_has_a_shape (infc.test_verify_tools.VerifyShapeTest.test_should_keep_the_earlier_error_when_object_is_omitted_and_no_object_has_a_shape) ... ok
+test_should_keep_the_earlier_error_when_object_is_omitted_on_an_empty_body (infc.test_verify_tools.VerifyShapeTest.test_should_keep_the_earlier_error_when_object_is_omitted_on_an_empty_body) ... ok
+test_should_measure_the_only_shape_object_when_object_is_omitted (infc.test_verify_tools.VerifyShapeTest.test_should_measure_the_only_shape_object_when_object_is_omitted) ... ok
+test_should_measure_the_solid_count_when_expect_is_an_integral_float (infc.test_verify_tools.VerifyShapeTest.test_should_measure_the_solid_count_when_expect_is_an_integral_float) ... ok
+test_should_refuse_a_missing_object_name_when_object_is_an_empty_string (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_a_missing_object_name_when_object_is_an_empty_string) ... ok
+test_should_refuse_a_shape_fact_check_when_it_carries_a_foreign_key_or_a_mistyped_expect (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_a_shape_fact_check_when_it_carries_a_foreign_key_or_a_mistyped_expect) ... ok
+test_should_refuse_as_unknown_fn_when_a_check_nests_an_object_in_fn (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_as_unknown_fn_when_a_check_nests_an_object_in_fn) ... ok
+test_should_refuse_when_object_is_omitted_on_a_body_with_a_sketch_and_a_pad (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_when_object_is_omitted_on_a_body_with_a_sketch_and_a_pad) ... ok
+test_should_refuse_with_a_code_and_candidates_when_object_is_omitted_on_three_shapes (infc.test_verify_tools.VerifyShapeTest.test_should_refuse_with_a_code_and_candidates_when_object_is_omitted_on_three_shapes) ... ok
+test_unknown_object_is_invalid_input (infc.test_verify_tools.VerifyShapeTest.test_unknown_object_is_invalid_input) ... ok
+test_should_fail_naming_the_redundant_constraint_when_the_order_differs (infc.test_verify_tools.VerifySketchPassRuleTest.test_should_fail_naming_the_redundant_constraint_when_the_order_differs) ... AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+Incremental: Sketch with redundant constraints
+Remove the following redundant constraint:
+9
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+Incremental: Sketch with redundant constraints
+Remove the following redundant constraint:
+9
+
+
+AllAtOnce: Sketch with redundant constraints
+Remove the following redundant constraint:
+13
+
+
+Incremental: Sketch with redundant constraints
+Remove the following redundant constraint:
+9
+
+
+ok
+test_should_fail_when_the_flag_is_stale_but_the_sketch_is_under_constrained (infc.test_verify_tools.VerifySketchPassRuleTest.test_should_fail_when_the_flag_is_stale_but_the_sketch_is_under_constrained) ... Loose: Sketch with redundant constraints
+Remove the following redundant constraint:
+3
+
+
+Loose: Sketch with redundant constraints
+Remove the following redundant constraint:
+3
+
+
+ok
+test_fully_constrained_sketch_passes (infc.test_verify_tools.VerifySketchTest.test_fully_constrained_sketch_passes) ... ok
+test_non_sketch_is_invalid_input (infc.test_verify_tools.VerifySketchTest.test_non_sketch_is_invalid_input) ... ok
+test_should_change_the_geometry_signature_only_when_the_geometry_changes (infc.test_verify_tools.VerifySketchTest.test_should_change_the_geometry_signature_only_when_the_geometry_changes) ... ok
+test_should_fail_naming_the_constraint_when_a_constraint_is_fully_redundant (infc.test_verify_tools.VerifySketchTest.test_should_fail_naming_the_constraint_when_a_constraint_is_fully_redundant) ... Redundant: Sketch with redundant constraints
+Remove the following redundant constraint:
+4
+
+
+Redundant: Sketch with redundant constraints
+Remove the following redundant constraint:
+4
+
+
+ok
+test_should_keep_the_touched_flag_when_a_solve_moves_the_geometry (infc.test_verify_tools.VerifySketchTest.test_should_keep_the_touched_flag_when_a_solve_moves_the_geometry) ... ok
+test_should_leave_geometry_and_state_unchanged_when_a_solved_file_sketch_is_verified (infc.test_verify_tools.VerifySketchTest.test_should_leave_geometry_and_state_unchanged_when_a_solved_file_sketch_is_verified) ... ok
+test_should_pass_with_a_warning_when_constraints_are_only_partially_redundant (infc.test_verify_tools.VerifySketchTest.test_should_pass_with_a_warning_when_constraints_are_only_partially_redundant) ... ok
+test_should_report_the_solved_dof_when_the_sketch_is_opened_from_a_file (infc.test_verify_tools.VerifySketchTest.test_should_report_the_solved_dof_when_the_sketch_is_opened_from_a_file) ... ok
+test_under_constrained_sketch_hard_fails (infc.test_verify_tools.VerifySketchTest.test_under_constrained_sketch_hard_fails) ... ok
+
+======================================================================
+ERROR: test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone (infc.test_fingerprint_link_cache.UndoCheckTest.test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_fingerprint_link_cache.py", line 423, in test_Should_bypass_the_link_cache_in_both_fingerprints_When_a_document_is_undone
+    real = documents_module.fingerprint
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'freecad_buddy.usecases.documents' has no attribute 'fingerprint'
+
+----------------------------------------------------------------------
+Ran 127 tests in 0.866s
+
+FAILED (errors=1)
+exit=1

@@ -18,7 +18,7 @@
           1.0
         ]
       ],
-      "entity": "#32:1;:Hf5,F",
+      "entity": "#32:1;:H10ce,F",
       "kind": "largest_planar_face",
       "origin": [
         0.0,
@@ -47,7 +47,7 @@
           1.0
         ]
       ],
-      "entity": "#78:1;:Hffc,F",
+      "entity": "#78:1;:Hfb1,F",
       "kind": "largest_planar_face",
       "origin": [
         0.0,
@@ -221,7 +221,7 @@
           1.0
         ]
       ],
-      "entity": "#32:1;:H38e,F",
+      "entity": "#32:1;:Hb1c,F",
       "kind": "largest_planar_face",
       "origin": [
         0.0,
@@ -308,7 +308,7 @@
           1.0
         ]
       ],
-      "entity": "#78:1;:H490,F",
+      "entity": "#78:1;:H1371,F",
       "kind": "largest_planar_face",
       "origin": [
         0.0,
@@ -407,6 +407,6 @@
       "units": "mm"
     }
   },
-  "freecad_version": "1.1.0",
-  "leg": "1.1.x"
+  "freecad_version": "26.3.0",
+  "leg": "26.3"
 }

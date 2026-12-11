@@ -1,0 +1,14 @@
+test_Should_return_none_When_a_built_copy_has_no_marker (infc.test_bootstrap_discovery.DiscoverExternalPythonTest.test_Should_return_none_When_a_built_copy_has_no_marker) ... ok
+test_Should_return_none_When_reading_the_marker_raises_an_os_error (infc.test_bootstrap_discovery.DiscoverExternalPythonTest.test_Should_return_none_When_reading_the_marker_raises_an_os_error) ... ok
+test_Should_return_none_When_the_marker_holds_non_utf8_bytes (infc.test_bootstrap_discovery.DiscoverExternalPythonTest.test_Should_return_none_When_the_marker_holds_non_utf8_bytes) ... ok
+test_Should_return_none_When_the_marker_is_empty (infc.test_bootstrap_discovery.DiscoverExternalPythonTest.test_Should_return_none_When_the_marker_is_empty) ... ok
+test_Should_return_none_When_the_marker_points_to_a_dir_without_a_venv (infc.test_bootstrap_discovery.DiscoverExternalPythonTest.test_Should_return_none_When_the_marker_points_to_a_dir_without_a_venv) ... ok
+test_Should_return_the_env_repo_venv_python_When_the_marker_is_stale (infc.test_bootstrap_discovery.DiscoverExternalPythonTest.test_Should_return_the_env_repo_venv_python_When_the_marker_is_stale) ... ok
+test_Should_return_the_repo_venv_python_When_a_built_copy_has_a_marker (infc.test_bootstrap_discovery.DiscoverExternalPythonTest.test_Should_return_the_repo_venv_python_When_a_built_copy_has_a_marker) ... ok
+test_Should_return_the_repo_venv_python_When_installed_as_a_src_junction (infc.test_bootstrap_discovery.DiscoverExternalPythonTest.test_Should_return_the_repo_venv_python_When_installed_as_a_src_junction) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.037s
+
+OK
+RESULT ok=True run=8 fail=0 err=0

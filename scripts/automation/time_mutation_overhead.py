@@ -28,7 +28,8 @@ Inputs come from the environment, so the same file runs both ways:
 Headless::
 
     $env:FCB_DRAWER_COPY = "<copy>.FCStd"; $env:FCB_TIMING_OUT = "<report>.json"
-    & "C:/Program Files/FreeCAD 1.1/bin/freecadcmd.exe" scripts/automation/time_mutation_overhead.py
+    & "C:/Program Files/FreeCAD 26.3/bin/freecadcmd.exe" `
+        scripts/automation/time_mutation_overhead.py
 
 In the GUI, start ``freecad.exe`` with the same variables and this file as its argument.
 """

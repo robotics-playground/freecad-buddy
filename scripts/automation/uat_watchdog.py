@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -151,13 +152,25 @@ def default_workdir() -> Path:
     """The bridge's session workdir: ``FREECAD_BUDDY_WORKDIR``, else the GUI default.
 
     The GUI default is ``freecad-buddy/workdir`` under the FreeCAD user data folder, which is
-    ``~/.local/share/FreeCAD/<version>/`` in the container.
+    ``~/.local/share/FreeCAD/<version>/`` in the container. FreeCAD names that folder after its
+    version, so when none exists yet ``fcb-freecad userdir`` names it.
     """
     configured = os.environ.get(_WORKDIR_ENV)
     if configured:
         return Path(configured)
-    found = sorted(Path.home().glob(".local/share/FreeCAD/*/freecad-buddy/workdir"))
-    return found[-1] if found else Path.home() / ".local/share/FreeCAD/v1-1/freecad-buddy/workdir"
+    # The version compares as numbers: as text, v26-10 would sort below v26-3.
+    found = sorted(
+        Path.home().glob(".local/share/FreeCAD/v*/freecad-buddy/workdir"),
+        key=lambda path: tuple(int(part) for part in re.findall(r"\d+", path.parents[1].name)),
+    )
+    if found:
+        return found[-1]
+    user_dir = subprocess.run(
+        ["fcb-freecad", "userdir"], capture_output=True, text=True, check=True, timeout=30
+    ).stdout.strip()
+    if not user_dir:
+        raise CheckFailed("'fcb-freecad userdir' printed nothing; no workdir to watch")
+    return Path(user_dir) / "freecad-buddy/workdir"
 
 
 def _reserved(root: Path, prefix: str) -> list[Path]:

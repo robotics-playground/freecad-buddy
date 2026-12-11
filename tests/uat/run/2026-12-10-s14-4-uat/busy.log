@@ -1,0 +1,6 @@
+[create] document_create 0.31s status=OK detail=null
+[B queued] document_list 5.07s status=TIMEOUT detail={"code": "bridge.busy", "message": "the bridge is busy: this call waited 5 s behind an earlier call and was not sent. Nothing ran; send it again later.", "data": {"started": false}}
+[A slow] script_exec 14.25s status=OK detail=null
+[B resend] document_list 0.13s status=OK detail=null
+[close] document_close 0.14s status=OK detail=null
+BUSY PASS

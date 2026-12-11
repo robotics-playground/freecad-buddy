@@ -112,7 +112,7 @@ Read at least one `cg-<tag>.png` yourself.
 ### 3. Layer B — kernel macro
 
 1. Copy the macro into the user macro folder:
-   `cp tests/uat/run/2026-10-03-02/evidence/fc_measure.py "$APPDATA/FreeCAD/v1-1/Macro/fc_measure.FCMacro"`.
+   `cp tests/uat/run/2026-10-03-02/evidence/fc_measure.py "$APPDATA/FreeCAD/v26-3/Macro/fc_measure.FCMacro"`.
 2. Open Macro > Macros (in the background, see the menu table). The dialog title is
    `Execute Macro`.
 3. Take `get_desktop_state`, find `fc_measure.FCMacro` in the User macros list, desktop-click it,
@@ -136,7 +136,7 @@ displayed precision. For each position defect, the cylinder `axis` and `center` 
 ### 5. Clean up
 
 1. Close the task dialog, then close the test documents (`_automation/uat/close_all.py`).
-2. Delete any copied macro from `%APPDATA%\FreeCAD\v1-1\Macro\`.
+2. Delete any copied macro from `%APPDATA%\FreeCAD\v26-3\Macro\`.
 3. Delete screenshots that show anything other than FreeCAD (for example, a terminal window).
 4. Tell the operator about any layout change you left (closed Python console, workbench).
 

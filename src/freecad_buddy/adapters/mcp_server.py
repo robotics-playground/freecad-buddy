@@ -18,10 +18,12 @@ import logging
 import sys
 from pathlib import Path
 
+import anyio
 from mcp import types
 from mcp.server.lowlevel import Server
 
 from freecad_buddy.adapters.audit_log import AuditSink
+from freecad_buddy.adapters.call_progress import dispatch_tool_call, surface_cancel
 from freecad_buddy.adapters.rpc_dispatch import (
     MethodRegistry,
     RpcMethod,
@@ -29,7 +31,12 @@ from freecad_buddy.adapters.rpc_dispatch import (
     is_audited,
     wrote_own_audit,
 )
-from freecad_buddy.contracts import DEFAULT_DISPLAY_DECIMALS, round_floats, summary_text
+from freecad_buddy.contracts import (
+    DEFAULT_DISPLAY_DECIMALS,
+    round_floats,
+    summary_text,
+    with_stale_text,
+)
 from freecad_buddy.usecases import confirm, view_fit
 from freecad_buddy.usecases.capabilities import (
     AUTO_APPROVE_WARNING,
@@ -68,7 +75,8 @@ SERVER_INSTRUCTIONS = "\n".join(
         "- sketch_: create sketches; add, remove and constrain geometry.",
         "- feature_: PartDesign bodies and features (pad, pocket, revolve, loft, sweep, hole, "
         "fillet, chamfer, pattern, mirror, datum) and their parameters; Part primitives (box, "
-        "cylinder, cone, sphere, torus) and Part booleans (cut, fuse, common).",
+        "cylinder, cone, sphere, torus) and Part booleans (cut, fuse, common); freeze and "
+        "unfreeze (GUI only).",
         "- preview_: dry-run a mutation before it is applied.",
         "- view_: fit the 3D viewport.",
         "",
@@ -91,6 +99,9 @@ def configure_stderr_logging(level: int = logging.INFO) -> None:
     root.handlers.clear()
     root.addHandler(handler)
     root.setLevel(level)
+    # A library that logs through the module-level functions installs a root handler lazily; with
+    # propagation on, every record would then reach stderr a second time.
+    root.propagate = False
 
 
 def _tool_for(method: RpcMethod) -> types.Tool:
@@ -99,6 +110,7 @@ def _tool_for(method: RpcMethod) -> types.Tool:
         description=method.description,
         inputSchema=method.input_schema or {"type": "object", "properties": {}},
         outputSchema=_RESULT_ENVELOPE_SCHEMA if method.structured_output else None,
+        annotations=types.ToolAnnotations(readOnlyHint=not method.mutating),
     )
 
 
@@ -112,6 +124,26 @@ def registered_tools(registry: MethodRegistry, caps: Capabilities) -> list[types
             continue
         tools.append(_tool_for(method))
     return tools
+
+
+def _generated_text(content: dict) -> str:
+    """``summary_text`` of ``content``, with the stale sentence a tool appended for its warnings.
+
+    The stale warnings are shown by that sentence, so the generic mirror leaves them out.
+    """
+    warnings = content.get("warnings") or []
+    stale = [w for w in warnings if str(w.get("id", "")).startswith("stale.")]
+    if not stale:
+        return summary_text(content)
+    others = [w for w in warnings if w not in stale]
+    rest = {key: value for key, value in content.items() if key != "warnings"}
+    if others:
+        rest["warnings"] = others
+    return with_stale_text(summary_text(rest), stale)
+
+
+def _is_generated_text(text: object, content: dict) -> bool:
+    return text == summary_text(content) or text == _generated_text(content)
 
 
 def _to_call_result(envelope: dict, *, structured: bool = True) -> types.CallToolResult:
@@ -130,10 +162,10 @@ def _to_call_result(envelope: dict, *, structured: bool = True) -> types.CallToo
     text_blocks = body.pop("text_blocks", None) or []
     decimals = body.pop("display_decimals", DEFAULT_DISPLAY_DECIMALS)
     content = body.get("structured_content")
-    generated = isinstance(content, dict) and body.get("text") == summary_text(content)
+    generated = isinstance(content, dict) and _is_generated_text(body.get("text"), content)
     body = round_floats(body, decimals)
     if generated:
-        body["text"] = summary_text(body["structured_content"])
+        body["text"] = _generated_text(body["structured_content"])
     is_error = envelope.get("status") != "OK"
     if not structured:
         return types.CallToolResult(
@@ -179,8 +211,9 @@ def _framing_line(framing: dict) -> str:
 class _SuspectDocuments:
     """Document handles whose state is unknown because a call on them timed out.
 
-    A ``doc``-less call gets its own slot so it cannot be confused with a handle. The tool-call
-    boundary processes one call at a time, so this needs no lock.
+    A ``doc``-less call gets its own slot so it cannot be confused with a handle. The event loop
+    and the queue's worker threads both read and change it; set add, discard and lookup are atomic
+    under the GIL.
     """
 
     def __init__(self) -> None:
@@ -290,11 +323,7 @@ def build_server(
 
         if mutating and suspect.is_suspect(doc):
             _audit_safe(audit.before, event, tool_name, doc, args)
-            envelope = _invalid_input_envelope(
-                "document-suspect: a prior call timed out on this document and its body may "
-                "still be running; run a query_* read to confirm the document still responds "
-                "before mutating"
-            )
+            envelope = _suspect_refusal()
             _audit_safe(audit.after, event, tool_name, doc, args, envelope.get("status"))
             return _to_call_result(envelope, structured=structured)
 
@@ -305,7 +334,25 @@ def build_server(
         before_first = audited and (not mutating or event == "exec")
         if before_first:
             _audit_safe(audit.before, event, tool_name, doc, args)
-        envelope = registry.dispatch(tool_name, args)
+        # Calls overlap, so a mutation that passed the check above may wait in the queue while an
+        # earlier call on the same document times out; the queue asks again at its turn, and the
+        # timed-out call records its mark before it frees the queue.
+        try:
+            envelope = await dispatch_tool_call(
+                server,
+                registry,
+                tool_name,
+                args,
+                before_send=lambda: (
+                    _suspect_refusal() if mutating and suspect.is_suspect(doc) else None
+                ),
+                after_send=lambda answer: _note_answer(suspect, doc, mutating, answer),
+            )
+        except anyio.get_cancelled_exc_class():
+            # No answer came back, so the call was never sent; close the pair that was opened.
+            if before_first:
+                _audit_safe(audit.after, event, tool_name, doc, args, None)
+            raise
         if _is_marshal_timeout(envelope):
             if mutating:
                 suspect.mark(doc)
@@ -317,6 +364,7 @@ def build_server(
                 _audit_safe(audit.before, event, tool_name, doc, args)
             digests = exec_digests(envelope) if event == "exec" else (None, None)
             _audit_safe(audit.after, event, tool_name, doc, args, envelope.get("status"), *digests)
+        await surface_cancel()
         return _to_call_result(envelope, structured=structured)
 
     return server
@@ -332,6 +380,26 @@ def _audit_safe(fn, *args) -> None:
         fn(*args)
     except Exception:  # noqa: BLE001 - audit failure must not break the tool-call boundary
         logger.exception("audit write failed")
+
+
+def _note_answer(suspect: _SuspectDocuments, doc, mutating: bool, answer: dict) -> None:
+    """Record a call's effect on the suspect set while the queue is still held.
+
+    The same two rules run again after the dispatch returns, for a registry without a queue.
+    """
+    if _is_marshal_timeout(answer):
+        if mutating:
+            suspect.mark(doc)
+    elif not mutating and answer.get("status") == "OK":
+        suspect.clear(doc)
+
+
+def _suspect_refusal() -> dict:
+    return _invalid_input_envelope(
+        "document-suspect: a prior call timed out on this document and its body may "
+        "still be running; run a query_* read to confirm the document still responds "
+        "before mutating"
+    )
 
 
 def _invalid_input_envelope(message: str) -> dict:

@@ -1,0 +1,14 @@
+[   9.78] 19:07:46Z document_open: 9.65s status=OK code=None data=null msg=None
+[ 134.96] 19:09:51Z feature_set_parameters: 125.18s status=TIMEOUT code=TIMEOUT data={"marshal_timeout": false, "maybe_still_running": true} msg=listener read timed out. The call may still be running in FreeCAD. Do not re-send a mutation until a query_* read shows the document state.
+[ 139.09] 19:09:55Z document_list: 4.13s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 150.27] 19:10:07Z document_list: 1.18s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 165.09] 19:10:21Z document_list: 4.82s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 176.34] 19:10:33Z document_list: 1.25s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 187.79] 19:10:44Z document_list: 1.44s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 200.13] 19:10:56Z document_list: 2.34s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 210.23] 19:11:07Z document_list: 0.10s status=OK code=None data=null msg=None
+[ 210.24] 19:11:07Z RESULT recovered
+[ 210.56] 19:11:07Z query_tree_summary: 0.33s status=None code=None data=null msg=None
+[ 210.66] 19:11:07Z document_list: 0.10s status=OK code=None data=null msg=None
+[ 210.93] 19:11:07Z document_close: 0.27s status=OK code=None data=null msg=None
+[ 211.02] 19:11:07Z document_list: 0.09s status=OK code=None data=null msg=None

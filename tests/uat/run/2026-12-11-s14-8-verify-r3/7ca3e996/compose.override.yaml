@@ -1,0 +1,6 @@
+# Verifier override: install the addon built from a clean 7ca3e996 export, not the working tree.
+services:
+  desktop:
+    build:
+      additional_contexts:
+        addon: /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/2a856e5a-a6f8-45d4-9f27-696b830eb7d8/scratchpad/export5/dist/addon

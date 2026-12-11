@@ -1,0 +1,1 @@
+[rosetta] /opt/freecad/usr/bin/freecadcmd /opt/freecad/usr/bin/freecadcmd -u /tmp/fcb-r5/user.cfg -s /tmp/fcb-r5/system.cfg /repo/tests/uat/run/2026-12-11-s14-8-r5-builder/run_infc.py -- infc.test_document_batch.DressUpRecomputeTest

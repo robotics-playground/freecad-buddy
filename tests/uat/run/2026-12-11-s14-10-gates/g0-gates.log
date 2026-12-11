@@ -1,0 +1,35 @@
+## arch-checks stub legs
+G0 --stub rc=1 (want non-zero)
+G1 --stub rc=1 (want non-zero)
+G3 --stub rc=1 (want 1)
+score_grader --check rc=0
+## g0-verdict, CI-equivalent samples (conda 26.3/py3.11 container)
+run G0 rc=1 :: run G0: wrote 5 reports
+ci-check G0 --run ci-local:
+  Bridge overhead: median 8.8 ms/mutation, n=20 (report-only: budget not fixed; host ci.yml/headless; fixture reference.FCStd)
+    gate fingerprint 1.0 ms | snapshot 3.3 ms | fingerprint after 2.8 ms | post-verify 1.4 ms | recompute (not counted) 0.5 ms
+gate G0 ci-check: PASS
+ci-check rc=0
+## g0-verdict, samples artifact missing (measurement failed), budget null
+ci-check G0 --run ci-nosamples:
+  Bridge overhead: no samples at /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy/baebfd5f-e742-4679-a3bb-57fac036795a/scratchpad/export-g0/benchmarks/gate-artifacts/g0/ci-nosamples/overhead/samples.json (report-only: budget not fixed)
+gate G0 ci-check: PASS
+ci-check rc=0
+## temporary budget_ms: 20 in this export copy only
+budget_ms: 20
+ci-check G0 --run local-normal:
+  Bridge overhead: median 6.7 ms/mutation, n=20 (budget 20.0 ms; host ci.yml/headless; fixture reference.FCStd)
+    gate fingerprint 0.9 ms | snapshot 2.5 ms | fingerprint after 2.1 ms | post-verify 1.3 ms | recompute (not counted) 0.3 ms
+gate G0 ci-check: PASS
+ci-check local-normal rc=0
+ci-check G0 --run local-slow:
+  Bridge overhead: median 76.9 ms/mutation, n=20 (budget 20.0 ms; injected slowdown 50.0 ms; host ci.yml/headless; fixture reference.FCStd)
+    gate fingerprint 2.3 ms | snapshot 6.2 ms | fingerprint after 64.2 ms | post-verify 3.2 ms | recompute (not counted) 0.9 ms
+  FAILURE leg-e: bridge overhead median 76.9 ms/mutation > budget 20.0 ms (n=20)
+gate G0 ci-check: FAIL
+ci-check local-slow rc=1
+ci-check G0 --run ci-nosamples:
+  Bridge overhead: no samples at /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy/baebfd5f-e742-4679-a3bb-57fac036795a/scratchpad/export-g0/benchmarks/gate-artifacts/g0/ci-nosamples/overhead/samples.json (budget 20.0 ms)
+  FAILURE leg-e: bridge overhead evidence missing: no samples at /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy/baebfd5f-e742-4679-a3bb-57fac036795a/scratchpad/export-g0/benchmarks/gate-artifacts/g0/ci-nosamples/overhead/samples.json
+gate G0 ci-check: FAIL
+ci-check nosamples with fixed budget rc=1

@@ -1,0 +1,265 @@
+{
+ "n": 3,
+ "samples": [
+  {
+   "mode": "unfrozen",
+   "status": "RECOMPUTE_ERROR",
+   "detail": {
+    "code": "recompute.failed_objects",
+    "message": "the script left invalid objects: seat_plug",
+    "data": {
+     "objects": [
+      "seat_plug"
+     ]
+    }
+   },
+   "value": 0.7,
+   "seconds": 49.95,
+   "recomputed_objects": 20,
+   "fuse_status": "Valid",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6772.893,
+   "fins_volume": 1389.352,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "unfrozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.5,
+   "seconds": 62.48,
+   "recomputed_objects": 8,
+   "fuse_status": "Valid",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6772.893,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1391.071,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "unfrozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.7,
+   "seconds": 60.39,
+   "recomputed_objects": 8,
+   "fuse_status": "Valid",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6772.893,
+   "fins_volume": 1389.352,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "unfrozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.5,
+   "seconds": 53.28,
+   "recomputed_objects": 8,
+   "fuse_status": "Valid",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6772.893,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1391.071,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "unfrozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.7,
+   "seconds": 55.78,
+   "recomputed_objects": 8,
+   "fuse_status": "Valid",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6772.893,
+   "fins_volume": 1389.352,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "unfrozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.5,
+   "seconds": 58.16,
+   "recomputed_objects": 8,
+   "fuse_status": "Valid",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6772.893,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1391.071,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "frozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.7,
+   "seconds": 0.28,
+   "recomputed_objects": 7,
+   "fuse_status": "Freezed",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1389.352,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "frozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.5,
+   "seconds": 0.39,
+   "recomputed_objects": 7,
+   "fuse_status": "Freezed",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1391.071,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "frozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.7,
+   "seconds": 0.35,
+   "recomputed_objects": 7,
+   "fuse_status": "Freezed",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1389.352,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "frozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.5,
+   "seconds": 0.38,
+   "recomputed_objects": 7,
+   "fuse_status": "Freezed",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1391.071,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "frozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.7,
+   "seconds": 0.36,
+   "recomputed_objects": 7,
+   "fuse_status": "Freezed",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1389.352,
+   "seat_plug": "Null shape"
+  },
+  {
+   "mode": "frozen",
+   "status": "OK",
+   "detail": null,
+   "value": 0.5,
+   "seconds": 0.19,
+   "recomputed_objects": 7,
+   "fuse_status": "Freezed",
+   "fuse_state": [
+    "Expanded",
+    "Up-to-date"
+   ],
+   "fuse_volume_before": 6774.413,
+   "fuse_volume_after": 6774.413,
+   "fins_volume": 1391.071,
+   "seat_plug": "Null shape"
+  }
+ ],
+ "freeze": {
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:YiSCf0XoRJSll4YlKjCTNg",
+   "objects": [
+    {
+     "name": "sherpa_core_with_deck",
+     "state": "frozen",
+     "status": null,
+     "toggled": true
+    }
+   ],
+   "frozen": [
+    "sherpa_core_with_deck"
+   ],
+   "unverified": [
+    "merger_head",
+    "print_layout",
+    "seat_plug"
+   ]
+  }
+ },
+ "unfreeze": {
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:YiSCf0XoRJSll4YlKjCTNg",
+   "objects": [
+    {
+     "name": "sherpa_core_with_deck",
+     "state": "unfrozen",
+     "status": null,
+     "toggled": true
+    }
+   ],
+   "frozen": [],
+   "unverified": [
+    "merger_head",
+    "print_layout",
+    "seat_plug",
+    "sherpa_core_with_deck"
+   ]
+  }
+ },
+ "median_unfrozen": 56.97,
+ "median_frozen": 0.355,
+ "ratio": 0.006231349833245568
+}

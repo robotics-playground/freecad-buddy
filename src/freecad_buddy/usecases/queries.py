@@ -16,7 +16,7 @@ from collections.abc import Callable
 from typing import Literal
 
 from freecad_buddy.contracts import CapabilityBanner, ResultEnvelope, summary_text
-from freecad_buddy.usecases import shim
+from freecad_buddy.usecases import shim, stale
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
 from freecad_buddy.usecases.parameter_types import PARAMETER_PROPERTY_TYPES
 from freecad_buddy.usecases.shape_trust import is_measurable_solid, solid_volumes
@@ -183,10 +183,12 @@ def _status_string(obj: object) -> str | None:
     """Return ``obj.getStatusString()`` when it reports an error state, else ``None``.
 
     A clean object reports ``"Valid"`` (or ``"Touched"`` when pending a recompute); those are
-    surfaced as ``None`` so ``error`` carries only a genuine error string.
+    surfaced as ``None`` so ``error`` carries only a genuine error string. A frozen object reports
+    ``"Freezed"`` (AD-38) and is not an error either; a frozen object in error reports its error
+    text first, so ``shim.is_frozen`` is false for it and its error stays.
     """
     getter = getattr(obj, "getStatusString", None)
-    if getter is None:
+    if getter is None or shim.is_frozen(obj):
         return None
     status = getter()
     return None if status in _CLEAN_STATUS else status
@@ -357,6 +359,7 @@ def query_tree_summary(
                 type_id=obj.TypeId,
                 visible=bool(getattr(obj, "Visibility", False)),
                 tip=obj.Name in tips,
+                frozen=shim.is_frozen(obj),
                 status=_status_string(obj),
                 link_target=_link_target(obj),
                 children=shown,
@@ -553,10 +556,11 @@ def query_object(
     """Report an object's name, label, type, public property values, and error state.
 
     ``properties`` is a JSON-safe dict of the object's public property values (non-JSON-safe
-    values stringified). ``type`` is ``obj.TypeId``; ``error`` is ``getStatusString()`` or null.
+    values stringified). ``type`` is ``obj.TypeId``; ``error`` is ``getStatusString()`` or null;
+    ``frozen`` is true when FreeCAD skips the object on recompute (AD-38).
     """
 
-    def read(_handle: str, document: object) -> ResultEnvelope:
+    def read(handle: str, document: object) -> ResultEnvelope:
         obj = _resolve_object(document, object)
         properties = {
             prop: _read_property(obj, prop)
@@ -568,8 +572,11 @@ def query_object(
             "type": obj.TypeId,
             "properties": properties,
             "error": _status_string(obj),
+            "frozen": shim.is_frozen(obj),
         }
-        return _ok_envelope(structured)
+        return stale.attach_stale_warnings(
+            _ok_envelope(structured), registry, handle, document, [obj]
+        )
 
     return registry.with_document(doc, read)
 
@@ -662,14 +669,20 @@ def query_mass_properties(
     """
     names = _mass_object_names(object, objects)
 
-    def read(_handle: str, document: object) -> ResultEnvelope:
+    def read(handle: str, document: object) -> ResultEnvelope:
         resolved = [_resolve_object(document, name) for name in names]
         shapes = [_queryable_shape(obj) for obj in resolved]
         if objects is None:
             if shapes[0] is None:
                 raise ValidationError(f"object has no queryable shape: {object}")
             record = _mass_record(resolved[0], shapes[0])
-            return _ok_envelope(record, summarize_mass_properties(record))
+            return stale.attach_stale_warnings(
+                _ok_envelope(record, summarize_mass_properties(record)),
+                registry,
+                handle,
+                document,
+                resolved,
+            )
         # An empty compound is not null but has an inverted +-1.797e308 bounding box; in a list it
         # reads as no shape. The single-object path keeps its existing response.
         records = [
@@ -679,7 +692,9 @@ def query_mass_properties(
             for obj, shape in zip(resolved, shapes)
         ]
         text = "\n".join(summarize_mass_properties(record) for record in records)
-        return _ok_envelope({"objects": records}, text)
+        return stale.attach_stale_warnings(
+            _ok_envelope({"objects": records}, text), registry, handle, document, resolved
+        )
 
     return registry.with_document(doc, read)
 
@@ -971,7 +986,7 @@ def query_interference(
     """
     name_pairs = _interference_pairs(objects, pairs)
 
-    def read(_handle: str, document: object) -> ResultEnvelope:
+    def read(handle: str, document: object) -> ResultEnvelope:
         names = {name for pair in name_pairs for name in pair}
         shapes = {name: _copied_queryable_shape(document, name) for name in sorted(names)}
         measurable = {name: is_measurable_solid(shape) for name, shape in shapes.items()}
@@ -1003,7 +1018,13 @@ def query_interference(
                 }
             )
         structured = {"pairs": records}
-        return _ok_envelope(structured, summarize_interference(structured))
+        return stale.attach_stale_warnings(
+            _ok_envelope(structured, summarize_interference(structured)),
+            registry,
+            handle,
+            document,
+            stale.objects_named(document, sorted(names)),
+        )
 
     return registry.with_document(doc, read)
 
@@ -1303,7 +1324,7 @@ def query_section(
     normal, offset = _section_plane(plane)
     request = None if points is None else _section_points(points)
 
-    def read(_handle: str, document: object) -> ResultEnvelope:
+    def read(handle: str, document: object) -> ResultEnvelope:
         import Part
 
         # The face limit is checked on the object's own shape: the copy and ``isValid`` of a shape
@@ -1375,7 +1396,13 @@ def query_section(
             )
         if request is not None:
             structured["polylines"], structured["truncated"] = _section_polylines(wires, *request)
-        return _ok_envelope(structured, summarize_section(structured))
+        return stale.attach_stale_warnings(
+            _ok_envelope(structured, summarize_section(structured)),
+            registry,
+            handle,
+            document,
+            stale.objects_named(document, [object]),
+        )
 
     return registry.with_document(doc, read)
 

@@ -1,0 +1,1 @@
+tests/external/test_document_batch_fake.py::test_Should_refuse_the_mutation_When_an_inner_recompute_drops_an_unreported_reference PASSED [100%]

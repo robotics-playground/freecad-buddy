@@ -8,6 +8,9 @@ effective value. Stdlib-only so pytest can import it without FreeCAD.
 
 from __future__ import annotations
 
+import logging
+import math
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
@@ -23,6 +26,18 @@ NO_AUTO_MCP_VARIABLE = "FREECAD_BUDDY_NO_AUTO_MCP"
 MCP_CMD_VARIABLE = "FREECAD_BUDDY_MCP_CMD"
 AUDIT_LOG_VARIABLE = "FREECAD_BUDDY_AUDIT_LOG"
 WORKDIR_VARIABLE = "FREECAD_BUDDY_WORKDIR"
+QUEUE_LIMIT_VARIABLE = "FREECAD_BUDDY_QUEUE_LIMIT_S"
+SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE = "FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT"
+
+logger = logging.getLogger("freecad_buddy.operator_settings")
+_warned: set[tuple[str, str]] = set()
+
+# The longest wait a lock or a socket accepts (about 9.2e9 s on Linux, 4.3e6 s on Windows), cut to
+# 1e9 s so a read timeout of budget plus margin stays inside it.
+_MAX_SECONDS = min(threading.TIMEOUT_MAX, 1e9)
+
+DEFAULT_QUEUE_LIMIT_S = 60.0
+DEFAULT_SCRIPT_EXEC_MAX_TIMEOUT_S = 600.0
 
 OPERATOR_VARIABLES = (
     AUTO_APPROVE_VARIABLE,
@@ -33,6 +48,8 @@ OPERATOR_VARIABLES = (
     MCP_CMD_VARIABLE,
     AUDIT_LOG_VARIABLE,
     WORKDIR_VARIABLE,
+    QUEUE_LIMIT_VARIABLE,
+    SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE,
 )
 
 
@@ -46,6 +63,44 @@ class PreferenceValues:
     mcp_command: str = ""
     uv_path: str = ""
     audit_log_path: str = ""
+    queue_limit_s: float = DEFAULT_QUEUE_LIMIT_S
+    script_exec_max_timeout_s: float = DEFAULT_SCRIPT_EXEC_MAX_TIMEOUT_S
+
+
+def _positive_seconds(environ: Mapping[str, str], name: str, default_s: float) -> float:
+    """The positive finite number of seconds ``environ[name]`` holds, else ``default_s``.
+
+    A value that is set but unusable is named once in the log, so the operator sees why the
+    default applies.
+    """
+    raw = environ.get(name, "")
+    try:
+        seconds = float(raw)
+    except ValueError:
+        seconds = math.nan
+    if math.isfinite(seconds) and 0 < seconds <= _MAX_SECONDS:
+        return seconds
+    if raw and (name, raw) not in _warned:
+        _warned.add((name, raw))
+        logger.warning(
+            "%s=%r is not a number of seconds between 0 and the platform limit; using %g",
+            name,
+            raw,
+            default_s,
+        )
+    return default_s
+
+
+def queue_limit_s(environ: Mapping[str, str]) -> float:
+    """How long a call may wait in the proxy queue before ``bridge.busy`` refuses it (AD-27)."""
+    return _positive_seconds(environ, QUEUE_LIMIT_VARIABLE, DEFAULT_QUEUE_LIMIT_S)
+
+
+def script_exec_max_timeout_s(environ: Mapping[str, str]) -> float:
+    """The operator cap on a ``script_exec`` call's ``timeout_s`` (AD-4)."""
+    return _positive_seconds(
+        environ, SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE, DEFAULT_SCRIPT_EXEC_MAX_TIMEOUT_S
+    )
 
 
 def _flag(enabled: bool) -> str:
@@ -87,6 +142,8 @@ def resolve_env_overlay(
         SCRIPT_EXEC_VARIABLE: _flag(prefs.script_exec),
         AUDIT_LOG_VARIABLE: prefs.audit_log_path or str(default_dir / "audit.jsonl"),
         WORKDIR_VARIABLE: str(default_dir / "workdir"),
+        QUEUE_LIMIT_VARIABLE: str(prefs.queue_limit_s),
+        SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE: str(prefs.script_exec_max_timeout_s),
     }
     # The host treats any non-empty value as "do not start", so the key is written only to opt out.
     if not prefs.auto_start_mcp:

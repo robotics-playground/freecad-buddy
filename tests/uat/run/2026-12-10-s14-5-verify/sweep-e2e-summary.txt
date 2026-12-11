@@ -1,0 +1,3 @@
+report: <scratchpad>/infcsrc/_automation/e2e_report.json
+server stderr: <scratchpad>/infcsrc/_automation/server.stderr.log
+e2e rc=0

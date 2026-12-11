@@ -18,6 +18,7 @@ from pathlib import Path
 
 import jsonschema
 import pytest
+from mcp import types
 
 from freecad_buddy.adapters.audit_log import AuditSink
 from freecad_buddy.adapters.marshal import (
@@ -146,7 +147,13 @@ def test_tools_list_exec_off_lists_document_and_query_tools():
         | EXPECTED_EXPORT_TOOLS
         | EXPECTED_SKETCH_TOOLS
         | EXPECTED_FEATURE_TOOLS
-        | {"query_capabilities", "query_screenshot", "view_fit_viewport", "preview_dry_run"}
+        | {
+            "query_capabilities",
+            "query_screenshot",
+            "view_fit_viewport",
+            "preview_dry_run",
+            "document_batch",
+        }
     )
 
 
@@ -984,7 +991,7 @@ def _catalog_with_short_exec(monkeypatch, exec_body):
     monkeypatch.setattr(
         tool_catalog,
         "SCRIPT_EXEC_SPEC",
-        dataclasses.replace(tool_catalog.SCRIPT_EXEC_SPEC, timeout_s=_BUDGET),
+        dataclasses.replace(tool_catalog.SCRIPT_EXEC_SPEC, timeout_s=_BUDGET, budget=None),
     )
     monkeypatch.setattr(tool_catalog.script_exec_uc, "script_exec", exec_body)
     return tool_catalog.build_inline_handlers(
@@ -998,7 +1005,7 @@ def _catalog_with_short_exec(monkeypatch, exec_body):
 
 def test_script_exec_overrunning_its_budget_times_out_via_the_real_catalog(monkeypatch, release):
     registry = _catalog_with_short_exec(
-        monkeypatch, lambda _registry, _doc, _code, _recompute: release.wait(30.0)
+        monkeypatch, lambda _registry, _doc, _code, _recompute, _timeout_s: release.wait(30.0)
     )
     started = time.monotonic()
 
@@ -1009,6 +1016,34 @@ def test_script_exec_overrunning_its_budget_times_out_via_the_real_catalog(monke
     assert envelope["detail"]["data"]["marshal_timeout"] is True
     assert elapsed < _BUDGET * 5, f"timeout took {elapsed}s for a {_BUDGET}s budget"
     assert not release.is_set(), "exec body finished on its own; the test proves nothing"
+
+
+def test_Should_time_out_at_the_call_timeout_s_When_script_exec_overruns_it(monkeypatch, release):
+    # Arrange
+    from freecad_buddy.hosts import tool_catalog
+
+    monkeypatch.setattr(
+        tool_catalog.script_exec_uc,
+        "script_exec",
+        lambda _registry, _doc, _code, _recompute, _timeout_s: release.wait(30.0),
+    )
+    registry = tool_catalog.build_inline_handlers(
+        DocumentRegistry(),
+        tool_catalog.ExportRegistry(),
+        Capabilities(script_exec=True),
+        Marshal(InlineExecutor()),
+        render_port=object(),
+    )
+    started = time.monotonic()
+
+    # Act
+    envelope = registry.dispatch(
+        "script_exec", {"doc": "fcb-doc:D", "code": "pass", "timeout_s": _BUDGET}
+    )
+
+    # Assert
+    assert envelope["status"] == "TIMEOUT"
+    assert time.monotonic() - started < _BUDGET * 5
 
 
 def test_only_script_exec_runs_off_the_main_thread(monkeypatch):
@@ -1023,7 +1058,7 @@ def test_only_script_exec_runs_off_the_main_thread(monkeypatch):
     )
     registry = _catalog_with_short_exec(
         monkeypatch,
-        lambda _registry, _doc, _code, _recompute: {
+        lambda _registry, _doc, _code, _recompute, _timeout_s: {
             "thread": seen.setdefault("script_exec", threading.get_ident())
         },
     )
@@ -1578,27 +1613,31 @@ def test_Should_pass_no_objects_to_the_oracle_When_a_single_object_3mf_is_verifi
     assert seen["objects"] is None
 
 
+def _tool_spec(name):
+    return next(spec for spec in tool_specs() if spec.name == name)
+
+
 class _SelfReadClient:
     """A stand-in RPC client that answers the self-read call with a fixed envelope."""
 
     def __init__(self, structured):
         self._structured = structured
 
-    def call(self, _method, _params):
+    def call(self, _method, _params, *, read_timeout_s=None):
         return {"status": "OK", "structured_content": self._structured}
 
 
 def test_Should_pass_the_recorded_objects_to_the_oracle_When_the_proxy_verifies_a_3mf(monkeypatch):
     # Arrange
-    import threading
-
     from freecad_buddy.hosts import rpc_proxy
 
     seen = {}
     objects = [{"name": "A", "label": "Alpha", "volume": 1000.0, "band": 0.5}]
     client = _SelfReadClient(_mesh_self_read(objects=objects)["structured_content"])
     _stub_oracles(monkeypatch, seen)
-    target = rpc_proxy._mesh_verify_proxy_handler(client, threading.Lock(), "verify_export_3mf")
+    target = rpc_proxy._mesh_verify_proxy_handler(
+        client, rpc_proxy.CallQueue(1.0), _tool_spec("verify_export_3mf"), 0.0
+    )
 
     # Act
     target(doc="fcb-doc:D", export_id="e1")
@@ -1609,14 +1648,14 @@ def test_Should_pass_the_recorded_objects_to_the_oracle_When_the_proxy_verifies_
 
 def test_Should_pass_the_facet_counts_to_both_oracles_When_the_proxy_verifies_an_stl(monkeypatch):
     # Arrange
-    import threading
-
     from freecad_buddy.hosts import rpc_proxy
 
     seen = {}
     client = _SelfReadClient(_mesh_self_read(facet_counts=[12, 12])["structured_content"])
     _stub_oracles(monkeypatch, seen)
-    target = rpc_proxy._mesh_verify_proxy_handler(client, threading.Lock(), "verify_export_stl")
+    target = rpc_proxy._mesh_verify_proxy_handler(
+        client, rpc_proxy.CallQueue(1.0), _tool_spec("verify_export_stl"), 0.0
+    )
 
     # Act
     target(doc="fcb-doc:D", export_id="e1")
@@ -1624,6 +1663,85 @@ def test_Should_pass_the_facet_counts_to_both_oracles_When_the_proxy_verifies_an
     # Assert
     assert seen["stl_counts"] == [12, 12]
     assert seen["stdlib_counts"] == [12, 12]
+
+
+def _stale_self_read():
+    warning = {
+        "id": "stale.unverified",
+        "passed": False,
+        "detail": {"message": "Box was edited", "objects": ["Box"]},
+    }
+    structured = {
+        "source": {"volume": 1000.0, "is_mm": True},
+        "volume_band": 0.5,
+        "path": "part.file",
+        "banner": {},
+        "self_read": {"readable": True, "facets": 12, "vertices": 8, "bbox": [10.0, 10.0, 10.0]},
+        "recorded": {"facets": 12, "vertices": 8},
+        "tess": {"linear": 0.1, "angular": 0.5},
+        "warnings": [warning],
+    }
+    return warning, structured
+
+
+def _agreeing_oracles(monkeypatch):
+    from freecad_buddy.adapters import export_oracle
+
+    def leg(name):
+        return lambda *_a, **_k: {"oracle": name, "checks": [], "ok": True}
+
+    monkeypatch.setattr(export_oracle, "mesh3mf_oracle", leg("lib3mf"))
+    monkeypatch.setattr(export_oracle, "stl_oracle", leg("trimesh_stl"))
+    monkeypatch.setattr(
+        export_oracle.StdlibStlOracle, "check", lambda *_a, **_k: leg("stdlib_stl")()
+    )
+
+
+@pytest.mark.parametrize("tool", ["verify_export_stl", "verify_export_3mf"])
+def test_Should_carry_the_stale_warning_into_the_report_When_the_proxy_verifies_a_mesh(
+    monkeypatch, tool
+):
+    # Arrange
+    from freecad_buddy.hosts import rpc_proxy
+
+    warning, structured = _stale_self_read()
+    _agreeing_oracles(monkeypatch)
+    target = rpc_proxy._mesh_verify_proxy_handler(
+        _SelfReadClient(structured), rpc_proxy.CallQueue(1.0), _tool_spec(tool), 0.0
+    )
+
+    # Act
+    envelope = target(doc="fcb-doc:D", export_id="e1")
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert envelope["structured_content"]["warnings"] == [warning]
+    assert "Box (unverified)" in envelope["text"]
+
+
+@pytest.mark.parametrize("fmt", ["stl", "3mf"])
+def test_Should_carry_the_stale_warning_into_the_report_When_the_catalog_verifies_a_mesh(
+    monkeypatch, fmt
+):
+    # Arrange
+    from freecad_buddy.hosts import tool_catalog
+
+    warning, structured = _stale_self_read()
+    _agreeing_oracles(monkeypatch)
+    name = f"export_self_read_{fmt}"
+    monkeypatch.setattr(
+        tool_catalog.exports,
+        name,
+        lambda *_a, **_k: {"status": "OK", "structured_content": structured},
+    )
+    target = tool_catalog._mesh_verify_handler(DocumentRegistry(), None, None, fmt)
+
+    # Act
+    envelope = target(doc="fcb-doc:D", export_id="e1")
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert envelope["structured_content"]["warnings"] == [warning]
 
 
 def test_Should_write_both_digests_on_the_after_line_When_script_exec_returns_them(tmp_path):
@@ -1709,3 +1827,78 @@ def test_Should_accept_recompute_false_When_script_exec_is_called_through_the_se
     # Assert
     assert result.isError is False
     assert seen["recompute"] is False
+
+
+_MUTATING_NAMES = {
+    "export_step",
+    "export_stl",
+    "export_3mf",
+    "view_fit_viewport",
+    "document_create",
+    "feature_pad",
+}
+_READ_ONLY_NAMES = {
+    "preview_dry_run",
+    "verify_sketch",
+    "verify_recompute",
+    "verify_shape",
+    "verify_export_step",
+    "query_tree_summary",
+    "query_screenshot",
+    "query_capabilities",
+}
+
+
+def _listed_hints(server) -> dict[str, bool | None]:
+    request = types.ListToolsRequest(method="tools/list")
+    result = asyncio.run(server.request_handlers[types.ListToolsRequest](request)).root
+    return {
+        tool.name: None if tool.annotations is None else tool.annotations.readOnlyHint
+        for tool in result.tools
+    }
+
+
+def test_Should_hint_the_named_tools_by_what_they_do_When_the_headless_server_lists_tools(
+    tmp_path,
+):
+    # Arrange
+    caps = Capabilities(script_exec=True)
+    server = build_server(_registry(caps), caps, AuditSink(tmp_path / "audit.jsonl"))
+
+    # Act
+    listed = _listed_hints(server)
+
+    # Assert
+    assert {name for name, read_only in listed.items() if read_only} >= _READ_ONLY_NAMES
+    assert {name for name, read_only in listed.items() if not read_only} >= _MUTATING_NAMES
+    assert listed["script_exec"] is False
+
+
+def test_Should_derive_the_hint_from_the_catalog_flag_When_the_headless_server_lists_tools(
+    tmp_path,
+):
+    # Arrange
+    caps = Capabilities(script_exec=True)
+    server = build_server(_registry(caps), caps, AuditSink(tmp_path / "audit.jsonl"))
+    catalog = {spec.name: spec.mutating for spec in [*tool_specs(), SCRIPT_EXEC_SPEC]}
+
+    # Act
+    listed = _listed_hints(server)
+
+    # Assert
+    assert listed == {name: not mutating for name, mutating in catalog.items()}
+
+
+@pytest.mark.parametrize("mutating", [True, False])
+def test_Should_hint_a_new_tool_by_its_mutating_flag_When_no_other_code_knows_the_tool(mutating):
+    # Arrange
+    registry = MethodRegistry()
+    registry.register(
+        RpcMethod(name="brand_new_tool", handler=lambda **_params: {}, mutating=mutating)
+    )
+
+    # Act
+    tools = registered_tools(registry, Capabilities(script_exec=False))
+
+    # Assert
+    assert [tool.annotations.readOnlyHint for tool in tools] == [not mutating]

@@ -1,0 +1,41 @@
+test_Should_equal_a_fresh_pass_When_a_polar_array_starts_to_use_a_cached_pad (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_equal_a_fresh_pass_When_a_polar_array_starts_to_use_a_cached_pad) ... FAIL
+test_Should_equal_a_fresh_pass_When_an_array_starts_to_use_a_cached_box (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_equal_a_fresh_pass_When_an_array_starts_to_use_a_cached_box) ... FAIL
+test_Should_keep_the_box_entry_When_the_first_pass_reads_the_array (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_keep_the_box_entry_When_the_first_pass_reads_the_array) ... FAIL
+
+======================================================================
+FAIL: test_Should_equal_a_fresh_pass_When_a_polar_array_starts_to_use_a_cached_pad (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_equal_a_fresh_pass_When_a_polar_array_starts_to_use_a_cached_pad)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_fingerprint_link_cache.py", line 500, in test_Should_equal_a_fresh_pass_When_a_polar_array_starts_to_use_a_cached_pad
+    self.assertEqual(_entry_of(cached_after, "Pad"), _entry_of(fresh_after, "Pad"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'nam[22 chars]6': '9f0189751ac84a7b81e11102e7762893c12dae645[280 chars]-06}} != {'nam[22 chars]6': '6f95a5abe14d5fe0779045a7d3df0ec217fe8f536[280 chars]-06}}
+Diff is 700 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_Should_equal_a_fresh_pass_When_an_array_starts_to_use_a_cached_box (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_equal_a_fresh_pass_When_an_array_starts_to_use_a_cached_box)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_fingerprint_link_cache.py", line 466, in test_Should_equal_a_fresh_pass_When_an_array_starts_to_use_a_cached_box
+    self.assertEqual(cached_after["digest"], fresh_after["digest"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '216ee4e821169e363b3bd2f9111204b3c8a1bb4260827e85bf78c74ead0b20b9' != '2c2f19ec9662e0ceb5277758a9a3c1726bafc6da0183d36dc766ae4c6c10ee92'
+- 216ee4e821169e363b3bd2f9111204b3c8a1bb4260827e85bf78c74ead0b20b9
++ 2c2f19ec9662e0ceb5277758a9a3c1726bafc6da0183d36dc766ae4c6c10ee92
+
+
+======================================================================
+FAIL: test_Should_keep_the_box_entry_When_the_first_pass_reads_the_array (infc.test_fingerprint_link_cache.PlainEntryDriftTest.test_Should_keep_the_box_entry_When_the_first_pass_reads_the_array)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_fingerprint_link_cache.py", line 479, in test_Should_keep_the_box_entry_When_the_first_pass_reads_the_array
+    self.assertEqual(_entry_of(first, "Base"), _entry_of(fresh, "Base"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'nam[23 chars]6': '9f7120afa430e232297802768d78790e2cbd7ea50[324 chars]-06}} != {'nam[23 chars]6': '07c26b951149eb7cb999915fe8fa147362de13068[324 chars]-06}}
+Diff is 823 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.358s
+
+FAILED (failures=3)
+RESULT ok=False run=3 fail=3 err=0

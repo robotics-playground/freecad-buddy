@@ -19,7 +19,6 @@ import os
 import threading
 import time
 
-import anyio
 import uvicorn
 from mcp import types
 from mcp.server.lowlevel import Server
@@ -28,6 +27,7 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from freecad_buddy.adapters.call_progress import dispatch_tool_call, surface_cancel
 from freecad_buddy.adapters.mcp_server import (
     SERVER_INSTRUCTIONS,
     Capabilities,
@@ -38,6 +38,7 @@ from freecad_buddy.adapters.rpc_client import RpcClient
 from freecad_buddy.adapters.rpc_dispatch import MethodRegistry
 from freecad_buddy.contracts.rpc import MCP_PROXY_SERVICE
 from freecad_buddy.hosts.rpc_proxy import build_proxy_registry
+from freecad_buddy.usecases.operator_settings import queue_limit_s
 from freecad_buddy.usecases.process import pid_alive
 
 logger = logging.getLogger("freecad_buddy.hosts.gui_external")
@@ -49,6 +50,10 @@ _WATCHDOG_INTERVAL_S = 1.0
 # A call in flight when FreeCAD died fails at once with WORKER_CRASHED; this delay lets its HTTP
 # reply reach the client before the process ends.
 _EXIT_GRACE_S = 1.0
+# The listener's own marshal timeout answers at a call's run budget; the proxy reads this much
+# longer, so a listener that can answer does, and a listener that cannot (a GIL held across a
+# modal dialog) is still bounded.
+_READ_MARGIN_S = 5.0
 
 
 def build_proxy_server(registry: MethodRegistry, caps: Capabilities) -> Server:
@@ -62,7 +67,8 @@ def build_proxy_server(registry: MethodRegistry, caps: Capabilities) -> Server:
     @server.call_tool()
     async def _call_tool(tool_name: str, arguments: dict) -> types.CallToolResult:
         args = arguments if isinstance(arguments, dict) else {}
-        envelope = await anyio.to_thread.run_sync(lambda: registry.dispatch(tool_name, args))
+        envelope = await dispatch_tool_call(server, registry, tool_name, args)
+        await surface_cancel()
         method = registry.get(tool_name)
         return _to_call_result(envelope, structured=method is None or method.structured_output)
 
@@ -153,7 +159,13 @@ def run(host: str = _HOST, port: int = _PORT) -> int:
         name="freecad-buddy-watchdog",
         daemon=True,
     ).start()
-    registry = build_proxy_registry(client, caps)
+    registry = build_proxy_registry(
+        client,
+        caps,
+        read_margin_s=_READ_MARGIN_S,
+        queue_limit_s=queue_limit_s(os.environ),
+        gui=True,
+    )
     server = build_proxy_server(registry, caps)
     app = build_app(server, client)
 

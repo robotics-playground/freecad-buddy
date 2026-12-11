@@ -2,6 +2,10 @@
 
 Technical research reports resolving unclear areas in [docs/intent.md](../../../docs/intent.md). Each verified against local FreeCAD source (`docs/references/FreeCAD`, 1.1-dev) and web sources. Generated 2026-07-20.
 
+## Performance
+
+- **[technical-freecad-gui-freeze-mcp-performance-research-2026-12-09.md](./technical-freecad-gui-freeze-mcp-performance-research-2026-12-09.md)** - GUI freeze root cause (bridge fingerprint and snapshot on the main thread, GIL held by recompute) and 10 ranked solutions
+
 ## Phase 0 Blockers — Bridge & CI Foundation
 
 - **[technical-freecad-mcp-servers-survey-research-2026-07-20.md](./technical-freecad-mcp-servers-survey-research-2026-07-20.md)** - Survey of 8 community FreeCAD MCP servers; partial-reuse recommendation

@@ -1,0 +1,303 @@
+[
+ {
+  "step": "verify_shape Box",
+  "tool": "verify_shape",
+  "args": {
+   "doc": "fcb-doc:Fw47B2p2v8LOR37GUWeGdg",
+   "object": "Box"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "subject": {
+    "object": "Box"
+   },
+   "checks": [
+    {
+     "id": "shape.volume",
+     "measured": 1000.0,
+     "passed": true
+    },
+    {
+     "id": "shape.bbox",
+     "measured": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "passed": true
+    },
+    {
+     "id": "shape.solid_count",
+     "measured": 1,
+     "passed": true
+    },
+    {
+     "id": "shape.valid",
+     "measured": true,
+     "passed": true
+    },
+    {
+     "id": "shape.watertight",
+     "measured": true,
+     "passed": true
+    }
+   ],
+   "schema": "fcb.validation-report/1",
+   "banner": {
+    "freecad_version": "26.3.0",
+    "element_map_version": 15,
+    "anchor_frame": {
+     "kind": "global",
+     "ref": null,
+     "entity": null,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "axes": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "units": "mm"
+    }
+   },
+   "verdict": "OK",
+   "warnings": [
+    {
+     "id": "stale.frozen",
+     "passed": false,
+     "detail": {
+      "message": "Box is frozen and FreeCAD never rebuilds it",
+      "objects": [
+       "Box"
+      ]
+     }
+    }
+   ]
+  },
+  "text": "Box: shape checks passed (OK).\n\nWarning: the shape of these objects can be out of date: Box (frozen).\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "export_step",
+  "tool": "export_step",
+  "args": {
+   "doc": "fcb-doc:Fw47B2p2v8LOR37GUWeGdg",
+   "path": "/tmp/fcb-149/tc19-box.step",
+   "objects": [
+    "Box"
+   ]
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "export_id": "fcb-export:A9U6aXM9s01CMr4o7xz1fQ",
+   "path": "/tmp/fcb-149/tc19-box.step",
+   "bytes": 6889,
+   "verified": false,
+   "objects": [
+    "Box"
+   ],
+   "warnings": [
+    {
+     "id": "stale.frozen",
+     "passed": false,
+     "detail": {
+      "message": "Box is frozen and FreeCAD never rebuilds it",
+      "objects": [
+       "Box"
+      ]
+     }
+    }
+   ]
+  },
+  "text": "STEP export written -> /tmp/fcb-149/tc19-box.step.\n\nWarning: the shape of these objects can be out of date: Box (frozen).\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "document_save",
+  "tool": "document_save",
+  "args": {
+   "doc": "fcb-doc:Fw47B2p2v8LOR37GUWeGdg",
+   "path": "/tmp/fcb-149/tc19-frz.FCStd"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:Fw47B2p2v8LOR37GUWeGdg",
+   "name": "tc19_frz",
+   "label": "tc19-frz",
+   "path": "/tmp/fcb-149/tc19-frz.FCStd",
+   "saved": true
+  },
+  "text": "Saved tc19_frz as 'tc19-frz' to /tmp/fcb-149/tc19-frz.FCStd (doc=fcb-doc:Fw47B2p2v8LOR37GUWeGdg).\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "document_close",
+  "tool": "document_close",
+  "args": {
+   "doc": "fcb-doc:Fw47B2p2v8LOR37GUWeGdg"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:Fw47B2p2v8LOR37GUWeGdg",
+   "name": "tc19_frz",
+   "closed": true
+  },
+  "text": "Closed tc19_frz (doc=fcb-doc:Fw47B2p2v8LOR37GUWeGdg)."
+ },
+ {
+  "step": "document_open",
+  "tool": "document_open",
+  "args": {
+   "path": "/tmp/fcb-149/tc19-frz.FCStd"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "name": "tc19_frz",
+   "label": "tc19-frz",
+   "path": "/tmp/fcb-149/tc19-frz.FCStd"
+  },
+  "text": "Opened tc19-frz -> fcb-doc:hhJAnJyj4ziJmKjaPOWijg."
+ },
+ {
+  "step": "Box status after reopen",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "code": "result = doc.Box.getStatusString()",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "stdout": "",
+   "value_repr": "'Freezed'",
+   "fingerprint_before": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "fingerprint_after": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [],
+   "frozen": [
+    "Box"
+   ]
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:hhJAnJyj4ziJmKjaPOWijg\nfingerprint_after: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nfingerprint_before: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 'Freezed'\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: the mo"
+ },
+ {
+  "step": "freeze after reopen",
+  "tool": "feature_freeze",
+  "args": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "objects": [
+    "Box"
+   ]
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "objects": [
+    {
+     "name": "Box",
+     "state": "frozen",
+     "status": null,
+     "toggled": false
+    }
+   ],
+   "frozen": [
+    "Box"
+   ],
+   "unverified": []
+  },
+  "text": "Froze 0 object(s); 1 already frozen.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "unfreeze",
+  "tool": "feature_unfreeze",
+  "args": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "objects": [
+    "Box"
+   ]
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "objects": [
+    {
+     "name": "Box",
+     "state": "unfrozen",
+     "status": null,
+     "toggled": true
+    }
+   ],
+   "frozen": [],
+   "unverified": [
+    "Box"
+   ]
+  },
+  "text": "Unfroze 1 object(s): Box. They joined the unverified set: the next call that recomputes rebuilds and verifies them, and document_recompute does it now.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "document_recompute",
+  "tool": "document_recompute",
+  "args": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg"
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "name": "tc19_frz",
+   "touched": 0,
+   "errors": [],
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "Recompute tc19_frz: clean, 0 object(s) touched.\n\nWarning: the model does not fully fit the live viewport, so the human is seeing only part of it. Call view_fit_viewport to fit it, if they need to see this change."
+ },
+ {
+  "step": "Box State after recompute",
+  "tool": "script_exec",
+  "args": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "code": "result = list(doc.Box.State)",
+   "recompute": false
+  },
+  "status": "OK",
+  "detail": null,
+  "result": {
+   "doc": "fcb-doc:hhJAnJyj4ziJmKjaPOWijg",
+   "stdout": "",
+   "value_repr": "['Up-to-date']",
+   "fingerprint_before": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "fingerprint_after": "07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14",
+   "changed": [],
+   "new_errors": [],
+   "undo_steps": 0,
+   "unverified": [],
+   "frozen": []
+  },
+  "text": "changed: [0 items]\ndoc: fcb-doc:hhJAnJyj4ziJmKjaPOWijg\nfingerprint_after: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nfingerprint_before: 07a23484713ec5f28471e3a2668785e3095231acdfe7378d948d2fc1b84d7c14\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: ['Up-to-date']\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step\n\nWarning: t"
+ }
+]

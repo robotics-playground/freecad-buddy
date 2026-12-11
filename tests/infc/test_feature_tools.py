@@ -20,7 +20,7 @@ import Sketcher
 
 from freecad_buddy.usecases import confirm, features, fingerprint, shim, tnp_guard, transaction
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
-from infc.rollback_plant import abort_proof_mismatch
+from infc.rollback_plant import abort_proof_mismatch, abort_restores_nothing
 
 # Snapshots live in the session workdir, not the OS temp directory (AD-25). Globbing the OS temp
 # directory here would now match nothing and this leak check would pass without measuring.
@@ -597,8 +597,75 @@ class PadTest(_FeatureFixture):
         self.assertIsNone(self.document().getObject("LoosePad"))
         self.assertEqual(self.object_count(), before)
 
+    def test_Should_hide_the_profile_and_show_the_pad_When_a_pad_commits_and_show_it_on_undo(self):
+        # Arrange
+        body = self.empty_body()
+        self.rect_sketch(body, "Profile", 0.0, 0.0, 20.0, 30.0)
+
+        # Act
+        envelope = features.feature_pad(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Profile",
+            name="Pad",
+            length=mm(10.0),
+        )
+        document = self.document()
+        hidden = document.getObject("Profile").Visibility
+        pad_visible = document.getObject("Pad").Visibility
+        self.registry.document_undo(doc=self.handle)
+        shown = self.document().getObject("Profile").Visibility
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertFalse(hidden)
+        self.assertTrue(pad_visible)
+        self.assertTrue(shown)
+
+    def test_Should_keep_the_profile_visible_When_a_pad_fails_and_rolls_back(self):
+        # Arrange
+        body = self.empty_body()
+        self.loose_rect_sketch(body, "Sketch", 20.0, 30.0)
+
+        # Act
+        envelope = features.feature_pad(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Sketch",
+            name="LoosePad",
+            length=mm(10.0),
+        )
+        visible = self.document().getObject("Sketch").Visibility
+
+        # Assert
+        self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+        self.assertTrue(visible)
+
 
 class PocketTest(_FeatureFixture):
+    def test_Should_hide_the_profile_When_a_pocket_commits(self):
+        # Arrange
+        body, _ = self.block()
+        self.rect_sketch(body, "Cut", 2.0, 4.0, 6.0, 12.0, z=BLOCK_H)
+
+        # Act
+        envelope = features.feature_pocket(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Cut",
+            name="Recess",
+            length=mm(5.0),
+        )
+        document = self.document()
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertFalse(document.getObject("Cut").Visibility)
+        self.assertTrue(document.getObject("Recess").Visibility)
+
     def test_a_pocket_removes_its_prism_from_the_body(self):
         # A 6x12 profile pocketed 5 mm into the top face removes 6*12*5 = 360 mm^3.
         body, _ = self.block()
@@ -649,6 +716,30 @@ class PocketTest(_FeatureFixture):
 
 
 class RevolveTest(_FeatureFixture):
+    def test_Should_hide_the_profile_When_a_revolve_commits(self):
+        # Arrange
+        body = self.empty_body()
+        self.circle_sketch(
+            body, "Ring", (20.0, 0.0), 6.0, rotation=App.Rotation(App.Vector(1, 0, 0), 90)
+        )
+
+        # Act
+        envelope = features.feature_revolve(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Ring",
+            name="Torus",
+            axis=sub("Ring", "V_Axis"),
+            angle=deg(360.0),
+        )
+        document = self.document()
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertFalse(document.getObject("Ring").Visibility)
+        self.assertTrue(document.getObject("Torus").Visibility)
+
     def test_a_full_revolve_about_a_sketch_axis_sweeps_the_pappus_volume(self):
         # Pappus: a circle of radius 6 whose centre is 20 from the axis sweeps
         # 2*pi*20 * pi*6^2 = 14212.2303 mm^3 in a full turn.
@@ -769,6 +860,28 @@ class RevolveTest(_FeatureFixture):
 
 
 class HoleTest(_FeatureFixture):
+    def test_Should_hide_the_profile_When_a_hole_commits(self):
+        # Arrange
+        body, _ = self.block()
+        self.circle_sketch(body, "Centre", (5.0, 10.0), 3.0, z=BLOCK_H)
+
+        # Act
+        envelope = features.feature_hole(
+            self.registry,
+            doc=self.handle,
+            body="Body",
+            profile="Centre",
+            name="Bore",
+            diameter=mm(6.0),
+            depth_type="ThroughAll",
+        )
+        document = self.document()
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertFalse(document.getObject("Centre").Visibility)
+        self.assertTrue(document.getObject("Bore").Visibility)
+
     def test_a_through_hole_removes_its_bore_from_the_body(self):
         # A d=6 hole through the 30 mm Z extent removes pi*3^2*30 = 848.2300 mm^3.
         body, _ = self.block()
@@ -1865,9 +1978,7 @@ class BodyCreateTest(_FeatureFixture):
     """
 
     def test_a_created_body_is_an_empty_partdesign_body(self):
-        envelope = features.feature_body_create(
-            self.registry, doc=self.handle, name="Bracket"
-        )
+        envelope = features.feature_body_create(self.registry, doc=self.handle, name="Bracket")
 
         self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
         body = self.document().getObject("Bracket")
@@ -1880,9 +1991,7 @@ class BodyCreateTest(_FeatureFixture):
     def test_a_pad_succeeds_against_a_body_this_tool_created(self):
         # The end-to-end proof that the gap is closed: before this tool existed, no MCP caller
         # could reach feature_pad at all, because nothing could produce its 'body' argument.
-        created = features.feature_body_create(
-            self.registry, doc=self.handle, name="Bracket"
-        )
+        created = features.feature_body_create(self.registry, doc=self.handle, name="Bracket")
         self.assertEqual(created["status"], "OK", created.get("detail"))
         body = self.document().getObject("Bracket")
         self.rect_sketch(body, "Profile", 0.0, 0.0, 8.0, 16.0)
@@ -1979,9 +2088,7 @@ class BodyCreateTest(_FeatureFixture):
         self.assertAlmostEqual(pad.Shape.Volume, 1000.0 + 4.0 * 4.0 * 5.0, places=6)
 
     def test_omitting_base_feature_still_creates_an_empty_body(self):
-        envelope = features.feature_body_create(
-            self.registry, doc=self.handle, name="Bracket"
-        )
+        envelope = features.feature_body_create(self.registry, doc=self.handle, name="Bracket")
 
         self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
         body = self.document().getObject("Bracket")
@@ -2286,10 +2393,12 @@ class DressUpTipTest(_FeatureFixture):
         self.assertIn("Fillet", message)
         self.assertIn("Tip", message)
 
-    def test_a_fillet_that_cannot_build_with_undo_off_is_restored_from_the_snapshot(self):
-        # With undo off the abort restores nothing, so only the snapshot can bring the document
-        # back; the restore is proven on mass properties because reopening re-serializes every
-        # shape and changes its B-rep bytes.
+    def test_a_fillet_that_cannot_build_when_the_abort_restores_nothing_is_restored_from_snapshot(
+        self,
+    ):
+        # When the abort restores nothing, only the snapshot can bring the document back; the
+        # restore is proven on mass properties because reopening re-serializes every shape and
+        # changes its B-rep bytes.
         body = self.empty_body()
         self.rect_sketch(body, "Profile", 0.0, 0.0, 20.0, 30.0)
         self.assert_ok(
@@ -2309,13 +2418,7 @@ class DressUpTipTest(_FeatureFixture):
             if all(abs(v.Point.z - 10.0) < 1e-9 and abs(v.Point.y) < 1e-9 for v in e.Vertexes)
         )
 
-        def undo_off(document):
-            document.UndoMode = 0
-            return False
-
-        real_enable_undo = shim.enable_undo
-        shim.enable_undo = undo_off
-        try:
+        with abort_restores_nothing(self.registry, self.handle):
             envelope = features.feature_fillet(
                 self.registry,
                 doc=self.handle,
@@ -2325,8 +2428,6 @@ class DressUpTipTest(_FeatureFixture):
                 edges=[sub("Pad", edge)],
                 radius=mm(500.0),
             )
-        finally:
-            shim.enable_undo = real_enable_undo
 
         block = envelope["structured_content"]["mutation"]
         self.assertTrue(block["rolled_back"], block["post_verify"]["explanation"])

@@ -1,0 +1,83 @@
+{
+ "path": "/tmp/fcb-1410b/cap7/time.FCStd",
+ "n": 3,
+ "param": "right_fin_round_radius",
+ "runs": [
+  {
+   "mode": "unfrozen",
+   "target": 0.7,
+   "seconds": 120.94,
+   "status": "TIMEOUT",
+   "detail": "{\"code\": \"TIMEOUT\", \"message\": \"marshaled call timed out\", \"data\": {\"marshal_timeout\": true, \"maybe_still_running\": true}}",
+   "fuse_rebuilt": false,
+   "changed_n": 0,
+   "frozen": null,
+   "settle_s": 2.18
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.5,
+   "seconds": 0.06,
+   "status": "INVALID_INPUT",
+   "detail": "{\"code\": \"INVALID_INPUT\", \"message\": \"document-suspect: a prior call timed out on this document; run a query_* read to confirm state before mutating\", \"data\": {}}",
+   "fuse_rebuilt": false,
+   "changed_n": 0,
+   "frozen": null,
+   "settle_s": 0.06
+  },
+  {
+   "mode": "unfrozen",
+   "target": 0.7,
+   "seconds": 0.05,
+   "status": "INVALID_INPUT",
+   "detail": "{\"code\": \"INVALID_INPUT\", \"message\": \"document-suspect: a prior call timed out on this document; run a query_* read to confirm state before mutating\", \"data\": {}}",
+   "fuse_rebuilt": false,
+   "changed_n": 0,
+   "frozen": null,
+   "settle_s": 0.06
+  },
+  {
+   "mode": "frozen",
+   "target": 0.7,
+   "seconds": 0.06,
+   "status": "INVALID_INPUT",
+   "detail": "{\"code\": \"INVALID_INPUT\", \"message\": \"document-suspect: a prior call timed out on this document; run a query_* read to confirm state before mutating\", \"data\": {}}",
+   "fuse_rebuilt": false,
+   "changed_n": 0,
+   "frozen": null,
+   "settle_s": 0.07
+  },
+  {
+   "mode": "frozen",
+   "target": 0.5,
+   "seconds": 0.05,
+   "status": "INVALID_INPUT",
+   "detail": "{\"code\": \"INVALID_INPUT\", \"message\": \"document-suspect: a prior call timed out on this document; run a query_* read to confirm state before mutating\", \"data\": {}}",
+   "fuse_rebuilt": false,
+   "changed_n": 0,
+   "frozen": null,
+   "settle_s": 0.06
+  },
+  {
+   "mode": "frozen",
+   "target": 0.7,
+   "seconds": 0.06,
+   "status": "INVALID_INPUT",
+   "detail": "{\"code\": \"INVALID_INPUT\", \"message\": \"document-suspect: a prior call timed out on this document; run a query_* read to confirm state before mutating\", \"data\": {}}",
+   "fuse_rebuilt": false,
+   "changed_n": 0,
+   "frozen": null,
+   "settle_s": 0.07
+  }
+ ],
+ "base_value": 0.5,
+ "freeze": {
+  "seconds": 0.05,
+  "status": "INVALID_INPUT"
+ },
+ "median_unfrozen": null,
+ "ok_unfrozen": 0,
+ "median_frozen": null,
+ "ok_frozen": 0,
+ "frozen_fuse_rebuilt": false
+}

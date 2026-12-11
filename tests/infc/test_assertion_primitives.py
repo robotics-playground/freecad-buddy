@@ -23,6 +23,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from benchmarks.harness import assertions as harness  # noqa: E402
+
 from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod  # noqa: E402
 from freecad_buddy.usecases import shim, verify  # noqa: E402
 from freecad_buddy.usecases.assertions import INVALID_INPUT_CODE  # noqa: E402
@@ -614,10 +615,13 @@ class LargestPlanarFaceTieBreakTest(_PartFixture):
         self.assertEqual(frame["entity"], min(names))
 
     def test_should_fail_frame_checks_and_still_measure_volume_when_the_tie_is_unresolvable(self):
-        # Arrange: two coincident boxes duplicate every face, centroid included, and
-        # ``Part.Compound`` attaches no element map to break the tie with.
+        # Arrange: two coincident boxes duplicate every face, centroid included. FreeCAD 26.3's
+        # ``Part.Compound`` names every face ("Face1;:H,F"), which would break the tie, so the
+        # compound goes through a BRep round trip that carries no element map.
         box = Part.makeBox(20, 20, 10).cut(_bore(3.0, 10.0, 10, 10))
-        self.part(Part.Compound([box, box.copy()]))
+        compound = Part.Shape()
+        compound.importBrepFromString(Part.Compound([box, box.copy()]).exportBrepToString())
+        self.part(compound)
         volume = 2 * (4000.0 - math.pi * 9.0 * 10.0)
 
         # Act

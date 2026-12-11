@@ -1,0 +1,9 @@
+  print_core_with_deck         faces  90839 compound 448.27 ms
+  sherpa_core_with_deck        faces  90839 compound 334.97 ms
+  print_sensor_option1         faces   8618 compound 190.12 ms
+  sherpa_core_print_stl        faces  92898 compound 120.02 ms
+  print_sensor_option2         faces   7348 compound 48.10 ms
+  sensor_option1_unbored       faces   8618 compound 47.87 ms
+objects 89 compound total 1322.1 ms
+fresh fingerprint 1: 29.363 s
+fresh fingerprint 2: 34.659 s

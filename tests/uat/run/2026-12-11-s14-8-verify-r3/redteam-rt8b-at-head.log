@@ -1,0 +1,165 @@
+RTA single set_datum: SPEC_FAILED FLAGGED
+.RTA [datum, pad]: SPEC_FAILED document_batch failed at step 0 (sketch_set_datum); the whole batch was rolled back. Mutation rolled back (rolled_back_v
+.RTA [datum, pad, add_geometry Sk2] recompute=True: SPEC_FAILED FLAGGED ['DROPPED'] Sk2.ExternalGeometry now ['Edge1', 'Edge2'] undo []
+FRTA [datum, pad, add_geometry Sk2] recompute=False: SPEC_FAILED FLAGGED ['DROPPED'] Sk2.ExternalGeometry now ['Edge1', 'Edge2', 'Edge3'] undo []
+FRTB single calls: OK OK
+.RTB [delete F, fillet F]: OK None []
+FRTB [fillet F, delete F, fillet F]: OK []
+FRT2 repeatable: RECOMPUTE_ERROR 0 {'code': 'sweep.degenerate', 'message': 'S added no volume (0 mm^3)', 'data': {'suspect_steps': [0, 2]}}
+.RTA deferred batch: SPEC_FAILED close: {'schema': 'fcb.result-envelope/1', 'status': 'RECOMPUTE_ERROR', 'detail': {'code': 'unverified.close_failed', 'message': 'the close of the unverified set ran and failed: TNP audit flagged 1 reference(s): Sk2.ExternalGeometry DROPPED', 'objects': ['Sk0', 'Pad2', 'Sk2'], 'data': {'started': False, 'objects': [{'name': 'Sk0', 'status': 'TNP audit flagged 1 reference(s): Sk2.ExternalGeometry DROPPED'}, {'name': 'Pad2', 'status': 'TNP audit flagged 1 reference(s): Sk2.ExternalGeometry DROPPED'}, {'name': 'Sk2', 'status': 'TNP audit flagged 1 reference(s): Sk2.ExternalGeometry DROPPED'}]}}, 'structured_content': {'unverified': ['Pad2', 'Sk0', 'Sk2'], 'frozen': []}, 'text': 'Refused, nothing started: the close of the unverified set ran and failed: TNP audit flagged 1 reference(s): Sk2.ExternalGeometry DROPPED. Fix the failing objects, or undo the edits that broke them with document_undo (newest edit first).'} ['Edge1', 'Edge2']
+F
+=================================== FAILURES ===================================
+_______ test_rta_a_later_sketch_step_on_the_owner_commits_the_drop[True] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1079cc710>
+recompute = True
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_rta_a_later_sketch_step_on_the_owner_commits_the_drop(monkeypatch, recompute):
+        # Arrange
+        harness.install(monkeypatch)
+        doc = _doc()
+    
+        # Act
+        envelope = batch.document_batch(
+            harness.Registry(doc), TABLE, SCHEMAS, doc="h", steps=[DATUM, PAD, ADD], recompute=recompute
+        )
+    
+        # Assert
+        audit = _audit(envelope)
+        print(
+            f"RTA [datum, pad, add_geometry Sk2] recompute={recompute}:",
+            envelope["status"],
+            audit["status"],
+            [f["verdict"] for f in audit.get("findings", [])],
+            "Sk2.ExternalGeometry now",
+            doc.refs[EXT],
+            "undo",
+            doc.UndoNames[:1],
+        )
+>       assert envelope["status"] == "OK"
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+test_rt8b.py:117: AssertionError
+______ test_rta_a_later_sketch_step_on_the_owner_commits_the_drop[False] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10796f350>
+recompute = False
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_rta_a_later_sketch_step_on_the_owner_commits_the_drop(monkeypatch, recompute):
+        # Arrange
+        harness.install(monkeypatch)
+        doc = _doc()
+    
+        # Act
+        envelope = batch.document_batch(
+            harness.Registry(doc), TABLE, SCHEMAS, doc="h", steps=[DATUM, PAD, ADD], recompute=recompute
+        )
+    
+        # Assert
+        audit = _audit(envelope)
+        print(
+            f"RTA [datum, pad, add_geometry Sk2] recompute={recompute}:",
+            envelope["status"],
+            audit["status"],
+            [f["verdict"] for f in audit.get("findings", [])],
+            "Sk2.ExternalGeometry now",
+            doc.refs[EXT],
+            "undo",
+            doc.UndoNames[:1],
+        )
+>       assert envelope["status"] == "OK"
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+test_rt8b.py:117: AssertionError
+________________ test_rtb_batch_delete_then_recreate_is_refused ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1079e5150>
+
+    def test_rtb_batch_delete_then_recreate_is_refused(monkeypatch):
+        # Arrange
+        harness.install(monkeypatch)
+        doc = harness.Doc(["Pad0", "F"])
+        doc.refs[FB] = ["Edge1", "Edge2"]
+    
+        # Act
+        envelope = batch.document_batch(
+            harness.Registry(doc), TABLE_B, SCHEMAS, doc="h", steps=[DELETE, FILLET]
+        )
+    
+        # Assert
+        audit = _audit(envelope)
+        print(
+            "RTB [delete F, fillet F]:",
+            envelope["status"],
+            envelope["structured_content"].get("failed_step"),
+            [(f["owner"], f["verdict"], f["detail"]) for f in audit.get("findings", []) if f["verdict"] != "PASS"],
+        )
+>       assert envelope["status"] != "OK"
+E       AssertionError: assert 'OK' != 'OK'
+
+test_rt8b.py:199: AssertionError
+________________ test_rtb_batch_create_delete_create_is_refused ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1079e5650>
+
+    def test_rtb_batch_create_delete_create_is_refused(monkeypatch):
+        # Arrange
+        harness.install(monkeypatch)
+        doc = harness.Doc(["Pad0"])
+    
+        # Act
+        envelope = batch.document_batch(
+            harness.Registry(doc), TABLE_B, SCHEMAS, doc="h", steps=[FILLET, DELETE, FILLET]
+        )
+    
+        # Assert
+        audit = _audit(envelope)
+        print(
+            "RTB [fillet F, delete F, fillet F]:",
+            envelope["status"],
+            [(f["owner"], f["verdict"], f["detail"]) for f in audit.get("findings", []) if f["verdict"] != "PASS"],
+        )
+>       assert envelope["status"] != "OK"
+E       AssertionError: assert 'OK' != 'OK'
+
+test_rt8b.py:219: AssertionError
+______________ test_rta_deferred_batch_then_close_passes_the_drop ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1079f8aa0>
+
+    def test_rta_deferred_batch_then_close_passes_the_drop(monkeypatch):
+        # Arrange
+        harness.install(monkeypatch)
+        monkeypatch.setattr(shim, "is_frozen", lambda _obj: False)
+        doc = _doc()
+        envelope = batch.document_batch(
+            harness.Registry(doc), TABLE, SCHEMAS, doc="h", steps=[DATUM, PAD, ADD], recompute=False
+        )
+    
+        # Act
+        refusal = unverified.close_unverified(_SetRegistry(doc, ["Sk0", "Pad2", "Sk2"]), "h", doc)
+    
+        # Assert
+        print("RTA deferred batch:", envelope["status"], "close:", refusal, doc.refs[EXT])
+>       assert envelope["status"] == "OK"
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+test_rt8b.py:292: AssertionError
+=========================== short test summary info ============================
+FAILED test_rt8b.py::test_rta_a_later_sketch_step_on_the_owner_commits_the_drop[True]
+FAILED test_rt8b.py::test_rta_a_later_sketch_step_on_the_owner_commits_the_drop[False]
+FAILED test_rt8b.py::test_rtb_batch_delete_then_recreate_is_refused - Asserti...
+FAILED test_rt8b.py::test_rtb_batch_create_delete_create_is_refused - Asserti...
+FAILED test_rt8b.py::test_rta_deferred_batch_then_close_passes_the_drop - Ass...
+5 failed, 4 passed in 0.07s

@@ -3,6 +3,7 @@ unparsable cutoff, and the creation-time comparison around the cutoff."""
 
 from __future__ import annotations
 
+import subprocess
 import sys
 import tempfile
 from datetime import datetime, timedelta
@@ -236,26 +237,34 @@ def test_should_find_the_newest_version_folder_when_the_workdir_variable_is_unse
     # Arrange
     monkeypatch.delenv("FREECAD_BUDDY_WORKDIR", raising=False)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    for version in ("v1-0", "v1-1"):
+    for version in ("v1-1", "v26-3", "v26-10", "backup-2026"):
         (tmp_path / ".local/share/FreeCAD" / version / "freecad-buddy/workdir").mkdir(parents=True)
 
     # Act
     workdir = uat_watchdog.default_workdir()
 
     # Assert
-    assert workdir == tmp_path / ".local/share/FreeCAD/v1-1/freecad-buddy/workdir"
+    assert workdir == tmp_path / ".local/share/FreeCAD/v26-10/freecad-buddy/workdir"
 
 
-def test_should_fall_back_to_the_gui_default_when_no_version_folder_exists(monkeypatch, tmp_path):
+def test_should_use_the_user_dir_freecad_names_when_no_version_folder_exists(monkeypatch, tmp_path):
     # Arrange
     monkeypatch.delenv("FREECAD_BUDDY_WORKDIR", raising=False)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    asked = []
+
+    def fcb_freecad(command, **_options):
+        asked.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout=f"{tmp_path}/data/FreeCAD/v99-9\n")
+
+    monkeypatch.setattr(uat_watchdog.subprocess, "run", fcb_freecad)
 
     # Act
     workdir = uat_watchdog.default_workdir()
 
     # Assert
-    assert workdir == tmp_path / ".local/share/FreeCAD/v1-1/freecad-buddy/workdir"
+    assert asked == [["fcb-freecad", "userdir"]]
+    assert workdir == tmp_path / "data/FreeCAD/v99-9/freecad-buddy/workdir"
 
 
 def test_should_use_the_workdir_variable_When_it_is_set(monkeypatch, tmp_path):
@@ -267,3 +276,22 @@ def test_should_use_the_workdir_variable_When_it_is_set(monkeypatch, tmp_path):
 
     # Assert
     assert workdir == tmp_path
+
+
+def test_should_fail_closed_when_fcb_freecad_prints_no_user_dir(monkeypatch, tmp_path):
+    # Arrange
+    monkeypatch.delenv("FREECAD_BUDDY_WORKDIR", raising=False)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+
+    def printed_nothing(command, **_options):
+        return subprocess.CompletedProcess(command, 0, stdout="\n")
+
+    monkeypatch.setattr(uat_watchdog.subprocess, "run", printed_nothing)
+
+    # Act
+    def act():
+        return uat_watchdog.default_workdir()
+
+    # Assert
+    with pytest.raises(uat_watchdog.CheckFailed):
+        act()

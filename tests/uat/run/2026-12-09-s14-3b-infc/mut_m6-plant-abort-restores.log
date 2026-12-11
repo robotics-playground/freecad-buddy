@@ -1,0 +1,168 @@
+test_Should_accept_names_that_only_start_with_a_unit_symbol_When_defining (infc.test_feature_parameters.DefineTest.test_Should_accept_names_that_only_start_with_a_unit_symbol_When_defining) ... ok
+test_Should_accept_the_limits_When_a_length_is_zero_and_an_angle_is_plus_or_minus_360 (infc.test_feature_parameters.DefineTest.test_Should_accept_the_limits_When_a_length_is_zero_and_an_angle_is_plus_or_minus_360) ... ok
+test_Should_create_the_varset_and_every_typed_property_When_the_varset_is_missing (infc.test_feature_parameters.DefineTest.test_Should_create_the_varset_and_every_typed_property_When_the_varset_is_missing) ... ok
+test_Should_fail_to_parse_an_expression_When_a_listed_name_is_added_as_a_property (infc.test_feature_parameters.DefineTest.test_Should_fail_to_parse_an_expression_When_a_listed_name_is_added_as_a_property) ... ok
+test_Should_let_an_expression_read_the_parameter_When_it_is_a_new_name (infc.test_feature_parameters.DefineTest.test_Should_let_an_expression_read_the_parameter_When_it_is_a_new_name) ... ok
+test_Should_refuse_When_the_build_has_no_varset (infc.test_feature_parameters.DefineTest.test_Should_refuse_When_the_build_has_no_varset) ... ok
+test_Should_refuse_When_the_builtin_property_probe_read_nothing (infc.test_feature_parameters.DefineTest.test_Should_refuse_When_the_builtin_property_probe_read_nothing) ... ok
+test_Should_refuse_When_the_list_is_empty_too_long_or_not_a_list (infc.test_feature_parameters.DefineTest.test_Should_refuse_When_the_list_is_empty_too_long_or_not_a_list) ... ok
+test_Should_refuse_naming_the_parameter_When_a_field_is_malformed (infc.test_feature_parameters.DefineTest.test_Should_refuse_naming_the_parameter_When_a_field_is_malformed) ... ok
+test_Should_refuse_naming_the_property_When_an_update_targets_a_read_only_property (infc.test_feature_parameters.DefineTest.test_Should_refuse_naming_the_property_When_an_update_targets_a_read_only_property) ... ok
+test_Should_refuse_with_the_bound_code_When_an_update_targets_a_bound_property (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_bound_code_When_an_update_targets_a_bound_property) ... ok
+test_Should_refuse_with_the_duplicate_code_When_a_name_appears_twice (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_duplicate_code_When_a_name_appears_twice) ... ok
+test_Should_refuse_with_the_not_a_varset_code_When_the_name_holds_another_object (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_not_a_varset_code_When_the_name_holds_another_object) ... ok
+test_Should_refuse_with_the_reserved_code_When_a_varset_or_expression_uses_the_name (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_reserved_code_When_a_varset_or_expression_uses_the_name) ... ok
+test_Should_refuse_with_the_type_conflict_code_When_an_existing_property_has_another_type (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_type_conflict_code_When_an_existing_property_has_another_type) ... ok
+test_Should_refuse_with_the_unit_symbol_code_When_a_name_is_a_lexer_unit_or_constant (infc.test_feature_parameters.DefineTest.test_Should_refuse_with_the_unit_symbol_code_When_a_name_is_a_lexer_unit_or_constant) ... ok
+test_Should_report_added_and_updated_in_request_order_When_the_request_mixes_both (infc.test_feature_parameters.DefineTest.test_Should_report_added_and_updated_in_request_order_When_the_request_mixes_both) ... ok
+test_Should_update_the_value_and_keep_the_group_When_the_parameter_exists (infc.test_feature_parameters.DefineTest.test_Should_update_the_value_and_keep_the_group_When_the_parameter_exists) ... ok
+test_Should_report_the_pad_as_changed_When_a_bound_parameter_changes_its_length (infc.test_feature_parameters.DrivenGeometryTest.test_Should_report_the_pad_as_changed_When_a_bound_parameter_changes_its_length) ... ok
+test_Should_restore_the_pad_When_a_bound_parameter_makes_it_fail (infc.test_feature_parameters.DrivenGeometryTest.test_Should_restore_the_pad_When_a_bound_parameter_makes_it_fail) ... Block: Cannot create a pad with a total length of zero.
+ok
+test_Should_accept_the_same_metadata_When_it_repeats_the_current_values (infc.test_feature_parameters.MetadataTest.test_Should_accept_the_same_metadata_When_it_repeats_the_current_values) ... ok
+test_Should_refuse_with_the_metadata_code_When_a_group_or_description_would_change (infc.test_feature_parameters.MetadataTest.test_Should_refuse_with_the_metadata_code_When_a_group_or_description_would_change) ... ok
+test_Should_remove_only_the_new_property_When_a_call_added_one_to_an_existing_varset (infc.test_feature_parameters.MetadataTest.test_Should_remove_only_the_new_property_When_a_call_added_one_to_an_existing_varset) ... ok
+test_Should_remove_the_varset_with_its_metadata_When_the_creating_call_is_undone (infc.test_feature_parameters.MetadataTest.test_Should_remove_the_varset_with_its_metadata_When_the_creating_call_is_undone) ... ok
+test_Should_never_report_a_changed_string_as_restored_When_the_snapshot_reopens_it_changed (infc.test_feature_parameters.MultiByteOffsetRollbackTest.test_Should_never_report_a_changed_string_as_restored_When_the_snapshot_reopens_it_changed) ... ok
+test_Should_issue_no_apply_token_When_a_no_change_call_is_previewed (infc.test_feature_parameters.NoChangeTest.test_Should_issue_no_apply_token_When_a_no_change_call_is_previewed) ... ok
+test_Should_need_no_confirm_When_a_call_changes_nothing_under_the_strict_posture (infc.test_feature_parameters.NoChangeTest.test_Should_need_no_confirm_When_a_call_changes_nothing_under_the_strict_posture) ... ok
+test_Should_refuse_When_an_existing_varset_is_named_like_a_unit (infc.test_feature_parameters.NoChangeTest.test_Should_refuse_When_an_existing_varset_is_named_like_a_unit) ... ok
+test_Should_report_every_type_unchanged_and_open_no_transaction_When_values_repeat (infc.test_feature_parameters.NoChangeTest.test_Should_report_every_type_unchanged_and_open_no_transaction_When_values_repeat) ... ok
+test_Should_report_zero_undo_steps_When_the_document_stays_at_undo_mode_zero (infc.test_feature_parameters.NoChangeTest.test_Should_report_zero_undo_steps_When_the_document_stays_at_undo_mode_zero) ... ok
+test_Should_not_prove_the_rollback_When_the_snapshot_restore_leaves_the_varset_changed (infc.test_feature_parameters.RollbackTest.test_Should_not_prove_the_rollback_When_the_snapshot_restore_leaves_the_varset_changed) ... FAIL
+test_Should_remove_the_new_varset_and_prove_it_When_a_write_fails_after_the_first (infc.test_feature_parameters.RollbackTest.test_Should_remove_the_new_varset_and_prove_it_When_a_write_fails_after_the_first) ... ok
+test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed (infc.test_feature_parameters.RollbackTest.test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed) ... FAIL
+test_Should_restore_the_old_values_When_an_update_fails_after_the_first_write (infc.test_feature_parameters.RollbackTest.test_Should_restore_the_old_values_When_an_update_fails_after_the_first_write) ... ok
+test_Should_name_the_property_state_When_the_tool_has_a_state_probe (infc.test_feature_parameters.StateProbeScopeTest.test_Should_name_the_property_state_When_the_tool_has_a_state_probe) ... ok
+test_Should_not_name_a_property_state_When_the_tool_has_no_state_probe (infc.test_feature_parameters.StateProbeScopeTest.test_Should_not_name_a_property_state_When_the_tool_has_no_state_probe) ... ok
+test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object (infc.test_feature_parameters.StateProbeScopeTest.test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object) ... FAIL
+test_Should_create_a_varset_whose_name_only_starts_with_a_unit_symbol_When_defining (infc.test_feature_parameters.StringAndNameTest.test_Should_create_a_varset_whose_name_only_starts_with_a_unit_symbol_When_defining) ... ok
+test_Should_keep_a_text_unchanged_When_it_is_saved_and_reopened (infc.test_feature_parameters.StringAndNameTest.test_Should_keep_a_text_unchanged_When_it_is_saved_and_reopened) ... ok
+test_Should_refuse_with_the_reserved_code_When_a_name_is_read_from_every_object (infc.test_feature_parameters.StringAndNameTest.test_Should_refuse_with_the_reserved_code_When_a_name_is_read_from_every_object) ... ok
+test_Should_refuse_with_the_string_code_When_a_text_holds_an_unstorable_character (infc.test_feature_parameters.StringAndNameTest.test_Should_refuse_with_the_string_code_When_a_text_holds_an_unstorable_character) ... ok
+test_Should_refuse_with_the_unit_symbol_code_When_the_varset_is_named_like_a_unit (infc.test_feature_parameters.StringAndNameTest.test_Should_refuse_with_the_unit_symbol_code_When_the_varset_is_named_like_a_unit) ... ok
+test_Should_keep_every_accepted_code_point_When_the_document_is_saved_and_reopened (infc.test_feature_parameters.StringRangeTest.test_Should_keep_every_accepted_code_point_When_the_document_is_saved_and_reopened) ... ok
+test_Should_keep_group_and_description_When_they_hold_text_that_needs_escaping (infc.test_feature_parameters.StringRangeTest.test_Should_keep_group_and_description_When_they_hold_text_that_needs_escaping) ... ok
+test_Should_name_the_code_point_and_index_When_a_string_is_refused (infc.test_feature_parameters.StringRangeTest.test_Should_name_the_code_point_and_index_When_a_string_is_refused) ... ok
+test_Should_read_a_refused_character_back_changed_When_it_is_stored_anyway (infc.test_feature_parameters.StringRangeTest.test_Should_read_a_refused_character_back_changed_When_it_is_stored_anyway) ... XML output: Validate invalid string:
+'ab'
+'a_b'
+XML output: Validate invalid string:
+'ab'
+'a_b'
+XML output: Validate invalid string:
+'ab'
+'a_b'
+XML output: Validate invalid string:
+'a﷐b'
+'a_b'
+XML output: Validate invalid string:
+'a￾b'
+'a_b'
+XML output: Validate invalid string:
+'a🿿b'
+'a_b'
+ok
+test_Should_be_reachable_through_the_preview_op_table_When_previewing (infc.test_feature_parameters.UndoAndPreviewTest.test_Should_be_reachable_through_the_preview_op_table_When_previewing) ... ok
+test_Should_remove_the_varset_When_the_creating_call_is_undone (infc.test_feature_parameters.UndoAndPreviewTest.test_Should_remove_the_varset_When_the_creating_call_is_undone) ... ok
+test_Should_restore_the_old_value_When_an_update_is_undone (infc.test_feature_parameters.UndoAndPreviewTest.test_Should_restore_the_old_value_When_an_update_is_undone) ... ok
+test_Should_open_no_transaction_and_report_zero_undo_steps_When_every_value_is_current (infc.test_feature_parameters.UndoRecordTest.test_Should_open_no_transaction_and_report_zero_undo_steps_When_every_value_is_current) ... ok
+test_Should_record_one_step_and_list_the_unchanged_When_the_call_changes_only_some (infc.test_feature_parameters.UndoRecordTest.test_Should_record_one_step_and_list_the_unchanged_When_the_call_changes_only_some) ... ok
+test_Should_report_the_step_it_recorded_When_a_value_changes (infc.test_feature_parameters.UndoRecordTest.test_Should_report_the_step_it_recorded_When_a_value_changes) ... ok
+test_Should_revert_the_earlier_step_When_undo_follows_a_call_that_changed_nothing (infc.test_feature_parameters.UndoRecordTest.test_Should_revert_the_earlier_step_When_undo_follows_a_call_that_changed_nothing) ... ok
+test_Should_delete_only_the_member_When_an_expression_names_a_property_of_that_name (infc.test_object_delete.ContainerTest.test_Should_delete_only_the_member_When_an_expression_names_a_property_of_that_name) ... ok
+test_Should_delete_only_the_member_When_the_holder_is_a_member_container (infc.test_object_delete.ContainerTest.test_Should_delete_only_the_member_When_the_holder_is_a_member_container) ... ok
+test_Should_refuse_naming_the_body_When_an_expression_names_a_member_by_label (infc.test_object_delete.ContainerTest.test_Should_refuse_naming_the_body_When_an_expression_names_a_member_by_label) ... ok
+test_Should_carry_the_dependents_code_When_the_dispatcher_maps_the_refusal (infc.test_object_delete.DeleteTest.test_Should_carry_the_dependents_code_When_the_dispatcher_maps_the_refusal) ... ok
+test_Should_delete_the_closure_and_list_it_When_dependents_are_allowed (infc.test_object_delete.DeleteTest.test_Should_delete_the_closure_and_list_it_When_dependents_are_allowed) ... ok
+test_Should_delete_the_copy_When_a_body_follows_its_origin_in_document_order (infc.test_object_delete.DeleteTest.test_Should_delete_the_copy_When_a_body_follows_its_origin_in_document_order) ... ok
+test_Should_keep_the_children_and_remove_the_origin_When_a_part_is_deleted (infc.test_object_delete.DeleteTest.test_Should_keep_the_children_and_remove_the_origin_When_a_part_is_deleted) ... ok
+test_Should_not_read_a_vector_origin_as_an_origin_object_When_a_function_has_one (infc.test_object_delete.DeleteTest.test_Should_not_read_a_vector_origin_as_an_origin_object_When_a_function_has_one) ... ok
+test_Should_refuse_before_the_bracket_When_the_object_is_unknown (infc.test_object_delete.DeleteTest.test_Should_refuse_before_the_bracket_When_the_object_is_unknown) ... ok
+test_Should_refuse_before_the_bracket_When_the_object_list_is_empty (infc.test_object_delete.DeleteTest.test_Should_refuse_before_the_bracket_When_the_object_list_is_empty) ... ok
+test_Should_refuse_naming_the_bound_pad_When_a_bound_varset_is_deleted (infc.test_object_delete.DeleteTest.test_Should_refuse_naming_the_bound_pad_When_a_bound_varset_is_deleted) ... ok
+test_Should_refuse_naming_the_dependent_When_a_profile_sketch_is_deleted_alone (infc.test_object_delete.DeleteTest.test_Should_refuse_naming_the_dependent_When_a_profile_sketch_is_deleted_alone) ... ok
+test_Should_refuse_naming_the_next_feature_When_a_middle_feature_is_deleted_alone (infc.test_object_delete.DeleteTest.test_Should_refuse_naming_the_next_feature_When_a_middle_feature_is_deleted_alone) ... ok
+test_Should_refuse_the_origin_code_When_an_origin_plane_is_named_without_its_body (infc.test_object_delete.DeleteTest.test_Should_refuse_the_origin_code_When_an_origin_plane_is_named_without_its_body) ... ok
+test_Should_refuse_the_origin_code_When_the_origin_object_is_named_without_its_body (infc.test_object_delete.DeleteTest.test_Should_refuse_the_origin_code_When_the_origin_object_is_named_without_its_body) ... ok
+test_Should_remove_the_body_its_members_and_its_origin_When_the_body_is_deleted (infc.test_object_delete.DeleteTest.test_Should_remove_the_body_its_members_and_its_origin_When_the_body_is_deleted) ... ok
+test_Should_remove_the_tip_and_move_the_tip_back_When_the_last_feature_is_deleted (infc.test_object_delete.DeleteTest.test_Should_remove_the_tip_and_move_the_tip_back_When_the_last_feature_is_deleted) ... ok
+test_Should_report_the_pad_as_deleted_in_the_diff_When_a_feature_is_deleted (infc.test_object_delete.DeleteTest.test_Should_report_the_pad_as_deleted_in_the_diff_When_a_feature_is_deleted) ... ok
+test_Should_delete_the_body_and_succeed_When_dependents_are_allowed_for_a_bound_member (infc.test_object_delete.OperandAndBindingTest.test_Should_delete_the_body_and_succeed_When_dependents_are_allowed_for_a_bound_member) ... ok
+test_Should_drop_the_operand_volume_When_the_boolean_is_deleted_with_its_operand (infc.test_object_delete.OperandAndBindingTest.test_Should_drop_the_operand_volume_When_the_boolean_is_deleted_with_its_operand) ... ok
+test_Should_refuse_naming_the_body_When_an_expression_on_it_names_a_member (infc.test_object_delete.OperandAndBindingTest.test_Should_refuse_naming_the_body_When_an_expression_on_it_names_a_member) ... ok
+test_Should_refuse_naming_the_boolean_When_an_operand_body_is_deleted (infc.test_object_delete.OperandAndBindingTest.test_Should_refuse_naming_the_boolean_When_an_operand_body_is_deleted) ... ok
+test_Should_preview_the_delete_and_leave_the_document_unchanged_When_previewing (infc.test_object_delete.PreviewTest.test_Should_preview_the_delete_and_leave_the_document_unchanged_When_previewing) ... ok
+test_Should_return_the_binding_that_fails_When_set_expression_raises (infc.test_object_delete.RelinkTest.test_Should_return_the_binding_that_fails_When_set_expression_raises) ... ok
+test_Should_keep_following_the_varset_When_an_aborted_delete_restored_the_bound_pad (infc.test_object_delete.RollbackTest.test_Should_keep_following_the_varset_When_an_aborted_delete_restored_the_bound_pad) ... ok
+test_Should_restore_from_the_snapshot_When_an_aborted_shapeless_delete_leaves_shapes_equal (infc.test_object_delete.RollbackTest.test_Should_restore_from_the_snapshot_When_an_aborted_shapeless_delete_leaves_shapes_equal) ... FAIL
+test_Should_restore_the_object_set_and_prove_it_When_a_delete_fails_after_a_removal (infc.test_object_delete.RollbackTest.test_Should_restore_the_object_set_and_prove_it_When_a_delete_fails_after_a_removal) ... ok
+test_Should_grade_broken_When_a_second_owner_vanished_that_the_set_does_not_name (infc.test_object_delete.TnpExemptionTest.test_Should_grade_broken_When_a_second_owner_vanished_that_the_set_does_not_name) ... ok
+test_Should_grade_broken_When_an_owner_vanished_outside_the_delete_set (infc.test_object_delete.TnpExemptionTest.test_Should_grade_broken_When_an_owner_vanished_outside_the_delete_set) ... ok
+test_Should_pass_post_verify_with_a_clean_audit_When_an_owner_of_a_profile_is_deleted (infc.test_object_delete.TnpExemptionTest.test_Should_pass_post_verify_with_a_clean_audit_When_an_owner_of_a_profile_is_deleted) ... ok
+test_Should_stay_clean_When_a_deleted_owner_of_a_reference_is_in_the_delete_set (infc.test_object_delete.TnpExemptionTest.test_Should_stay_clean_When_a_deleted_owner_of_a_reference_is_in_the_delete_set) ... ok
+test_Should_keep_following_the_varset_When_a_bound_pad_is_deleted_and_undone (infc.test_object_delete.UndoTest.test_Should_keep_following_the_varset_When_a_bound_pad_is_deleted_and_undone) ... ok
+test_Should_keep_redo_and_add_no_undo_step_When_the_expression_is_relinked (infc.test_object_delete.UndoTest.test_Should_keep_redo_and_add_no_undo_step_When_the_expression_is_relinked) ... ok
+test_Should_report_the_binding_in_errors_When_an_expression_cannot_be_set_again (infc.test_object_delete.UndoTest.test_Should_report_the_binding_in_errors_When_an_expression_cannot_be_set_again) ... ok
+test_Should_restore_everything_with_one_undo_When_a_dependents_delete_is_undone (infc.test_object_delete.UndoTest.test_Should_restore_everything_with_one_undo_When_a_dependents_delete_is_undone) ... ok
+test_Should_restore_source_and_bound_pad_When_the_varset_delete_takes_its_dependents (infc.test_object_delete.UndoTest.test_Should_restore_source_and_bound_pad_When_the_varset_delete_takes_its_dependents) ... ok
+test_Should_restore_the_body_and_its_origin_When_a_body_delete_is_undone (infc.test_object_delete.UndoTest.test_Should_restore_the_body_and_its_origin_When_a_body_delete_is_undone) ... ok
+test_Should_restore_the_tip_and_the_visibility_When_a_tip_delete_is_undone (infc.test_object_delete.UndoTest.test_Should_restore_the_tip_and_the_visibility_When_a_tip_delete_is_undone) ... ok
+test_Should_delete_the_elements_When_the_array_is_a_python_link (infc.test_object_delete.VisibleTipAndLinkArrayTest.test_Should_delete_the_elements_When_the_array_is_a_python_link) ... ok
+test_Should_delete_the_elements_with_the_array_When_a_link_array_is_deleted (infc.test_object_delete.VisibleTipAndLinkArrayTest.test_Should_delete_the_elements_with_the_array_When_a_link_array_is_deleted) ... ok
+test_Should_hide_the_previous_feature_again_When_a_visible_tip_delete_is_undone (infc.test_object_delete.VisibleTipAndLinkArrayTest.test_Should_hide_the_previous_feature_again_When_a_visible_tip_delete_is_undone) ... ok
+test_Should_leave_the_visible_feature_alone_When_a_hidden_tip_is_deleted (infc.test_object_delete.VisibleTipAndLinkArrayTest.test_Should_leave_the_visible_feature_alone_When_a_hidden_tip_is_deleted) ... ok
+test_Should_restore_the_elements_When_a_link_array_delete_is_undone (infc.test_object_delete.VisibleTipAndLinkArrayTest.test_Should_restore_the_elements_When_a_link_array_delete_is_undone) ... ok
+test_Should_restore_the_visibility_and_prove_it_When_a_visible_tip_delete_is_aborted (infc.test_object_delete.VisibleTipAndLinkArrayTest.test_Should_restore_the_visibility_and_prove_it_When_a_visible_tip_delete_is_aborted) ... ok
+test_Should_show_the_previous_feature_When_a_visible_tip_is_deleted (infc.test_object_delete.VisibleTipAndLinkArrayTest.test_Should_show_the_previous_feature_When_a_visible_tip_is_deleted) ... ok
+
+======================================================================
+FAIL: test_Should_not_prove_the_rollback_When_the_snapshot_restore_leaves_the_varset_changed (infc.test_feature_parameters.RollbackTest.test_Should_not_prove_the_rollback_When_the_snapshot_restore_leaves_the_varset_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_feature_parameters.py", line 444, in test_Should_not_prove_the_rollback_When_the_snapshot_restore_leaves_the_varset_changed
+    self.assertFalse(envelope["structured_content"]["mutation"]["rolled_back"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed (infc.test_feature_parameters.RollbackTest.test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_feature_parameters.py", line 421, in test_Should_restore_from_the_snapshot_When_the_abort_leaves_the_varset_changed
+    self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_verified' != 'rolled_back_via_snapshot'
+- rolled_back_verified
++ rolled_back_via_snapshot
+
+
+======================================================================
+FAIL: test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object (infc.test_feature_parameters.StateProbeScopeTest.test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_feature_parameters.py", line 770, in test_Should_prove_a_snapshot_restore_When_the_varset_holds_a_python_object
+    self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_verified' != 'rolled_back_via_snapshot'
+- rolled_back_verified
++ rolled_back_via_snapshot
+
+
+======================================================================
+FAIL: test_Should_restore_from_the_snapshot_When_an_aborted_shapeless_delete_leaves_shapes_equal (infc.test_object_delete.RollbackTest.test_Should_restore_from_the_snapshot_When_an_aborted_shapeless_delete_leaves_shapes_equal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_object_delete.py", line 772, in test_Should_restore_from_the_snapshot_When_an_aborted_shapeless_delete_leaves_shapes_equal
+    self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_verified' != 'rolled_back_via_snapshot'
+- rolled_back_verified
++ rolled_back_via_snapshot
+
+
+----------------------------------------------------------------------
+Ran 98 tests in 4.102s
+
+FAILED (failures=4)
+exit=1

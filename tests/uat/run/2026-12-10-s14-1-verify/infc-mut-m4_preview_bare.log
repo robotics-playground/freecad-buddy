@@ -1,0 +1,68 @@
+SRC /repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m4_preview_bare/src/freecad_buddy/__init__.py
+BadPad: No object linked
+BadPad: No object linked
+BadPad: No object linked
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+======================================================================
+FAIL: test_should_write_the_preview_copy_with_the_fast_settings_When_previewing (infc.test_preview.PreviewCopySettingsTest.test_should_write_the_preview_copy_with_the_fast_settings_When_previewing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m4_preview_bare/tests/infc/test_preview.py", line 939, in test_should_write_the_preview_copy_with_the_fast_settings_When_previewing
+    self.assertEqual(spy.seen[-1], (True, shim.SNAPSHOT_COMPRESSION_LEVEL, False))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, 9, True) != (True, 1, False)
+
+First differing element 0:
+False
+True
+
+- (False, 9, True)
++ (True, 1, False)
+
+----------------------------------------------------------------------
+Ran 135 tests in 2.782s
+
+FAILED (failures=1)
+DEAD infc.test_preview.PreviewCopySettingsTest.test_should_write_the_preview_copy_with_the_fast_settings_When_previewing
+MUT m4_preview_bare ran 135 failures 1
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology

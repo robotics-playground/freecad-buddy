@@ -1,0 +1,117 @@
+- id: "1"
+  title: Write the rollback snapshot as binary BRep with low compression
+  description: >-
+    run_mutation writes its pre-mutation saveCopy with SaveBinaryBrep=true and a low
+    CompressionLevel set only around the call and restored after, so document_save keeps the
+    operator's settings (CAP-1, AD-5).
+  invoke_dev_with: >-
+    Contract: spine AD-5; verification-design.md §1.2.1. Measure the snapshot phase before and
+    after in the fcb-desktop container, never on the host, on the research reference document (copy
+    of sherpa-pico-sensor.FCStd, never the original).
+    Prove restore still works via the snapshot path (forced rollback). Run UAT in the fcb-desktop
+    container yourself and validate; inform the operator only if a result is too bad (target missed
+    by a wide margin, a regression, or a blocker you cannot resolve).
+- id: "2"
+  title: Reuse App::Link entries in the fingerprint cache
+  description: >-
+    fingerprint() keys an App::Link entry on its linked object's entry from the same pass plus all
+    of the link's own input properties; cross-document links are computed anew; rollback proofs and
+    the document_undo check bypass the link cache (CAP-1, AD-6).
+  invoke_dev_with: >-
+    Contract: spine AD-6; verification-design.md §2.2-§2.3. Mass properties stay on every entry.
+    Measure fingerprint and sketch_create before and after in the fcb-desktop container, never on the
+    host: sketch_create at least 50% faster than the same-container baseline, together with story 1. Tests: link move changes the digest, move back restores it;
+    ElementCount, LinkTransform and sub-element changes change it. Run UAT yourself; inform the
+    operator only if a result is too bad.
+- id: "3"
+  title: Move CI, canary, UAT container and addon metadata to FreeCAD 26.3
+  description: >-
+    Blocking CI pins freecad=26.3, the canary uses the weekly GitHub AppImage, the fcb-desktop
+    Dockerfile and addon/package.xml freecadmin move to 26.3, and committed references are
+    re-captured with old and new values recorded (CAP-4, AD-11).
+  invoke_dev_with: >-
+    Contract: spine AD-11 and its Deferred row; project-structure.md §3, §5.1, §5.2. Today:
+    ci.yml pins freecad=1.1.3, canary.yml freecad>=2026 resolves to the stale dev build 2026.09.16,
+    Dockerfile pins FREECAD_VERSION=1.1.4 (update the SHA256 too), package.xml freecadmin 1.1.
+    Verify fine-grained recompute on 26.3 (unrelated VarSet change about 4-5 s on the reference).
+    Do not edit CLAUDE.md; list the lines that name 1.1.4 for the operator. Run UAT on the new
+    container yourself; inform the operator only if a result is too bad.
+- id: "4"
+  title: Queue limit, bridge.busy refusals and per-call run budgets
+  description: >-
+    The RpcClient owner (proxy or headless front) queues calls, refuses one still queued at
+    QueueLimit (60 s) with TIMEOUT bridge.busy and detail.data.started=false, sets each read
+    timeout from the call's run budget, and script_exec takes timeout_s capped by
+    ScriptExecMaxTimeout (CAP-2, AD-27, AD-4).
+  invoke_dev_with: >-
+    Contract: spine AD-27, AD-4; integration-mcp-freecad.md §2.4, §2.5, §3.1; mcp-tools-design.md
+    §1.3, §5 rule 8; data-contracts-design.md §3.1. No new status member. Replace the fixed 130 s
+    read timeout (adapters/rpc_client.py:37). Tests: a re-sent bridge.busy call applies once;
+    timeout_s 300 completes; over-cap is INVALID_INPUT, never clamped. Run UAT yourself; inform the
+    operator only if a result is too bad.
+- id: "5"
+  title: Progress notifications while a call is queued or running
+  description: >-
+    The process that owns the queue sends notifications/progress every 5 s ("queued" or "running",
+    elapsed seconds) when the client sent a progressToken (CAP-2, AD-27).
+  invoke_dev_with: >-
+    Contract: spine AD-27; integration-mcp-freecad.md §2.4. Verified 2026-12-09: Claude Code sends
+    progressToken; without progress a 40 s call was aborted at 30 s, with progress it finished.
+    Reproduce that check against the real proxy with a long script_exec. Run UAT yourself; inform
+    the operator only if a result is too bad.
+- id: "6"
+  title: Publish readOnlyHint from the catalog mutating flag
+  description: >-
+    Every tool's MCP annotations carry readOnlyHint = not ToolSpec.mutating, derived in one place
+    (CAP-3, AD-37).
+  invoke_dev_with: >-
+    Contract: spine AD-37; mcp-tools-design.md §6; integration-mcp-freecad.md §2.5. export_* and
+    view_fit_viewport are mutating, so false. Test against tools/list. Run UAT yourself; inform the
+    operator only if a result is too bad.
+- id: "7"
+  title: recompute:false edits, the unverified set and the automatic close
+  description: >-
+    Typed mutations accept recompute:false and commit with a deferred post_verify; the per-document
+    unverified set is closed by a 'close unverified' transaction before any recomputing mutation,
+    recomputing script_exec, verify_sketch, verify_recompute and document_recompute; results carry unverified and
+    frozen (CAP-5, AD-5).
+  invoke_dev_with: >-
+    Contract: spine AD-5; verification-design.md §1.4, §1.7, §4; mcp-tools-design.md §1.4, §5;
+    data-contracts-design.md §3.1, §9.2, §9.3. Additive only (deferred:true, no fcb.mutation/3).
+    A failed recompute:false edit aborts without recompute and proves by digest equality.
+    documents.py:206 must not treat a frozen Touched object as an error. Regenerate and
+    drift-check JSON Schemas. Run UAT yourself; inform the operator only if a result is too bad.
+- id: "8"
+  title: document_batch, many typed steps as one mutation
+  description: >-
+    document_batch runs ordered typed steps as one AD-5 mutation with whole-batch rollback,
+    failed_step on failure, a recompute before geometry-reading steps and at the end, and
+    name-collision checks before start (CAP-6, AD-36).
+  invoke_dev_with: >-
+    Contract: spine AD-36; mcp-tools-design.md §3.10; verification-design.md §1.5;
+    data-contracts-design.md §4.1. Each step tool needs a declared "reads geometry" flag (shared
+    with story 7). Measured target: 4 steps about 3.2 s vs 39.2 s as 4 calls. Run UAT yourself;
+    inform the operator only if a result is too bad.
+- id: "9"
+  title: feature_freeze and feature_unfreeze
+  description: >-
+    GUI-host tools drive Std_ToggleFreeze idempotently on the named objects, restore the human's
+    selection, detect state with getStatusString()=="Freezed", and every result plus verify/export
+    warnings list frozen objects (CAP-7, AD-38).
+  invoke_dev_with: >-
+    Contract: spine AD-38; mcp-tools-design.md §3.11; integration-mcp-freecad.md §5;
+    verification-design.md §1.6. Freeze is its own audited step outside the AD-5 bracket, never a
+    batch step, and undo does not revert it. Measured target: frozen fuse, fin change 27 s -> about
+    8 s; freeze survives save/reopen. Run UAT in the GUI container yourself; inform the operator
+    only if a result is too bad.
+- id: "10"
+  title: Bridge overhead budget leg in the harness
+  description: >-
+    The harness measures per-phase bridge overhead on a committed reference fixture, shows it in
+    the banner with n, and fixes the budget from the first measurement after stories 1-2 (CAP-8,
+    AD-24).
+  invoke_dev_with: >-
+    Contract: spine AD-24; validation-harness-design.md §3.3; project-structure.md §5.1 (g0-verdict
+    reads the samples from the headless job). Report-only until the budget is fixed; then show an
+    injected slowdown fails the leg. Run it yourself; inform the operator only if a result is too
+    bad.

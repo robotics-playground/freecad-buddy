@@ -1,0 +1,15 @@
+[  11.07] 19:11:48Z document_open: 10.97s status=OK code=None data=null msg=None
+[ 136.21] 19:13:54Z feature_set_parameters: 125.14s status=TIMEOUT code=TIMEOUT data={"marshal_timeout": false, "maybe_still_running": true} msg=listener read timed out. The call may still be running in FreeCAD. Do not re-send a mutation until a query_* read shows the document state.
+[ 141.27] 19:13:59Z document_list: 5.06s status=TIMEOUT code=bridge.busy data={"started": false} msg=FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.
+[ 156.39] 19:14:14Z document_list: 5.12s status=TIMEOUT code=bridge.busy data={"started": false} msg=FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later.
+[ 171.49] 19:14:29Z document_list: 5.10s status=TIMEOUT code=bridge.busy data={"started": false} msg=FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later. FreeCAD has not ans
+[ 186.55] 19:14:44Z document_list: 5.06s status=TIMEOUT code=bridge.busy data={"started": false} msg=FreeCAD did not answer the handshake within 5 s: its main thread or its GIL is held, for example by a modal dialog opened from a script. The call was not sent; send it again later. FreeCAD has not ans
+[ 197.88] 19:14:55Z document_list: 1.32s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 209.88] 19:15:07Z document_list: 2.00s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 222.43] 19:15:20Z document_list: 2.54s status=TIMEOUT code=bridge.busy data={"started": false, "earlier_call_running": true} msg=An earlier call is still running in FreeCAD. This call was not started. Send it again after the earlier call ends.
+[ 232.51] 19:15:30Z document_list: 0.08s status=OK code=None data=null msg=None
+[ 232.51] 19:15:30Z RESULT recovered
+[ 233.34] 19:15:31Z query_tree_summary: 0.83s status=None code=None data=null msg=None
+[ 233.40] 19:15:31Z document_list: 0.06s status=OK code=None data=null msg=None
+[ 233.71] 19:15:31Z document_close: 0.32s status=OK code=None data=null msg=None
+[ 233.80] 19:15:31Z document_list: 0.08s status=OK code=None data=null msg=None

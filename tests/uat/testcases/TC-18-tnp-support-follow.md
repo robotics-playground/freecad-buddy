@@ -29,7 +29,7 @@ exact call list is `tests/uat/run/13-15-r1/evidence/tc18.py` (scenario functions
 
 ## Preconditions
 
-- [ ] The installed addon is the image's copy of the code under test (verify: `docker exec -u cua fcb-desktop sha256sum /home/cua/.local/share/FreeCAD/v1-1/Mod/FreeCADBuddy/freecad_buddy/usecases/tnp_guard.py` equals `sha256sum $PROJECT_ROOT/src/freecad_buddy/usecases/tnp_guard.py` after `scripts/build_addon.py --release` and `docker compose ... up -d --build`)
+- [ ] The installed addon is the image's copy of the code under test (verify: `docker exec -u cua fcb-desktop sha256sum /home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/freecad_buddy/usecases/tnp_guard.py` equals `sha256sum $PROJECT_ROOT/src/freecad_buddy/usecases/tnp_guard.py` after `scripts/build_addon.py --release` and `docker compose ... up -d --build`)
 - [ ] No document is open in the GUI (verify: `mcp document_list` returns no document)
 - [ ] `cua-driver` sees the FreeCAD window (verify: `echo '{"pid":<pid>,"window_id":<wid>,"include_screenshot":false}' | "$FCB_CUA" get_window_state` shows `element_count` above 1)
 
@@ -52,7 +52,7 @@ mcp feature_set_parameters { doc: <handle>, feature: "Block", parameters: { Leng
 **Then** the edit commits — verify: `status` is `OK`, `mutation.rolled_back` is `false`  
 **And** the TNP audit is clean — verify: `mutation.post_verify.tnp_audit.status` is `CLEAN`, `counts` holds no `REPOINTED`, `BROKEN` or `DROPPED`, and `findings` is empty  
 **And** the datum followed the face — verify: `mcp script_exec { code: "d = doc.getObject('TopDatum')\nresult = (round(d.Placement.Base.z, 6), d.AttachmentSupport[0][1], [o.Name for o in doc.Objects if not o.isValid()])" }` returns `(15.0, ('<top face>',), [])`  
-**And** the audit log agrees — verify: the last `feature_set_parameters` line for this handle in `/home/cua/.local/share/FreeCAD/v1-1/freecad-buddy/audit.jsonl` (read with `docker exec -u cua fcb-desktop cat ...`) has `verify_verdict` `OK` and `rollback.rolled_back` `false`  
+**And** the audit log agrees — verify: the last `feature_set_parameters` line for this handle in `/home/cua/.local/share/FreeCAD/v26-3/freecad-buddy/audit.jsonl` (read with `docker exec -u cua fcb-desktop cat ...`) has `verify_verdict` `OK` and `rollback.rolled_back` `false`  
 **And** *(visual)* the datum lies on the top of the taller block — verify: `mcp view_fit_viewport { doc: <handle> }`, then `echo '{"pid":<pid>,"window_id":<wid>,"x":900,"y":500,"key":"1"}' | "$FCB_CUA" press_key` (front view), then `echo '{"pid":<pid>,"window_id":<wid>,"screenshot_out_file":"$RUN_DIR/evidence/tc-18-01-after-front.png"}' | "$FCB_CUA" get_window_state`, and `Read` the PNG. The block outline is 20 wide by 15 tall (ratio about 1.33) and the datum line runs along its top edge. A datum line inside the block or above it is a finding  
 
 **Cleanup**: `mcp document_close { doc: <handle> }`
@@ -106,7 +106,8 @@ mcp script_exec { code: "from freecad_buddy.usecases import tnp_guard\nd = doc.g
 
 **03d — a mapped name that changes is never excused.** **Given** `tc18_03c_vertical_edge` with a datum axis `EdgeAxis` (`kind: "axis"`, `map_mode: "TwoPointLine"`) on the vertical edge at `x = 20, y = 0`  
 **When** `mcp feature_set_parameters { doc: <handle>, feature: "Block", parameters: { Length: { value: 15, unit: "mm" } } }`  
-**Then** verify: `status` `SPEC_FAILED`, `rolled_back` `true`, finding `EdgeAxis.AttachmentSupport` `REPOINTED` layer 1 "now maps to a different element". This is the safe-side false positive decision 017 records ("A vertical edge also grades `REPOINTED`, from the mapped-name check"); a `CLEAN` result here means that rule changed and the case needs review  
+**Then** the edge keeps its mapped name on FreeCAD 26.3, so the move is excused — verify: `status` `OK`, `rolled_back` `false`, `tnp_audit.status` `CLEAN`, and a `script_exec` read of `EdgeAxis.AttachmentSupport` before and after names the same edge. On FreeCAD 1.1.x the edge was renamed and this graded `REPOINTED` layer 1 "now maps to a different element" (the safe-side false positive decision 017 records, "A vertical edge also grades `REPOINTED`, from the mapped-name check"); 26.3 PartDesign keeps the edge names valid across a length change (Story 14.3b build report, finding 8, `probe_tnp.py`). The "a changed mapped name is never excused" rule itself is 03a  
+**And** *(visual)* the axis rides its edge — verify: after a fit, a `cua-driver` capture `$RUN_DIR/evidence/tc-18-03d-after.png` shows the datum axis along the vertical edge at the new 15 mm block length, not left at the old corner  
 
 **Cleanup**: `mcp document_close { doc: <handle> }` for each sub-scenario
 

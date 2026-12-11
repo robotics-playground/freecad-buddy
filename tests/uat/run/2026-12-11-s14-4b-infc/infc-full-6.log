@@ -1,0 +1,38 @@
+............................................................................................wrote /tmp/fcb_broken_docs_build_x_p2w4kk/oc-bracket-plate/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/oc-mount-slot/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/oc-rib-profile/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/oc-flange-outline/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/oc-lever-arm/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/oc-gasket-ring/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/oc-shim-plate/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/oc-cover-panel/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/be-spacer-height/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/be-standoff/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/be-boss-post/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/be-riser-block/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/be-pillar/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/be-lug/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/be-pedestal/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/be-tab/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/pd-panel-pad/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/pd-web-pad/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/pd-boss-pad/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/pd-rib-pad/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/pd-plinth-pad/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/pd-wall-pad/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/pd-flange-pad/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/cut-housing-bore/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/cut-bracket-slot/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/cut-plate-pocket/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/cut-block-hole/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/cut-body-recess/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/cut-cap-notch/fixture.FCStd
+wrote /tmp/fcb_broken_docs_build_x_p2w4kk/cut-frame-cutout/fixture.FCStd
+....................................................................................................................................../opt/fcb-site/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s...................................................................script_exec on 30 objects x 406 faces took 4.98 s
+.............................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 1643 tests in 145.437s
+
+OK (skipped=1)

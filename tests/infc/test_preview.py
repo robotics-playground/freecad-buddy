@@ -892,5 +892,61 @@ class AuditTest(_PreviewFixture):
         self.assertEqual(self._preview(audit_sink=None)["status"], "OK")
 
 
+class _SaveCopySettingsSpy:
+    """Delegates to a real document and records the Document settings ``saveCopy`` runs under."""
+
+    def __init__(self, inner):
+        object.__setattr__(self, "_inner", inner)
+        object.__setattr__(self, "seen", [])
+
+    def __getattr__(self, item):
+        return getattr(object.__getattribute__(self, "_inner"), item)
+
+    def __setattr__(self, item, value):
+        setattr(object.__getattribute__(self, "_inner"), item, value)
+
+    def saveCopy(self, path):  # noqa: N802 - FreeCAD's name
+        group = App.ParamGet("User parameter:BaseApp/Preferences/Document")
+        self.seen.append(
+            (
+                group.GetBool("SaveBinaryBrep", False),
+                group.GetInt("CompressionLevel", -1),
+                group.GetBool("SaveThumbnail", True),
+            )
+        )
+        object.__getattribute__(self, "_inner").saveCopy(path)
+
+
+class PreviewCopySettingsTest(_PreviewFixture):
+    def test_should_write_the_preview_copy_with_the_fast_settings_When_previewing(self):
+        # Arrange
+        group = App.ParamGet("User parameter:BaseApp/Preferences/Document")
+        self.addCleanup(group.RemBool, "SaveBinaryBrep")
+        self.addCleanup(group.RemInt, "CompressionLevel")
+        self.addCleanup(group.RemBool, "SaveThumbnail")
+        group.SetBool("SaveBinaryBrep", False)
+        group.SetInt("CompressionLevel", 9)
+        group.SetBool("SaveThumbnail", True)
+        spy = _SaveCopySettingsSpy(self.document)
+        self.registry.rebind(self.handle, spy)
+        expected_counts = self._diff()["counts"]
+
+        # Act
+        envelope = self._preview()
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK")
+        self.assertEqual(spy.seen[-1], (True, shim.SNAPSHOT_COMPRESSION_LEVEL, False))
+        self.assertEqual(
+            (
+                group.GetBool("SaveBinaryBrep"),
+                group.GetInt("CompressionLevel"),
+                group.GetBool("SaveThumbnail"),
+            ),
+            (False, 9, True),
+        )
+        self.assertEqual(envelope["structured_content"]["diff"]["counts"], expected_counts)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,3 @@
+CALL_START
+RETURNED after 6.3s isError=True ["{\"schema\":\"fcb.result-envelope/1\",\"status\":\"WORKER_CRASHED\",\"detail\":{\"code\":\"WORKER_CRASHED\",\"message\":\"listener connection dropped\",\"data\":{\"rpc\":\"unreachable\"}},\"structured_content\":{},\"text\":\"\"}"]
+CLIENT_EXIT 0

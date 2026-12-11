@@ -1,0 +1,121 @@
+...............................................................F.F.F.... [ 52%]
+...........F......................................................       [100%]
+=================================== FAILURES ===================================
+_ test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_between_steps _
+
+    def test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_between_steps():
+        # Arrange
+        document = _filleted_document()
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD], recompute=False)
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:107: AssertionError
+_ test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step[False] _
+
+recompute = False
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step(
+        recompute,
+    ):
+        # Arrange
+        document = batch_fake.Doc(["Pad0", "Sk"])
+        document.datum_moved = False
+        created = ("Round", "Base", "Pad0")
+    
+        def make_round(doc, _params):
+            doc.addObject("PartDesign::Fillet", "Round")
+            doc.refs[created] = ["Edge1", "Edge2", "Edge3"]
+            return ["Round"]
+    
+        def drop_an_edge(doc):
+            if doc.datum_moved and created in doc.refs:
+                doc.refs[created] = ["Edge1", "Edge2"]
+    
+        document.on_recompute.append(drop_an_edge)
+        table = {
+            **REFERENCE_STEPS,
+            "feature_fillet": batch_fake.step_tool("feature_fillet", make_round),
+        }
+        schemas = {**SCHEMAS, "feature_fillet": batch_fake.schema("name")}
+        fillet = {"tool": "feature_fillet", "params": {"name": "Round"}}
+    
+        # Act
+        envelope = _run(document, table, schemas, [fillet, DATUM, PAD], recompute=recompute)
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:143: AssertionError
+_ test_Should_flag_the_dropped_reference_When_a_later_step_touches_the_owner[False] _
+
+recompute = False
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_flag_the_dropped_reference_When_a_later_step_touches_the_owner(recompute):
+        # Arrange
+        document = _filleted_document()
+    
+        def set_radius(doc, _params):
+            return ["Fillet"]
+    
+        table = {
+            **REFERENCE_STEPS,
+            "feature_set_parameters": batch_fake.step_tool("feature_set_parameters", set_radius),
+        }
+        schemas = {**SCHEMAS, "feature_set_parameters": batch_fake.schema("name")}
+        radius = {"tool": "feature_set_parameters", "params": {"name": "Fillet2"}}
+    
+        # Act
+        envelope = _run(document, table, schemas, [DATUM, radius], recompute=recompute)
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:169: AssertionError
+_ test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge[False] _
+
+recompute = False
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge(
+        recompute,
+    ):
+        # Arrange
+        document = _external_geometry_document()
+    
+        # Act
+        envelope = _run(
+            document, SKETCH_STEPS, SCHEMAS, [DATUM, PAD, ADD_GEOMETRY], recompute=recompute
+        )
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export/tests/external/test_document_batch_fake.py:484: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_a_deferred_batch_recomputes_between_steps
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step[False]
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_a_later_step_touches_the_owner[False]
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_sketch_step_follows_the_step_that_dropped_an_edge[False]
+4 failed, 134 passed in 0.21s

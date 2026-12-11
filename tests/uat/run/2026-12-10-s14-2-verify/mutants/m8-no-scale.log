@@ -1,0 +1,23 @@
+....Link: Link broken!
+..............F.......................BadFillet: No object linked
+BadFillet: No object linked
+......................
+======================================================================
+FAIL: test_Should_rebuild_the_link_When_Scale_changes (infc.test_fingerprint_link_cache.LinkInputTest.test_Should_rebuild_the_link_When_Scale_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m8-no-scale/tests/infc/test_fingerprint_link_cache.py", line 170, in test_Should_rebuild_the_link_When_Scale_changes
+    self._assert_rebuilds_and_moves(lambda: setattr(self.link, "Scale", 2.0))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/fcb-verify-142/mut/m8-no-scale/tests/infc/test_fingerprint_link_cache.py", line 147, in _assert_rebuilds_and_moves
+    before, after = self._rebuild_after(change)
+                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/tmp/fcb-verify-142/mut/m8-no-scale/tests/infc/test_fingerprint_link_cache.py", line 142, in _rebuild_after
+    self.assertIn("Link", rebuilt)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'Link' not found in []
+
+----------------------------------------------------------------------
+Ran 64 tests in 1.392s
+
+FAILED (failures=1)

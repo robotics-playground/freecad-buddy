@@ -1,0 +1,6 @@
+All checks passed!
+check_imports rc=0
+check_status_vocab rc=0
+check_provenance rc=0
+check_skill_shape rc=0
+gen_schemas --check OK

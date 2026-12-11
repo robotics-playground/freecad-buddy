@@ -1,0 +1,8 @@
+ab-base-1: n=20 median four-phase 9.75 ms {'fingerprint_after': 3.11, 'gate_fingerprint': 0.97, 'post_verify': 1.59, 'recompute': 0.47, 'snapshot': 3.4}
+ab-base-2: n=20 median four-phase 11.28 ms {'fingerprint_after': 4.13, 'gate_fingerprint': 1.15, 'post_verify': 1.83, 'recompute': 0.6, 'snapshot': 4.48}
+ab-base-3: n=20 median four-phase 16.14 ms {'fingerprint_after': 5.02, 'gate_fingerprint': 1.97, 'post_verify': 2.07, 'recompute': 0.58, 'snapshot': 4.72}
+ab-base-4: n=20 median four-phase 11.11 ms {'fingerprint_after': 3.64, 'gate_fingerprint': 1.24, 'post_verify': 1.77, 'recompute': 0.51, 'snapshot': 4.24}
+ab-head-1: n=20 median four-phase 17.44 ms {'fingerprint_after': 6.71, 'gate_fingerprint': 1.38, 'post_verify': 2.52, 'recompute': 0.81, 'snapshot': 7.39}
+ab-head-2: n=20 median four-phase 10.25 ms {'fingerprint_after': 3.26, 'gate_fingerprint': 0.97, 'post_verify': 1.58, 'recompute': 0.5, 'snapshot': 3.87}
+ab-head-3: n=20 median four-phase 9.78 ms {'fingerprint_after': 3.27, 'gate_fingerprint': 1.04, 'post_verify': 1.67, 'recompute': 0.52, 'snapshot': 3.34}
+ab-head-4: n=20 median four-phase 9.87 ms {'fingerprint_after': 3.17, 'gate_fingerprint': 0.98, 'post_verify': 1.61, 'recompute': 0.47, 'snapshot': 3.67}

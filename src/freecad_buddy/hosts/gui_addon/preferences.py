@@ -16,6 +16,10 @@ from freecad_buddy.usecases.operator_settings import (
     AUDIT_LOG_VARIABLE,
     MCP_CMD_VARIABLE,
     NO_AUTO_MCP_VARIABLE,
+    QUEUE_LIMIT_VARIABLE,
+    SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE,
+    queue_limit_s,
+    script_exec_max_timeout_s,
 )
 from freecad_buddy.usecases.shim import (
     AUDIT_LOG_PATH_KEY,
@@ -23,11 +27,29 @@ from freecad_buddy.usecases.shim import (
     AUTO_START_MCP_KEY,
     BUDDY_PARAM_PATH,
     MCP_COMMAND_KEY,
+    QUEUE_LIMIT_KEY,
     ROUND_TO_DISPLAY_KEY,
     SCRIPT_EXEC_KEY,
+    SCRIPT_EXEC_MAX_TIMEOUT_KEY,
     UV_PATH_KEY,
     read_operator_preferences,
 )
+
+
+# The value an environment variable gives a seconds field, with the reader's own fallback.
+_SECONDS_READERS = {
+    QUEUE_LIMIT_VARIABLE: queue_limit_s,
+    SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE: script_exec_max_timeout_s,
+}
+
+
+def _seconds_box(minimum: float, maximum: float, tooltip: str) -> QtWidgets.QDoubleSpinBox:
+    box = QtWidgets.QDoubleSpinBox()
+    box.setRange(minimum, maximum)
+    box.setDecimals(0)
+    box.setSuffix(" s")
+    box.setToolTip(tooltip)
+    return box
 
 
 class PreferencesPage:
@@ -74,6 +96,19 @@ class PreferencesPage:
             "Audit log file. Empty: audit.jsonl in the freecad-buddy folder of the FreeCAD user "
             "data directory. FREECAD_BUDDY_AUDIT_LOG overrides this."
         )
+        self.queue_limit = _seconds_box(
+            1,
+            3600,
+            "How long a call may wait for an earlier call before the bridge refuses it with "
+            "bridge.busy. The call was not sent and may be sent again. "
+            "FREECAD_BUDDY_QUEUE_LIMIT_S overrides this.",
+        )
+        self.script_exec_max_timeout = _seconds_box(
+            1,
+            86400,
+            "The largest timeout_s a script_exec call may ask for. A larger value is refused, "
+            "never cut down. FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT overrides this.",
+        )
         note = QtWidgets.QLabel("Restart FreeCAD to apply (rounding applies at once).")
         note.setWordWrap(True)
         self.overridden = QtWidgets.QLabel()
@@ -84,6 +119,8 @@ class PreferencesPage:
         fields.addRow("MCP command", self.mcp_command)
         fields.addRow("uv path", self.uv_path)
         fields.addRow("Audit log file", self.audit_log_path)
+        fields.addRow("Queue limit", self.queue_limit)
+        fields.addRow("script_exec maximum timeout", self.script_exec_max_timeout)
         layout = QtWidgets.QVBoxLayout(self.form)
         layout.addWidget(self.round_to_display)
         layout.addWidget(self.auto_approve)
@@ -105,6 +142,8 @@ class PreferencesPage:
         self.mcp_command.setText(values.mcp_command)
         self.uv_path.setText(values.uv_path)
         self.audit_log_path.setText(values.audit_log_path)
+        self.queue_limit.setValue(values.queue_limit_s)
+        self.script_exec_max_timeout.setValue(values.script_exec_max_timeout_s)
         self._show_environment_overrides()
 
     def _show_environment_overrides(self) -> None:
@@ -118,6 +157,8 @@ class PreferencesPage:
             NO_AUTO_MCP_VARIABLE: self.auto_start_mcp,
             MCP_CMD_VARIABLE: self.mcp_command,
             AUDIT_LOG_VARIABLE: self.audit_log_path,
+            QUEUE_LIMIT_VARIABLE: self.queue_limit,
+            SCRIPT_EXEC_MAX_TIMEOUT_VARIABLE: self.script_exec_max_timeout,
         }
         for name, field in fields.items():
             field.setEnabled(name not in overrides)
@@ -126,6 +167,8 @@ class PreferencesPage:
             value = overrides[name]
             if field is self.auto_start_mcp:
                 field.setChecked(False)  # the host does not start the server when the key is set
+            elif isinstance(field, QtWidgets.QDoubleSpinBox):
+                field.setValue(_SECONDS_READERS[name]({name: value}))
             elif isinstance(field, QtWidgets.QCheckBox):
                 field.setChecked(value == "1")
             else:
@@ -155,3 +198,9 @@ class PreferencesPage:
         ):
             if line.isEnabled():
                 preferences.SetString(key, line.text().strip())
+        for key, seconds in (
+            (QUEUE_LIMIT_KEY, self.queue_limit),
+            (SCRIPT_EXEC_MAX_TIMEOUT_KEY, self.script_exec_max_timeout),
+        ):
+            if seconds.isEnabled():
+                preferences.SetFloat(key, seconds.value())

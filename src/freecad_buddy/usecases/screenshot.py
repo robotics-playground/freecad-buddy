@@ -28,6 +28,7 @@ from freecad_buddy.contracts import (
     massprops_equal,
     mirror_text,
 )
+from freecad_buddy.usecases import shim
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
 
@@ -166,6 +167,7 @@ def _document_is_dirty(document: object) -> bool:
     return any(
         token in _DIRTY_STATES
         for obj in document.Objects
+        if not shim.is_frozen(obj)
         for token in (getattr(obj, "State", None) or [])
     )
 

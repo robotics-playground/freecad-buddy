@@ -1,0 +1,121 @@
+SINGLE SPEC_FAILED FLAGGED {'DROPPED': 1}
+.BATCH-1 SPEC_FAILED FLAGGED {'DROPPED': 1}
+.BATCH-2 SPEC_FAILED FLAGGED {'DROPPED': 1} Fillet.Base now ['Edge1', 'Edge2'] recomputes 2
+FRT2 [sweep, datum] OK None
+FRT2 [sweep, pad, datum] OK S degenerate: True failed_step None undo 1
+.RT1b single+close: RECOMPUTE_ERROR the close of the unverified set ran and failed: TNP audit flagged 1 reference(s): Fillet.B
+.RT1b batch: SPEC_FAILED close: {'schema': 'fcb.result-envelope/1', 'status': 'RECOMPUTE_ERROR', 'detail': {'code': 'unverified.close_failed', 'message': 'the close of the unverified set ran and failed: TNP audit flagged 1 reference(s): Fillet.Base DROPPED', 'objects': ['Sk', 'Pad2'], 'data': {'started': False, 'objects': [{'name': 'Sk', 'status': 'TNP audit flagged 1 reference(s): Fillet.Base DROPPED'}, {'name': 'Pad2', 'status': 'TNP audit flagged 1 reference(s): Fillet.Base DROPPED'}]}}, 'structured_content': {'unverified': ['Pad2', 'Sk'], 'frozen': []}, 'text': 'Refused, nothing started: the close of the unverified set ran and failed: TNP audit flagged 1 reference(s): Fillet.Base DROPPED. Fix the failing objects, or undo the edits that broke them with document_undo (newest edit first).'} ['Edge1', 'Edge2']
+FRT3 RECOMPUTE_ERROR 0 {'code': 'part_boolean.empty_result', 'message': 'the cut B of A, T1, T2 left no solid'}
+FQ3 SPEC_FAILED 0 None
+.
+=================================== FAILURES ===================================
+___ test_rt1_batch_with_a_later_geometry_step_commits_the_dropped_reference ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106fbca70>
+
+    def test_rt1_batch_with_a_later_geometry_step_commits_the_dropped_reference(monkeypatch):
+        # Arrange
+        harness.install(monkeypatch)
+        doc = _doc()
+        steps = [
+            {"tool": "sketch_set_datum", "params": {"sketch": "Sk", "value": 5}},
+            {"tool": "feature_pad", "params": {"name": "Pad2"}},
+        ]
+    
+        # Act
+        envelope = batch.document_batch(harness.Registry(doc), TABLE, SCHEMAS, doc="h", steps=steps)
+    
+        # Assert
+        audit = envelope["structured_content"]["mutation"]["post_verify"]["tnp_audit"]
+        print(
+            "BATCH-2",
+            envelope["status"],
+            audit["status"],
+            audit.get("counts"),
+            "Fillet.Base now",
+            doc.refs[("Fillet", "Base", "Pad0")],
+            "recomputes",
+            doc.recomputes,
+        )
+>       assert envelope["status"] == "OK"  # the defect: the drop single calls flag is committed
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+test_rt.py:101: AssertionError
+_____________________ test_rt2_sweep_then_datum_is_caught ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f77680>
+
+    def test_rt2_sweep_then_datum_is_caught(monkeypatch):
+        # Arrange
+        harness.install(monkeypatch)
+    
+        # Act
+        doc, envelope = _run2([SWEEP, DATUM])
+    
+        # Assert
+        print("RT2 [sweep, datum]", envelope["status"], envelope["detail"])
+>       assert envelope["status"] != "OK"
+E       AssertionError: assert 'OK' != 'OK'
+
+test_rt.py:161: AssertionError
+_____________ test_rt1b_deferred_batch_then_close_passes_the_drop ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106fd9050>
+
+    def test_rt1b_deferred_batch_then_close_passes_the_drop(monkeypatch):
+        # Arrange
+        harness.install(monkeypatch)
+        doc = _doc()
+        steps = [
+            {"tool": "sketch_set_datum", "params": {"sketch": "Sk", "value": 5}},
+            {"tool": "feature_pad", "params": {"name": "Pad2"}},
+        ]
+        envelope = batch.document_batch(
+            harness.Registry(doc), TABLE, SCHEMAS, doc="h", steps=steps, recompute=False
+        )
+    
+        # Act
+        refusal = _close(monkeypatch, doc, ["Sk", "Pad2"])
+    
+        # Assert
+        print("RT1b batch:", envelope["status"], "close:", refusal, doc.refs[("Fillet", "Base", "Pad0")])
+>       assert envelope["status"] == "OK"
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+test_rt.py:244: AssertionError
+_______ test_rt3_cut_by_two_tools_then_delete_fails_on_a_missing_object ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106ff0050>
+
+    def test_rt3_cut_by_two_tools_then_delete_fails_on_a_missing_object(monkeypatch):
+        # Arrange
+        harness.install(monkeypatch)
+        doc = harness.Doc(["A", "T1", "T2"])
+        steps = [
+            {"tool": "feature_part_boolean", "params": {"name": "B", "operation": "cut", "base": "A", "tools": ["T1", "T2"]}},
+            {"tool": "document_object_delete", "params": {"objects": ["B"]}},
+        ]
+    
+        # Act
+        envelope = batch.document_batch(harness.Registry(doc), TABLE3, SCHEMAS3, doc="h", steps=steps)
+    
+        # Assert
+        print("RT3", envelope["status"], envelope["structured_content"].get("failed_step"), envelope["detail"])
+        assert envelope["status"] != "OK"
+>       assert "NoneType" in envelope["detail"]["message"]
+E       AssertionError: assert 'NoneType' in 'the cut B of A, T1, T2 left no solid'
+
+test_rt.py:312: AssertionError
+=========================== short test summary info ============================
+FAILED test_rt.py::test_rt1_batch_with_a_later_geometry_step_commits_the_dropped_reference
+FAILED test_rt.py::test_rt2_sweep_then_datum_is_caught - AssertionError: asse...
+FAILED test_rt.py::test_rt1b_deferred_batch_then_close_passes_the_drop - Asse...
+FAILED test_rt.py::test_rt3_cut_by_two_tools_then_delete_fails_on_a_missing_object
+4 failed, 5 passed in 0.06s

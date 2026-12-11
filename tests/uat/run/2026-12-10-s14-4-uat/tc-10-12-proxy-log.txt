@@ -1,0 +1,5 @@
+1
+    raise ClosedResourceError from None
+anyio.ClosedResourceError
+2026-12-10 04:37:27,680 WARNING freecad_buddy.hosts.gui_external: FreeCAD pid 506 has exited; the MCP proxy exits and frees port 8765
+0

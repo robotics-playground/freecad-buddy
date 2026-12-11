@@ -1,0 +1,356 @@
+................................................................FF....FF [ 52%]
+FF................................................................       [100%]
+=================================== FAILURES ===================================
+_ test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step[True] _
+
+recompute = True
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step(
+        recompute,
+    ):
+        # Arrange
+        document = batch_fake.Doc(["Pad0", "Sk"])
+        document.datum_moved = False
+        created = ("Round", "Base", "Pad0")
+    
+        def make_round(doc, _params):
+            doc.addObject("PartDesign::Fillet", "Round")
+            doc.refs[created] = ["Edge1", "Edge2", "Edge3"]
+            return ["Round"]
+    
+        def drop_an_edge(doc):
+            if doc.datum_moved and created in doc.refs:
+                doc.refs[created] = ["Edge1", "Edge2"]
+    
+        document.on_recompute.append(drop_an_edge)
+        table = {
+            **REFERENCE_STEPS,
+            "feature_fillet": batch_fake.step_tool("feature_fillet", make_round),
+        }
+        schemas = {**SCHEMAS, "feature_fillet": batch_fake.schema("name")}
+        fillet = {"tool": "feature_fillet", "params": {"name": "Round"}}
+    
+        # Act
+>       envelope = _run(document, table, schemas, [fillet, DATUM, PAD], recompute=recompute)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../export/tests/external/test_document_batch_fake.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../export/tests/external/test_document_batch_fake.py:65: in _run
+    return batch.document_batch(registry, table, schemas, doc="h", steps=steps, recompute=recompute)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:378: in document_batch
+    _, envelope = registry.with_document(doc, call)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/external/batch_fake.py:132: in with_document
+    return fn("h", self.doc)
+           ^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:352: in call
+    outcome = transaction.run_mutation(
+src/freecad_buddy/usecases/transaction.py:753: in run_mutation
+    document, envelope = _bracket(
+src/freecad_buddy/usecases/transaction.py:901: in _bracket
+    document, proof, fp_after = _prove_rollback(
+src/freecad_buddy/usecases/transaction.py:496: in _prove_rollback
+    restored = _restore_from_snapshot(document, snapshot_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = <batch_fake.Doc object at 0x107c53490>
+snapshot_path = '/nonexistent/fcb-rt.FCStd'
+
+    def _restore_from_snapshot(document: object, snapshot_path: str) -> object:
+        """Close ``document`` and reopen it from ``snapshot_path``, returning the reopened document.
+    
+        The reopened document takes its ``Name`` from the snapshot file, which is immutable, so the
+        caller must rebind its handle to the returned object. The displayed ``Label`` and the original
+        ``FileName`` save target are carried over so the document's identity to the user is unchanged.
+        """
+>       import FreeCAD
+E       ModuleNotFoundError: No module named 'FreeCAD'
+
+src/freecad_buddy/usecases/transaction.py:427: ModuleNotFoundError
+_ test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step[False] _
+
+recompute = False
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step(
+        recompute,
+    ):
+        # Arrange
+        document = batch_fake.Doc(["Pad0", "Sk"])
+        document.datum_moved = False
+        created = ("Round", "Base", "Pad0")
+    
+        def make_round(doc, _params):
+            doc.addObject("PartDesign::Fillet", "Round")
+            doc.refs[created] = ["Edge1", "Edge2", "Edge3"]
+            return ["Round"]
+    
+        def drop_an_edge(doc):
+            if doc.datum_moved and created in doc.refs:
+                doc.refs[created] = ["Edge1", "Edge2"]
+    
+        document.on_recompute.append(drop_an_edge)
+        table = {
+            **REFERENCE_STEPS,
+            "feature_fillet": batch_fake.step_tool("feature_fillet", make_round),
+        }
+        schemas = {**SCHEMAS, "feature_fillet": batch_fake.schema("name")}
+        fillet = {"tool": "feature_fillet", "params": {"name": "Round"}}
+    
+        # Act
+>       envelope = _run(document, table, schemas, [fillet, DATUM, PAD], recompute=recompute)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../export/tests/external/test_document_batch_fake.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../export/tests/external/test_document_batch_fake.py:65: in _run
+    return batch.document_batch(registry, table, schemas, doc="h", steps=steps, recompute=recompute)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:378: in document_batch
+    _, envelope = registry.with_document(doc, call)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/external/batch_fake.py:132: in with_document
+    return fn("h", self.doc)
+           ^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:352: in call
+    outcome = transaction.run_mutation(
+src/freecad_buddy/usecases/transaction.py:753: in run_mutation
+    document, envelope = _bracket(
+src/freecad_buddy/usecases/transaction.py:901: in _bracket
+    document, proof, fp_after = _prove_rollback(
+src/freecad_buddy/usecases/transaction.py:496: in _prove_rollback
+    restored = _restore_from_snapshot(document, snapshot_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = <batch_fake.Doc object at 0x107d250f0>
+snapshot_path = '/nonexistent/fcb-rt.FCStd'
+
+    def _restore_from_snapshot(document: object, snapshot_path: str) -> object:
+        """Close ``document`` and reopen it from ``snapshot_path``, returning the reopened document.
+    
+        The reopened document takes its ``Name`` from the snapshot file, which is immutable, so the
+        caller must rebind its handle to the returned object. The displayed ``Label`` and the original
+        ``FileName`` save target are carried over so the document's identity to the user is unchanged.
+        """
+>       import FreeCAD
+E       ModuleNotFoundError: No module named 'FreeCAD'
+
+src/freecad_buddy/usecases/transaction.py:427: ModuleNotFoundError
+_ test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built _
+
+    def test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built():
+        # Arrange
+        document = _sweep_document(datum_moved=True)
+    
+        # Act
+>       envelope = _run(document, SWEEP_STEPS, SCHEMAS, [PAD, SWEEP, PAD3])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../export/tests/external/test_document_batch_fake.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../export/tests/external/test_document_batch_fake.py:65: in _run
+    return batch.document_batch(registry, table, schemas, doc="h", steps=steps, recompute=recompute)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:378: in document_batch
+    _, envelope = registry.with_document(doc, call)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/external/batch_fake.py:132: in with_document
+    return fn("h", self.doc)
+           ^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:352: in call
+    outcome = transaction.run_mutation(
+src/freecad_buddy/usecases/transaction.py:753: in run_mutation
+    document, envelope = _bracket(
+src/freecad_buddy/usecases/transaction.py:901: in _bracket
+    document, proof, fp_after = _prove_rollback(
+src/freecad_buddy/usecases/transaction.py:496: in _prove_rollback
+    restored = _restore_from_snapshot(document, snapshot_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = <batch_fake.Doc object at 0x107d69950>
+snapshot_path = '/nonexistent/fcb-rt.FCStd'
+
+    def _restore_from_snapshot(document: object, snapshot_path: str) -> object:
+        """Close ``document`` and reopen it from ``snapshot_path``, returning the reopened document.
+    
+        The reopened document takes its ``Name`` from the snapshot file, which is immutable, so the
+        caller must rebind its handle to the returned object. The displayed ``Label`` and the original
+        ``FileName`` save target are carried over so the document's identity to the user is unchanged.
+        """
+>       import FreeCAD
+E       ModuleNotFoundError: No module named 'FreeCAD'
+
+src/freecad_buddy/usecases/transaction.py:427: ModuleNotFoundError
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps0-1] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 1
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+>       envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../export/tests/external/test_document_batch_fake.py:278: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../export/tests/external/test_document_batch_fake.py:65: in _run
+    return batch.document_batch(registry, table, schemas, doc="h", steps=steps, recompute=recompute)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:378: in document_batch
+    _, envelope = registry.with_document(doc, call)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/external/batch_fake.py:132: in with_document
+    return fn("h", self.doc)
+           ^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:352: in call
+    outcome = transaction.run_mutation(
+src/freecad_buddy/usecases/transaction.py:753: in run_mutation
+    document, envelope = _bracket(
+src/freecad_buddy/usecases/transaction.py:901: in _bracket
+    document, proof, fp_after = _prove_rollback(
+src/freecad_buddy/usecases/transaction.py:496: in _prove_rollback
+    restored = _restore_from_snapshot(document, snapshot_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = <batch_fake.Doc object at 0x107d2a030>
+snapshot_path = '/nonexistent/fcb-rt.FCStd'
+
+    def _restore_from_snapshot(document: object, snapshot_path: str) -> object:
+        """Close ``document`` and reopen it from ``snapshot_path``, returning the reopened document.
+    
+        The reopened document takes its ``Name`` from the snapshot file, which is immutable, so the
+        caller must rebind its handle to the returned object. The displayed ``Label`` and the original
+        ``FileName`` save target are carried over so the document's identity to the user is unchanged.
+        """
+>       import FreeCAD
+E       ModuleNotFoundError: No module named 'FreeCAD'
+
+src/freecad_buddy/usecases/transaction.py:427: ModuleNotFoundError
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps1-2] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad2'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 2
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+>       envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../export/tests/external/test_document_batch_fake.py:278: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../export/tests/external/test_document_batch_fake.py:65: in _run
+    return batch.document_batch(registry, table, schemas, doc="h", steps=steps, recompute=recompute)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:378: in document_batch
+    _, envelope = registry.with_document(doc, call)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/external/batch_fake.py:132: in with_document
+    return fn("h", self.doc)
+           ^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:352: in call
+    outcome = transaction.run_mutation(
+src/freecad_buddy/usecases/transaction.py:753: in run_mutation
+    document, envelope = _bracket(
+src/freecad_buddy/usecases/transaction.py:901: in _bracket
+    document, proof, fp_after = _prove_rollback(
+src/freecad_buddy/usecases/transaction.py:496: in _prove_rollback
+    restored = _restore_from_snapshot(document, snapshot_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = <batch_fake.Doc object at 0x1078f87d0>
+snapshot_path = '/nonexistent/fcb-rt.FCStd'
+
+    def _restore_from_snapshot(document: object, snapshot_path: str) -> object:
+        """Close ``document`` and reopen it from ``snapshot_path``, returning the reopened document.
+    
+        The reopened document takes its ``Name`` from the snapshot file, which is immutable, so the
+        caller must rebind its handle to the returned object. The displayed ``Label`` and the original
+        ``FileName`` save target are carried over so the document's identity to the user is unchanged.
+        """
+>       import FreeCAD
+E       ModuleNotFoundError: No module named 'FreeCAD'
+
+src/freecad_buddy/usecases/transaction.py:427: ModuleNotFoundError
+_ test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps2-3] _
+
+steps = [{'tool': 'feature_sweep', 'params': {'name': 'S'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad2'}}, {'tool': 'feature_pad', 'params': {'name': 'Pad3'}}, {'tool': 'sketch_set_datum', 'params': {'sketch': 'Sk', 'value': 5}}]
+last = 3
+
+    @pytest.mark.parametrize(
+        ("steps", "last"),
+        [([SWEEP, DATUM], 1), ([SWEEP, PAD, DATUM], 2), ([SWEEP, PAD, PAD3, DATUM], 3)],
+    )
+    def test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep(steps, last):
+        # Arrange
+        document = _sweep_document()
+    
+        # Act
+>       envelope = _run(document, SWEEP_STEPS, SCHEMAS, steps)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../export/tests/external/test_document_batch_fake.py:278: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../export/tests/external/test_document_batch_fake.py:65: in _run
+    return batch.document_batch(registry, table, schemas, doc="h", steps=steps, recompute=recompute)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:378: in document_batch
+    _, envelope = registry.with_document(doc, call)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/external/batch_fake.py:132: in with_document
+    return fn("h", self.doc)
+           ^^^^^^^^^^^^^^^^^
+src/freecad_buddy/usecases/batch.py:352: in call
+    outcome = transaction.run_mutation(
+src/freecad_buddy/usecases/transaction.py:753: in run_mutation
+    document, envelope = _bracket(
+src/freecad_buddy/usecases/transaction.py:901: in _bracket
+    document, proof, fp_after = _prove_rollback(
+src/freecad_buddy/usecases/transaction.py:496: in _prove_rollback
+    restored = _restore_from_snapshot(document, snapshot_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+document = <batch_fake.Doc object at 0x107d76350>
+snapshot_path = '/nonexistent/fcb-rt.FCStd'
+
+    def _restore_from_snapshot(document: object, snapshot_path: str) -> object:
+        """Close ``document`` and reopen it from ``snapshot_path``, returning the reopened document.
+    
+        The reopened document takes its ``Name`` from the snapshot file, which is immutable, so the
+        caller must rebind its handle to the returned object. The displayed ``Label`` and the original
+        ``FileName`` save target are carried over so the document's identity to the user is unchanged.
+        """
+>       import FreeCAD
+E       ModuleNotFoundError: No module named 'FreeCAD'
+
+src/freecad_buddy/usecases/transaction.py:427: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step[True]
+FAILED tests/external/test_document_batch_fake.py::test_Should_flag_the_dropped_reference_When_the_owner_was_created_by_an_earlier_step[False]
+FAILED tests/external/test_document_batch_fake.py::test_Should_name_the_sweep_step_exactly_When_the_sweep_is_degenerate_as_built
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps0-1]
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps1-2]
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_later_step_degrades_an_earlier_sweep[steps2-3]
+6 failed, 132 passed in 0.34s

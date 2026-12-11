@@ -1,0 +1,39 @@
+.F...Link: Link broken!
+......................................BadFillet: No object linked
+BadFillet: No object linked
+...............................................BadPad: No object linked
+..BadPad: No object linked
+........F...............BadPad: No object linked
+......
+======================================================================
+FAIL: test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned (infc.test_fingerprint_link_cache.BypassTest.test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142b/mut/f7-proof-reads-cache/tests/infc/test_fingerprint_link_cache.py", line 467, in test_Should_prove_the_rollback_on_fresh_entries_When_the_link_cache_is_poisoned
+    self.assertEqual(record["digest"], expected["digest"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '2ba1afc125fe38c06dd2b74ebd5dfdb5a8e15c52da78a282ee6d4c9764a7d0cb' != '0bc33d7c6aaf832aad1697eb048fc8f1350e098d525f2a54ee2add2d943e1847'
+- 2ba1afc125fe38c06dd2b74ebd5dfdb5a8e15c52da78a282ee6d4c9764a7d0cb
++ 0bc33d7c6aaf832aad1697eb048fc8f1350e098d525f2a54ee2add2d943e1847
+
+
+======================================================================
+FAIL: test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails (infc.test_mutation_protocol.RollbackProofTest.test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142b/mut/f7-proof-reads-cache/tests/infc/test_mutation_protocol.py", line 292, in test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails
+    self.assertEqual([fresh for fresh, _ in records], [True])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [False] != [True]
+
+First differing element 0:
+False
+True
+
+- [False]
++ [True]
+
+----------------------------------------------------------------------
+Ran 122 tests in 0.936s
+
+FAILED (failures=2)

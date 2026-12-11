@@ -37,6 +37,7 @@ _REPO_ROOT = BENCHMARKS_ROOT.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from benchmarks.harness import overhead  # noqa: E402
 from benchmarks.harness.evidence import collect_g0_2, ingest_report  # noqa: E402
 from benchmarks.harness.report_build import (  # noqa: E402
     build_report,
@@ -68,6 +69,9 @@ _EXIT_FAIL = 1
 _EXIT_OK = 0
 
 _REGISTRY_YAML = BENCHMARKS_ROOT / "_registry" / "validators.yaml"
+_BUDGET_YAML = overhead.BUDGET_PATH
+# The gates whose run carries the bridge overhead samples the headless leg measures (leg e).
+_OVERHEAD_GATES = frozenset({"G0"})
 _SUBCOMMANDS = {"run", "verdict", "ci-check", "attest", "faults", "seal"}
 
 # The unseal key is read ONLY from this env var — never committed, never a CI secret. `seal` and
@@ -94,12 +98,21 @@ _G2_DEV_SPLITS = ("dev", "fault-injection")
 # Criteria whose evidence is dropped by an external in-FreeCAD/CI collector into evidence/.
 _INGESTED_CRITERIA = {"G0.1", "G0.3", "G0.5"}
 # The G0.4 CI leg that must be present + green. Evidence for any other leg is ignored.
-_REQUIRED_G0_4_LEGS = ("1.1.x",)
+_REQUIRED_G0_4_LEGS = ("26.3",)
 _G0_4_MIN_TESTS = 30
 
 # Validator source sets, hashed the SAME way the fault scorers hash them (concatenated
 # read_bytes over the same source files) so a clean working tree is CURRENT, not stale.
 _SRC = _REPO_ROOT / "src" / "freecad_buddy"
+_EXPORT_VERIFIER_SOURCES = (
+    _SRC / "usecases" / "exports.py",
+    _SRC / "adapters" / "export_oracle.py",
+    _SRC / "adapters" / "export_verdict.py",
+    _SRC / "contracts" / "numbers.py",
+    _SRC / "contracts" / "report.py",
+)
+# contracts/report.py holds derive_verdict, the rule that turns a verifier's checks into the
+# verdict its fault scorer grades, so an edit to it must stale the score.
 _VALIDATOR_SOURCES = {
     "verify_shape": (
         _SRC / "usecases" / "verify.py",
@@ -107,14 +120,15 @@ _VALIDATOR_SOURCES = {
         _SRC / "usecases" / "assertions.py",
         _SRC / "contracts" / "assertions.py",
         _SRC / "contracts" / "numbers.py",
+        _SRC / "contracts" / "report.py",
     ),
-    # Order matches score_export_verify.py's VALIDATOR_SOURCES.
-    "verify_export_step": (
-        _SRC / "usecases" / "exports.py",
-        _SRC / "adapters" / "export_oracle.py",
-        _SRC / "adapters" / "export_verdict.py",
-        _SRC / "contracts" / "numbers.py",
-    ),
+    # Order matches score_export_verify.py's VALIDATOR_SOURCES, which hashes the same set for all
+    # three export verifiers.
+    "verify_export_step": _EXPORT_VERIFIER_SOURCES,
+    "verify_export_stl": _EXPORT_VERIFIER_SOURCES,
+    "verify_export_3mf": _EXPORT_VERIFIER_SOURCES,
+    # Matches score_render_tone.py's VALIDATOR_SOURCES.
+    "verify_render_tone": (_SRC / "usecases" / "render_tone.py",),
     # The G1 grader's currency depends on the grader source, the rubric it encodes AND the fault
     # suite the score was measured over; a rubric edit changes the pass rule and a case edit
     # changes the measured population, so both must stale the score. Order matches
@@ -385,7 +399,7 @@ def _atomic_write_json(path: Path, data: dict) -> None:
 
 
 def _ingest_g0_4(run_dir: Path) -> dict:
-    """Build the G0.4 report from the pinned 1.1.x CI-leg evidence.
+    """Build the G0.4 report from the pinned 26.3 CI-leg evidence.
 
     Emits one check per required leg (``_REQUIRED_G0_4_LEGS``): a leg whose
     ``evidence/G0.4.<leg>.json`` is ABSENT (or malformed, or not green, or below the test bar)
@@ -647,11 +661,15 @@ def verdict_command(gate: str, run_id: str) -> int:
 
     validators = _load_validators()
     try:
-        result = compute_verdict(run_dir, gate_def, validators, _validator_src_hasher)
+        result = compute_verdict(
+            run_dir, gate_def, validators, _validator_src_hasher, _overhead_budget(gate)
+        )
     except ArtifactError as exc:
         raise UsageError(str(exc)) from exc
 
     print(f"verdict {gate} --run {run_id}:")
+    for line in result.banner:
+        print(f"  {line}")
     for criterion_id in sorted(result.per_criterion):
         print(f"  {criterion_id}: {result.per_criterion[criterion_id]}")
     for failure in result.failures:
@@ -665,9 +683,24 @@ def verdict_command(gate: str, run_id: str) -> int:
 _CI_CHECK_CRITERIA = {"G0": ("G0.4",)}
 
 
+def _overhead_budget(gate: str) -> overhead.Budget | None:
+    """The bridge overhead budget leg (e) checks ``gate`` against, or ``None`` when it has none.
+
+    :raises UsageError: ``budget.yaml`` cannot be read or parsed.
+    """
+    if gate not in _OVERHEAD_GATES:
+        return None
+    try:
+        return overhead.load_budget(_BUDGET_YAML)
+    except overhead.BudgetError as exc:
+        raise UsageError(str(exc)) from exc
+
+
 def ci_check_command(gate: str, run_id: str) -> int:
     """Check the CI-producible part of ``gate``: its CI criteria re-derive OK, its validators are
-    current. Exit 0 (PASS) / 1 (FAIL), printing each failure.
+    current, every other registry entry still matches its source hash, its bridge overhead is
+    within budget (leg e, report-only while the budget is not fixed). Exit 0 (PASS) / 1 (FAIL),
+    printing the overhead banner and each failure.
 
     This is a subset of ``verdict``, never a replacement: a gate exit still runs the full verdict.
     """
@@ -692,8 +725,30 @@ def ci_check_command(gate: str, run_id: str) -> int:
         verdict = derive_verdict(report)
         if verdict != "OK":
             failures.append(f"{criterion_id} (verdict {verdict})")
-    failures += check_validator_currency(gate_def, _load_validators(), _validator_src_hasher)
+    validators = _load_validators()
+    failures += check_validator_currency(gate_def, validators, _validator_src_hasher)
+    # A stale entry the gate does not cite still means a committed score describes code that is
+    # no longer there; CI is the only place every push meets that check.
+    cited = {name for c in gate_def["criteria"] for name in c.get("cited_validators") or []}
+    failures += [
+        f"{name} (stale: source hash mismatch; not cited by {gate})"
+        for name, entry in validators.items()
+        if name not in cited
+        and (
+            not isinstance(entry, dict)
+            or entry.get("validator_sha") != _validator_src_hasher(name)
+        )
+    ]
+    banner: tuple[str, ...] = ()
+    budget = _overhead_budget(gate)
+    if budget is not None:
+        leg = overhead.evaluate(budget, run_dir)
+        banner = leg.banner
+        if leg.failure is not None:
+            failures.append(f"leg-e: {leg.failure}")
     print(f"ci-check {gate} --run {run_id}:")
+    for line in banner:
+        print(f"  {line}")
     for failure in failures:
         print(f"  FAILURE {failure}")
     print(f"gate {gate} ci-check: {'PASS' if not failures else 'FAIL'}")
@@ -777,7 +832,7 @@ def faults_command(gate: str, frames_evidence: str | None = None) -> int:
 
     G3's ``score_g3_validators.py`` checks the suite's structure and computes G3.E.3 and G3.E.4
     from committed evidence. ``frames_evidence`` names the directory holding the leg's
-    ``G3.E.3.1.1.x.json`` file and is forwarded to it; it is a usage error for any other gate.
+    ``G3.E.3.26.3.json`` file and is forwarded to it; it is a usage error for any other gate.
 
     An unknown gate or a gate with no scorer is a clean usage error (exit 2), never a traceback.
     """
@@ -1190,13 +1245,15 @@ def _offline_profile_registry():
     instead build the real profile via ``build_readonly_profile`` over a live document registry.
     """
     from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod
-    from freecad_buddy.hosts.tool_catalog import READ_ONLY_PROFILE
+    from freecad_buddy.hosts.tool_catalog import READ_ONLY_PROFILE, tool_specs
 
+    mutating = {spec.name: spec.mutating for spec in tool_specs()}
     registry = MethodRegistry()
     for name in sorted(READ_ONLY_PROFILE):
         registry.register(
             RpcMethod(
                 name=name,
+                mutating=mutating[name],
                 handler=lambda **_kwargs: {
                     "schema": "fcb.result-envelope/1",
                     "status": "INVALID_INPUT",
@@ -1440,7 +1497,7 @@ def _parse_subcommand(argv: list[str]) -> argparse.Namespace:
     faults.add_argument(
         "--frames-evidence",
         dest="frames_evidence",
-        help="G3 only: directory holding the G3.E.3.1.1.x.json frame evidence",
+        help="G3 only: directory holding the G3.E.3.26.3.json frame evidence",
     )
     seal_parser = sub.add_parser("seal")
     seal_parser.add_argument("gate", help="gate id, e.g. G1")

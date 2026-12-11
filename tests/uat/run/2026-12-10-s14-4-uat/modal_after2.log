@@ -1,0 +1,3 @@
+[read after dialog closed] document_list 0.16s status=OK detail=null
+[close] document_close 0.15s status=OK detail=null
+MODAL after DONE

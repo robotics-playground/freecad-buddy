@@ -1,0 +1,10 @@
+script_exec in tools: True
+D OK fcb-doc:kI5VQcbtgR0INhvhCh5DWg
+E OK fcb-doc:P74VeGbGK3QKu67sNn4hrQ
+worker pid(s) 30852
+[  75.0s] script_exec_D: dur=75.05 status=OK data=null msg=None
+cpu 113 113
+[  78.9s] q1_E: dur=0.05 status=OK data=null msg=None
+[  78.9s] q2_E: dur=0.01 status=OK data=null msg=None
+worker alive 30852
+[  85.0s] q3_E: dur=0.02 status=OK data=null msg=None

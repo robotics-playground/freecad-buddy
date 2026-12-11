@@ -27,8 +27,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[2]
 SRC = REPO_ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
+for _path in (str(SRC), str(REPO_ROOT)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+_RUN_FLAG = "FREECAD_BUDDY_RUN_EXPORT_SCORER"
+
+from benchmarks.harness import main_guard  # noqa: E402
+
+main_guard.rerun_outside_main(__name__, __file__, _RUN_FLAG)
 
 from freecad_buddy.usecases import stats  # noqa: E402
 
@@ -38,6 +45,7 @@ VALIDATOR_SOURCES = (
     SRC / "freecad_buddy" / "adapters" / "export_oracle.py",
     SRC / "freecad_buddy" / "adapters" / "export_verdict.py",
     SRC / "freecad_buddy" / "contracts" / "numbers.py",
+    SRC / "freecad_buddy" / "contracts" / "report.py",
 )
 
 SENSITIVITY_BAR = 0.95
@@ -387,17 +395,17 @@ def main() -> int:
     return 0
 
 
-_RUN_FLAG = "FREECAD_BUDDY_RUN_EXPORT_SCORER"
-
-
 def _run_requested_in(env: Mapping[str, str]) -> bool:
     """Whether ``env`` carries the explicit scoring-run opt-in."""
     return env.get(_RUN_FLAG) == "1"
 
 
 def _run_requested() -> bool:
-    """Whether an explicit opt-in asked for a scoring run (import never scores)."""
-    return __name__ == "__main__" or _run_requested_in(os.environ)
+    """Whether an explicit opt-in asked for a scoring run (import never scores).
+
+    A ``__main__`` run never reaches this: ``main_guard`` re-ran it with the opt-in set.
+    """
+    return _run_requested_in(os.environ)
 
 
 if _run_requested():

@@ -1,0 +1,47 @@
+test_should_not_deadlock_when_define_finds_nothing_to_change (infc.test_document_batch.RegistryLockTest.test_should_not_deadlock_when_define_finds_nothing_to_change) ... FAIL
+test_should_not_deadlock_when_set_expression_finds_nothing_to_change (infc.test_document_batch.RegistryLockTest.test_should_not_deadlock_when_set_expression_finds_nothing_to_change) ... FAIL
+test_should_not_deadlock_when_set_parameters_finds_nothing_to_change (infc.test_document_batch.RegistryLockTest.test_should_not_deadlock_when_set_parameters_finds_nothing_to_change) ... FAIL
+test_should_refuse_a_step_that_addresses_another_document (infc.test_document_batch.RegistryLockTest.test_should_refuse_a_step_that_addresses_another_document) ... ok
+
+======================================================================
+FAIL: test_should_not_deadlock_when_define_finds_nothing_to_change (infc.test_document_batch.RegistryLockTest.test_should_not_deadlock_when_define_finds_nothing_to_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-148c/m/F10_reentrant_lock/tests/infc/test_document_batch.py", line 742, in test_should_not_deadlock_when_define_finds_nothing_to_change
+    envelope = self.run_with_deadline([define, define])
+  File "/tmp/fcb-verify-148c/m/F10_reentrant_lock/tests/infc/test_document_batch.py", line 712, in run_with_deadline
+    self.assertFalse(worker.is_alive(), "the batch deadlocked on the registry lock")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : the batch deadlocked on the registry lock
+
+======================================================================
+FAIL: test_should_not_deadlock_when_set_expression_finds_nothing_to_change (infc.test_document_batch.RegistryLockTest.test_should_not_deadlock_when_set_expression_finds_nothing_to_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-148c/m/F10_reentrant_lock/tests/infc/test_document_batch.py", line 767, in test_should_not_deadlock_when_set_expression_finds_nothing_to_change
+    envelope = self.run_with_deadline([_box("Boxed"), define, bind, bind])
+  File "/tmp/fcb-verify-148c/m/F10_reentrant_lock/tests/infc/test_document_batch.py", line 712, in run_with_deadline
+    self.assertFalse(worker.is_alive(), "the batch deadlocked on the registry lock")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : the batch deadlocked on the registry lock
+
+======================================================================
+FAIL: test_should_not_deadlock_when_set_parameters_finds_nothing_to_change (infc.test_document_batch.RegistryLockTest.test_should_not_deadlock_when_set_parameters_finds_nothing_to_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-148c/m/F10_reentrant_lock/tests/infc/test_document_batch.py", line 726, in test_should_not_deadlock_when_set_parameters_finds_nothing_to_change
+    envelope = self.run_with_deadline(steps)
+  File "/tmp/fcb-verify-148c/m/F10_reentrant_lock/tests/infc/test_document_batch.py", line 712, in run_with_deadline
+    self.assertFalse(worker.is_alive(), "the batch deadlocked on the registry lock")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : the batch deadlocked on the registry lock
+
+----------------------------------------------------------------------
+Ran 4 tests in 360.168s
+
+FAILED (failures=3)
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+rc=1

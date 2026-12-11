@@ -109,20 +109,20 @@ uv run pytest tests/external
 - **H1:** all `freecad_buddy` logging goes to **stderr** (stdout carries the stdio MCP protocol).
   The harness captures it to `_automation/server.stderr.log`.
 - **GUI mode:** addon logging also goes to a **file** so it can be read without the Report View:
-  `%APPDATA%\FreeCAD\v1-1\freecad-buddy\addon.log` (override with `FREECAD_BUDDY_LOG_FILE`).
+  `%APPDATA%\FreeCAD\v26-3\freecad-buddy\addon.log` (override with `FREECAD_BUDDY_LOG_FILE`).
   Tail this file to diagnose a GUI-mode failure without a screenshot.
 
 ## Environment trap: installed addon shadows the source tree
 
 `import FreeCAD` adds FreeCAD's `Mod` dirs to `sys.path`. If the addon at
-`%APPDATA%\FreeCAD\v1-1\Mod\FreeCADBuddy\freecad_buddy` is a **copied snapshot**, it shadows the
+`%APPDATA%\FreeCAD\v26-3\Mod\FreeCADBuddy\freecad_buddy` is a **copied snapshot**, it shadows the
 editable `src\freecad_buddy` and tests silently run stale code (symptom: behavior contradicting
 the current source; `exports.__file__` resolving under the `Mod` dir). Install the addon package
 as a **directory junction** to `src\freecad_buddy` so head-mode FreeCAD and the in-FreeCAD tests
 always run current source:
 
 ```
-mklink /J "%APPDATA%\FreeCAD\v1-1\Mod\FreeCADBuddy\freecad_buddy" "<repo>\src\freecad_buddy"
+mklink /J "%APPDATA%\FreeCAD\v26-3\Mod\FreeCADBuddy\freecad_buddy" "<repo>\src\freecad_buddy"
 ```
 
 ## Visual check is mandatory (render ≠ viewport)

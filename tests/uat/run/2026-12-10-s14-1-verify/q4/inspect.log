@@ -1,0 +1,4 @@
+level9_snapshot.FCStd | shapes: ['pre_box.Shape.bin'] | flag bits: [0] | probe Document.xml 7895 -> 1748 | matching zlib levels: [1] | thumbnail: False
+level9_saved.FCStd | shapes: ['pre_box.Shape.brp', 'q4box.Shape.brp'] | flag bits: [0] | probe Document.xml 12128 -> 1583 | matching zlib levels: [9] | thumbnail: False
+default_snapshot.FCStd | shapes: ['pre_box.Shape.bin'] | flag bits: [0] | probe Document.xml 7897 -> 1746 | matching zlib levels: [1] | thumbnail: False
+default_saved.FCStd | shapes: ['pre_box.Shape.brp', 'q4box.Shape.brp'] | flag bits: [0] | probe Document.xml 12131 -> 1598 | matching zlib levels: [7, 8] | thumbnail: False

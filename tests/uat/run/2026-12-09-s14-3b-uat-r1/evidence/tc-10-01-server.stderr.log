@@ -1,0 +1,7 @@
+2026-12-09 19:10:10,729 INFO freecad_buddy.hosts.headless.worker: session-start sweep removed 1 leftover temp artifact(s)
+2026-12-09 19:10:11,062 INFO freecad_buddy.hosts.headless: audit log: /tmp/fcb-sweeps/audit.jsonl
+2026-12-09 19:10:11,065 WARNING freecad_buddy.mcp_server: SECURITY: script_exec ENABLED: any MCP client of this bridge can run Python with your user rights (to turn it off, clear Allow script_exec in Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_SCRIPT_EXEC=0)
+2026-12-09 19:10:11,065 WARNING freecad_buddy.mcp_server: SECURITY: mutation auto-approve ENABLED (to require preview_id, clear Auto-approve mutations in the FreeCAD GUI: Edit > Preferences > FreeCAD Buddy, or set FREECAD_BUDDY_AUTO_APPROVE=0)
+2026-12-09 19:10:11,066 INFO freecad_buddy.hosts.headless: freecad-buddy headless MCP server starting (stdio)
+2026-12-09 19:10:15,739 INFO freecad_buddy.hosts.headless: MCP client closed stdin; stopping the headless worker
+2026-12-09 19:10:15,740 INFO freecad_buddy.rpc_listener: client closed the connection

@@ -1,0 +1,24 @@
+....Link: Link broken!
+..FF......................
+======================================================================
+FAIL: test_Should_not_key_a_link_When_it_names_a_sub_object (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_not_key_a_link_When_it_names_a_sub_object)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m3-no-subobject-guard/tests/infc/test_fingerprint_link_cache.py", line 327, in test_Should_not_key_a_link_When_it_names_a_sub_object
+    self.assertIsNone(keys[0])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: '60e05bd1b195af2f94112fa7197a5c88289058840ce7c6df9693756bc6250f55' is not None
+
+======================================================================
+FAIL: test_Should_rebuild_the_link_When_the_sketch_it_names_changes_inside_an_unchanged_body (infc.test_fingerprint_link_cache.ConservativePathTest.test_Should_rebuild_the_link_When_the_sketch_it_names_changes_inside_an_unchanged_body)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-142/mut/m3-no-subobject-guard/tests/infc/test_fingerprint_link_cache.py", line 357, in test_Should_rebuild_the_link_When_the_sketch_it_names_changes_inside_an_unchanged_body
+    self.assertIn("Link", rebuilt)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'Link' not found in ['Body', 'Unused']
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.911s
+
+FAILED (failures=2)

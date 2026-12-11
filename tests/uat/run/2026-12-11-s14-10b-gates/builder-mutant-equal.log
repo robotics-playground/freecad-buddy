@@ -1,0 +1,128 @@
+test_should_return_the_full_record_when_only_the_bytes_differ (infc.test_mutation_protocol.EarlyStopProofTest.test_should_return_the_full_record_when_only_the_bytes_differ) ... FAIL
+test_should_return_the_plain_fresh_record_when_no_entry_differs (infc.test_mutation_protocol.EarlyStopProofTest.test_should_return_the_plain_fresh_record_when_no_entry_differs) ... FAIL
+test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change (infc.test_mutation_protocol.EarlyStopProofTest.test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change) ... FAIL
+test_should_stop_when_expected_lacks_an_object (infc.test_mutation_protocol.EarlyStopProofTest.test_should_stop_when_expected_lacks_an_object) ... ok
+test_should_stop_without_a_cache_write_when_a_link_entry_differs (infc.test_mutation_protocol.EarlyStopProofTest.test_should_stop_without_a_cache_write_when_a_link_entry_differs) ... ok
+test_a_raising_op_reports_the_audit_it_never_ran_as_unsupported (infc.test_mutation_protocol.RollbackProofTest.test_a_raising_op_reports_the_audit_it_never_ran_as_unsupported) ... ok
+test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties (infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties) ... FAIL
+test_an_unprovable_rollback_never_claims_restoration_and_keeps_the_snapshot (infc.test_mutation_protocol.RollbackProofTest.test_an_unprovable_rollback_never_claims_restoration_and_keeps_the_snapshot)
+A snapshot that cannot reproduce the pre-state must report, not assert, restoration. ... ok
+test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path (infc.test_mutation_protocol.RollbackProofTest.test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path) ... FAIL
+test_raising_op_rolls_back_and_proves_it_by_rehash (infc.test_mutation_protocol.RollbackProofTest.test_raising_op_rolls_back_and_proves_it_by_rehash) ... FAIL
+test_rollback_deletes_the_snapshot_on_both_proof_paths (infc.test_mutation_protocol.RollbackProofTest.test_rollback_deletes_the_snapshot_on_both_proof_paths) ... FAIL
+test_rollback_leaves_no_open_transaction (infc.test_mutation_protocol.RollbackProofTest.test_rollback_leaves_no_open_transaction) ... ok
+test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails (infc.test_mutation_protocol.RollbackProofTest.test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails) ... FAIL
+test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ (infc.test_mutation_protocol.RollbackProofTest.test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ) ... FAIL
+test_should_restore_the_snapshot_when_the_bytes_differ_and_undo_was_unavailable (infc.test_mutation_protocol.RollbackProofTest.test_should_restore_the_snapshot_when_the_bytes_differ_and_undo_was_unavailable) ... ok
+test_snapshot_restore_preserves_the_document_label (infc.test_mutation_protocol.RollbackProofTest.test_snapshot_restore_preserves_the_document_label) ... ok
+test_the_exception_message_becomes_the_human_readable_explanation (infc.test_mutation_protocol.RollbackProofTest.test_the_exception_message_becomes_the_human_readable_explanation) ... ok
+
+======================================================================
+FAIL: test_should_return_the_full_record_when_only_the_bytes_differ (infc.test_mutation_protocol.EarlyStopProofTest.test_should_return_the_full_record_when_only_the_bytes_differ)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 466, in test_should_return_the_full_record_when_only_the_bytes_differ
+    self.assertEqual(record, plain)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: None != {'schema': 'fcb.fingerprint/1', 'serializ[803 chars]16f'}
+
+======================================================================
+FAIL: test_should_return_the_plain_fresh_record_when_no_entry_differs (infc.test_mutation_protocol.EarlyStopProofTest.test_should_return_the_plain_fresh_record_when_no_entry_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 452, in test_should_return_the_plain_fresh_record_when_no_entry_differs
+    self.assertEqual(record, fingerprint(self.document, fresh=True))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != {'schema': 'fcb.fingerprint/1', 'serializ[803 chars]16f'}
+
+======================================================================
+FAIL: test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change (infc.test_mutation_protocol.EarlyStopProofTest.test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 434, in test_should_stop_the_proof_pass_at_the_first_changed_object_when_the_abort_keeps_a_change
+    self.assertEqual(proof_volumes, [1.0, 99.0 * BOX_W * BOX_H])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [1.0] != [1.0, 59400.0]
+
+Second list contains 1 additional elements.
+First extra element 1:
+59400.0
+
+- [1.0]
++ [1.0, 59400.0]
+
+======================================================================
+FAIL: test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties (infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 307, in test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties
+    self.assertTrue(block["rolled_back"], block["post_verify"]["explanation"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : RuntimeError: planted op failure; rollback could not be proven: the snapshot-restored document does not match the pre-mutation fingerprint 9838ebcf03c477572ff4e0741b40e6b8455a5d614476c7850d33fbcf8a99a73b
+
+======================================================================
+FAIL: test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path (infc.test_mutation_protocol.RollbackProofTest.test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 206, in test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path
+    self.assertTrue(block["rolled_back"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_raising_op_rolls_back_and_proves_it_by_rehash (infc.test_mutation_protocol.RollbackProofTest.test_raising_op_rolls_back_and_proves_it_by_rehash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 190, in test_raising_op_rolls_back_and_proves_it_by_rehash
+    self.assertEqual(block["rollback_proven"], "rolled_back_verified")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_via_snapshot' != 'rolled_back_verified'
+- rolled_back_via_snapshot
++ rolled_back_verified
+
+
+======================================================================
+FAIL: test_rollback_deletes_the_snapshot_on_both_proof_paths (infc.test_mutation_protocol.RollbackProofTest.test_rollback_deletes_the_snapshot_on_both_proof_paths)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 336, in test_rollback_deletes_the_snapshot_on_both_proof_paths
+    self.assertEqual(_snapshot_leftovers(), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['/tmp/fcb-1410b/infc/workdir/tmp/FCB_TMP_[41 chars]m1v'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'/tmp/fcb-1410b/infc/workdir/tmp/FCB_TMP_session_34252_c019d974/FCB_TMP_snap_0bqtim1v'
+
+- ['/tmp/fcb-1410b/infc/workdir/tmp/FCB_TMP_session_34252_c019d974/FCB_TMP_snap_0bqtim1v']
++ []
+
+======================================================================
+FAIL: test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails (infc.test_mutation_protocol.RollbackProofTest.test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 293, in test_should_hash_once_after_the_abort_and_report_that_record_when_a_gated_op_fails
+    self.assertEqual(block["rollback_proven"], "rolled_back_verified")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_via_snapshot' != 'rolled_back_verified'
+- rolled_back_via_snapshot
++ rolled_back_verified
+
+
+======================================================================
+FAIL: test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ (infc.test_mutation_protocol.RollbackProofTest.test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/infc/test_mutation_protocol.py", line 240, in test_should_prove_the_abort_without_a_restore_when_only_the_bytes_differ
+    self.assertEqual(block["rollback_proven"], "rolled_back_verified")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'rolled_back_via_snapshot' != 'rolled_back_verified'
+- rolled_back_via_snapshot
++ rolled_back_verified
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.580s
+
+FAILED (failures=9)
+RESULT ok=False run=17 fail=9 err=0

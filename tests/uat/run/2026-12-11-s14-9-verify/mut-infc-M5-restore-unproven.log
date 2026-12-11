@@ -1,0 +1,22 @@
+test_should_call_the_port_with_only_that_name_and_join_the_set_when_it_is_unfrozen (infc.test_freeze.FreezeStateTest.test_should_call_the_port_with_only_that_name_and_join_the_set_when_it_is_unfrozen) ... ok
+test_should_read_frozen_and_run_no_command_when_a_frozen_object_is_frozen_again (infc.test_freeze.FreezeStateTest.test_should_read_frozen_and_run_no_command_when_a_frozen_object_is_frozen_again) ... ok
+test_should_rebuild_and_leave_the_set_when_the_unfrozen_object_is_recomputed (infc.test_freeze.FreezeStateTest.test_should_rebuild_and_leave_the_set_when_the_unfrozen_object_is_recomputed) ... ok
+test_should_refuse_and_leave_the_selection_and_undo_when_a_name_is_unknown (infc.test_freeze.FreezeStateTest.test_should_refuse_and_leave_the_selection_and_undo_when_a_name_is_unknown) ... ok
+test_should_report_the_error_and_leave_the_selection_and_undo_when_it_is_in_error (infc.test_freeze.FreezeStateTest.test_should_report_the_error_and_leave_the_selection_and_undo_when_it_is_in_error) ... E: Length of box too small
+ok
+test_should_commit_and_leave_the_fuse_unbuilt_when_an_input_of_a_frozen_fuse_changes (infc.test_freeze.FrozenReadersTest.test_should_commit_and_leave_the_fuse_unbuilt_when_an_input_of_a_frozen_fuse_changes) ... ok
+test_should_mark_frozen_and_name_no_error_when_the_tree_shows_a_frozen_object (infc.test_freeze.FrozenReadersTest.test_should_mark_frozen_and_name_no_error_when_the_tree_shows_a_frozen_object) ... ok
+test_should_pass_when_the_document_recompute_and_verify_recompute_meet_a_frozen_fuse (infc.test_freeze.FrozenReadersTest.test_should_pass_when_the_document_recompute_and_verify_recompute_meet_a_frozen_fuse) ... ok
+test_should_report_frozen_and_no_error_when_query_object_reads_a_frozen_object (infc.test_freeze.FrozenReadersTest.test_should_report_frozen_and_no_error_when_query_object_reads_a_frozen_object) ... ok
+test_should_capture_and_restore_with_modified_when_the_rollback_is_proven (infc.test_freeze.RollbackRestoreTest.test_should_capture_and_restore_with_modified_when_the_rollback_is_proven) ... A: Length of box too small
+ok
+test_should_capture_only_when_the_edit_commits (infc.test_freeze.RollbackRestoreTest.test_should_capture_only_when_the_edit_commits) ... ok
+test_should_roll_back_by_proof_when_the_headless_bracket_has_no_gui_session (infc.test_freeze.RollbackRestoreTest.test_should_roll_back_by_proof_when_the_headless_bracket_has_no_gui_session) ... A: Length of box too small
+ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.393s
+
+OK
+RESULT ok=True run=12 fail=0 err=0
+rc=0

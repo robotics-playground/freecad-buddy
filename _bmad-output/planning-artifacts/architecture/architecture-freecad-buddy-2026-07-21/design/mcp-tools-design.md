@@ -2,7 +2,7 @@
 title: MCP Tool Catalog Design — Phases 0–2
 status: final
 date: '2026-11-24'
-ad-refs: [AD-1, AD-2, AD-4, AD-5, AD-6, AD-7, AD-8, AD-9, AD-10, AD-11, AD-12, AD-13, AD-17, AD-20, AD-27]
+ad-refs: [AD-1, AD-2, AD-4, AD-5, AD-6, AD-7, AD-8, AD-9, AD-10, AD-11, AD-12, AD-13, AD-17, AD-20, AD-27, AD-36, AD-37, AD-38]
 sources:
   - ../ARCHITECTURE-SPINE.md
   - ../../../../specs/spec-freecad-buddy/phase-gates.md
@@ -78,12 +78,13 @@ The envelope shape is contracts-owned (`fcb.result-envelope/1`, see data-contrac
 ```
 
 - The status set is closed (AD-17); Phase 0–2 use-case outcomes emit `OK | SPEC_FAILED | RECOMPUTE_ERROR | INVALID_INPUT`; the transport layer additionally emits `TIMEOUT` (marshal timeout) and `WORKER_CRASHED` (RPC listener unreachable) from Phase 0 — see integration-mcp-freecad.md §7; `OOM_KILLED` is reserved vocabulary with no producer. The schema binds from Phase 0.
+- **Queue limit (AD-27) — planned.** The process that owns the `RpcClient` (the MCP proxy in GUI mode, the front process in headless mode) sends FreeCAD one call at a time. A call that still waits in that queue at its queue limit (default 60 s; `FREECAD_BUDDY_QUEUE_LIMIT_S`, GUI preference `QueueLimit`) is refused with `TIMEOUT`, `detail.code` `bridge.busy` and `detail.data.started: false`. The call was never sent: there is no quarantine and no document-suspect mark, and the caller can send it again. Only a sent call that passes its run budget is quarantined. The client read timeout for a sent call is that call's run budget plus a fixed margin in GUI mode, and exactly the run budget in headless mode (the worker's inline marshal never times out, so the front's read is the bound). It is never a global constant. This adds no status member (AD-17).
 - Verification payloads reuse the contracts `ValidationReport` shape with its banner (FreeCAD version, `ElementMapVersion`, validator sensitivity where citable).
 - Renders follow AD-10 budgets: ≤1920 px, `audience:["user"]`, `resource_link` preferred over inline base64.
 
 ### 1.4 Mutation protocol fields (AD-5, AD-6, AD-7)
 
-Every mutation tool (column **Mut** = yes below) except `script_exec` (observe-only bracket, §5 rule 4) executes the AD-5 bracket (geohash snapshot → `openTransaction` → typed op → `recompute()` → post-verify → commit; on failure abort + re-hash-proven rollback) and returns a common `mutation` block inside `result`:
+Every mutation tool (column **Mut** = yes below) except `script_exec` (observe-only bracket, §5 rule 4) and `feature_freeze`/`feature_unfreeze` (own audited step, §3.11) executes the AD-5 bracket (geohash snapshot → `openTransaction` → typed op → `recompute()` → post-verify → commit; on failure abort + re-hash-proven rollback) and returns a common `mutation` block inside `result`:
 
 ```json
 { "mutation": {
@@ -95,9 +96,23 @@ Every mutation tool (column **Mut** = yes below) except `script_exec` (observe-o
                    "fully_constrained": true,
                    "tnp_audit": { "status": "CLEAN|FLAGGED|UNSUPPORTED", "element_map_version": "string",
                                   "counts": { "PASS": 42 }, "findings": [] } },
-  "rolled_back": false, "rollback_proven": null
+  "rolled_back": false, "rollback_proven": null,
+  "unverified": [ "Sketch002", "Pad001" ],
+  "frozen": [ "Fusion" ]
 }}
 ```
+
+`unverified` and `frozen` are additive fields (AD-28; absent means an empty list) — **planned**. `unverified` lists the document's unverified set after the call (AD-5). `frozen` lists the frozen objects of the document (AD-38). The flat lifecycle results (`document_recompute`, `document_undo`) and the flat `script_exec` result (§5 rule 7) carry the same two fields.
+
+**`recompute: false` (AD-5) — planned.** Every typed mutating tool accepts an optional `recompute` boolean (default true). With `false`, the bracket commits after the op with no `recompute()` and no post-verify. The result keeps the required `post_verify` block and marks it with the field `deferred: true`: `recompute_clean` is true, `is_valid` and `fully_constrained` are `"not_measured"`, `tnp_audit` is the unrun audit block (`UNSUPPORTED`, no findings), and `passed` is true. A reader checks `deferred` before it trusts `passed`. `deferred` is additive (AD-28; absent means false), so the block stays `fcb.mutation/2`. The objects the op touched join the document's **unverified set**. The `documents` use case owns the set, keyed by document handle. `document_open` seeds it from the objects FreeCAD saved as `Touched`.
+
+**Close of the unverified set.** Before a recomputing mutation takes its gate fingerprint, the bridge closes the set first, as its own committed transaction: `recompute()` plus the full post-verify over the set. The same close runs first for a `recompute: false` mutation whose op reads the geometry of another object (a face or edge selector, a reference). The catalog marks those tools with one per-tool "reads geometry" flag; `document_batch` uses the same flag (§3.10). `verify_sketch` and `verify_recompute` also run the close first (verification-design.md §1.4), as does the `script_exec` bracket when it recomputes (§5 rule 4). `verify_sketch` and `verify_recompute` keep `readOnlyHint: true` (AD-37) although they may commit the `close unverified` transaction: the close settles only the agent's own earlier edits, and the call queue serializes calls. So a recomputing mutation never rebuilds unverified objects inside its own bracket, and its rollback proof stays sound. Objects that pass the close leave the set. A frozen object stays in the set until it is unfrozen and a close passes it (AD-38).
+
+When the close fails, the bridge refuses the requested mutation: `RECOMPUTE_ERROR`, `detail.code` `unverified.close_failed`, `detail.data.started: false`, and `data.objects` lists the failing objects with their status text. The bridge rolls back nothing. The agent fixes the objects or calls `document_undo`. `document_recompute` runs the same close on demand: it reports the result and the objects still unverified, and it rolls back nothing.
+
+**Stale-shape warnings (AD-5, AD-38) — planned.** When an unverified or frozen object is in scope, `verify_*` adds one entry per object to the `ValidationReport` `warnings` list (id `stale.unverified` or `stale.frozen`), and `export_*` adds the same entries to an additive `warnings` list in its result. A warning never changes the status or the verdict. The `text` line names the objects.
+
+Accepted risk (AD-5): `recompute: false` commits edits that no check has passed yet. The mitigation is visibility, not prevention.
 
 Fingerprints carry their serializer tag; cross-tag comparison is banned (AD-6). `tnp_audit` reports `UNSUPPORTED`, never clean, when the element map probe fails (AD-7, AD-11). From Phase 2, mutation tools additionally accept an optional `confirm` object (§4) tying execution to a `preview_dry_run` + elicitation acceptance (AD-10). Every host runs the operator auto-approve posture by default: a mutation without `confirm` applies in one call and its `approval` audit line carries `mode: "auto_approve"` and `source: "FREECAD_BUDDY_AUTO_APPROVE"`. With `FREECAD_BUDDY_AUTO_APPROVE=0` set before the host starts, a mutation without a valid `confirm` is refused.
 
@@ -118,9 +133,10 @@ Fingerprints carry their serializer tag; cross-tag comparison is banned (AD-6). 
 | `document_save` | 0 | Save / save-as by handle | yes *(L)* |
 | `document_close` | 0 | Close by handle; releases handle | yes *(L)* |
 | `document_list` | 0 | List open documents with handles, labels, transient flags | no |
-| `document_recompute` | 0 | Full recompute; report touched objects + per-object error states | yes *(L)* |
+| `document_recompute` | 0 | Full recompute; report touched objects + per-object error states. Also runs the AD-5 close of the unverified set (full post-verify over it), reports it and rolls back nothing (§1.4); the close is **planned** | yes *(L)* |
 | `document_undo` | 2 | Bridge-owned undo of the last committed transaction; fingerprint-verified (G2.3) | yes *(L)* |
 | `document_object_delete` | 2 | Delete objects under AD-5; refuses when objects outside the set depend on them unless `with_dependents`; a Body takes its Group, Origin and Origin features (§3.7.2) | yes |
+| `document_batch` | 2 | Ordered typed mutation steps as one AD-5 mutation: one gate, snapshot, transaction, post-verify and fingerprint pair; any step failure rolls back the whole batch and names the failing step (§3.10) — **planned** | yes |
 
 ### `query_` — read-only introspection (zero mutation; Phase 1 assistant surface, G1.6)
 
@@ -194,6 +210,8 @@ Fingerprints carry their serializer tag; cross-tag comparison is banned (AD-6). 
 | `feature_set_parameters` | 2 | Edit object properties / driving dimensions, a `Placement` or `AttachmentOffset` (`{base, rotation}`), and string properties including `Label` | yes |
 | `feature_parameters_define` | 2 | Create a VarSet when missing and add or update typed parameters on it (`length`, `angle`, `float`, `integer`, `bool`, `string`); refuses a name the expression parser reads as a unit or constant | yes |
 | `feature_set_expression` | 2 | Bind or clear expressions on numeric property paths (`Length`, `.Constraints.<name>`, `.AttachmentOffset.Base.z`), all items in one transaction; refuses a binding FreeCAD would store wrongly (a unit of another dimension, an infinite value, a dead path, a text that crashes the parser) | yes |
+| `feature_freeze` | 2 | Freeze objects through FreeCAD's `Std_ToggleFreeze`, so recompute skips them; GUI host only; idempotent; own audited step outside the AD-5 bracket, never a batch step (§3.11) — **planned** | yes |
+| `feature_unfreeze` | 2 | Unfreeze objects through `Std_ToggleFreeze`; each unfrozen object is rebuilt once; GUI host only; idempotent; own audited step (§3.11) — **planned** | yes |
 
 ### `preview_` — dry-run channel (AD-10)
 
@@ -205,7 +223,7 @@ Fingerprints carry their serializer tag; cross-tag comparison is banned (AD-6). 
 
 | Tool | Phase | Purpose | Mut |
 | --- | --- | --- | --- |
-| `script_exec` | 0 | Agent Python exec inside FreeCAD for operations no typed tool covers (listed gaps); observe-only AD-5 bracket (automatic transaction, fingerprint, `changed`, `new_errors`, no rollback; TIMEOUT: AD-27); see §5 | yes |
+| `script_exec` | 0 | Agent Python exec inside FreeCAD for operations no typed tool covers (listed gaps); observe-only AD-5 bracket (automatic transaction, fingerprint, `changed`, `new_errors`, no rollback; TIMEOUT: AD-27); per-call `timeout_s` (default 120 s, operator cap; **planned**); see §5 | yes |
 
 ### Counts & G0.2
 
@@ -213,20 +231,20 @@ Specified vs shipped. "Shipped" = returned by `hosts/tool_catalog.py:tool_specs(
 
 | Namespace | P0 | P1 | P2 | P3 | Specified | Shipped |
 | --- | --- | --- | --- | --- | --- | --- |
-| `document_` | 6 | — | 2 | — | 8 | 8 |
+| `document_` | 6 | — | 3 | — | 9 | 8 (`document_batch` planned) |
 | `query_` | 8 | 4 | — | — | 12 | 11 (`query_tree_children` planned) |
 | `export_` | 3 | — | — | — | 3 | 3 |
 | `verify_` | 7 | — | 1 | — | 8 | 6 (`verify_fingerprint`, `verify_references` planned) |
 | `sketch_` | — | — | 8 | — | 8 | 8 |
-| `feature_` | — | — | 17 | — | 17 | 17 |
+| `feature_` | — | — | 19 | — | 19 | 17 (`feature_freeze`, `feature_unfreeze` planned) |
 | `preview_` | — | — | 1 | — | 1 | 1 |
 | `view_` | — | — | — | — | 1 | 1 |
-| **AI-visible total** (typed tools) | | | | | **58** | **55** |
+| **AI-visible total** (typed tools) | | | | | **61** | **55** |
 | `script_exec` (escape route, outside `tool_specs()`) | 1 | — | — | — | 1 | 1 |
 
 **G0.2 satisfied:** Phase 0 = **17** tools across `query_`/`document_`/`export_` (8+6+3) — ≥15 on the gate's literal namespace set; **24 AI-visible** including `verify_`, plus `script_exec` (registered by default, gated by §5, kept outside `tool_specs()` so the G0.2 count is unchanged) = 25 registered specs at P0. Every tool ships JSON `inputSchema` + `outputSchema` + docstring (G0.2 pass rule), except that a `text_blocks` tool (`query_tree_summary`) ships no `outputSchema`.
 
-The three planned tools are Phase 1/2 scope and their absence is expected at this point in the build; they are listed so the table cannot be misread as a shipped inventory. `tool_specs()` returns **55**; with `SCRIPT_EXEC_SPEC` that is 56 registered specs.
+The six planned tools are Phase 1/2 scope and their absence is expected at this point in the build; they are listed so the table cannot be misread as a shipped inventory. `tool_specs()` returns **55**; with `SCRIPT_EXEC_SPEC` that is 56 registered specs.
 
 Not in this table, by design: the `internal=True` RPC-only methods (`export_self_read_stl`, `export_self_read_3mf`). They carry the `export_` prefix and exist because the mesh oracles live outside FreeCAD (AD-9/AD-12), but they are never MCP tools and never reach the AI surface (spine Conventions, "Internal RPC methods").
 
@@ -519,6 +537,8 @@ Tolerances default to linear ±0.05 mm, angle ±0.1°, volume ±1 %, and are nev
 
 `verify_export_stl`/`verify_export_3mf` share this pair shape; their oracle blocks list per-oracle results (trimesh + second oracle; lib3mf + trimesh + FreeCAD self-read) and any independent-oracle disagreement forces `verdict: "FAIL"`; mesh volume tolerance derives from the deflection used at tessellation, never ±0.1 % (AD-9). Oracles run in the external process; the FreeCAD self-read leg runs in-FreeCAD via RPC (AD-9, AD-12).
 
+An unverified or frozen object in the export or verify scope adds a stale-shape warning (§1.4); the export still runs and the verdict does not change.
+
 ### 3.6 `sketch_add_constraint`
 
 ```json
@@ -795,7 +815,7 @@ FreeCAD reports an empty or invalid boolean result as up to date (a common of di
 { "inputSchema": { "type": "object", "properties": {
     "doc": { "type": "string", "description": "live document (never mutated by this tool)" },
     "operation": { "type": "object", "properties": {
-      "tool": { "type": "string", "description": "any registered sketch_/feature_/document_object_delete mutation tool" },
+      "tool": { "type": "string", "description": "any registered sketch_/feature_/document_object_delete mutation tool, or document_batch (§3.10); never feature_freeze/feature_unfreeze" },
       "args": { "type": "object", "description": "that tool's input, minus doc/confirm" }
     }, "required": ["tool", "args"] },
     "render": { "enum": ["auto", "off"], "default": "auto", "description": "capability-gated (GUI saveImage / Xvfb / omit)" }
@@ -873,6 +893,76 @@ A sketch with no style `color` and no highlight renders its lines in #212529, wh
 
 Typical agent patterns: *isolate* (`include: [Body]`), *context-ghost* (`styles: [{object: BasePlate, transparency: 85}]` while inspecting the flange), *element zoom* (`focus: {kind: "geometric", object: Body, query: {surface_type: Cylinder, radius: {value: 2.5, tol: 0.2}}}` to frame one hole), *before/after fillet check* (`preview_dry_run` with `view.focus` on the target edge). AD-10 budgets and `audience:["user"]` annotation apply unchanged.
 
+### 3.10 `document_batch` (AD-36) — planned
+
+One call carries an ordered list of typed mutation steps. The whole batch is **one AD-5 mutation**: one gate, one snapshot, one transaction, one post-verify over every object the steps touched, one fingerprint pair, and one audit record pair that carries the steps. The name takes the `document_` prefix because the batch is one transaction on one document (AD-20). It is not a lifecycle op: it keeps the preview/confirm gate.
+
+```json
+{ "inputSchema": { "type": "object", "properties": {
+    "doc": { "type": "string" },
+    "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "properties": {
+      "tool": { "type": "string", "description": "a typed mutating tool: sketch_*, feature_* except feature_freeze/feature_unfreeze, or document_object_delete" },
+      "params": { "type": "object", "description": "exactly that tool's inputSchema minus doc, confirm and recompute" }
+    }, "required": ["tool", "params"], "additionalProperties": false } },
+    "recompute": { "type": "boolean", "default": true, "description": "batch-level; false skips the final recompute and post-verify (AD-5)" },
+    "confirm": { "$ref": "#/$defs/Confirm", "description": "batch-level; the preview_id of a preview of this batch" }
+  }, "required": ["doc", "steps"], "additionalProperties": false },
+  "outputSchema-result": { "type": "object", "properties": {
+    "doc": { "type": "string" },
+    "steps": { "type": "array", "description": "one entry per step, in order", "items": { "type": "object", "properties": {
+      "tool": { "type": "string" },
+      "result": { "type": "object", "description": "that tool's result payload without its mutation block" }
+    }, "required": ["tool", "result"] } },
+    "failed_step": { "type": ["integer", "null"], "description": "0-based index of the step that failed; null when the batch passed" },
+    "mutation": { "$ref": "#/$defs/MutationBlock" }
+  }, "required": ["doc", "mutation"] } }
+```
+
+**Step tools.** A step names a typed mutating `sketch_*` or `feature_*` tool, or `document_object_delete`. These are never steps: `script_exec`, `preview_dry_run`, the `document_*` lifecycle tools (`document_create`, `document_open`, `document_save`, `document_close`, `document_recompute`, `document_undo`), `feature_freeze`, `feature_unfreeze` and `document_batch` itself.
+
+**Refusals before the batch starts.** Each one is `INVALID_INPUT`, opens no transaction, and names the step index in `data.step`:
+
+- a step `tool` that is unknown or not a step tool (`batch.invalid_step`);
+- step `params` that fail that tool's input schema, or that carry `doc`, `confirm` or `recompute` (`batch.invalid_step`);
+- a name that a step creates (its `name`, and a derived name such as the `<name>_tools` of `feature_part_boolean`) that repeats within the batch or is already an object `Name` in the document (`batch.name_collision`). FreeCAD silently renames a colliding name, so a later step would address the wrong object.
+
+**Recompute.** Steps skip their own `recompute()`. The batch recomputes before a step that reads geometry an earlier step produced or touched (the catalog's per-tool "reads geometry" flag, §1.4), and once at the end. With batch `recompute: false` the final recompute and the post-verify are skipped, and the touched objects join the unverified set (§1.4). The AD-5 close of the unverified set runs before the batch under the same rules as for a single tool.
+
+**Failure.** Any step failure aborts and rolls back the whole batch with the AD-5 rollback proof. The envelope `status` and `detail` are those of the failing step, `failed_step` holds its index, and the `text` line names the step index and its tool. A failure in the final post-verify has `failed_step` null.
+
+**Run budget.** The batch run budget is the sum of its steps' catalog budgets. A batch with `recompute: false` skips only the final recompute and post-verify; its objects join the unverified set.
+
+**Confirm.** `preview_dry_run` takes `document_batch` as `operation.tool`, with the batch input minus `doc` and `confirm` as `args`. The batch-level `confirm` carries that preview's `preview_id`. The run budget is catalog-fixed, as for every typed tool (AD-4).
+
+### 3.11 `feature_freeze` and `feature_unfreeze` (AD-38) — planned
+
+Both tools drive FreeCAD's own `Std_ToggleFreeze`, the only freeze path FreeCAD 26.3 exposes. They exist on the GUI host only and are unregistered in headless mode (absent from `tools/list`).
+
+```json
+{ "inputSchema": { "type": "object", "properties": {
+    "doc": { "type": "string" },
+    "objects": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "immutable object Names" }
+  }, "required": ["doc", "objects"], "additionalProperties": false },
+  "outputSchema-result": { "type": "object", "properties": {
+    "doc": { "type": "string" },
+    "objects": { "type": "array", "items": { "type": "object", "properties": {
+      "name": { "type": "string" },
+      "state": { "enum": ["frozen", "unfrozen", "error"] },
+      "status": { "type": ["string", "null"], "description": "the object's error text when state is error" },
+      "toggled": { "type": "boolean", "description": "true when this call changed the state" }
+    }, "required": ["name", "state", "toggled"] } },
+    "frozen": { "type": "array", "items": { "type": "string" }, "description": "every frozen object of the document after the call" }
+  }, "required": ["doc", "objects", "frozen"] } }
+```
+
+**State probe.** One shim probe reads the state: an object is frozen when `getStatusString()` returns `"Freezed"` (verified on 26.3). An object in error reports its error text first, so the tool reports it as `error` with that text and does not toggle it.
+
+**Idempotent.** The tool computes the named objects whose state differs from the request, sets the selection to exactly those objects, runs `Std_ToggleFreeze` once, and restores the human's selection. A call where no state differs runs no command and returns each object with `toggled: false`. An unknown name is `INVALID_INPUT`.
+
+**Outside the AD-5 bracket.** `Std_ToggleFreeze` opens its own `Toggle freeze` transaction, so each call is its own audited step: one audit record pair, no snapshot, no post-verify. Both tools carry `mutating=True` and no `confirm` field. They are never a `preview_dry_run` operation and never a `document_batch` step. Freeze state is a status bit, not a property: `abortTransaction` and `document_undo` do not revert it, only `feature_unfreeze` does, and the AD-6 fingerprint does not see it. FreeCAD saves the state in the file (`Freeze="1"` in `Document.xml`).
+
+**Effects.** FreeCAD never recomputes a frozen object (`DocumentObject::mustRecompute` is false under `ObjectStatus::Freeze`), so its shape can be out of date. Every mutation result lists the frozen objects (`frozen`, §1.4), and `verify_*` and `export_*` warn when one is in scope. `feature_unfreeze` triggers one rebuild of each unfrozen object.
+
 ## 4. Confirmation Flow (AD-10) — `$defs.Confirm`
 
 ```json
@@ -891,22 +981,27 @@ Typical agent patterns: *isolate* (`include: [Body]`), *context-ghost* (`styles:
 1. **On by default.** Registered unless the operator sets `FREECAD_BUDDY_SCRIPT_EXEC` to a value other than `1`, or — GUI host, variable unset — clears the **Allow script_exec** preference (`ScriptExec`). When off it is *unregistered*: absent from `tools/list`, not present-and-refusing.
 2. **Unattended runs.** With `FREECAD_BUDDY_UNATTENDED=1` it is unregistered unless `FREECAD_BUDDY_SCRIPT_EXEC_UNATTENDED=1`. Both variables are read once at start, env only; exactly `"1"` is on.
 3. **Typed tools first.** Excluded from `preview_dry_run.operation.tool`, from the confirm flow, from the read-only assistant profile, and from every benchmark and gate toolset. G1.6/registry introspection must show zero mutation tools *and* no `script_exec` in the read-only profile. `FREECAD_BUDDY_AUTO_APPROVE` does not gate it; an operator who wants per-call control turns `ScriptExec` off.
-4. **Observe-only bracket (AD-5).** The bridge fingerprints, opens its transaction before the script runs, recomputes unless `recompute` is false, commits, fingerprints again, and lists `changed` and `new_errors`. No post-verify or TNP audit, and no rollback for a call that finishes inside its time budget: the changes stay. Statuses: `OK`; `RECOMPUTE_ERROR` when new objects are in error (the message names them); `INVALID_INPUT` with `detail.code` `exec.python_error` (`data.exception`, `data.traceback`) when the script raised, partial changes kept (the one `INVALID_INPUT` where the code ran; `detail.code` tells it from a refusal before execution); `TIMEOUT` as AD-27. `changed` lists the objects whose geometric invariants differ (AD-6); a property-only change is not listed. The transaction is named `script_exec ` plus the first non-blank code line, stripped and cut to 80 characters (`script_exec` alone when no line is non-blank). After the commit the bridge commits the application-level transaction when one is still open: a read-only script, or one that changed only another document, leaves it open, and the next change by any caller would join it and take its name. A script that opens its own transaction splits the undo history, so one `document_undo` then reverts only the last part (`undo_steps` counts the entries). A script that commits the bridge transaction and then writes leaves those writes unrecorded; a script that closes its document leaves a stale handle (`OK`, `fingerprint_after` null, `changed` and `new_errors` empty). A script that changes another document leaves `changed` empty and `undo_steps` 0 for `doc`; the other document holds one entry named after the script, and its own `document_undo` reverts it. `undo_steps` 0 means one `document_undo` would revert an earlier step; it is counted by aligning the undo list before and after, so it has two limits: repeated names can undercount (a script that calls `doc.undo()` and whose first line matches an earlier entry on a short stack), and a full stack (20 entries) can overcount (20 reported for a call that added 2). A full stack whose 20 entries all carry one name gives `undo_steps` null with a note, because a write and a read-only script leave the same list. A script that calls `doc.undo()` (the undone entries are gone from the list) gets a note that `document_undo` cannot restore the state before the call, an exception to "one `document_undo` reverts the script"; a script that clears the undo list or sets `UndoMode` 0 gets `undo_steps` 0 with a note that says so. The captured stdout survives `sys.stdout.close()`, and every conversion of a script-owned object to text after the commit (`repr(result)`, `str(exception)`) catches `BaseException`, so a `SystemExit` there never reaches the serve loop. A failed bracket phase has its own result: `fingerprint_before` failing gives `SPEC_FAILED` (`exec.bracket_failed`, `data.phase` `fingerprint_before`) and the script is not run; the recompute, the commit, `fingerprint_after` or the reads that follow (`observe`) failing after the script gives `RECOMPUTE_ERROR` (`exec.bracket_failed`, `data.phase`), the changes stay and `fingerprint_after` is null (it keeps its value for `observe`). A failing read before the script (`invalid_objects`, the undo list) gives `SPEC_FAILED` with `data.phase` `observe_before`. When the recompute and the commit both fail, `data.phase` names the first and the message names both. `undo_steps` is the smaller of two list alignments (a full stack drops its oldest entry; a script that undid entries and recorded its own keeps the tail), and is null when the undo list cannot be read. The handler catches `BaseException` around the script, so `SystemExit` gives `INVALID_INPUT` and never ends the serve loop. The `script_exec` envelope skips the AD-32 framing cache (one projection per call), because a `Visibility` change does not move the fingerprint the cache keys on. With `recompute` false no recompute runs: `changed`, `new_errors` and `fingerprint_after` read the objects as the script left them, so `new_errors` can be empty and the status `OK` on a document that fails at its next recompute. When the script raised, the bracket still recomputes (unless `recompute` is false), commits and fingerprints; `INVALID_INPUT` takes precedence over `RECOMPUTE_ERROR`, `new_errors` still lists the objects, and `data.bracket_phase` names a bracket phase (`recompute`, `commit`, `fingerprint_after` or `observe`) that failed as well, with its exception text in `data.bracket_message`. The note "the changes it made so far are kept" appears only when `changed` is not empty. The commit runs even when the recompute raised, so no transaction stays open. With `recompute` unset the bracket recomputes whenever any object of the document is Touched, so a read-only probe on a document with a Touched object recomputes it: such a probe passes `recompute: false`. `mutating=True`, so a `TIMEOUT` marks the document suspect and the call writes an audit pair.
+4. **Observe-only bracket (AD-5).** The bridge fingerprints, opens its transaction before the script runs, recomputes unless `recompute` is false, commits, fingerprints again, and lists `changed` and `new_errors`. When the call does not set `recompute: false`, the bracket first runs the AD-5 close of the unverified set (§1.4). A failed close returns the same refusal as for a mutation (`RECOMPUTE_ERROR`, `detail.code` `unverified.close_failed`, `detail.data.started: false`), and the script does not run. No post-verify or TNP audit, and no rollback for a call that finishes inside its time budget: the changes stay. Statuses: `OK`; `RECOMPUTE_ERROR` when new objects are in error (the message names them); `INVALID_INPUT` with `detail.code` `exec.python_error` (`data.exception`, `data.traceback`) when the script raised, partial changes kept (the one `INVALID_INPUT` where the code ran; `detail.code` tells it from a refusal before execution); `TIMEOUT` as AD-27. `changed` lists the objects whose geometric invariants differ (AD-6); a property-only change is not listed. The transaction is named `script_exec ` plus the first non-blank code line, stripped and cut to 80 characters (`script_exec` alone when no line is non-blank). After the commit the bridge commits the application-level transaction when one is still open: a read-only script, or one that changed only another document, leaves it open, and the next change by any caller would join it and take its name. A script that opens its own transaction splits the undo history, so one `document_undo` then reverts only the last part (`undo_steps` counts the entries). A script that commits the bridge transaction and then writes leaves those writes unrecorded; a script that closes its document leaves a stale handle (`OK`, `fingerprint_after` null, `changed` and `new_errors` empty). A script that changes another document leaves `changed` empty and `undo_steps` 0 for `doc`; the other document holds one entry named after the script, and its own `document_undo` reverts it. `undo_steps` 0 means one `document_undo` would revert an earlier step; it is counted by aligning the undo list before and after, so it has two limits: repeated names can undercount (a script that calls `doc.undo()` and whose first line matches an earlier entry on a short stack), and a full stack (20 entries) can overcount (20 reported for a call that added 2). A full stack whose 20 entries all carry one name gives `undo_steps` null with a note, because a write and a read-only script leave the same list. A script that calls `doc.undo()` (the undone entries are gone from the list) gets a note that `document_undo` cannot restore the state before the call, an exception to "one `document_undo` reverts the script"; a script that clears the undo list or sets `UndoMode` 0 gets `undo_steps` 0 with a note that says so. The captured stdout survives `sys.stdout.close()`, and every conversion of a script-owned object to text after the commit (`repr(result)`, `str(exception)`) catches `BaseException`, so a `SystemExit` there never reaches the serve loop. A failed bracket phase has its own result: `fingerprint_before` failing gives `SPEC_FAILED` (`exec.bracket_failed`, `data.phase` `fingerprint_before`) and the script is not run; the recompute, the commit, `fingerprint_after` or the reads that follow (`observe`) failing after the script gives `RECOMPUTE_ERROR` (`exec.bracket_failed`, `data.phase`), the changes stay and `fingerprint_after` is null (it keeps its value for `observe`). A failing read before the script (`invalid_objects`, the undo list) gives `SPEC_FAILED` with `data.phase` `observe_before`. When the recompute and the commit both fail, `data.phase` names the first and the message names both. `undo_steps` is the smaller of two list alignments (a full stack drops its oldest entry; a script that undid entries and recorded its own keeps the tail), and is null when the undo list cannot be read. The handler catches `BaseException` around the script, so `SystemExit` gives `INVALID_INPUT` and never ends the serve loop. The `script_exec` envelope skips the AD-32 framing cache (one projection per call), because a `Visibility` change does not move the fingerprint the cache keys on. With `recompute` false no recompute runs: `changed`, `new_errors` and `fingerprint_after` read the objects as the script left them, so `new_errors` can be empty and the status `OK` on a document that fails at its next recompute. When the script raised, the bracket still recomputes (unless `recompute` is false), commits and fingerprints; `INVALID_INPUT` takes precedence over `RECOMPUTE_ERROR`, `new_errors` still lists the objects, and `data.bracket_phase` names a bracket phase (`recompute`, `commit`, `fingerprint_after` or `observe`) that failed as well, with its exception text in `data.bracket_message`. The note "the changes it made so far are kept" appears only when `changed` is not empty. The commit runs even when the recompute raised, so no transaction stays open. With `recompute` unset the bracket recomputes whenever any object of the document is Touched, so a read-only probe on a document with a Touched object recomputes it: such a probe passes `recompute: false`. `mutating=True`, so a `TIMEOUT` marks the document suspect and the call writes an audit pair.
 5. **Audited.** Every call appends a `before` record carrying the full source ahead of execution, and an `after` record (AD-17).
 6. **Not a sandbox.** Namespace reduction (FreeCAD API globals only) is hygiene, never described as a security boundary; this repository ships no isolation boundary, so the operator's environment is the only one (AD-35, exec-sandbox research Finding 1).
-7. Input `{ "doc": handle, "code": string, "recompute"?: boolean }` (`recompute` defaults to true); result `{ "doc", "stdout", "value_repr", "fingerprint_before", "fingerprint_after", "changed", "new_errors", "undo_steps" }`. The result is flat (it has no `mutation` block): both fingerprints are top-level bare digest strings, as in the other flat lifecycle tools (both come from one call, so they share one serializer), so the AD-32 framing cache key keeps reading `fingerprint_after`; `changed` entries are shaped as in the §1.4 `mutation` block. `value_repr` is `<repr failed: <Type>: <message>>` (and a note names it) when the repr of `result` raises, as it does for an object the script deleted; the status stays as the bracket decides. The fields are present for every call that ran the script (`OK`, `RECOMPUTE_ERROR`, `INVALID_INPUT` with `exec.python_error`). A refusal before execution, `SPEC_FAILED` from the `fingerprint_before` phase and a `TIMEOUT` carry none of them. It requires an explicit doc handle (AD-20).
+7. Input `{ "doc": handle, "code": string, "recompute"?: boolean, "timeout_s"?: number }` (`recompute` defaults to true); result `{ "doc", "stdout", "value_repr", "fingerprint_before", "fingerprint_after", "changed", "new_errors", "undo_steps", "unverified", "frozen" }`. `unverified` and `frozen` are the §1.4 fields (additive, AD-28). The result is flat (it has no `mutation` block): both fingerprints are top-level bare digest strings, as in the other flat lifecycle tools (both come from one call, so they share one serializer), so the AD-32 framing cache key keeps reading `fingerprint_after`; `changed` entries are shaped as in the §1.4 `mutation` block. `value_repr` is `<repr failed: <Type>: <message>>` (and a note names it) when the repr of `result` raises, as it does for an object the script deleted; the status stays as the bracket decides. The fields are present for every call that ran the script (`OK`, `RECOMPUTE_ERROR`, `INVALID_INPUT` with `exec.python_error`). A refusal before execution, `SPEC_FAILED` from the `fingerprint_before` phase and a `TIMEOUT` carry none of them. It requires an explicit doc handle (AD-20).
+8. **Run budget (AD-4) — planned.** `timeout_s` is the per-call run budget in seconds, default 120. The operator maximum caps it: GUI preference `ScriptExecMaxTimeout` or `FREECAD_BUDDY_SCRIPT_EXEC_MAX_TIMEOUT`, default 600, with the precedence of the other operator settings. A value above the cap, or a value of 0 or less, is `INVALID_INPUT` before execution; the bridge never clamps it. The client read timeout for the call is `timeout_s` plus a fixed margin in GUI mode, and exactly `timeout_s` in headless mode (AD-27). Typed tools keep catalog-fixed budgets and take no `timeout_s`.
 
 ## 6. Registration & Phasing Rules
 
 - The tool registry is phase-profiled: the Phase 1 assistant profile registers `query_` + `verify_` + `document_list`/`document_open`(read-intent) only — zero mutation tools (G1.6). Phase 2 profile adds `sketch_`/`feature_`/`preview_`/remaining `document_` tools behind the confirm gate.
 - One MCP low-level `Server` object serves both transports (stdio headless, streamable HTTP in-GUI; SSE never) per AD-3; stderr-only logging on the server path.
 - All schemas live in `contracts/` (stdlib-only, AD-1/AD-12); use-case implementations are host-agnostic (AD-2).
+- **`readOnlyHint` (AD-37) — planned.** Every published tool carries the MCP annotation `readOnlyHint`, derived from its `ToolSpec.mutating` flag in `hosts/tool_catalog.py`: `mutating=False` gives `readOnlyHint: true`, `mutating=True` gives `readOnlyHint: false`. No second hand-kept list exists. The flag, not the **Mut** column of §2, decides: `export_*` and `view_fit_viewport` carry `mutating=True` (audit pair and quarantine refusal) and so publish `readOnlyHint: false`. `script_exec`, `document_batch`, `feature_freeze` and `feature_unfreeze` carry `mutating=True`. No answer is served from a cache outside FreeCAD.
+- **Host-specific tools.** `feature_freeze` and `feature_unfreeze` register on the GUI host only. All additions in this catalog (the `document_batch` tool, `recompute`, `deferred`, `unverified`, `frozen`, `warnings`, `timeout_s`) are additive within the current schema major (AD-28).
 
 ## 7. Conflicts & Design Decisions
 
-- **No AD conflicts identified.** Two deliberate interpretations, recorded per spine instructions:
+- **No AD conflicts identified.** Deliberate interpretations, recorded per spine instructions:
   1. **Lifecycle-op exemption (§1.4):** `document_save/close/recompute/undo` are mutations for serialization/audit purposes but exempt from the AD-5 snapshot bracket and Phase 2 preview gate (no new geometric intent; `undo` is itself the AD-5 rollback mechanism, proven by AD-6 fingerprints per G2.3). AD-5's "every mutation" is read as "every geometry-intent mutation"; 
   2. **G0.2 counting:** the gate text counts `query_`/`document_`/`export_`; this catalog meets ≥15 (17: 8 `query_` + 6 `document_` + 3 `export_`) within those namespaces alone, so the stricter reading holds; with Phase 0 `verify_` the AI-visible count is 24.
+  3. **Batch preview (§3.10):** AD-36 makes `confirm` a batch-level field, and a `confirm` needs a `preview_id` (AD-10). So `preview_dry_run` accepts `document_batch` as its operation.
+  4. **Freeze is confirm-exempt (§3.11):** AD-38 puts a freeze call outside the AD-5 bracket with no snapshot. It has no geometry to preview, so it takes no `confirm`, like `view_fit_viewport`.
 
 ## 8. Phase-5 tools (forward pointer — designed at the G5-robot gate)
 

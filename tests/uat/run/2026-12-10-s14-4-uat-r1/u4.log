@@ -1,0 +1,71 @@
+[close-tc1209m] document_close 0.25s status=OK detail=null
+{"schema": "fcb.result-envelope/1", "status": "OK", "detail": null, "structured_content": {"doc": "fcb-doc:dVNY-2mpfCYkDpr_z2cdVQ", "name": "tc1209m", "closed": true}, "text": "Closed tc1209m (doc=fcb-doc:dVNY-2mpfCYkDpr_z2cdVQ)."}
+[create] document_create 0.27s status=OK detail=null
+===== a ELAPSED 45.11
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "doc": "fcb-doc:bFf7tghUuj8lGtT6ftrl-Q",
+  "stdout": "",
+  "value_repr": "'slept 45'",
+  "fingerprint_before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "fingerprint_after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "changed": [],
+  "new_errors": [],
+  "undo_steps": 0
+ },
+ "text": "changed: [0 items]\ndoc: fcb-doc:bFf7tghUuj8lGtT6ftrl-Q\nfingerprint_after: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\nfingerprint_before: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 'slept 45'\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step",
+ "framing": {
+  "fits": null,
+  "ratio": null,
+  "checked": "unavailable",
+  "stale_reason": "no visible shape-bearing objects to measure"
+ }
+}
+===== b ELAPSED 0.08
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "INVALID_INPUT",
+ "detail": {
+  "code": "INVALID_INPUT",
+  "message": "timeout_s 601 is above the operator maximum of 600 s (ScriptExecMaxTimeout)",
+  "data": {
+   "exception": "ValidationError",
+   "traceback": "Traceback (most recent call last):\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/adapters/rpc_dispatch.py\", line 178, in _invoke\n    return method.handler(**params)\n           ~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/hosts/rpc_proxy.py\", line 132, in handler\n    read_timeout_s = spec.run_budget_s(params) + read_margin_s\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/hosts/tool_catalog.py\", line 86, in run_budget_s\n    return self.timeout_s if self.budget is None else self.budget(params)\n                                                      ~~~~~~~~~~~^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/hosts/tool_catalog.py\", line 1595, in <lambda>\n    budget=lambda params: script_exec_uc.resolve_run_budget_s(params.get(\"timeout_s\")),\n                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/l
+===== c ELAPSED 0.06
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "INVALID_INPUT",
+ "detail": {
+  "code": "INVALID_INPUT",
+  "message": "timeout_s must be above 0",
+  "data": {
+   "exception": "ValidationError",
+   "traceback": "Traceback (most recent call last):\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/adapters/rpc_dispatch.py\", line 178, in _invoke\n    return method.handler(**params)\n           ~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/hosts/rpc_proxy.py\", line 132, in handler\n    read_timeout_s = spec.run_budget_s(params) + read_margin_s\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/hosts/tool_catalog.py\", line 86, in run_budget_s\n    return self.timeout_s if self.budget is None else self.budget(params)\n                                                      ~~~~~~~~~~~^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/hosts/tool_catalog.py\", line 1595, in <lambda>\n    budget=lambda params: script_exec_uc.resolve_run_budget_s(params.get(\"timeout_s\")),\n                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/cua/.local/share/FreeCAD/v26-3/FreeCADBuddy/venv/lib/python3.13/site-packages/freecad_buddy/usecases
+===== d ELAPSED 0.06
+{
+ "schema": "fcb.result-envelope/1",
+ "status": "OK",
+ "detail": null,
+ "structured_content": {
+  "doc": "fcb-doc:bFf7tghUuj8lGtT6ftrl-Q",
+  "stdout": "",
+  "value_repr": "1",
+  "fingerprint_before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "fingerprint_after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "changed": [],
+  "new_errors": [],
+  "undo_steps": 0
+ },
+ "text": "changed: [0 items]\ndoc: fcb-doc:bFf7tghUuj8lGtT6ftrl-Q\nfingerprint_after: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\nfingerprint_before: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\nnew_errors: [0 items]\nstdout: \nundo_steps: 0\nvalue_repr: 1\nundo_steps 0: this call recorded no undo step, so document_undo would revert an earlier step",
+ "framing": {
+  "fits": null,
+  "ratio": null,
+  "checked": "unavailable",
+  "stale_reason": "no visible shape-bearing objects to measure"
+ }
+}
+[close-u4] document_close 0.07s status=OK detail=null
+{"schema": "fcb.result-envelope/1", "status": "OK", "detail": null, "structured_content": {"doc": "fcb-doc:bFf7tghUuj8lGtT6ftrl-Q", "name": "u4", "closed": true}, "text": "Closed u4 (doc=fcb-doc:bFf7tghUuj8lGtT6ftrl-Q)."}

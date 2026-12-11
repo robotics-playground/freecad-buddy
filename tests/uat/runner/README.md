@@ -36,7 +36,7 @@ an integer stops the run with exit 2 before any launch.
 | 3 | a launch group failed: it did not launch (its scenarios are not run) or its teardown failed (FreeCAD or `:8765` may be left behind). 3 wins over 1 |
 
 The runner tests the **installed** addon: the `Mod/FreeCADBuddy` folder of the container's
-FreeCAD user data (`~/.local/share/FreeCAD/v1-1/`), which the image builds from `dist/addon/`, not
+FreeCAD user data (the folder `docker exec -u cua fcb-desktop fcb-freecad userdir` prints), which the image builds from `dist/addon/`, not
 the working tree. After a change under `src/`, run the build and compose commands of
 `tests/close-loop/README.md` again. `results.json` records which addon ran.
 

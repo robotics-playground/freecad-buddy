@@ -1,0 +1,14 @@
+[t=  0.13s create] document_create took=0.27s status=OK detail=null
+[t=  2.54s B box] feature_part_primitive took=60.06s status=TIMEOUT detail={"code": "bridge.busy", "message": "the bridge is busy: this call waited 60 s behind an earlier call and was not sent. Nothing ran; send it again later.", "data": {"started": false}}
+[t=  0.54s A long] script_exec took=70.13s status=OK detail=null
+[t= 70.67s objects after refusal] script_exec took=0.06s status=OK detail=null
+objects after refusal: ['q2marker']
+[t= 70.73s B resend] feature_part_primitive took=0.16s status=OK detail=null
+[t= 70.89s objects after resend] script_exec took=0.07s status=OK detail=null
+objects after resend: ['q2box', 'q2marker']
+[t= 70.96s marker] query_object took=0.03s status=OK detail=null
+audit lines since create: {"script_exec": ["exec:before", "exec:OK", "exec:before", "exec:OK", "exec:before", "exec:OK"], "feature_part_primitive": ["approval:before", "mutation:before", "mutation:OK"]}
+feature_part_primitive events: [('approval', '2026-12-10T04:52:53.500602+00:00'), ('mutation', '2026-12-10T04:52:53.500877+00:00'), ('mutation', '2026-12-10T04:52:53.599941+00:00')]
+[t= 71.23s close] document_close took=0.12s status=OK detail=null
+Q2 PASS
+exit=0

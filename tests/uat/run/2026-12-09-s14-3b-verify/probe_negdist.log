@@ -1,0 +1,5 @@
+before 0 Vector (-20.0, 0.0, 0.0) Vector (20.0, 0.0, 0.0) dof 0
+setDatum ok
+solve 0 state ['Up-to-date'] datum -5.0 mm
+centres Vector (4.685096710347899e-16, 0.0, 0.0) Vector (-4.685096710347899e-16, 0.0, 0.0) dist 9.370193420695798e-16
+malformed [] conflict None redund None

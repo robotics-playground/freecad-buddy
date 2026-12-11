@@ -1,0 +1,11 @@
+Part::LinkArrayPolar ['Angle', 'Axis', 'ColoredElements', 'ElementCount', 'ElementList', 'ExpressionEngine', 'Label', 'Label2', 'LinkClaimChild', 'LinkCopyOnChange', 'LinkCopyOnChangeGroup', 'LinkCopyOnChangeSource', 'LinkCopyOnChangeTouched', 'LinkExecute', 'LinkPlacement', 'LinkTransform', 'LinkedObject', 'Mode', 'Occurrences', 'Offset', 'Placement', 'PlacementList', 'Reversed', 'Scale', 'ScaleList', 'ScaleVector', 'ShowElement', 'SpacingPattern', 'Spacings', 'Visibility', 'VisibilityList', '_ChildCache', '_LinkOwner', '_LinkTouched']
+[('PlacementList', ['Immutable', 'Hidden', 'Output', 'LockDynamic', 'NoRecompute']), ('ElementCount', ['Immutable', 'Hidden', 'Output', 'LockDynamic', 'NoRecompute']), ('ElementList', ['Immutable', 'Hidden', 'Output', 'LockDynamic', 'NoRecompute']), ('ScaleList', ['Immutable', 'Hidden', 'Output', 'LockDynamic', 'NoRecompute']), ('ShowElement', ['LockDynamic'])]
+Axis None
+Angle 360.0 deg
+Occurrences 3
+['Up-to-date'] 3 True
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+exit=0

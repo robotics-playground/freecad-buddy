@@ -19,7 +19,7 @@ fixed guard behave identically, so a single-document scenario passes against the
 **Host**: GUI via H2 proxy. Every scenario needs the live viewport, so none run under H1 headless.
 
 ## Preconditions
-- [ ] FreeCAD 1.1.x is running (record `query_capabilities.freecad_version`) and its process started **after** the addon files were last written
+- [ ] FreeCAD 26.3 is running (record `query_capabilities.freecad_version`) and its process started **after** the addon files were last written
       (verify: compare `docker exec -u cua fcb-desktop ps -o lstart= -p <pid>` against `docker exec -u cua fcb-desktop stat -c %y $FCB_USER_DIR/Mod/FreeCADBuddy/freecad_buddy/usecases/view_fit.py`)
 - [ ] The installed addon matches the source under test
       (verify: `md5sum` of `src/freecad_buddy/usecases/{view_fit,framing}.py`,

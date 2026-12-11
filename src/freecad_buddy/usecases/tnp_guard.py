@@ -526,8 +526,10 @@ def _same_element_count(
     return before.get(element_type) == after.get(element_type)
 
 
-def snapshot_references(doc: object) -> list[RefRecord]:
+def snapshot_references(doc: object, owners: Collection[str] | None = None) -> list[RefRecord]:
     """Return one ``RefRecord`` per subelement link and expression binding on ``doc``.
+
+    ``owners`` limits the walk to the objects with those Names; ``None`` reads every object.
 
     Walks every object's ``PropertiesList``, selecting the properties whose
     ``getTypeIdOfProperty`` names a subelement-link or expression-engine property. Each record
@@ -542,6 +544,8 @@ def snapshot_references(doc: object) -> list[RefRecord]:
     support_counts: dict[str | None, ElementCounts | None] = {}
     sibling_stems: dict[str | None, frozenset[str]] = {}
     for obj in sorted(doc.Objects, key=lambda o: o.Name):
+        if owners is not None and obj.Name not in owners:
+            continue
         for prop in sorted(getattr(obj, "PropertiesList", None) or ()):
             try:
                 type_id = obj.getTypeIdOfProperty(prop)
@@ -647,6 +651,7 @@ def audit_references(
     written: list[RefRecord] | None = None,
     deleted: frozenset[str] = frozenset(),
     removed_bindings: Collection[tuple[str, str]] = (),
+    live_out: list[RefRecord] | None = None,
 ) -> TnpAuditBlock:
     """Audit ``doc``'s references against ``snapshot`` and return a ``TnpAuditBlock``.
 
@@ -678,9 +683,13 @@ def audit_references(
         it removed. Such a binding, absent from ``written`` and from the live reading on an owner
         that still exists, passes; a binding removed by anything else grades ``BROKEN``, as does
         every removal when no ``written`` reading is given.
+    :param live_out: when given, receives the live reading the audit took, so a caller that needs
+        the references of the recomputed document does not read them again.
     """
     version = _element_map_version_banner()
     live = snapshot_references(doc)
+    if live_out is not None:
+        live_out[:] = live
     findings = _invalid_object_findings(doc, snapshot) + _missing_element_findings(live)
 
     if not shim.element_map_available():

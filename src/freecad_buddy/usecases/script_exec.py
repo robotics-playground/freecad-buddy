@@ -12,14 +12,17 @@ Requires an explicit ``doc`` handle.
 from __future__ import annotations
 
 import io
+import math
+import os
 import traceback
 from contextlib import redirect_stdout
 from dataclasses import dataclass, field
 
 from freecad_buddy.contracts import FingerprintRecord, ResultEnvelope, summary_text
-from freecad_buddy.usecases import result_projection, shim
-from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError
+from freecad_buddy.usecases import result_projection, shim, unverified
+from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, touched_objects
 from freecad_buddy.usecases.fingerprint import fingerprint
+from freecad_buddy.usecases.operator_settings import script_exec_max_timeout_s
 
 # A bytes-level hash of ``transaction.py`` pins the G2 ``run_mutation`` validator score
 # (``benchmarks/runner.py``), so the shared helper is reused under its private name instead of
@@ -60,21 +63,88 @@ class _CapturedOutput(io.StringIO):
         pass
 
 
+DEFAULT_TIMEOUT_S = 120.0
+
+
+def resolve_run_budget_s(timeout_s: object) -> float:
+    """The run budget of one ``script_exec`` call: ``timeout_s``, else the default (AD-4).
+
+    The default is 120 s, or the operator cap when that is lower. A value of 0 or less, or above
+    the cap, is refused and never clamped.
+    """
+    cap_s = script_exec_max_timeout_s(os.environ)
+    if timeout_s is None:
+        return min(DEFAULT_TIMEOUT_S, cap_s)
+    if isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float)):
+        raise ValidationError("timeout_s must be a number of seconds")
+    try:
+        seconds = float(timeout_s)
+    except OverflowError:
+        raise ValidationError(
+            f"timeout_s is above the operator maximum of {cap_s:g} s (ScriptExecMaxTimeout)"
+        ) from None
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ValidationError("timeout_s must be above 0")
+    if seconds > cap_s:
+        raise ValidationError(
+            f"timeout_s {seconds:g} is above the operator maximum of {cap_s:g} s "
+            "(ScriptExecMaxTimeout)"
+        )
+    return seconds
+
+
 def script_exec(
-    registry: DocumentRegistry, doc: str | None, code: str, recompute: bool = True
+    registry: DocumentRegistry,
+    doc: str | None,
+    code: str,
+    recompute: bool = True,
+    timeout_s: float | None = None,
 ) -> ResultEnvelope:
     """Execute the caller's ``code`` against the document named by ``doc``, inside the bracket.
 
     ``value_repr`` is the repr of a bound ``result`` variable when the code sets one. ``recompute``
     false skips the bracket's recompute, so an object the script touched stays ``Touched``.
+    ``timeout_s`` is checked here; the host that marshals the call enforces it.
     """
     if not code:
         raise ValidationError("script_exec requires 'code'")
+    resolve_run_budget_s(timeout_s)
 
     # Resolve and run under the registry lock so the handle cannot be closed mid-exec.
-    return registry.with_document(
-        doc, lambda handle, document: _run_bracket(handle, document, code, recompute)
-    )
+    def run(handle: str, document: object) -> ResultEnvelope:
+        # A recomputing script would rebuild the unverified objects, so the set closes first.
+        if recompute:
+            refusal = unverified.close_unverified(registry, handle, document)
+            if refusal is not None:
+                return refusal
+        envelope = _run_bracket(handle, document, code, recompute)
+        return _with_unverified(registry, handle, document, envelope, recompute)
+
+    return registry.with_document(doc, run)
+
+
+def _with_unverified(
+    registry: DocumentRegistry,
+    handle: str,
+    document: object,
+    envelope: ResultEnvelope,
+    recompute: bool,
+) -> ResultEnvelope:
+    """Add ``unverified`` and ``frozen`` to a result of a script that ran (AD-5, AD-38).
+
+    A script that left its objects ``Touched`` (``recompute`` false) joins them to the set: nothing
+    checked them. A setup failure ran nothing and carries neither field; a script that closed its
+    own document reports both empty.
+    """
+    structured = envelope["structured_content"]
+    if "fingerprint_before" not in structured:
+        return envelope
+    gone = _is_dead(document)
+    if not gone and not recompute:
+        registry.mark_unverified(handle, touched_objects(document))
+    structured["unverified"] = [] if gone else registry.unverified(handle)
+    structured["frozen"] = [] if gone else shim.frozen_objects(document)
+    return envelope
 
 
 def _transaction_name(code: str) -> str:
@@ -294,7 +364,9 @@ def _run_bracket(handle: str, document: object, code: str, recompute: bool) -> R
 
     namespace = _script_namespace(document)
     buffer = _CapturedOutput()
-    document.openTransaction(_transaction_name(code))
+    transaction_name = _transaction_name(code)
+    document.openTransaction(transaction_name)
+    other_documents = shim.open_transactions_on_other_documents(document, transaction_name)
     script_error: BaseException | None = None
     try:
         with redirect_stdout(buffer):
@@ -302,6 +374,7 @@ def _run_bracket(handle: str, document: object, code: str, recompute: bool) -> R
     except BaseException as exc:  # noqa: BLE001 - SystemExit must not end the serve loop
         script_error = exc
 
+    shim.commit_transactions(other_documents)
     after = None
     changed: list = []
     new_errors: list[str] = []

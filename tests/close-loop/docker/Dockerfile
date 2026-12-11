@@ -1,20 +1,20 @@
 # syntax=docker/dockerfile:1
-# Linux XFCE desktop with FreeCAD 1.1.4 and the FreeCAD Buddy release addon, driven by cua-driver.
+# Linux XFCE desktop with FreeCAD 26.3 and the FreeCAD Buddy release addon, driven by cua-driver.
 # Build through compose (tests/close-loop/README.md) after
 # `uv run python scripts/build_addon.py --release`, which leaves the current release tree in
 # dist/addon/; compose passes that folder as the `addon` build context.
 
 # Builder for libQt6Gui and libQt6XcbQpa with the AT-SPI bridge. The AppImage's Qt (conda-forge
-# qt6-main 6.8.3) is configured without libatspi, so FreeCAD's widgets never reach the
+# qt6-main 6.11.3) is configured without libatspi, so FreeCAD's widgets never reach the
 # accessibility bus. Qt enables the bridge only when configure finds libatspi
-# (qtbase 6.8.3 src/gui/configure.cmake: accessibility-atspi-bridge needs ATSPI2_FOUND), and
+# (qtbase 6.11.3 src/gui/configure.cmake: accessibility-atspi-bridge needs ATSPI2_FOUND), and
 # -DFEATURE_accessibility_atspi_bridge=ON makes configure fail when it does not. Only the Gui and
 # XcbQpa targets are built; the runtime stage swaps those two libraries into the AppImage and
 # checks that each exports every symbol of the original.
 FROM trycua/cua-xfce@sha256:e188a008084e1034f5ff003e7983c58596d9c0e47adf5c34078b362aad2a57e7 AS qt-build
-ARG QT_VERSION=6.8.3
-# Equal to download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz.sha256.
-ARG QTBASE_SHA256=56001b905601bb9023d399f3ba780d7fa940f3e4861e496a7c490331f49e0b80
+ARG QT_VERSION=6.11.3
+# Equal to download.qt.io/archive/qt/6.11/6.11.3/submodules/qtbase-everywhere-src-6.11.3.tar.xz.sha256.
+ARG QTBASE_SHA256=46de0710b594945a5d446ae44354daa386141c6903c53781b2ca547bc62f8f8f
 USER root
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -29,7 +29,7 @@ RUN apt-get update \
       libwayland-dev libglx-dev libdrm-dev libgbm-dev \
  && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL -o /tmp/qtbase.tar.xz \
-      "https://download.qt.io/archive/qt/6.8/${QT_VERSION}/submodules/qtbase-everywhere-src-${QT_VERSION}.tar.xz" \
+      "https://download.qt.io/archive/qt/6.11/${QT_VERSION}/submodules/qtbase-everywhere-src-${QT_VERSION}.tar.xz" \
  && echo "${QTBASE_SHA256}  /tmp/qtbase.tar.xz" | sha256sum -c - \
  && mkdir /src \
  && tar -xJf /tmp/qtbase.tar.xz -C /src --strip-components=1 \
@@ -59,10 +59,10 @@ RUN cmake --build /build --target XcbQpaPrivate \
 # trycua/cua-xfce:latest on 2026-11-15 (Debian Bookworm, TigerVNC :1, noVNC 6901, cua-driver in /opt/venv).
 FROM trycua/cua-xfce@sha256:e188a008084e1034f5ff003e7983c58596d9c0e47adf5c34078b362aad2a57e7
 
-ARG FREECAD_VERSION=1.1.4
-ARG FREECAD_APPIMAGE=FreeCAD_1.1.4-Linux-x86_64-py311.AppImage
-# Equal to the release's FreeCAD_1.1.4-Linux-x86_64-py311.AppImage-SHA256.txt and its GitHub asset digest.
-ARG FREECAD_SHA256=f6dc6ba676e5ac96a565ebc8d657232f94c6158e85b4352141bd1a46f6b43434
+ARG FREECAD_VERSION=26.3
+ARG FREECAD_APPIMAGE=FreeCAD_26.3-Linux-x86_64.AppImage
+# Equal to the GitHub asset digest of FreeCAD_26.3-Linux-x86_64.AppImage.
+ARG FREECAD_SHA256=e2028091b1e4168ce75f62f49e9a6694932f7865911a712efed1368ee96c39b2
 USER root
 
 # at-spi2-core: the accessibility bus cua-driver reads app widgets through.
@@ -77,6 +77,8 @@ RUN curl -fsSL -o /tmp/freecad.AppImage \
  && chmod +x /tmp/freecad.AppImage \
  && cd /opt && /tmp/freecad.AppImage --appimage-extract >/dev/null \
  && mv /opt/squashfs-root /opt/freecad \
+ # The 26.3 AppImage stores AppRun and its tree without access for other users; the cua user runs them.
+ && chmod -R a+rX /opt/freecad \
  && rm /tmp/freecad.AppImage
 
 # The AppImage's conda-forge libQt6Gui and libQt6XcbQpa have no AT-SPI bridge. Swap in the ones
@@ -84,8 +86,8 @@ RUN curl -fsSL -o /tmp/freecad.AppImage \
 # original. The originals stay in /opt/qt-original for comparison runs.
 COPY --from=qt-build /out/ /tmp/qt-out/
 COPY --chmod=0755 swap-qt-gui.sh /tmp/swap-qt-gui.sh
-RUN /tmp/swap-qt-gui.sh /tmp/qt-out/libQt6Gui.so.6.8.3 /opt/freecad/usr/lib /opt/qt-original \
- && /tmp/swap-qt-gui.sh /tmp/qt-out/libQt6XcbQpa.so.6.8.3 /opt/freecad/usr/lib /opt/qt-original \
+RUN /tmp/swap-qt-gui.sh /tmp/qt-out/libQt6Gui.so.6.11.3 /opt/freecad/usr/lib /opt/qt-original \
+ && /tmp/swap-qt-gui.sh /tmp/qt-out/libQt6XcbQpa.so.6.11.3 /opt/freecad/usr/lib /opt/qt-original \
  && rm -r /tmp/qt-out /tmp/swap-qt-gui.sh
 
 # Third-party packages for the runner, the watchdog and the H1 host, run by the AppImage's Python:

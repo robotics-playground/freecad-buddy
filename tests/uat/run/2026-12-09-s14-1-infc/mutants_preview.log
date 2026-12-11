@@ -1,0 +1,5 @@
+== none
+MUT none failures 0
+== noop
+FAIL: test_should_write_the_preview_copy_with_the_fast_settings_When_previewing (infc.test_preview.PreviewCopySettingsTe
+MUT noop failures 1

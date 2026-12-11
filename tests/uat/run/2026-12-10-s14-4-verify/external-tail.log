@@ -1,0 +1,25 @@
+tests/external/test_export_fault_score.py::test_each_oracle_verifier_meets_bars
+tests/external/test_export_fault_score.py::test_every_planted_defect_detected_and_control_passes
+tests/external/test_export_fault_score.py::test_committed_suites_clear_the_planted_floor
+tests/external/test_export_oracle.py::test_mesh3mf_oracle_passes_clean_and_catches_lies
+  /private/tmp/claude-1803062617/-Users-tannt-Work-GIT-Personal-Sources-freecad-buddy--bmad-output-implementation-artifacts/b980dea3-77fc-4466-8667-d3f62fd1390b/scratchpad/export/.venv/lib/python3.13/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+    center_mass = integrated[1:4] / volume
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_run_the_tool_as_cua_in_the_session_When_a_tool_name_is_given
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_root_When_a_json_string_holds_it
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_leave_a_sibling_folder_alone_When_its_name_starts_with_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_backslash_root_When_json_escapes_the_backslashes
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_leave_a_backslash_sibling_alone_When_its_name_starts_with_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_other_double_backslashes_When_the_string_is_not_below_the_root
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_rewrite_the_root_When_it_follows_a_flag_prefix_inside_json
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_line_breaks_When_the_json_spans_lines
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_expand_the_literal_tokens_When_a_single_quoted_line_keeps_them
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_map_run_dir_c_to_its_container_path_When_the_token_is_a_longer_name
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_keep_the_closing_quote_When_the_text_ends_with_one
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_not_expand_an_ampersand_When_the_root_holds_one
+FAILED tests/external/test_fcb_cua_wrapper.py::test_Should_return_the_exit_code_of_docker_When_it_fails[arguments0]
+FAILED tests/external/test_fcb_py_wrapper.py::test_Should_rewrite_the_repository_prefix_When_arguments_and_variables_hold_it
+FAILED tests/external/test_fcb_py_wrapper.py::test_Should_rewrite_a_path_below_the_root_When_project_root_has_a_trailing_slash
+15 failed, 2185 passed, 6 skipped, 6 warnings in 100.58s (0:01:40)

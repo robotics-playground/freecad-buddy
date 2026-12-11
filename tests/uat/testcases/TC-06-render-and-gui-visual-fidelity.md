@@ -33,7 +33,7 @@ headless host with no GL context to prove the honest-degradation path.
 
 ## Preconditions
 
-- [ ] FreeCAD 1.1.x installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
+- [ ] FreeCAD 26.3 installed (verify: `docker exec -u cua fcb-desktop ls /opt/freecad/AppRun`); the build under test is the live version: `query_capabilities.freecad_version`, read once at the start of the run and written `<live version>` below
 - [ ] The FreeCAD GUI is open (verify: `docker exec -u cua fcb-desktop pgrep -af '^/opt/freecad/usr/bin/freecad'` lists one process, and `list_windows` for that pid gives a title ending `FreeCAD <live version>`)
 - [ ] The MCP proxy serves `:8765` — the addon auto-spawns it on FreeCAD start (verify: `docker exec -u cua fcb-desktop ss -ltnp | grep ":8765"` returns a row). No manual `serve` command. If absent, restart FreeCAD or read `$FCB_USER_DIR/freecad-buddy/addon.log`.
 - [ ] `cua-driver` is reachable and in the interactive session (verify: `"$FCB_CUA" status` reports `Cua Driver daemon is running`)
@@ -68,7 +68,7 @@ echo '{"pid":<PID>,"window_id":<WID>,"include_screenshot":false}' | "$FCB_CUA" g
 echo '{"pid":<PID>,"element_token":"<Fit All token>"}' | "$FCB_CUA" click
 ```
 
-`invoke_menu(["View","Fit All"])` is **refused** on FreeCAD 1.1.x with `menu_path_unavailable` at
+`invoke_menu(["View","Fit All"])` is **refused** on FreeCAD 26.3 with `menu_path_unavailable` at
 segment 1, so the toolbar click is the fallback. It returns `route: "accessibility"` and reframes the
 view. The button exists in the UIA tree **only while a document is open**.
 
@@ -614,7 +614,7 @@ echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc
 **Then** the configured value is recorded — verify: the `grep` output names the `AntiAliasing` enum value, and it is mapped to a sample count with the table above  
 **And** AA is present when configured on — verify: when the mapped sample count is above 1, `$RUN_DIR/evidence/tc-06-12-mcp.png` shows blended intermediate pixels along a diagonal silhouette edge, not a pure two-colour stair  
 **And** AA is absent when configured off — verify: when the mapped sample count is 0 or 1, hard stair-stepping in `$RUN_DIR/evidence/tc-06-12-mcp.png` is expected and is NOT a defect  
-**And** render and viewport agree on edge quality — verify: the same edge in `$RUN_DIR/evidence/tc-06-12-viewport.png` and `$RUN_DIR/evidence/tc-06-12-mcp.png` shows the same class of smoothing  
+**And** render and viewport agree on edge quality — verify: compare with a NATIVE grab of the screen, not the `cua-driver` window capture: the driver scales the 1600 px window to 1568 px (`max_image_dimension`), and that resampling blends every edge, so a capture always looks smoothed. Grab with `docker exec -u cua fcb-desktop sh -c 'eval "$(fcb-session-env)"; xwd -root -silent > /tmp/tc-06-12.xwd'` and read the pixels across one silhouette edge (run 2026-12-09-s14-3b-uat-r1 with the key unset: background 247, edge line 0, face 155, no blended value, `s14-3b-verify/aa-native.xwd`). Then the same edge in `$RUN_DIR/evidence/tc-06-12-viewport.png` and `$RUN_DIR/evidence/tc-06-12-mcp.png` shows the same class of smoothing  
 **And** the preference is read at render time, not baked — verify: change the preference without opening the Preferences dialog (a modal dialog keeps UIA busy until it closes): `mcp script_exec {doc:<handle>, code:"p = FreeCAD.ParamGet('User parameter:BaseApp/Preferences/View')\nresult = p.GetInt('AntiAliasing')\np.SetInt('AntiAliasing', <n>)"}` with `<n>` = `0` when the recorded value maps above 1 sample, else `3`; record the old value from `value_repr`. Re-render and confirm the edge quality follows the new value; restore the old value afterwards (see Cleanup)  
 **And** *(visual)* the model is framed, before either capture is taken — verify: `mcp view_fit_viewport { doc: "<handle>" }` returns `OK`; if it does not, fit through the GUI instead with the shared GUI-fit fallback, which touches none of the code under test. Fit FIRST, then capture, so the render and the window share one camera.  
 **And** *(visual)* a diagonal silhouette edge in the window carries a given class of smoothing, and the render carries that same class — verify: `echo '{"pid":<PID>,"window_id":<WID>,"screenshot_out_file":"$RUN_DIR/evidence/tc-06-12-after.png"}' | "$FCB_CUA" get_window_state`, then `Read` the after PNG, zoom one diagonal silhouette edge, and say what the user would see there: blended intermediate pixels, or a hard two-colour stair. Then `Read` `$RUN_DIR/evidence/tc-06-12-mcp.png`, zoom the same edge, and judge it against that description. The window is the referent; the render is the thing being judged against it. The judgement is on the pixels alone — no MCP status and no `AntiAliasing` config value may stand in for looking at the image. Where the two disagree, the window wins: record the disagreement in `$RUN_DIR/bugs.md` as a finding against the render.  

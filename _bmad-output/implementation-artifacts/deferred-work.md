@@ -1905,6 +1905,7 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
 - source_spec: `_bmad-output/implementation-artifacts/spec-10-8-d-uat-gate-1-run.md`
   summary: The profile sketch consumed by `feature_pad`, `feature_pocket` or `feature_revolve` stays visible; FreeCAD's own Pad command hides it. No Then covers it.
   evidence: `usecases/features.py:516-532`; `tests/uat/run/2026-10-23-02/evidence/tc-04-10-top.png`, TC-04-06/15/17, TC-05-15 captures (`bugs.md` N-09).
+resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole` call `_hide(document, [profile])` inside the mutation, as loft and sweep do (`usecases/features.py`). Tests: `PadTest`, `PocketTest`, `RevolveTest`, `HoleTest` in `tests/infc/test_feature_tools.py` (story 14.3b round 5, R5-1).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-10-8-d-uat-gate-1-run.md`
   summary: `feature_datum` returns a wrong feature state: `feature_state.body ""`, `is_tip false`, and `shape_summary` volume 4e+101, area 8e+100 for an infinite datum plane.
@@ -2450,3 +2451,55 @@ Validated with a real `Draft202012Validator` rather than by reading the keywords
 - source_spec: `_bmad-output/implementation-artifacts/spec-ci-green-on-main.md`
   summary: Other external tests run Python subprocesses with `text=True` and no `encoding`, and fail under an ASCII locale as soon as the child prints non-ASCII.
   evidence: `test_harness_g0.py:89,274,288`, `test_harness_g1.py:70,386`, `test_gate_verdict.py:158`, `test_actor_run_g1.py:299,314`; they pass today because their output is ASCII. Unblock: give each an explicit `encoding="utf-8"`.
+
+- source_spec: `_bmad-output/implementation-artifacts/build-14-3b.md`
+  summary: A pending document transaction a human left open (a bare `removeObject` or property edit from the Python console) is joined by the next MCP mutation, so the bracket's commit or abort acts on the human's work too.
+  evidence: container FreeCAD 26.3 (`tests/uat/run/2026-12-09-s14-3b-infc/probe_remove.py`): after a bare `doc.removeObject("A")` the undo list reads `['Delete', 'setup']` and `HasPendingTransaction` is `True`; `openTransaction("buddy: op")` then changes nothing in the list, the added object joins `Delete`, and after `commitTransaction` the application transaction `('buddy: op', 3)` stays active. `probe_common2.py`: the next bracket then restored the deleted objects and lost its own object (Part boolean `common`). `transaction.run_mutation` (`usecases/transaction.py:725`) never reads `HasPendingTransaction` before `openTransaction`; `document_undo` already refuses on it (`documents.py:660`).
+  blocker: AD-5 has to say what a bracket does with a foreign pending transaction: commit it as its own step, refuse the call, or isolate (not join) it.
+  unblock: a user decision on commit, refuse or isolate; then a test that leaves a pending transaction, runs a mutation, and checks both the human's change and the mutation.
+  status: closed by human decision 2026-12-09: risk accepted (epic-14-decisions.md row 18)
+
+- source_spec: `_bmad-output/implementation-artifacts/build-14-3b.md`
+  summary: `script_exec` commits the application's active transaction whatever its name, so a GUI command a person has open on the active document is committed by an MCP script call.
+  evidence: container FreeCAD 26.3 (`tests/infc/test_script_exec_bracket.py`, probe in the build report): with `other.openTransaction("person edit")` and a property write pending on the active document, `script_exec` on another document ends with `HasPendingTransaction` False on the person's document. `shim.commit_active_transaction` (`usecases/shim.py`) closes `FreeCAD.getActiveTransaction()` without checking its name; `script_exec._close_bracket` calls it after every script.
+  blocker: AD-5 has to say whether the bracket may close a transaction it did not open (same decision as the pending-transaction entry above).
+  unblock: user decision; then close only a transaction whose name equals the script's.
+  status: closed by human decision 2026-12-09: risk accepted (epic-14-decisions.md row 18)
+
+- source_spec: `_bmad-output/implementation-artifacts/verify-14-3b.md` (UAT defect D-4, TC-16-04)
+  summary: A failed typed edit on a large document rolls back by proof (`rolled_back_verified`, `changed: []`, 3D view identical) but leaves GUI state changed: the Model tree is expanded and scrolled, the selection moves to another object (`rear_vents`), and the title shows `*` (document marked modified).
+  evidence: FreeCAD 26.3 in fcb-desktop, 178-object drawer copy, `Length 0` edit; `tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/tc-16-04-rr-before.png` vs `tc-16-04-rr-after.png`. Not proven a 26.3 regression (no 1.1.4 container baseline).
+  blocker: Story 14.9 (AD-38) builds the human-selection restore; the same GUI-state restore (selection, modified flag) should wrap rollback.
+  unblock: Story 14.9 — extend its selection restore to the rollback path and clear the modified flag when the proof shows the document unchanged; UAT TC-16-04 re-run.
+  status: closed by Story 14.9 (merge 7e313177): selection, pick points, Model tree expansion and scroll, and the modified flag are restored after a proven rollback; UAT TC-16-04 PASS (verify-14-9.md)
+
+- source_spec: `_bmad-output/implementation-artifacts/verify-14-2.md` (defect D2)
+  summary: The plain-object `isEqual` fingerprint cache keeps the serialization a shape had when it was first cached; a box's serialization changes once an array links it, so on such documents the cached digest differs from a fresh one and `document_undo` matches by invariants, not byte-exact.
+  evidence: headless App::Link array (`Base` cached `9f7120af` vs fresh `07c26b95`) and GUI `Part::LinkArrayPolar` (`e7bedae4` vs `0440e789`); identical numbers on base 37f81816, so not added by Story 14.2. Direction is safe: a false "changed", never a false "unchanged".
+  blocker: needs a decision whether byte-exact digests on linked documents are a requirement (AD-6 does not say).
+  unblock: Story 14.10 (overhead/fingerprint harness) or a later fingerprint story: key the plain cache on the serialization inputs too, or refresh the entry when a new link targets it; test cached == fresh on a box before and after an array links it.
+  status: open
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-9-feature-freeze.md`
+  summary: The real `GuiSession` (selection, Model tree, `Modified`, `Std_ToggleFreeze`) is tested in automation only against fake `FreeCADGui`/`PySide` modules; the real GUI path is checked only by manual UAT TC-19 and TC-16-04 in `fcb-desktop`.
+  evidence: 14.9 review (verification-gap lens). `tests/external/test_gui_session.py` uses fakes; `tests/infc/test_freeze.py` runs under FreeCADCmd with a reloading stand-in port. A FreeCAD version change to selection or tree behaviour would pass CI. Unblock: a scripted GUI check in the container runner (`tests/uat/runner/`) or a GUI CI leg.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-9-feature-freeze.md`
+  summary: An object that is both frozen and in error reads as in error (`getStatusString` gives the error text first), so `feature_unfreeze` reports it `state: error` and never toggles it, and `frozen` lists leave it out.
+  evidence: AD-38 and mcp-tools-design §3.11 mandate one detector (`getStatusString() == "Freezed"`) and the error-first reading; a second detector (for example property read-only status) is banned. Reachable only when an object is already in error when frozen (human freeze, or a file). Needs a design decision at epic close.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-10-overhead-budget-leg.md`
+  summary: The phase-clock tests check which phase names a mutation records, not which work each phase wraps; moving `document.recompute()` into a `post_verify` block would still pass and make the budget count FreeCAD's recompute.
+  evidence: `tests/infc/test_phase_clock.py` asserts the recorded name set equals the five phases; `tests/external/test_overhead_leg.py` proves `evaluate` ignores `recompute` only on synthetic samples. A placement test needs a slow recompute (for example a feature with a known slow rebuild) and an assertion that `recompute` carries the time and `post_verify` does not. Matters once `budget_ms` is fixed (decision 52).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-10-overhead-budget-leg.md`
+  summary: validation-harness-design §3.2/§3.3 differ from the built overhead leg: the durations come from a `phase_clock` ContextVar collector (gate fingerprint timed in `confirm.gate_mutation`, not in `run_mutation`), the measurement is its own CI step (`measure_overhead.py`), not a runner step after Spin bridge, and the overhead line is printed by `verdict`/`ci-check` and not stored in each `ValidationReport` banner (`ReportBanner` has no budget field).
+  evidence: Story 14.10 review (blind lens). Installed code wins; doc correction at epic close through correct-course. Storing the line in `ReportBanner` is an additive contracts + schema change (AD-28) that no consumer needs yet.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-10b-failure-path-cap7-cache.md`
+  summary: verification-design §1.2 shows the rollback proof as `fingerprint(doc, fresh=True)` without the early stop (`expected=fp_before`, `None` to the snapshot restore), and §2.3 does not say that each shape is taken into a throwaway compound before it is serialized.
+  evidence: Story 14.10b review (blind lens). Installed code wins; doc correction at epic close through correct-course, with the 14.10 §3.2/§3.3 drift.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-14-10b-failure-path-cap7-cache.md`
+  summary: A tessellation of a cached shape (for example the GUI meshing an object when it is first shown) clears `Checked` flags on its sub-shapes, which `exportBinary` writes, so the cached entry and a fresh pass still differ there; the 14.10b fix covers only the top-shape `Free` flag that a compound user clears.
+  evidence: `tests/uat/run/2026-12-11-s14-10b-probe/d2_cause.log` (check mode): `tessellate(0.1)` changes 6 flag lines `0111000` -> `0101000` and the hash `9f7120af` -> `642c0b77`. Direction is safe (a false "changed", never a false "unchanged"). Pre-existing. A fix needs a flag-free serialization or a cache key that sees the mesh state.

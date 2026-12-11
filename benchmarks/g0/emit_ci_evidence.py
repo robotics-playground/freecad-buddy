@@ -2,9 +2,9 @@
 
 The headless CI leg calls this to write ``evidence/G0.4.<leg>.json`` carrying that leg's
 green boolean + test count. The runner's ``_ingest_g0_4`` requires the pinned roster leg
-(1.1.x) present ∧ green ∧ >=30 tests.
+(26.3) present ∧ green ∧ >=30 tests.
 
-Usage: ``python benchmarks/g0/emit_ci_evidence.py --run <id> --leg 1.1.x --green true \
+Usage: ``python benchmarks/g0/emit_ci_evidence.py --run <id> --leg 26.3 --green true \
         --tests 42``
 """
 
@@ -38,7 +38,7 @@ def emit(run_id: str, leg: str, green: bool, tests: int) -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="emit_ci_evidence.py")
     parser.add_argument("--run", dest="run_id", required=True)
-    parser.add_argument("--leg", required=True, help="matrix leg id, e.g. 1.1.x")
+    parser.add_argument("--leg", required=True, help="matrix leg id, e.g. 26.3")
     parser.add_argument("--green", required=True, help="true/false")
     parser.add_argument("--tests", type=int, required=True, help="test count for this leg")
     args = parser.parse_args(argv)

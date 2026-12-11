@@ -543,3 +543,21 @@ def test_g1_heldout_contains_only_placeholder():
         if p.is_file() and p.name not in allowed and "__pycache__" not in p.parts
     ]
     assert live == [], f"g1/heldout must contain only the sealed pair; found live files: {live}"
+
+
+def test_should_publish_the_catalog_read_only_hint_when_the_offline_profile_is_listed():
+    # Arrange
+    from freecad_buddy.adapters.mcp_server import Capabilities, registered_tools
+    from freecad_buddy.hosts.tool_catalog import tool_specs
+
+    catalog = {spec.name: not spec.mutating for spec in tool_specs()}
+    caps = Capabilities(script_exec=False)
+
+    # Act
+    tools = registered_tools(runner._offline_profile_registry(), caps)
+
+    # Assert
+    hints = {tool.name: tool.annotations.readOnlyHint for tool in tools}
+    assert hints == {name: catalog[name] for name in hints}
+    assert hints["document_open"] is False
+    assert hints["document_close"] is False

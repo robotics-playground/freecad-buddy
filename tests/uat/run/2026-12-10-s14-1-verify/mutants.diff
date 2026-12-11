@@ -1,0 +1,70 @@
+== mut/m1_noop
+diff --color -ru -x __pycache__ export/src/freecad_buddy/usecases/shim.py mut/m1_noop/src/freecad_buddy/usecases/shim.py
+--- export/src/freecad_buddy/usecases/shim.py	2026-12-10 06:04:12
++++ mut/m1_noop/src/freecad_buddy/usecases/shim.py	2026-12-10 06:08:55
+@@ -154,6 +154,9 @@
+         import FreeCAD
+ 
+         parameters = FreeCAD.ParamGet(_DOCUMENT_PARAM_PATH)
++    if True:
++        yield
++        return
+     with ExitStack() as restores:
+         # Registered one by one: the stack undoes every key already set, whichever step raises.
+         for kind, key, value in (
+== mut/m2_level_kept
+diff --color -ru -x __pycache__ export/src/freecad_buddy/usecases/shim.py mut/m2_level_kept/src/freecad_buddy/usecases/shim.py
+--- export/src/freecad_buddy/usecases/shim.py	2026-12-10 06:04:12
++++ mut/m2_level_kept/src/freecad_buddy/usecases/shim.py	2026-12-10 06:08:55
+@@ -161,7 +161,9 @@
+             ("Int", _COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL),
+             ("Bool", _SAVE_THUMBNAIL_KEY, False),
+         ):
+-            restores.callback(_set_scoped(parameters, kind, key, value))
++            undo = _set_scoped(parameters, kind, key, value)
++            if key != _COMPRESSION_LEVEL_KEY:
++                restores.callback(undo)
+         yield
+ 
+ 
+== mut/m3_thumb_kept
+diff --color -ru -x __pycache__ export/src/freecad_buddy/usecases/shim.py mut/m3_thumb_kept/src/freecad_buddy/usecases/shim.py
+--- export/src/freecad_buddy/usecases/shim.py	2026-12-10 06:04:12
++++ mut/m3_thumb_kept/src/freecad_buddy/usecases/shim.py	2026-12-10 06:08:55
+@@ -161,7 +161,9 @@
+             ("Int", _COMPRESSION_LEVEL_KEY, SNAPSHOT_COMPRESSION_LEVEL),
+             ("Bool", _SAVE_THUMBNAIL_KEY, False),
+         ):
+-            restores.callback(_set_scoped(parameters, kind, key, value))
++            undo = _set_scoped(parameters, kind, key, value)
++            if key != _SAVE_THUMBNAIL_KEY:
++                restores.callback(undo)
+         yield
+ 
+ 
+== mut/m4_preview_bare
+diff --color -ru -x __pycache__ export/src/freecad_buddy/usecases/preview.py mut/m4_preview_bare/src/freecad_buddy/usecases/preview.py
+--- export/src/freecad_buddy/usecases/preview.py	2026-12-10 06:04:12
++++ mut/m4_preview_bare/src/freecad_buddy/usecases/preview.py	2026-12-10 06:08:55
+@@ -470,8 +470,7 @@
+     gated_args_digest: str | None = None
+     try:
+         # The copy is thrown away: the fast snapshot settings apply to it as to the rollback one.
+-        with shim.snapshot_save_settings():
+-            live.saveCopy(path)
++        live.saveCopy(path)
+         # Every console message inside this block concerns the TempDoc, not the human's document.
+         with shim.notifications_muted():
+             opened = registry.document_open(path)
+== mut/m5_restore_noop
+diff --color -ru -x __pycache__ export/src/freecad_buddy/usecases/transaction.py mut/m5_restore_noop/src/freecad_buddy/usecases/transaction.py
+--- export/src/freecad_buddy/usecases/transaction.py	2026-12-10 06:04:12
++++ mut/m5_restore_noop/src/freecad_buddy/usecases/transaction.py	2026-12-10 06:08:55
+@@ -351,6 +351,7 @@
+     """
+     import FreeCAD
+ 
++    return document
+     label = document.Label
+     filename = document.FileName
+     FreeCAD.closeDocument(document.Name)

@@ -1,0 +1,224 @@
+ Image fcb-desktop:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 781B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 8.29kB done
+#2 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 1.6s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#4 CACHED
+
+#5 [context addon] load .dockerignore
+#5 transferring addon: 2B done
+#5 DONE 0.0s
+
+#6 [internal] load metadata for docker.io/trycua/cua-xfce@sha256:e188a008084e1034f5ff003e7983c58596d9c0e47adf5c34078b362aad2a57e7
+#6 DONE 1.5s
+
+#7 [internal] load .dockerignore
+#7 transferring context: 2B done
+#7 DONE 0.0s
+
+#8 [context addon] load from client
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 DONE 0.0s
+
+#10 [qt-build 1/5] FROM docker.io/trycua/cua-xfce@sha256:e188a008084e1034f5ff003e7983c58596d9c0e47adf5c34078b362aad2a57e7
+#10 resolve docker.io/trycua/cua-xfce@sha256:e188a008084e1034f5ff003e7983c58596d9c0e47adf5c34078b362aad2a57e7
+#10 resolve docker.io/trycua/cua-xfce@sha256:e188a008084e1034f5ff003e7983c58596d9c0e47adf5c34078b362aad2a57e7 0.0s done
+#10 CACHED
+
+#11 [qt-build 2/5] RUN apt-get update  && apt-get install -y --no-install-recommends       build-essential cmake ninja-build perl python3 patchelf ca-certificates curl xz-utils       pkg-config libatspi2.0-dev libdbus-1-dev libglib2.0-dev libfontconfig-dev libfreetype-dev       libharfbuzz-dev libpng-dev zlib1g-dev libicu-dev libgl-dev libegl-dev libvulkan-dev       libxkbcommon-dev libx11-dev libx11-xcb-dev libxrender-dev libxi-dev libxext-dev       libxkbcommon-x11-dev libxcb1-dev libxcb-glx0-dev libxcb-keysyms1-dev libxcb-image0-dev       libxcb-shm0-dev libxcb-icccm4-dev libxcb-sync-dev libxcb-xfixes0-dev libxcb-shape0-dev       libxcb-randr0-dev libxcb-render-util0-dev libxcb-util-dev libxcb-xinerama0-dev       libxcb-xkb-dev libxcb-cursor-dev libxcb-render0-dev libxcb-present-dev libxcb-dri3-dev       libwayland-dev libglx-dev libdrm-dev libgbm-dev  && rm -rf /var/lib/apt/lists/*
+#11 CACHED
+
+#12 [qt-build 4/5] RUN cmake -G Ninja -S /src -B /build       -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON       -DQT_BUILD_TESTS=OFF -DQT_BUILD_EXAMPLES=OFF       -DFEATURE_vulkan=ON -DFEATURE_egl=ON -DFEATURE_xcb=ON -DFEATURE_xcb_xlib=ON       -DFEATURE_xkbcommon=ON -DFEATURE_wayland=ON       -DFEATURE_accessibility_atspi_bridge=ON  && cmake --build /build --target Gui  && mkdir /out  && cp -L /build/lib/libQt6Gui.so.6.11.3 /out/libQt6Gui.so.6.11.3  && patchelf --set-rpath '$ORIGIN/.:$ORIGIN' /out/libQt6Gui.so.6.11.3  && strip --strip-unneeded /out/libQt6Gui.so.6.11.3
+#12 CACHED
+
+#13 [qt-build 3/5] RUN curl -fsSL -o /tmp/qtbase.tar.xz       "https://download.qt.io/archive/qt/6.11/6.11.3/submodules/qtbase-everywhere-src-6.11.3.tar.xz"  && echo "46de0710b594945a5d446ae44354daa386141c6903c53781b2ca547bc62f8f8f  /tmp/qtbase.tar.xz" | sha256sum -c -  && mkdir /src  && tar -xJf /tmp/qtbase.tar.xz -C /src --strip-components=1  && rm /tmp/qtbase.tar.xz
+#13 CACHED
+
+#14 [qt-build 5/5] RUN cmake --build /build --target XcbQpaPrivate  && cp -L /build/lib/libQt6XcbQpa.so.6.11.3 /out/libQt6XcbQpa.so.6.11.3  && patchelf --set-rpath '$ORIGIN/.:$ORIGIN' /out/libQt6XcbQpa.so.6.11.3  && strip --strip-unneeded /out/libQt6XcbQpa.so.6.11.3
+#14 CACHED
+
+#9 [internal] load build context
+#9 transferring context: 47.34kB done
+#9 DONE 0.1s
+
+#8 [context addon] load from client
+#8 transferring addon: 544.85kB done
+#8 DONE 0.1s
+
+#15 [stage-1  2/15] RUN apt-get update  && apt-get install -y --no-install-recommends at-spi2-core libgl1 libglu1-mesa libegl1 libopengl0  && rm -rf /var/lib/apt/lists/*
+#15 0.650 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#15 0.763 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#15 0.789 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#15 1.274 Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+#15 1.930 Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+#15 2.037 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [391 kB]
+#15 2.811 Fetched 9429 kB in 2s (3919 kB/s)
+#15 2.811 Reading package lists...
+#15 3.259 Reading package lists...
+#15 3.595 Building dependency tree...
+#15 3.680 Reading state information...
+#15 3.854 at-spi2-core is already the newest version (2.46.0-5).
+#15 3.854 at-spi2-core set to manually installed.
+#15 3.854 libgl1 is already the newest version (1.6.0-1).
+#15 3.854 libgl1 set to manually installed.
+#15 3.854 libglu1-mesa is already the newest version (9.0.2-1.1).
+#15 3.854 libegl1 is already the newest version (1.6.0-1).
+#15 3.854 libegl1 set to manually installed.
+#15 3.854 libopengl0 is already the newest version (1.6.0-1).
+#15 3.854 libopengl0 set to manually installed.
+#15 3.854 The following packages were automatically installed and are no longer required:
+#15 3.854   gnome-accessibility-themes gnome-themes-extra gnome-themes-extra-data
+#15 3.854   gtk2-engines-pixbuf libayatana-ido3-0.4-0 libayatana-indicator3-7
+#15 3.854   libdbus-glib-1-2 liblightdm-gobject-1-0 lightdm lightdm-gtk-greeter
+#15 3.854 Use 'apt autoremove' to remove them.
+#15 3.876 0 upgraded, 0 newly installed, 0 to remove and 126 not upgraded.
+#15 DONE 4.0s
+
+#16 [stage-1  3/15] RUN curl -fsSL -o /tmp/freecad.AppImage       "https://github.com/FreeCAD/FreeCAD/releases/download/26.3/FreeCAD_26.3-Linux-x86_64.AppImage"  && echo "e2028091b1e4168ce75f62f49e9a6694932f7865911a712efed1368ee96c39b2  /tmp/freecad.AppImage" | sha256sum -c -  && chmod +x /tmp/freecad.AppImage  && cd /opt && /tmp/freecad.AppImage --appimage-extract >/dev/null  && mv /opt/squashfs-root /opt/freecad  && chmod -R a+rX /opt/freecad  && rm /tmp/freecad.AppImage
+#16 52.25 /tmp/freecad.AppImage: OK
+#16 DONE 63.8s
+
+#17 [stage-1  4/15] COPY --from=qt-build /out/ /tmp/qt-out/
+#17 DONE 0.3s
+
+#18 [stage-1  5/15] COPY --chmod=0755 swap-qt-gui.sh /tmp/swap-qt-gui.sh
+#18 DONE 0.1s
+
+#19 [stage-1  6/15] RUN /tmp/swap-qt-gui.sh /tmp/qt-out/libQt6Gui.so.6.11.3 /opt/freecad/usr/lib /opt/qt-original  && /tmp/swap-qt-gui.sh /tmp/qt-out/libQt6XcbQpa.so.6.11.3 /opt/freecad/usr/lib /opt/qt-original  && rm -r /tmp/qt-out /tmp/swap-qt-gui.sh
+#19 0.537 swap-qt-gui: exported symbols original=9443 new=9526
+#19 0.560 swap-qt-gui: version tags original=[NonQt Qt_6 Qt_6_PRIVATE_API libQt6Gui.so.6 ] new=[NonQt Qt_6 Qt_6_PRIVATE_API libQt6Gui.so.6 ]
+#19 0.806 swap-qt-gui: exported symbols original=449 new=454
+#19 0.827 swap-qt-gui: version tags original=[] new=[]
+#19 DONE 0.9s
+
+#20 [stage-1  7/15] COPY requirements-site.txt /tmp/requirements-site.txt
+#20 DONE 0.1s
+
+#21 [stage-1  8/15] RUN /opt/freecad/AppRun python -m pip install --no-cache-dir --require-hashes --no-deps       --target /opt/fcb-site -r /tmp/requirements-site.txt  && rm /tmp/requirements-site.txt
+#21 1.656 Ignoring colorama: markers 'sys_platform == "win32"' don't match your environment
+#21 1.656 Ignoring pywin32: markers 'sys_platform == "win32"' don't match your environment
+#21 2.134 Collecting annotated-types==0.7.0 (from -r /tmp/requirements-site.txt (line 5))
+#21 2.693   Downloading annotated_types-0.7.0-py3-none-any.whl (13 kB)
+#21 2.862 Collecting anyio==4.14.2 (from -r /tmp/requirements-site.txt (line 9))
+#21 2.979   Downloading anyio-4.14.2-py3-none-any.whl (125 kB)
+#21 3.335 Collecting attrs==26.1.0 (from -r /tmp/requirements-site.txt (line 17))
+#21 3.451   Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#21 3.621 Collecting certifi==2026.6.17 (from -r /tmp/requirements-site.txt (line 23))
+#21 3.742   Downloading certifi-2026.6.17-py3-none-any.whl (133 kB)
+#21 4.223 Collecting cffi==2.1.0 (from -r /tmp/requirements-site.txt (line 29))
+#21 4.343   Downloading cffi-2.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#21 4.515 Collecting click==8.4.2 (from -r /tmp/requirements-site.txt (line 119))
+#21 4.633   Downloading click-8.4.2-py3-none-any.whl (119 kB)
+#21 5.020 Collecting cryptography==49.0.0 (from -r /tmp/requirements-site.txt (line 127))
+#21 5.137   Downloading cryptography-49.0.0-cp311-abi3-manylinux_2_34_x86_64.whl (4.7 MB)
+#21 5.739      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 8.0 MB/s  0:00:00
+#21 5.883 Collecting h11==0.16.0 (from -r /tmp/requirements-site.txt (line 175))
+#21 6.001   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#21 6.132 Collecting httpcore==1.0.9 (from -r /tmp/requirements-site.txt (line 181))
+#21 6.248   Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#21 6.385 Collecting httpx==0.28.1 (from -r /tmp/requirements-site.txt (line 185))
+#21 6.503   Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#21 6.636 Collecting httpx-sse==0.4.3 (from -r /tmp/requirements-site.txt (line 189))
+#21 6.754   Downloading httpx_sse-0.4.3-py3-none-any.whl (9.0 kB)
+#21 6.879 Collecting idna==3.18 (from -r /tmp/requirements-site.txt (line 193))
+#21 6.996   Downloading idna-3.18-py3-none-any.whl (65 kB)
+#21 7.139 Collecting jsonschema==4.26.0 (from -r /tmp/requirements-site.txt (line 199))
+#21 7.261   Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#21 7.386 Collecting jsonschema-specifications==2025.9.1 (from -r /tmp/requirements-site.txt (line 203))
+#21 7.501   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#21 7.622 Collecting lib3mf==2.5.0 (from -r /tmp/requirements-site.txt (line 207))
+#21 7.743   Downloading lib3mf-2.5.0-py3-none-manylinux2014_x86_64.whl (1.6 MB)
+#21 7.849      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 16.3 MB/s  0:00:00
+#21 7.976 Collecting mcp==1.28.1 (from -r /tmp/requirements-site.txt (line 212))
+#21 8.095   Downloading mcp-1.28.1-py3-none-any.whl (222 kB)
+#21 8.235 Collecting pycparser==3.0 (from -r /tmp/requirements-site.txt (line 216))
+#21 8.357   Downloading pycparser-3.0-py3-none-any.whl (48 kB)
+#21 8.565 Collecting pydantic==2.13.4 (from -r /tmp/requirements-site.txt (line 220))
+#21 8.683   Downloading pydantic-2.13.4-py3-none-any.whl (472 kB)
+#21 9.343 Collecting pydantic-core==2.46.4 (from -r /tmp/requirements-site.txt (line 226))
+#21 9.470   Downloading pydantic_core-2.46.4-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.1 MB)
+#21 9.580      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 19.9 MB/s  0:00:00
+#21 9.714 Collecting pydantic-settings==2.14.2 (from -r /tmp/requirements-site.txt (line 320))
+#21 9.834   Downloading pydantic_settings-2.14.2-py3-none-any.whl (61 kB)
+#21 9.972 Collecting pyjwt==2.13.0 (from -r /tmp/requirements-site.txt (line 324))
+#21 10.09   Downloading pyjwt-2.13.0-py3-none-any.whl (31 kB)
+#21 10.22 Collecting python-dotenv==1.2.2 (from -r /tmp/requirements-site.txt (line 328))
+#21 10.34   Downloading python_dotenv-1.2.2-py3-none-any.whl (22 kB)
+#21 10.47 Collecting python-multipart==0.0.32 (from -r /tmp/requirements-site.txt (line 332))
+#21 10.59   Downloading python_multipart-0.0.32-py3-none-any.whl (30 kB)
+#21 10.72 Collecting referencing==0.37.0 (from -r /tmp/requirements-site.txt (line 353))
+#21 10.84   Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#21 11.14 Collecting rpds-py==2026.6.3 (from -r /tmp/requirements-site.txt (line 359))
+#21 11.25   Downloading rpds_py-2026.6.3-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (365 kB)
+#21 11.39 Collecting sse-starlette==3.4.6 (from -r /tmp/requirements-site.txt (line 479))
+#21 11.51   Downloading sse_starlette-3.4.6-py3-none-any.whl (16 kB)
+#21 11.65 Collecting starlette==1.3.1 (from -r /tmp/requirements-site.txt (line 483))
+#21 11.76   Downloading starlette-1.3.1-py3-none-any.whl (73 kB)
+#21 11.94 Collecting trimesh==4.12.2 (from -r /tmp/requirements-site.txt (line 489))
+#21 12.06   Downloading trimesh-4.12.2-py3-none-any.whl (741 kB)
+#21 12.10      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 741.0/741.0 kB 20.7 MB/s  0:00:00
+#21 12.23 Collecting typing-extensions==4.16.0 (from -r /tmp/requirements-site.txt (line 493))
+#21 12.36   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#21 12.48 Collecting typing-inspection==0.4.2 (from -r /tmp/requirements-site.txt (line 504))
+#21 12.60   Downloading typing_inspection-0.4.2-py3-none-any.whl (14 kB)
+#21 12.73 Collecting uvicorn==0.51.0 (from -r /tmp/requirements-site.txt (line 511))
+#21 12.85   Downloading uvicorn-0.51.0-py3-none-any.whl (73 kB)
+#21 12.92 Installing collected packages: lib3mf, uvicorn, typing-inspection, typing-extensions, trimesh, starlette, sse-starlette, rpds-py, referencing, python-multipart, python-dotenv, pyjwt, pydantic-settings, pydantic-core, pydantic, pycparser, mcp, jsonschema-specifications, jsonschema, idna, httpx-sse, httpx, httpcore, h11, cryptography, click, cffi, certifi, attrs, anyio, annotated-types
+#21 14.18 
+#21 14.18 Successfully installed annotated-types-0.7.0 anyio-4.14.2 attrs-26.1.0 certifi-2026.6.17 cffi-2.1.0 click-8.4.2 cryptography-49.0.0 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 httpx-sse-0.4.3 idna-3.18 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 lib3mf-2.5.0 mcp-1.28.1 pycparser-3.0 pydantic-2.13.4 pydantic-core-2.46.4 pydantic-settings-2.14.2 pyjwt-2.13.0 python-dotenv-1.2.2 python-multipart-0.0.32 referencing-0.37.0 rpds-py-2026.6.3 sse-starlette-3.4.6 starlette-1.3.1 trimesh-4.12.2 typing-extensions-4.16.0 typing-inspection-0.4.2 uvicorn-0.51.0
+#21 14.18 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#21 DONE 14.7s
+
+#22 [stage-1  9/15] RUN curl -fsSL -o /tmp/cua-driver.tar.gz       "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.28.1/cua-driver-rs-0.28.1-linux-x86_64-binary.tar.gz"  && echo "71aa92533de90a68a0a2af930243f1770d23e45b896b57d67a1763da4bfaeaf7  /tmp/cua-driver.tar.gz" | sha256sum -c -  && mkdir -p /opt/cua-driver  && tar -xzf /tmp/cua-driver.tar.gz -C /opt/cua-driver cua-driver cua-cursor-theme  && ln -sf /opt/cua-driver/cua-driver /usr/local/bin/cua-driver  && rm /tmp/cua-driver.tar.gz
+#22 3.331 /tmp/cua-driver.tar.gz: OK
+#22 DONE 4.0s
+
+#23 [stage-1 10/15] COPY --chmod=0755 bin/ /usr/local/bin/
+#23 DONE 0.1s
+
+#24 [stage-1 11/15] COPY supervisor/ /etc/supervisor/conf.d/
+#24 DONE 0.1s
+
+#25 [stage-1 12/15] COPY applications/fcb-freecad.desktop /usr/share/applications/fcb-freecad.desktop
+#25 DONE 0.1s
+
+#26 [stage-1 13/15] COPY --chown=cua:cua --chmod=0755 applications/fcb-freecad.desktop /home/cua/Desktop/fcb-freecad.desktop
+#26 DONE 0.1s
+
+#27 [stage-1 14/15] COPY --from=addon --chown=cua:cua . /tmp/FreeCADBuddy/
+#27 DONE 0.3s
+
+#28 [stage-1 15/15] RUN test -n "$(ls /tmp/FreeCADBuddy/wheels/*.whl)"  && moddir="$(fcb-freecad userdir)/Mod"  && mkdir -p "$moddir"  && mv /tmp/FreeCADBuddy "$moddir/FreeCADBuddy"  && test -f "$moddir/FreeCADBuddy/InitGui.py"  && /usr/local/bin/cua-driver telemetry disable
+#28 0.624 Telemetry disabled. The local installation ID was retained; run `cua-driver telemetry reset-id` to erase it.
+#28 DONE 0.6s
+
+#29 exporting to image
+#29 exporting layers
+#29 exporting layers 51.5s done
+#29 exporting manifest sha256:8e0fe349b3da94e5afd066ae936f2a3352ab5a540f0d93a749ba3fab0673d8a3 0.0s done
+#29 exporting config sha256:cf393d5ae5500e1d39bd615b2fb70efaecf5ae68afba39668166ec2db9bf2819 0.0s done
+#29 exporting attestation manifest sha256:359d776283c471a4e5606da602611f864d16e59bf7e6610278d28d7b53219d4b 0.0s done
+#29 exporting manifest list sha256:49590348d18b0ae78e96592d25fac5ae5e9963470efa621d58c933b7635fb4c3 0.0s done
+#29 naming to docker.io/library/fcb-desktop:local
+#29 naming to docker.io/library/fcb-desktop:local 0.0s done
+#29 DONE 51.7s
+
+#30 resolving provenance for metadata file
+#30 DONE 0.1s
+ Image fcb-desktop:local Built 
+ Container fcb-desktop Recreate 
+ Container fcb-desktop Recreated 
+ Container fcb-desktop Starting 
+ Container fcb-desktop Started 
+rc=0

@@ -1,0 +1,8 @@
+{"seconds": 116.85, "status": "OK", "settle_s": 0.31}
+{"mode": "unfrozen", "target": 0.5, "seconds": 102.48, "status": "OK", "detail": "null", "fuse_rebuilt": true, "changed_n": 6, "frozen": [], "settle_s": 0.1}
+{"mode": "unfrozen", "target": 0.7, "seconds": 97.25, "status": "OK", "detail": "null", "fuse_rebuilt": true, "changed_n": 6, "frozen": [], "settle_s": 0.09}
+{"mode": "unfrozen", "target": 0.5, "seconds": 95.03, "status": "OK", "detail": "null", "fuse_rebuilt": true, "changed_n": 6, "frozen": [], "settle_s": 0.15}
+{"mode": "frozen", "target": 0.5, "seconds": 5.14, "status": "OK", "detail": "null", "fuse_rebuilt": false, "changed_n": 0, "frozen": ["sherpa_core_with_deck"], "settle_s": 0.07}
+{"mode": "frozen", "target": 0.7, "seconds": 5.16, "status": "OK", "detail": "null", "fuse_rebuilt": false, "changed_n": 4, "frozen": ["sherpa_core_with_deck"], "settle_s": 0.07}
+{"mode": "frozen", "target": 0.5, "seconds": 6.07, "status": "OK", "detail": "null", "fuse_rebuilt": false, "changed_n": 4, "frozen": ["sherpa_core_with_deck"], "settle_s": 0.09}
+{"path": "/tmp/fcb-1410b/cap7/time2.FCStd", "n": 3, "param": "right_fin_round_radius", "base_value": 0.5, "warm_up": {"seconds": 116.85, "status": "OK", "settle_s": 0.31}, "freeze": {"seconds": 0.27, "status": "OK"}, "median_unfrozen": 97.25, "ok_unfrozen": 3, "median_frozen": 5.16, "ok_frozen": 3, "ratio": 0.05305912596401029, "frozen_fuse_rebuilt": false}

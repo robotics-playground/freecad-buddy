@@ -24,11 +24,13 @@ versions "$original" >/tmp/versions-original.txt
 versions "$new" >/tmp/versions-new.txt
 echo "swap-qt-gui: exported symbols original=$(wc -l </tmp/exports-original.txt) new=$(wc -l </tmp/exports-new.txt)"
 echo "swap-qt-gui: version tags original=[$(tr '\n' ' ' </tmp/versions-original.txt)] new=[$(tr '\n' ' ' </tmp/versions-new.txt)]"
-# The original, built by conda-forge against FreeType 2.13, exports two COLRv1 colour-glyph methods
-# of QFontEngineFT that Debian's FreeType 2.12 cannot compile, plus the toolchain stubs _init and
-# _fini. Measured on the AppImage (1980 ELF files under /opt/freecad, `nm -D --undefined-only`):
-# no file imports any of these four names. Any other missing symbol stops the build.
-allowed='^(_init(@@Qt_6)?|_fini(@@Qt_6)?|_ZNK13QFontEngineFT13traverseColr1E16FT_Opaque_Paint_PNS_14Colr1PaintInfoE@@Qt_6_PRIVATE_API|_ZNK13QFontEngineFT15loadColrv1GlyphEPNS_9QGlyphSetEPN11QFontEngine5GlyphEjRK6QColorb@@Qt_6_PRIVATE_API)$'
+# The original, built by conda-forge against FreeType 2.13 and Vulkan headers 1.4, exports two COLRv1
+# colour-glyph methods of QFontEngineFT that Debian's FreeType 2.12 cannot compile, 19 methods of
+# QVulkanDeviceFunctions that wrap Vulkan 1.4 entry points missing from Debian's Vulkan headers 1.3,
+# plus the toolchain stubs _init and _fini. Measured on the AppImage of FreeCAD 26.3 (every .so
+# under /opt/freecad, shared libraries and executables, `readelf --dyn-syms`): no file imports any of these names. Any other missing
+# symbol stops the build.
+allowed='^(_init(@@Qt_6)?|_fini(@@Qt_6)?|_ZNK13QFontEngineFT13traverseColr1E16FT_Opaque_Paint_P4QSetISt4pairIPhhEE6QColorP9FT_Color_tP23QColrPaintGraphRenderer@@Qt_6_PRIVATE_API|_ZNK13QFontEngineFT15loadColrv1GlyphEPNS_9QGlyphSetEPN11QFontEngine5GlyphEjRK6QColorb@@Qt_6_PRIVATE_API|_ZN22QVulkanDeviceFunctions[0-9]+(vkMapMemory2|vkUnmapMemory2|vkCopyImageToImage|vkCmdPushConstants2|vkCmdSetLineStipple|vkCopyImageToMemory|vkCopyMemoryToImage|vkCmdBindIndexBuffer2|vkCmdPushDescriptorSet|vkCmdPushDescriptorSet2|vkTransitionImageLayout|vkCmdBindDescriptorSets2|vkGetImageSubresourceLayout2|vkGetRenderingAreaGranularity|vkGetDeviceImageSubresourceLayout|vkCmdPushDescriptorSetWithTemplate|vkCmdPushDescriptorSetWithTemplate2|vkCmdSetRenderingAttachmentLocations|vkCmdSetRenderingInputAttachmentIndices)E[A-Za-z0-9_]+@@Qt_6_PRIVATE_API)$'
 # grep exits 1 when every line is allowed; any other failure (a bad pattern) must stop the build.
 missing="$(comm -23 /tmp/exports-original.txt /tmp/exports-new.txt | { grep -v -E "$allowed" || [ $? -eq 1 ]; })"
 if [ -n "$missing" ]; then

@@ -1,0 +1,44 @@
+{"event": "installed", "t": 153180.419, "wall": "10:27:19"}
+{"fn": "phase:gate_fingerprint", "event": "start", "t": 153181.0078, "wall": "10:27:19"}
+{"fn": "fingerprint", "fresh": false, "doc": "after2", "event": "start", "t": 153181.008, "wall": "10:27:19"}
+{"fn": "fingerprint", "entries": 89, "nulls": [], "digest": "f96381ed0504", "event": "end", "t": 153181.0139, "wall": "10:27:19"}
+{"fn": "phase:gate_fingerprint", "event": "end", "t": 153181.014, "wall": "10:27:19"}
+{"fn": "phase:snapshot", "event": "start", "t": 153181.0145, "wall": "10:27:19"}
+{"fn": "snapshot_references", "event": "start", "t": 153181.0145, "wall": "10:27:19"}
+{"fn": "snapshot_references", "event": "end", "t": 153181.1156, "wall": "10:27:19"}
+{"fn": "phase:snapshot", "event": "end", "t": 153184.4989, "wall": "10:27:23"}
+{"fn": "_capture_gui", "event": "start", "t": 153184.5, "wall": "10:27:23"}
+{"fn": "_capture_gui", "event": "end", "t": 153184.5519, "wall": "10:27:23"}
+{"fn": "recompute_and_verify", "touched_n": 1, "touched": ["sensor_parameters"], "seat_plug": {"null": false, "state": ["Up-to-date"]}, "event": "start", "t": 153184.5606, "wall": "10:27:23"}
+{"fn": "phase:post_verify", "event": "start", "t": 153184.5609, "wall": "10:27:23"}
+{"fn": "snapshot_references", "event": "start", "t": 153184.5612, "wall": "10:27:23"}
+{"fn": "snapshot_references", "event": "end", "t": 153184.5624, "wall": "10:27:23"}
+{"fn": "phase:post_verify", "event": "end", "t": 153184.5625, "wall": "10:27:23"}
+{"fn": "phase:recompute", "event": "start", "t": 153184.5625, "wall": "10:27:23"}
+{"fn": "phase:recompute", "event": "end", "t": 153254.2355, "wall": "10:28:33"}
+{"fn": "phase:post_verify", "event": "start", "t": 153254.2373, "wall": "10:28:33"}
+{"fn": "post_verify", "event": "start", "t": 153254.239, "wall": "10:28:33"}
+{"fn": "audit_references", "event": "start", "t": 153254.2421, "wall": "10:28:33"}
+{"fn": "snapshot_references", "event": "start", "t": 153254.2423, "wall": "10:28:33"}
+{"fn": "snapshot_references", "event": "end", "t": 153254.3273, "wall": "10:28:33"}
+{"fn": "audit_references", "event": "end", "t": 153254.3396, "wall": "10:28:33"}
+{"fn": "post_verify", "event": "end", "t": 153254.3397, "wall": "10:28:33"}
+{"fn": "phase:post_verify", "event": "end", "t": 153254.3398, "wall": "10:28:33"}
+{"fn": "recompute_and_verify", "event": "end", "t": 153254.3398, "wall": "10:28:33"}
+{"fn": "close_pending_transaction", "event": "start", "t": 153263.9045, "wall": "10:28:42"}
+{"fn": "close_pending_transaction", "event": "end", "t": 153263.9092, "wall": "10:28:42"}
+{"fn": "_prove_rollback", "touched_n": 3, "touched": ["merger_head", "print_layout", "seat_plug"], "seat_plug": {"null": false, "state": ["Touched", "Invalid"]}, "event": "start", "t": 153338.0284, "wall": "10:29:56"}
+{"fn": "fingerprint", "fresh": true, "doc": "after2", "event": "start", "t": 153338.0292, "wall": "10:29:56"}
+{"fn": "fingerprint", "stopped_early": true, "event": "end", "t": 153338.192, "wall": "10:29:57"}
+{"fn": "_restore_from_snapshot", "touched_n": 3, "touched": ["merger_head", "print_layout", "seat_plug"], "seat_plug": {"null": false, "state": ["Touched", "Invalid"]}, "event": "start", "t": 153338.193, "wall": "10:29:57"}
+{"fn": "_restore_from_snapshot", "event": "end", "t": 153348.8192, "wall": "10:30:07"}
+{"touched_n": 0, "touched": [], "seat_plug": {"null": false, "state": ["Up-to-date"]}, "event": "restored_state", "t": 153348.8243, "wall": "10:30:07"}
+{"fn": "fingerprint", "fresh": true, "doc": "after2", "event": "start", "t": 153348.8259, "wall": "10:30:07"}
+{"fn": "fingerprint", "entries": 89, "nulls": [], "digest": "829654d1488c", "massprops_changed_vs_first": [], "event": "end", "t": 153387.161, "wall": "10:30:46"}
+{"fn": "_prove_rollback", "event": "end", "t": 153387.1702, "wall": "10:30:46"}
+{"fn": "_delete_snapshot", "event": "start", "t": 153387.1737, "wall": "10:30:46"}
+{"fn": "_delete_snapshot", "event": "end", "t": 153387.1794, "wall": "10:30:46"}
+{"fn": "_restore_gui", "event": "start", "t": 153387.1825, "wall": "10:30:46"}
+{"fn": "_restore_gui", "event": "end", "t": 153387.1975, "wall": "10:30:46"}
+{"fn": "_audit_after", "event": "start", "t": 153387.2007, "wall": "10:30:46"}
+{"fn": "_audit_after", "event": "end", "t": 153387.2054, "wall": "10:30:46"}

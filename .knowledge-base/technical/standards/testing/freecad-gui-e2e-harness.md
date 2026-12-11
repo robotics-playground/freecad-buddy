@@ -25,7 +25,7 @@ the container as follows:
 | 3a. Scripted runner and watchdog | `docker exec -u cua fcb-desktop fcb-py /repo/tests/uat/runner/run.py <scenarios> --out /repo/tests/uat/run/<run>/runner` and `... fcb-py /repo/scripts/automation/uat_watchdog.py --pid <freecad pid>`. Stop the container FreeCAD first; the runner starts its own with a temporary `-u`/`-s` profile and the probe (`tests/uat/runner/README.md`). |
 | 4. Change and measure | MCP server `freecad-buddy-docker`: the cache proxy `scripts/automation/mcp_cache_proxy.py` in front of `http://127.0.0.1:18765/mcp` (entry in `tests/close-loop/README.md`). |
 | 5. Visual check | `get_window_state` with `screenshot_out_file`, then `docker cp fcb-desktop:<file> <run evidence dir>`, then `Read` it. Compare only with captures from the same image: the container renders with Mesa software OpenGL and Linux fonts. |
-| 6. Prove the code ran | `addon.log` is `/home/cua/.local/share/FreeCAD/v1-1/freecad-buddy/addon.log` in the container. The installed addon is `/home/cua/.local/share/FreeCAD/v1-1/Mod/FreeCADBuddy/`. |
+| 6. Prove the code ran | `addon.log` is `/home/cua/.local/share/FreeCAD/v26-3/freecad-buddy/addon.log` in the container. The installed addon is `/home/cua/.local/share/FreeCAD/v26-3/Mod/FreeCADBuddy/`. |
 | 7. Shut down | Close the documents over MCP, then `docker exec -u cua fcb-desktop fcb-freecad stop`. Done when it prints `stopped` (not a kill) and `fcb-freecad status` shows no pid. |
 
 The headless sweeps (`run_mcp_e2e.py`, `run_mcp_edge_cases.py`) run the H1 host in the container too, started from the host `uv` env through `docker exec -i`; no conda env and no host FreeCAD is involved.
@@ -41,13 +41,13 @@ the host, not for UAT.
 | Tool | Path | Role |
 |------|------|------|
 | `cua-driver` CLI | on `PATH` | launch, UIA click, menu, window screenshot |
-| `launch.json` | `_automation/uat/launch.json` | `{"path": "C:\\Program Files\\FreeCAD 1.1\\bin\\freecad.exe"}` |
+| `launch.json` | `_automation/uat/launch.json` | `{"path": "C:\\Program Files\\FreeCAD 26.3\\bin\\freecad.exe"}` |
 | Launch helper | `tests/uat/run/2026-10-03-01/evidence/launch.sh` | launch, wait for `:8765`, print pid, window id, new `addon.log` lines |
 | Launch with environment | `_automation/uat/launch_env.sh <tag> "<set statements>"` | same as the launch helper, but `cua-driver` starts `cmd.exe`, which sets the variables and starts FreeCAD |
 | Smoke script | `tests/uat/run/2026-10-03-01/evidence/e2e.py` | 13-check mutation, measure, export, screenshot run over `:8765` |
 | One tool call | `_automation/uat/fcb.py <tool> '<json>'` or `--batch file.json` | ad hoc MCP call over HTTP |
 | Close all docs | `_automation/uat/close_all.py` | close every open document in one session |
-| Logs | `%APPDATA%\FreeCAD\v1-1\freecad-buddy\addon.log`, `mcp-proxy.log`, `provision.log` | bridge start, operator settings, venv provisioning, proxy spawn, errors |
+| Logs | `%APPDATA%\FreeCAD\v26-3\freecad-buddy\addon.log`, `mcp-proxy.log`, `provision.log` | bridge start, operator settings, venv provisioning, proxy spawn, errors |
 
 `_automation/` is gitignored: the `_automation/uat/` files exist only in a working checkout, not
 in a fresh clone. The two `tests/uat/run/2026-10-03-01/evidence/` scripts are committed.
@@ -69,7 +69,7 @@ cua-driver status                                                               
 ```
 
 ```powershell
-Get-Item "$env:APPDATA\FreeCAD\v1-1\Mod\FreeCADBuddy\freecad_buddy" | Select-Object LinkType, Target
+Get-Item "$env:APPDATA\FreeCAD\v26-3\Mod\FreeCADBuddy\freecad_buddy" | Select-Object LinkType, Target
 ```
 
 Start the `cua-driver` daemon from the agent shell, not from an elevated shell or a scheduled
@@ -103,11 +103,11 @@ Record `git status` to compare at the end.
 
 **Profile.** Every FreeCAD that a test starts, GUI or `FreeCADCmd`, gets its own profile:
 `-u <temp>\user.cfg -s <temp>\system.cfg`. FreeCAD writes both files when it exits. A launch
-without them rewrites the developer's `%APPDATA%\FreeCAD\v1-1\user.cfg` and `system.cfg`, and no
+without them rewrites the developer's `%APPDATA%\FreeCAD\v26-3\user.cfg` and `system.cfg`, and no
 copy of the old file is kept. A Python process that runs `import FreeCAD` has no FreeCAD command
 line: set `FREECAD_USER_HOME` to a temp directory before the import. A temporary profile also
 starts the bridge with its default preferences. It does not move the user app data folder:
-`addon.log` and the default audit log still go to `%APPDATA%\FreeCAD\v1-1\`. Record the
+`addon.log` and the default audit log still go to `%APPDATA%\FreeCAD\v26-3\`. Record the
 SHA-256 of the developer `user.cfg` before and after the run; a changed hash is a run defect.
 
 Choose the mutation approval posture first. Two controls set it. The bridge reads both once, at
@@ -139,7 +139,7 @@ against its token in both postures: a stale, expired or forged `preview_id` is r
   `set VAR=value&& set VAR2=value2`, with no space before `&&`: `cmd` keeps that space as part
   of the value.
 - The audit log goes to the **Audit log file** preference, else to
-  `%APPDATA%\FreeCAD\v1-1\freecad-buddy\audit.jsonl`. `FREECAD_BUDDY_AUDIT_LOG`, set the same
+  `%APPDATA%\FreeCAD\v26-3\freecad-buddy\audit.jsonl`. `FREECAD_BUDDY_AUDIT_LOG`, set the same
   way as above, wins over both.
 
 **Check:** the new `addon.log` lines include one `operator settings:` line. It gives each
@@ -279,14 +279,14 @@ FreeCAD it pinned is gone; if it is still listed, stop it with `Stop-Process -Id
 |------|--------|------|-----------------|
 | Junction (dev) | `Mod\FreeCADBuddy\freecad_buddy` → `<repo>\src\freecad_buddy` | every source edit | walk from `bootstrap.py` to the repo `.venv` |
 | Built copy | real copy of `dist/addon` | testing the packaged addon | `repo-root.txt` marker written by `scripts/build_addon.py` |
-| Release zip | `FreeCADBuddy-<ver>.zip` extracted into `Mod\` (no marker, wheel in `wheels\`) | testing a release install | managed venv `%APPDATA%\FreeCAD\v1-1\FreeCADBuddy\venv`; on first start `uv` provisions it on a background thread (`provision.log`), then the proxy spawns |
+| Release zip | `FreeCADBuddy-<ver>.zip` extracted into `Mod\` (no marker, wheel in `wheels\`) | testing a release install | managed venv `%APPDATA%\FreeCAD\v26-3\FreeCADBuddy\venv`; on first start `uv` provisions it on a background thread (`provision.log`), then the proxy spawns |
 
 Switch to a built copy:
 
 ```powershell
 uv run python scripts/build_addon.py
-Move-Item "$env:APPDATA\FreeCAD\v1-1\Mod\FreeCADBuddy" "$env:APPDATA\FreeCAD\v1-1\FreeCADBuddy.harness-backup"
-Copy-Item dist\addon "$env:APPDATA\FreeCAD\v1-1\Mod\FreeCADBuddy" -Recurse
+Move-Item "$env:APPDATA\FreeCAD\v26-3\Mod\FreeCADBuddy" "$env:APPDATA\FreeCAD\v26-3\FreeCADBuddy.harness-backup"
+Copy-Item dist\addon "$env:APPDATA\FreeCAD\v26-3\Mod\FreeCADBuddy" -Recurse
 ```
 
 Switch to a release install the same way: build it with
@@ -301,7 +301,7 @@ backup there wins the `freecad_buddy` import.
 Restore the junction:
 
 1. Confirm the copy holds no reparse point:
-   `Get-ChildItem "$env:APPDATA\FreeCAD\v1-1\Mod\FreeCADBuddy" -Recurse -Force -Attributes ReparsePoint`
+   `Get-ChildItem "$env:APPDATA\FreeCAD\v26-3\Mod\FreeCADBuddy" -Recurse -Force -Attributes ReparsePoint`
    returns nothing.
 2. Delete the copy, then move the backup back.
 3. Confirm `freecad_buddy` is a `Junction` to `src\freecad_buddy`.

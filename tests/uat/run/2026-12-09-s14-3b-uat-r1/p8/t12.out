@@ -1,0 +1,12 @@
+OK
+shot tc-08-12-before.png
+t0 2026-12-09T18:36:11.351390+00:00 expires 2026-12-09T18:51:11.861650+00:00 900.51026
+apply OK
+12 spent-not-expired  | confirm.preview_id has already authorized a mutation; re-run preview_dry_run | st=INVALID_INPUT
+wait 904.786548
+12 expired  | confirm.preview_id has expired; re-run preview_dry_run | st=INVALID_INPUT
+['v [BODY] Probe']
+12 probe3 OK
+OK
+shot tc-08-12-after.png
+DONE

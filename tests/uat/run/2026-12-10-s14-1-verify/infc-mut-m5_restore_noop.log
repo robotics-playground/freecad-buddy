@@ -1,0 +1,164 @@
+SRC /repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m5_restore_noop/src/freecad_buddy/__init__.py
+BadPad: No object linked
+BadPad: No object linked
+BadPad: No object linked
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+BadExtrude: No object linked
+Fillet: BRep_API: command not done
+Fillet: BRep_API: command not done
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+Bin======================================================================
+FAIL: test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties (infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m5_restore_noop/tests/infc/test_mutation_protocol.py", line 307, in test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties
+    self.assertNotEqual(fingerprint(document)["digest"], before["digest"])
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '299a0142c798aeff0958a4c1f30ef7291184cc2fc0af66b6081ac3d2f94618dd' == '299a0142c798aeff0958a4c1f30ef7291184cc2fc0af66b6081ac3d2f94618dd'
+
+======================================================================
+FAIL: test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path (infc.test_mutation_protocol.RollbackProofTest.test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m5_restore_noop/tests/infc/test_mutation_protocol.py", line 207, in test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path
+    self.assertIsNot(document, self.document, "no snapshot restore ran")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly identical: <Document 'mutation_protocol' (mutation_protocol) > : no snapshot restore ran
+
+======================================================================
+FAIL: test_rollback_deletes_the_snapshot_on_both_proof_paths (infc.test_mutation_protocol.RollbackProofTest.test_rollback_deletes_the_snapshot_on_both_proof_paths)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m5_restore_noop/tests/infc/test_mutation_protocol.py", line 333, in test_rollback_deletes_the_snapshot_on_both_proof_paths
+    self.assertIsNot(restored, document, "no snapshot restore ran")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly identical: <Document 'mutation_protocol' (mutation_protocol) > : no snapshot restore ran
+
+======================================================================
+FAIL: test_snapshot_restore_preserves_the_document_label (infc.test_mutation_protocol.RollbackProofTest.test_snapshot_restore_preserves_the_document_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m5_restore_noop/tests/infc/test_mutation_protocol.py", line 325, in test_snapshot_restore_preserves_the_document_label
+    self.assertIsNot(document, self.document, "no snapshot restore ran")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly identical: <Document 'mutation_protocol' (mutation_protocol) > : no snapshot restore ran
+
+======================================================================
+FAIL: test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m5_restore_noop/tests/infc/test_mutation_protocol.py", line 1155, in test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot
+    self.assertIsNot(document, self.document)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly identical: <Document 'mutation_protocol' (mutation_protocol) >
+
+======================================================================
+FAIL: test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot (infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/repo/tests/uat/run/2026-12-10-s14-1-verify/mut/m5_restore_noop/tests/infc/test_mutation_protocol.py", line 1134, in test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot
+    self.assertIsNot(document, self.document)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly identical: <Document 'mutation_protocol' (mutation_protocol) >
+
+----------------------------------------------------------------------
+Ran 135 tests in 2.733s
+
+FAILED (failures=6)
+DEAD infc.test_mutation_protocol.RollbackProofTest.test_a_snapshot_restore_of_a_body_document_is_proven_on_mass_properties
+DEAD infc.test_mutation_protocol.RollbackProofTest.test_hash_mismatch_escalates_to_the_snapshot_restore_and_reports_the_path
+DEAD infc.test_mutation_protocol.RollbackProofTest.test_rollback_deletes_the_snapshot_on_both_proof_paths
+DEAD infc.test_mutation_protocol.RollbackProofTest.test_snapshot_restore_preserves_the_document_label
+DEAD infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_and_prove_When_a_forced_rollback_reads_the_binary_snapshot
+DEAD infc.test_mutation_protocol.SnapshotSaveSettingsTest.test_should_restore_the_pad_shapes_When_a_forced_rollback_reads_a_binary_snapshot
+MUT m5_restore_noop ran 135 failures 6
+Tools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology

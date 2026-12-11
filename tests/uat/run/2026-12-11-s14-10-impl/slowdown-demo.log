@@ -1,0 +1,17 @@
+# temporary budget_ms: 20 (export copy only; median 6.7 ms x 1.5 rounded up to 10 ms)
+ci-check G0 --run local-normal:
+  Bridge overhead: median 6.7 ms/mutation, n=20 (budget 20.0 ms; host ci.yml/headless; fixture reference.FCStd)
+    gate fingerprint 0.9 ms | snapshot 2.5 ms | fingerprint after 2.1 ms | post-verify 1.3 ms | recompute (not counted) 0.3 ms
+gate G0 ci-check: PASS
+rc=0
+  Bridge overhead: median 6.7 ms/mutation, n=20 (budget 20.0 ms; host ci.yml/headless; fixture reference.FCStd)
+gate G0: FAIL
+ci-check G0 --run local-slow:
+  Bridge overhead: median 76.9 ms/mutation, n=20 (budget 20.0 ms; injected slowdown 50.0 ms; host ci.yml/headless; fixture reference.FCStd)
+    gate fingerprint 2.3 ms | snapshot 6.2 ms | fingerprint after 64.2 ms | post-verify 3.2 ms | recompute (not counted) 0.9 ms
+  FAILURE leg-e: bridge overhead median 76.9 ms/mutation > budget 20.0 ms (n=20)
+gate G0 ci-check: FAIL
+rc=1
+  Bridge overhead: median 76.9 ms/mutation, n=20 (budget 20.0 ms; injected slowdown 50.0 ms; host ci.yml/headless; fixture reference.FCStd)
+  FAILURE leg-e: bridge overhead median 76.9 ms/mutation > budget 20.0 ms (n=20)
+gate G0: FAIL

@@ -1,0 +1,7 @@
+USE 2026-12-10T05:48:46.692Z mcp__fbd145h__document_create
+RES 2026-12-10T05:48:47.034Z {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:OYo_TfVwubaZ20ebmTbs7g","name":"ProgressUat","label":"ProgressUat"},"text":"doc: fcb-doc:OYo_TfVwubaZ
+USE 2026-12-10T05:48:48.935Z mcp__fbd145h__script_exec
+RES 2026-12-10T05:49:29.047Z {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:OYo_TfVwubaZ20ebmTbs7g","stdout":"","value_repr":null,"fingerprint_before":"4f53cda18c2baa0c0354bb5f9
+USE 2026-12-10T05:49:30.834Z mcp__fbd145h__document_close
+RES 2026-12-10T05:49:31.018Z {"schema":"fcb.result-envelope/1","status":"OK","detail":null,"structured_content":{"doc":"fcb-doc:OYo_TfVwubaZ20ebmTbs7g","name":"ProgressUat","closed":true},"text":"Closed ProgressUat (doc=fcb-doc:O
+RESULT OK — the `script_exec` call ran the 40-second sleep and finished without errors.
