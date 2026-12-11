@@ -2471,7 +2471,7 @@ resolution: `feature_pad`, `feature_pocket`, `feature_revolve` and `feature_hole
   evidence: FreeCAD 26.3 in fcb-desktop, 178-object drawer copy, `Length 0` edit; `tests/uat/run/2026-12-09-s14-3b-uat-r1/evidence/tc-16-04-rr-before.png` vs `tc-16-04-rr-after.png`. Not proven a 26.3 regression (no 1.1.4 container baseline).
   blocker: Story 14.9 (AD-38) builds the human-selection restore; the same GUI-state restore (selection, modified flag) should wrap rollback.
   unblock: Story 14.9 — extend its selection restore to the rollback path and clear the modified flag when the proof shows the document unchanged; UAT TC-16-04 re-run.
-  status: open
+  status: closed by Story 14.9 (merge 7e313177): selection, pick points, Model tree expansion and scroll, and the modified flag are restored after a proven rollback; UAT TC-16-04 PASS (verify-14-9.md)
 
 - source_spec: `_bmad-output/implementation-artifacts/verify-14-2.md` (defect D2)
   summary: The plain-object `isEqual` fingerprint cache keeps the serialization a shape had when it was first cached; a box's serialization changes once an array links it, so on such documents the cached digest differs from a fresh one and `document_undo` matches by invariants, not byte-exact.
