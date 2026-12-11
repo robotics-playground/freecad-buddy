@@ -189,3 +189,7 @@ RT-6 (high): a deferred batch with a geometry-reading step closes the old unveri
 - Obs 1: after the final recompute, each step result's `feature_state`/`sketch_state` is replaced by the object's entry in `states` (`batch._fill_step_states`); a deferred batch keeps the unreadable placeholder. Test red before.
 - Obs 2: a failed batch reports what the applied steps touched in `mutation.touched` (was `[]`). Test red before. The audit line of the failed bracket still carries the empty list.
 - Evidence: infc full 1770 OK; external 2381 passed + the 16 known host failures; ruff and 5 scripts OK.
+
+### Round 5 fix: unproven snapshot rollback in a document with a Body
+
+Cause: `shim.properties_snapshot` read `_ElementMapVersion`; a reopened Body reads it empty (`'15.70200.5'` before, `''` after, also after a recompute), so the property half of the snapshot-restore proof failed (`Body`, `Body2` the only differing keys). Pre-existing: a deferred single call with an unproven abort fails the same way in a document with bodies. The property is now skipped (FreeCAD writes it, never an edit) and the docstring no longer says a mismatch costs only time. Tests (infc `SnapshotProofWithBodiesTest`, red on `9d6d7747`): the batch `[delete Blk, recreate Blk, failing step]` and a deferred single call with the abort planted prove via snapshot with a Body present; a user property edited after the restore still fails the proof (`SPEC_FAILED`, not proven).

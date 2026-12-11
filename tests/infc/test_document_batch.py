@@ -1100,6 +1100,106 @@ class OldMemberTest(TwoWritesToOneObjectTest):
         self.assertEqual(self.document().getObject("Pad").TypeId, "Part::Box")
 
 
+class SnapshotProofWithBodiesTest(TwoWritesToOneObjectTest):
+    """The snapshot restore proves a rollback in a document that holds a PartDesign Body.
+
+    A reopened Body reads ``_ElementMapVersion`` empty, so a proof that compared it never held.
+    """
+
+    def bound_box(self):
+        from freecad_buddy.usecases import features
+
+        self.padded_body()
+        define = features.feature_parameters_define(
+            self.registry,
+            doc=self.handle,
+            varset="Params",
+            parameters=[{"name": "L", "type": "length", "value": mm(12)}],
+        )
+        box = features.feature_part_primitive(
+            self.registry,
+            doc=self.handle,
+            kind="box",
+            name="Blk",
+            length=mm(10),
+            width=mm(10),
+            height=mm(10),
+        )
+        bind = features.feature_set_expression(
+            self.registry,
+            doc=self.handle,
+            expressions=[{"object": "Blk", "path": "Length", "expression": "Params.L"}],
+        )
+        for envelope in (define, box, bind):
+            self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+
+    def failing_recreate(self):
+        return [
+            {"tool": "document_object_delete", "params": {"objects": ["Blk"]}},
+            _box("Blk"),
+            {"tool": "feature_pad", "params": {"body": "X", "profile": "Y", "name": "Z"}},
+        ]
+
+    def test_should_prove_the_rollback_of_a_recreated_bound_object_when_a_body_exists(self):
+        # Arrange
+        self.bound_box()
+
+        # Act
+        envelope = self.run_batch(self.failing_recreate())
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(envelope["status"], "INVALID_INPUT", envelope.get("detail"))
+        self.assertTrue(block["rolled_back"])
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+        self.assertEqual(self.document().getObject("Blk").ExpressionEngine[0][1], "Params.L")
+
+    def test_should_prove_the_rollback_of_a_deferred_single_call_when_a_body_exists(self):
+        # Arrange
+        from infc.rollback_plant import abort_restores_nothing
+
+        self.bound_box()
+
+        def op(document):
+            document.getObject("Blk").Label = "Changed"
+            raise RuntimeError("planted failure")
+
+        # Act
+        with abort_restores_nothing(self.registry, self.handle):
+            wrapped = self.registry.with_document(self.handle, lambda _h, d: d)
+            _, envelope = transaction.run_mutation(
+                wrapped, self.handle, "single", op, recompute=False
+            )
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertTrue(block["rolled_back"], envelope["text"])
+        self.assertEqual(block["rollback_proven"], "rolled_back_via_snapshot")
+
+    def test_should_still_fail_the_proof_when_a_user_property_differs_after_the_restore(self):
+        # Arrange
+        self.bound_box()
+        real = transaction._restore_from_snapshot
+
+        def restore_then_edit(document, snapshot_path):
+            restored = real(document, snapshot_path)
+            restored.getObject("Blk").Label = "Edited after the restore"
+            return restored
+
+        transaction._restore_from_snapshot = restore_then_edit
+        try:
+            # Act
+            envelope = self.run_batch(self.failing_recreate())
+        finally:
+            transaction._restore_from_snapshot = real
+
+        # Assert
+        block = envelope["structured_content"]["mutation"]
+        self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+        self.assertFalse(block["rolled_back"])
+        self.assertIn("rollback is not proven", envelope["text"])
+
+
 class StepBoundaryTest(_BatchFixture):
     def test_should_run_a_single_tool_in_its_own_bracket_when_a_batch_ended_before_it(self):
         from freecad_buddy.usecases import features
