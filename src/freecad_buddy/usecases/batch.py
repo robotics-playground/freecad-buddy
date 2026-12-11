@@ -297,6 +297,10 @@ def document_batch(
             members: list[str] = []
             since = 0
             applied = 0
+            # The references of the document as the next step finds it: the batch starts from
+            # them and each verified step leaves the reading its audit took, so no step reads
+            # the document twice for the state the previous step ended in.
+            refs_before = tnp_guard.snapshot_references(batch_document) if recompute else None
             for index, step in enumerate(steps):
                 tool = step["tool"]
                 if members and unverified.reads_geometry(tool):
@@ -307,9 +311,6 @@ def document_batch(
                 run.index = index
                 run.last = None
                 try:
-                    refs_before = (
-                        tnp_guard.snapshot_references(batch_document) if recompute else None
-                    )
                     with step_mode.running(run):
                         envelope = op_table[tool](
                             held, doc=handle, recompute=False, **step["params"]
@@ -318,7 +319,11 @@ def document_batch(
                         raise ValidationError(envelope.get("text") or envelope["status"])
                     block = None
                     if recompute and run.last is not None:
-                        block = _verify_step(batch_document, handle, run.last, refs_before)
+                        refs_after: list = []
+                        block = _verify_step(
+                            batch_document, handle, run.last, refs_before, refs_after
+                        )
+                        refs_before = refs_after
                 except Exception as exc:
                     failed_step.append(index)
                     if isinstance(exc, ValidationError) and not run.in_op:
@@ -441,9 +446,15 @@ def _shape_result(
 
 
 def _verify_step(
-    document: object, handle: str, step: step_mode.StepOutcome, refs_before: list
+    document: object,
+    handle: str,
+    step: step_mode.StepOutcome,
+    refs_before: list,
+    refs_after: list,
 ) -> dict:
     """Recompute and run the post-verify of one applied step, as a single call does.
+
+    ``refs_after`` receives the references of the verified document, the next step's baseline.
 
     :raises transaction.StepVerifyFailed: the step's post-verify failed.
     :raises transaction.RecomputeFailure: the step's own recompute check failed.
@@ -456,6 +467,7 @@ def _verify_step(
         step.deleted,
         step.removed_bindings,
         step.recompute_check,
+        refs_after,
     )
     if not block["passed"]:
         raise transaction.StepVerifyFailed(block)

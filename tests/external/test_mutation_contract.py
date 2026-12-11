@@ -170,7 +170,14 @@ def test_split_subname_separates_the_mapped_and_indexed_halves(subname, mapped, 
 
 def test_audit_references_accepts_the_op_written_reference_reading():
     params = inspect.signature(tnp_guard.audit_references).parameters
-    assert list(params) == ["doc", "snapshot", "written", "deleted", "removed_bindings"]
+    assert list(params) == [
+        "doc",
+        "snapshot",
+        "written",
+        "deleted",
+        "removed_bindings",
+        "live_out",
+    ]
     assert params["written"].default is None
     assert params["deleted"].default == frozenset()
 

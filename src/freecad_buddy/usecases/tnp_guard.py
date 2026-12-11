@@ -651,6 +651,7 @@ def audit_references(
     written: list[RefRecord] | None = None,
     deleted: frozenset[str] = frozenset(),
     removed_bindings: Collection[tuple[str, str]] = (),
+    live_out: list[RefRecord] | None = None,
 ) -> TnpAuditBlock:
     """Audit ``doc``'s references against ``snapshot`` and return a ``TnpAuditBlock``.
 
@@ -682,9 +683,13 @@ def audit_references(
         it removed. Such a binding, absent from ``written`` and from the live reading on an owner
         that still exists, passes; a binding removed by anything else grades ``BROKEN``, as does
         every removal when no ``written`` reading is given.
+    :param live_out: when given, receives the live reading the audit took, so a caller that needs
+        the references of the recomputed document does not read them again.
     """
     version = _element_map_version_banner()
     live = snapshot_references(doc)
+    if live_out is not None:
+        live_out[:] = live
     findings = _invalid_object_findings(doc, snapshot) + _missing_element_findings(live)
 
     if not shim.element_map_available():

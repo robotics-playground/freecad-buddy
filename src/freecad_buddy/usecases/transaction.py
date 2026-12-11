@@ -294,6 +294,7 @@ def post_verify(
     refs_written: list | None = None,
     deleted: frozenset[str] = frozenset(),
     removed_bindings: Collection[tuple[str, str]] = (),
+    live_out: list | None = None,
 ) -> PostVerifyBlock:
     """Run the mutation checklist in order, short-circuiting on the first hard failure.
 
@@ -316,6 +317,7 @@ def post_verify(
         audit which references carry the value the op itself assigned.
     :param removed_bindings: ``(owner, record prop)`` of each expression binding the op removed
         itself; the audit excuses only those.
+    :param live_out: receives the references the audit read from the verified document.
     """
     registry = _ResolvedRegistry(handle, document)
 
@@ -326,6 +328,7 @@ def post_verify(
             refs_written,
             deleted,
             removed_bindings=removed_bindings,
+            live_out=live_out,
         )
 
     invalid = _invalid_objects(document)
@@ -388,6 +391,7 @@ def recompute_and_verify(
     deleted: frozenset[str] = frozenset(),
     removed_bindings: Collection[tuple[str, str]] = (),
     recompute_check: Callable[[object], None] | None = None,
+    live_out: list | None = None,
 ) -> PostVerifyBlock:
     """Recompute after an op, run its ``recompute_check``, then ``post_verify`` it.
 
@@ -400,7 +404,7 @@ def recompute_and_verify(
     if recompute_check is not None:
         recompute_check(document)
     return post_verify(
-        document, handle, touched, refs_before, refs_written, deleted, removed_bindings
+        document, handle, touched, refs_before, refs_written, deleted, removed_bindings, live_out
     )
 
 
@@ -803,7 +807,8 @@ def _bracket(
 
     snapshot_path = None
     try:
-        refs_before = tnp_guard.snapshot_references(document)
+        # A batch verifies each step itself and reads the references it needs.
+        refs_before = [] if verified_report is not None else tnp_guard.snapshot_references(document)
         state_before = state_probe(document) if state_probe is not None else None
         snapshot_path = temp_snapshot_path(document)
         with shim.snapshot_save_settings():

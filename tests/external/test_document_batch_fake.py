@@ -7,7 +7,7 @@ what reads FreeCAD. Each case is a sequence a real FreeCAD recompute can produce
 import batch_fake
 import pytest
 
-from freecad_buddy.usecases import batch, step_mode, transaction
+from freecad_buddy.usecases import batch, step_mode, tnp_guard, transaction
 
 SCHEMAS = {
     "sketch_set_datum": batch_fake.schema("sketch", "value"),
@@ -604,3 +604,60 @@ def test_Should_not_run_a_result_check_When_a_deferred_batch_closes_before_a_geo
     # Assert
     assert envelope["status"] == "OK"
     assert CHECKS == []
+
+
+def test_Should_start_each_step_from_the_references_the_previous_step_ended_in(monkeypatch):
+    # Arrange
+    document = _filleted_document()
+    document.on_recompute.clear()
+    found = []
+    given = []
+
+    def narrow(doc, params):
+        found.append(batch_fake.fake_snapshot_references(doc))
+        doc.refs[FILLET_BASE] = list(params["edges"])
+        return ["Fillet"]
+
+    real = transaction.recompute_and_verify
+
+    def spy(doc, handle, touched, refs_before, *rest):
+        given.append(refs_before)
+        return real(doc, handle, touched, refs_before, *rest)
+
+    monkeypatch.setattr(transaction, "recompute_and_verify", spy)
+    table = {"feature_set_parameters": batch_fake.step_tool("feature_set_parameters", narrow)}
+    steps = [
+        {"tool": "feature_set_parameters", "params": {"name": "Fillet", "edges": edges}}
+        for edges in (["Edge1", "Edge2"], ["Edge1"])
+    ]
+
+    # Act
+    envelope = _run(document, table, SCHEMAS, steps)
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert given == found
+    assert given[0] != given[1]
+
+
+def test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes(
+    monkeypatch,
+):
+    # Arrange
+    document = _filleted_document()
+    document.on_recompute.clear()
+    reads = []
+    real = tnp_guard.snapshot_references
+
+    def counting(doc, owners=None):
+        reads.append(owners)
+        return real(doc, owners)
+
+    monkeypatch.setattr(tnp_guard, "snapshot_references", counting)
+
+    # Act
+    envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD, PAD3])
+
+    # Assert
+    assert envelope["status"] == "OK"
+    assert len(reads) == 1 + 2 * 3
