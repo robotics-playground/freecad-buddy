@@ -447,6 +447,10 @@ def _shape_result(
         content["undo_steps"] = 1 if _heads_undo(document, label) else 0
         if recompute:
             content["states"] = _final_states(document, run)
+            _fill_step_states(results, content["states"])
+    if index is not None and not block["touched"]:
+        # The bracket never saw the op return: the steps that ran touched these objects.
+        block["touched"] = list(run.touched)
     if suspects is not None and index is not None:
         _name_suspects(envelope, suspects)
     refusal = run.refusal
@@ -599,6 +603,15 @@ def _read_results_again(
             features.mark_values_unmeasured(content)
         if "undo_steps" in content:
             content["undo_steps"] = 0
+
+
+def _fill_step_states(results: list[dict], states: dict) -> None:
+    """Replace the unreadable state a step read inside the transaction with its final one."""
+    for entry in results:
+        result = entry["result"]
+        for state_key, name_key in (("feature_state", "feature"), ("sketch_state", "sketch")):
+            if state_key in result and result.get(name_key) in states:
+                result[state_key] = states[result[name_key]]
 
 
 def _final_states(document: object, run: step_mode.StepRun) -> dict:

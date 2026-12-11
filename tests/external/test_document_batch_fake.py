@@ -766,3 +766,29 @@ def test_Should_free_the_names_of_the_members_When_a_step_deletes_their_body():
 
     # Assert
     assert refusal is None
+
+
+def test_Should_flag_a_reference_a_recompute_made_and_a_later_recompute_dropped(monkeypatch):
+    # Arrange
+    # The first recompute makes ``Sk2.ExternalGeometry`` appear (an attachment that resolves); the
+    # second drops one of its edges. Step 1 must grade it against the document as step 0's
+    # recompute left it. A baseline read before that recompute has no such reference, so the drop
+    # would go unseen.
+    document = batch_fake.Doc(["Sk0", "Pad0", "Sk2"])
+    key = ("Sk2", "ExternalGeometry", "Pad0")
+    state = {"recomputes": 0}
+
+    def resolve_then_drop(doc):
+        state["recomputes"] += 1
+        doc.refs[key] = ["Edge1", "Edge2"] if state["recomputes"] == 1 else ["Edge1"]
+
+    document.on_recompute.append(resolve_then_drop)
+    document.datum_moved = False
+
+    # Act
+    envelope = _run(document, SKETCH_STEPS, SCHEMAS, [DATUM, PAD])
+
+    # Assert
+    assert envelope["status"] == "SPEC_FAILED"
+    assert envelope["structured_content"]["failed_step"] == 1
+    assert "Sk2.ExternalGeometry DROPPED" in envelope["text"]

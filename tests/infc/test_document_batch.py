@@ -132,6 +132,35 @@ class PassingBatchTest(_BatchFixture):
         self.assertTrue(content["states"]["Profile"]["readable"])
         self.assertEqual(content["doc"], self.handle)
 
+    def test_should_read_the_state_of_each_step_object_when_the_batch_recomputes(self):
+        # Arrange
+        steps = _chain()
+
+        # Act
+        envelope = self.run_batch(steps)
+
+        # Assert
+        results = envelope["structured_content"]["steps"]
+        self.assertTrue(results[0]["result"]["feature_state"]["readable"])
+        self.assertTrue(results[1]["result"]["sketch_state"]["readable"])
+        self.assertTrue(results[3]["result"]["feature_state"]["readable"])
+        self.assertEqual(
+            results[3]["result"]["feature_state"], envelope["structured_content"]["states"]["Pad"]
+        )
+
+    def test_should_keep_the_state_unreadable_when_the_batch_does_not_recompute(self):
+        # Arrange
+        steps = [{"tool": "feature_body_create", "params": {"name": "Body"}}]
+
+        # Act
+        envelope = self.run_batch(steps, recompute=False)
+
+        # Assert
+        result = envelope["structured_content"]["steps"][0]["result"]
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertNotIn("states", envelope["structured_content"])
+        self.assertFalse(result["feature_state"]["readable"])
+
     def test_should_return_each_step_result_without_a_mutation_block_when_the_batch_passes(self):
         # Arrange
         steps = _chain()
@@ -168,6 +197,7 @@ class FailingBatchTest(_BatchFixture):
         self.assertEqual(self.digest(), digest_before)
         self.assertEqual(self.object_names(), names_before)
         self.assertEqual(envelope["structured_content"]["steps"], [])
+        self.assertEqual(block["touched"], ["Body", "Profile"])
 
     def test_should_name_the_step_when_a_precheck_of_a_later_step_refuses(self):
         # Arrange
@@ -629,6 +659,31 @@ class RecomputeTest(_BatchFixture):
         # Assert
         self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
         self.assertEqual(runs, [])
+
+    def test_should_not_rebuild_the_document_when_a_deferred_batch_has_no_geometry_step(self):
+        # Arrange
+        # ``Old`` was never recomputed, so it holds ``Touched`` until some recompute rebuilds it.
+        self.document().addObject("Part::Box", "Old")
+        steps = [_box("A"), _box("B"), _box("C")]
+
+        # Act
+        envelope = self.run_batch(steps, recompute=False)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertIn("Touched", self.document().getObject("Old").State)
+
+    def test_should_rebuild_the_document_before_a_geometry_step_when_recompute_is_false(self):
+        # Arrange
+        self.document().addObject("Part::Box", "Old")
+        steps = [_box("A"), {"tool": "sketch_create", "params": {"name": "S", "plane": "XY"}}]
+
+        # Act
+        envelope = self.run_batch(steps, recompute=False)
+
+        # Assert
+        self.assertEqual(envelope["status"], "OK", envelope.get("detail"))
+        self.assertNotIn("Touched", self.document().getObject("Old").State)
 
     def test_should_report_the_post_verify_of_each_step_when_the_batch_recomputes(self):
         # Arrange
