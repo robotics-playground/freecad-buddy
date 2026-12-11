@@ -56,33 +56,21 @@ The `skills/` folder holds 15 agent skills: FreeCAD fundamentals, sketch strateg
 datums, verification, troubleshooting, URDF/SDF export and more. They teach an agent how to use
 the tools well.
 
-### Speed and long calls
+### Benchmark
 
-The checks cost time on a large document, so the bridge keeps that cost low:
+Call time on a 117-object reference document, before and after the speed work (Epic 14):
 
 ![Call time before and after Epic 14: one small edit 26.1 s to 2.1 s; backup copy 10.8 s to 1.9 s; four edits 104 s to 2.8 s; fin change with the heavy part frozen 73.4 s to 3.1 s](docs/images/speed-before-after.svg)
 
+| Case | Before | After |
+|------|-------:|------:|
+| One small edit (`sketch_create`) | 26.1 s | 2.1 s |
+| Rollback snapshot per edit | 10.8 s | 1.9 s |
+| Four edits: 4 single calls, then one `document_batch` | 104 s | 2.8 s |
+| Fin change with the heavy part: unfrozen, then frozen (`feature_freeze`) | 73.4 s | 3.1 s |
 
-- **Fast checks.** The rollback snapshot is written in binary BRep, and the document fingerprint
-  reuses unchanged objects. On a 117-object reference document, one small edit takes about 2 s,
-  down from about 26 s.
-- **Batch.** `document_batch` runs many typed steps as one change. It recomputes and fully checks
-  every step, makes one undo step, and rolls the whole batch back when a step fails. It names the
-  failed step in `failed_step`.
-- **Deferred recompute.** A mutating tool accepts `recompute: false`. The changed objects then go
-  into an "unverified" set. The next call that recomputes checks them first. `verify_*`,
-  `export_*` and the measuring `query_*` tools warn about unverified objects in scope
-  (`stale.unverified`).
-- **Freeze.** `feature_freeze` keeps a heavy object out of recompute until `feature_unfreeze`.
-  Results and checks warn about frozen objects (`stale.frozen`). The freeze is saved in the file,
-  and `document_undo` does not revert it. A freeze is refused while a task dialog is open in the
-  GUI.
-- **One call at a time.** FreeCAD runs one call at a time. A call that cannot start at once gets
-  `bridge.busy` with `started: false`, and nothing changes. Read tools carry `readOnlyHint`, so
-  a client can run them in parallel.
-- **Long calls.** Each call has a run budget (most tools: 120 s). `script_exec` takes `timeout_s`
-  (default 120 s, capped by the operator maximum). While a call runs, the server sends an MCP
-  progress notification every 5 s, so the client does not time out.
+Measured in the FreeCAD 26.3 test container (amd64 under emulation); native runs are faster. CI
+also fails when the bridge's own cost per edit grows past its budget (`benchmarks/overhead/`).
 
 ## Requirements
 
