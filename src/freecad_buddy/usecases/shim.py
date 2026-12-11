@@ -530,6 +530,7 @@ def touch_objects(document: object, names: Iterable[str]) -> None:
 
 # Property types whose value is a shape or a derived mesh: reading them is slow and the shape
 # fingerprint already covers them.
+_UNSTABLE_PROPERTY = "_ElementMapVersion"
 _SKIPPED_PROPERTY_TYPES = (
     "PropertyPartShape",
     "PropertyShapeHistory",
@@ -553,14 +554,18 @@ def properties_snapshot(document: object) -> dict[str, dict[str, str]]:
     """Every object's property values as text, shapes left out.
 
     A rollback proof that rests on the shape fingerprint alone cannot see a property write that
-    changes no shape, as a ``recompute: false`` edit does not. A mismatch only sends the proof to
-    the snapshot restore, so a text form that is not stable across a reopen costs time, not
-    correctness.
+    changes no shape, as a ``recompute: false`` edit does not. A mismatch sends the proof to the
+    snapshot restore and, once restored, fails it: a text form that is not stable across a reopen
+    makes a sound rollback unprovable. ``_ElementMapVersion`` is such a property: a reopened Body
+    reads it empty and a recompute that rebuilds nothing leaves it so. FreeCAD writes it itself,
+    never an edit.
     """
     snapshot: dict[str, dict[str, str]] = {}
     for obj in document.Objects:
         values: dict[str, str] = {}
         for name in obj.PropertiesList:
+            if name == _UNSTABLE_PROPERTY:
+                continue
             try:
                 if any(kind in obj.getTypeIdOfProperty(name) for kind in _SKIPPED_PROPERTY_TYPES):
                     continue

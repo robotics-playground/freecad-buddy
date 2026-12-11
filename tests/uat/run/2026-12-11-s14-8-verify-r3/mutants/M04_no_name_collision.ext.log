@@ -1,0 +1,25 @@
+......................F................................................. [ 52%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+_________ test_Should_find_the_collision_When_a_name_repeats_or_exists _________
+
+    def test_Should_find_the_collision_When_a_name_repeats_or_exists():
+        # Arrange
+        repeated = [_box("A"), _box("B"), _box("A")]
+        existing = [_box("A"), _box("Taken")]
+        clean = [_box("A"), _box("B")]
+    
+        # Act
+        repeat = batch.find_name_collision(repeated, _Document([]))
+        taken = batch.find_name_collision(existing, _Document(["Taken"]))
+        none = batch.find_name_collision(clean, _Document([]))
+    
+        # Assert
+>       assert repeat["detail"]["data"] == {"started": False, "step": 2}
+               ^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+../../export/tests/external/test_document_batch.py:162: TypeError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch.py::test_Should_find_the_collision_When_a_name_repeats_or_exists
+1 failed, 137 passed in 0.24s

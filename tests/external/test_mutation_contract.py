@@ -170,7 +170,14 @@ def test_split_subname_separates_the_mapped_and_indexed_halves(subname, mapped, 
 
 def test_audit_references_accepts_the_op_written_reference_reading():
     params = inspect.signature(tnp_guard.audit_references).parameters
-    assert list(params) == ["doc", "snapshot", "written", "deleted", "removed_bindings"]
+    assert list(params) == [
+        "doc",
+        "snapshot",
+        "written",
+        "deleted",
+        "removed_bindings",
+        "live_out",
+    ]
     assert params["written"].default is None
     assert params["deleted"].default == frozenset()
 
@@ -184,11 +191,13 @@ def test_post_verify_threads_the_written_reading_into_the_audit():
 
 def test_run_mutation_captures_the_written_references_before_recompute():
     """The capture must sit between the op returning and recompute, or it reads FreeCAD's edit."""
-    source = inspect.getsource(transaction._bracket)
-    op_line = source.index("touched = list(op(document)")
-    capture_line = source.index("refs_written = tnp_guard.snapshot_references(document)")
-    recompute_line = source.index("document.recompute()")
-    assert op_line < capture_line < recompute_line
+    bracket = inspect.getsource(transaction._bracket)
+    verify = inspect.getsource(transaction.recompute_and_verify)
+    assert bracket.index("touched = list(op(document)") < bracket.index("recompute_and_verify(")
+    capture_line = verify.index(
+        "refs_written = _written_references(document, touched, refs_before)"
+    )
+    assert capture_line < verify.index("document.recompute()")
 
 
 def test_the_owner_level_exemption_is_absent_from_the_guard():

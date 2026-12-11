@@ -23,10 +23,12 @@ from collections.abc import Collection
 from typing import Callable
 
 from freecad_buddy.contracts import ResultEnvelope
+from freecad_buddy.contracts.mutation import NOT_MEASURED
 from freecad_buddy.usecases import (
     confirm,
     shape_trust,
     shim,
+    step_mode,
     transaction,
     unverified,
     verify,
@@ -413,6 +415,27 @@ def _feature_mutation(
     :raises ValidationError: the call carries no confirm authorizing it, or the request is
         malformed; neither writes a snapshot nor opens a transaction.
     """
+
+    step_run = step_mode.active()
+    if step_run is not None:
+        step_mode.apply_step(
+            step_run,
+            op,
+            precheck,
+            deleted,
+            removed_bindings,
+            recompute_check,
+            feature if report is None or keep_state else None,
+            lambda document: _feature_state(document, feature),
+            report,
+        )
+        content = {}
+        if report is None or keep_state:
+            content["feature"] = feature
+            content["feature_state"] = _unreadable_state(feature)
+        if report is not None:
+            content.update(report(step_run.document))
+        return step_mode.step_envelope(content)
 
     rebound: list = []
     if not recompute:
@@ -1010,7 +1033,7 @@ def _require_clean_bop_check(feature_name: str, shape: object, code: str) -> Non
 
 def _solid_result_check(
     feature_name: str, subtractive: bool, code: str, inputs: list[object]
-) -> Callable[[object], None]:
+) -> Callable[..., None]:
     """Return a recompute check that the new feature is a valid solid that changed the Body.
 
     FreeCAD reports a degenerate sweep or loft as up to date: a spine in the profile plane builds
@@ -1046,7 +1069,7 @@ def _solid_result_check(
         ):
             _require_clean_bop_check(feature_name, shape, code)
 
-    return check
+    return step_mode.result_check(check)
 
 
 def _has_bspline_edge(shapes: list[object]) -> bool:
@@ -2683,6 +2706,18 @@ def _unchanged_parameters_envelope(feature: str, names: list[str]) -> ResultEnve
 _PARAMETER_CALLS = itertools.count(1)
 
 
+def mark_values_unmeasured(content: dict) -> None:
+    """Replace the values a ``feature_set_expression`` result read before any recompute.
+
+    A binding's value is evaluated by a recompute; a batch with ``recompute: false`` ran none.
+    """
+    for group in ("bound", "cleared", "unchanged"):
+        for row in content.get(group) or []:
+            if isinstance(row, dict) and "value" in row:
+                row["value"] = NOT_MEASURED
+                row["reason"] = "the batch ran with recompute false"
+
+
 def _recorded_undo_steps(document: object, label: str) -> int:
     """Return 1 when the transaction ``label`` recorded an undo step, else 0.
 
@@ -3753,6 +3788,14 @@ def feature_set_expression(
 
     unchanged_rows = registry.with_document(doc, rows_when_nothing_changes)
     if unchanged_rows is not None:
+        step_run = step_mode.active()
+        if step_run is not None:
+            # The rows were read before the batch recomputes; the batch reads them again after.
+            specs = _expression_specs(expressions)
+            step_run.reports[step_run.index] = lambda document: {
+                "unchanged": [_value_row(document, spec) for spec in specs]
+            }
+            step_run.owners[step_run.index] = [spec["object"] for spec in specs]
         return _unchanged_expression_envelope(unchanged_rows)
 
     applied: list[dict] = []
@@ -4433,9 +4476,7 @@ def _check_part_boolean_inputs(base_obj: object, tool_objs: list[object]) -> Non
 _FAILED_STATES = frozenset({"Invalid", "Error", "Touched"})
 
 
-def _part_boolean_result_check(
-    name: str, operation: str, inputs: list[str]
-) -> Callable[[object], None]:
+def _part_boolean_result_check(name: str, operation: str, inputs: list[str]) -> Callable[..., None]:
     """Return a recompute check that the boolean result is a valid shape with a solid in it.
 
     FreeCAD reports an empty result as up to date: a common of disjoint or touching solids and a
@@ -4466,7 +4507,7 @@ def _part_boolean_result_check(
                 "part_boolean.empty_result", f"{subject} left no solid of positive volume"
             )
 
-    return check
+    return step_mode.result_check(check)
 
 
 def feature_part_boolean(

@@ -78,15 +78,35 @@ def close_unverified(
     members = [name for name in registry.unverified(handle) if not _is_frozen(document, name)]
     if not members:
         return None
-    refs_before = tnp_guard.snapshot_references(document)
-    pending: list[str] = []
     document.openTransaction(CLOSE_TRANSACTION_NAME)
     try:
+        report, pending = check_members(document, handle, members)
+    finally:
+        document.commitTransaction()
+        shim.close_pending_transaction(CLOSE_TRANSACTION_NAME)
+    if report["passed"]:
+        registry.clear_unverified(handle, members)
+        return None
+    return _refusal(document, members, report["explanation"], pending)
+
+
+def check_members(
+    document: object, handle: str, members: list[str]
+) -> tuple[dict, list[str]]:
+    """Recompute ``document`` and run the post-verify over ``members``.
+
+    Returns ``(report, pending)``: ``report["passed"]`` is false when a check failed or the
+    recompute rebuilt nothing (an unfrozen member still holds ``Touched``: the document may skip
+    recomputes, or a recompute was aborted); ``pending`` lists those members. A failed
+    ``post_verify`` returns its own block, which carries ``recompute_clean``.
+    """
+    pending: list[str] = []
+    try:
+        refs_before = tnp_guard.snapshot_references(document)
         document.recompute()
         report = transaction.post_verify(document, handle, members, refs_before)
         pending = _still_touched(document, members)
         if report["passed"] and pending:
-            # A recompute that rebuilt nothing (skipped or aborted) proves nothing about a member.
             report = {
                 "passed": False,
                 "explanation": "recompute left "
@@ -95,13 +115,16 @@ def close_unverified(
             }
     except Exception as exc:  # noqa: BLE001 - a failed check is a failed close, never a raw error
         report = {"passed": False, "explanation": f"{type(exc).__name__}: {exc}"}
-    finally:
-        document.commitTransaction()
-        shim.close_pending_transaction(CLOSE_TRANSACTION_NAME)
-    if report["passed"]:
-        registry.clear_unverified(handle, members)
-        return None
-    return _refusal(document, members, report["explanation"], pending)
+    return report, pending
+
+
+def unfrozen_members(document: object, members: list[str]) -> list[str]:
+    """The ``members`` that still exist in ``document`` and that FreeCAD rebuilds."""
+    return [
+        name
+        for name in members
+        if document.getObject(name) is not None and not _is_frozen(document, name)
+    ]
 
 
 def _still_touched(document: object, members: list[str]) -> list[str]:

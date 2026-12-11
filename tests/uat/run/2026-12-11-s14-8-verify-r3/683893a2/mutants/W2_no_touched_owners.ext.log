@@ -1,0 +1,143 @@
+.....................................................................F.. [ 50%]
+................F..FF..................................................  [100%]
+=================================== FAILURES ===================================
+_ test_Should_accept_the_reference_a_step_wrote_When_a_later_step_makes_the_batch_recompute _
+
+    def test_Should_accept_the_reference_a_step_wrote_When_a_later_step_makes_the_batch_recompute():
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+    
+        def narrow_the_fillet(doc, _params):
+            doc.refs[FILLET_BASE] = ["Edge1", "Edge2"]
+            return ["Fillet"]
+    
+        table = {
+            **REFERENCE_STEPS,
+            "feature_fillet": batch_fake.step_tool("feature_fillet", narrow_the_fillet),
+        }
+        schemas = {**SCHEMAS, "feature_fillet": batch_fake.schema("name")}
+        steps = [{"tool": "feature_fillet", "params": {"name": "Fillet2"}}, PAD]
+    
+        # Act
+        envelope = _run(document, table, schemas, steps)
+    
+        # Assert
+>       assert envelope["status"] == "OK"
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+../../export6/tests/external/test_document_batch_fake.py:207: AssertionError
+_ test_Should_commit_When_a_later_step_rewrites_a_reference_an_earlier_step_wrote[True] _
+
+recompute = True
+
+    @pytest.mark.parametrize("recompute", [True, False])
+    def test_Should_commit_When_a_later_step_rewrites_a_reference_an_earlier_step_wrote(recompute):
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+        table = {
+            **REFERENCE_STEPS,
+            "feature_set_parameters": batch_fake.step_tool("feature_set_parameters", _narrow_to),
+        }
+        steps = [
+            {
+                "tool": "feature_set_parameters",
+                "params": {"name": "Fillet", "edges": ["Edge1", "Edge2"]},
+            },
+            {"tool": "feature_set_parameters", "params": {"name": "Fillet", "edges": ["Edge1"]}},
+        ]
+    
+        # Act
+        envelope = _run(document, table, SCHEMAS, steps, recompute=recompute)
+    
+        # Assert
+>       assert envelope["status"] == "OK"
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+../../export6/tests/external/test_document_batch_fake.py:593: AssertionError
+__ test_Should_start_each_step_from_the_references_the_previous_step_ended_in __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109221da0>
+
+    def test_Should_start_each_step_from_the_references_the_previous_step_ended_in(monkeypatch):
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+        found = []
+        given = []
+    
+        def narrow(doc, params):
+            found.append(batch_fake.fake_snapshot_references(doc))
+            doc.refs[FILLET_BASE] = list(params["edges"])
+            return ["Fillet"]
+    
+        real = transaction.recompute_and_verify
+    
+        def spy(doc, handle, touched, refs_before, *rest):
+            given.append(refs_before)
+            return real(doc, handle, touched, refs_before, *rest)
+    
+        monkeypatch.setattr(transaction, "recompute_and_verify", spy)
+        table = {"feature_set_parameters": batch_fake.step_tool("feature_set_parameters", narrow)}
+        steps = [
+            {"tool": "feature_set_parameters", "params": {"name": "Fillet", "edges": edges}}
+            for edges in (["Edge1", "Edge2"], ["Edge1"])
+        ]
+    
+        # Act
+        envelope = _run(document, table, SCHEMAS, steps)
+    
+        # Assert
+>       assert envelope["status"] == "OK"
+E       AssertionError: assert 'SPEC_FAILED' == 'OK'
+E         
+E         - OK
+E         + SPEC_FAILED
+
+../../export6/tests/external/test_document_batch_fake.py:640: AssertionError
+_ test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109222040>
+
+    def test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes(
+        monkeypatch,
+    ):
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+        reads = []
+        real = tnp_guard.snapshot_references
+    
+        def counting(doc, owners=None):
+            reads.append(owners)
+            return real(doc, owners)
+    
+        monkeypatch.setattr(tnp_guard, "snapshot_references", counting)
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD, PAD3])
+    
+        # Assert
+        assert envelope["status"] == "OK"
+        assert len(reads) == 1 + 2 * 3
+        # The reading of what a step wrote covers only the objects it touched.
+>       assert [owners for owners in reads if owners is not None] == [{"Sk"}, {"Pad2"}, {"Pad3"}]
+E       AssertionError: assert [set(), set(), set()] == [{'Sk'}, {'Pad2'}, {'Pad3'}]
+E         
+E         At index 0 diff: set() != {'Sk'}
+E         Use -v to get more diff
+
+../../export6/tests/external/test_document_batch_fake.py:667: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_accept_the_reference_a_step_wrote_When_a_later_step_makes_the_batch_recompute
+FAILED tests/external/test_document_batch_fake.py::test_Should_commit_When_a_later_step_rewrites_a_reference_an_earlier_step_wrote[True]
+FAILED tests/external/test_document_batch_fake.py::test_Should_start_each_step_from_the_references_the_previous_step_ended_in
+FAILED tests/external/test_document_batch_fake.py::test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes
+4 failed, 139 passed in 0.22s

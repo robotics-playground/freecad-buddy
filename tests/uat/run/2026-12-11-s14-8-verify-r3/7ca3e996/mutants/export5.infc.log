@@ -1,0 +1,19 @@
+test_should_name_the_step_when_its_recompute_check_fails (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_name_the_step_when_its_recompute_check_fails) ... ok
+test_should_pass_when_a_later_step_deletes_the_object_an_earlier_step_edited (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_pass_when_a_later_step_deletes_the_object_an_earlier_step_edited) ... ok
+test_should_pass_when_a_later_step_rewrites_the_value_an_earlier_step_set (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_pass_when_a_later_step_rewrites_the_value_an_earlier_step_set) ... ok
+test_should_prove_the_rollback_of_a_deferred_single_call_when_a_body_exists (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_prove_the_rollback_of_a_deferred_single_call_when_a_body_exists) ... ok
+test_should_prove_the_rollback_of_a_recreated_bound_object_when_a_body_exists (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_prove_the_rollback_of_a_recreated_bound_object_when_a_body_exists) ... ok
+test_should_still_fail_the_proof_when_a_user_property_differs_after_the_restore (infc.test_document_batch.SnapshotProofWithBodiesTest.test_should_still_fail_the_proof_when_a_user_property_differs_after_the_restore) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.702s
+
+OK
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+BinTools_ShapeSet::Read: File was not written with this version of the topology
+rc=0

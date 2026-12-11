@@ -33,6 +33,7 @@ from freecad_buddy.contracts import (
 )
 from freecad_buddy.usecases import script_exec as script_exec_uc
 from freecad_buddy.usecases import (
+    batch,
     confirm,
     exports,
     features,
@@ -55,6 +56,11 @@ from freecad_buddy.usecases.exports import ExportRegistry
 from freecad_buddy.usecases.parameter_types import PARAMETER_PROPERTY_TYPES
 
 _DOC_SCHEMA = {"type": "string", "description": "opaque fcb-doc handle"}
+# What a step the budget function cannot price adds: a typed tool's own default budget.
+_DEFAULT_STEP_BUDGET_S = 120.0
+# A preview saves a copy, reopens it, runs the operation and renders: 60 s around the operation.
+_PREVIEW_OVERHEAD_S = 60.0
+_PREVIEW_BUDGET_S = _PREVIEW_OVERHEAD_S + _DEFAULT_STEP_BUDGET_S
 
 # HandlerFactory returns the raw, un-marshaled handler for a tool given the use-case registries,
 # capabilities, and the two host-injected ports: the ``RenderPort`` (offscreen renders, every
@@ -1297,8 +1303,8 @@ _PREVIEW_INPUT_SCHEMA = {
             "properties": {
                 "tool": {
                     "type": "string",
-                    "description": "a registered sketch_, feature_ or document_object_delete "
-                    "mutation tool",
+                    "description": "a registered sketch_, feature_, document_object_delete or "
+                    "document_batch mutation tool",
                 },
                 "args": {
                     "type": "object",
@@ -1328,13 +1334,43 @@ def preview_op_table() -> dict:
     The entries are the bare use-case functions, not the wired handlers: the handlers close over
     the live registry, while the preview must supply its own document handle at call time.
     """
+    table = step_op_table()
+    table[batch.TOOL] = _preview_batch(table, _step_schemas())
+    return table
+
+
+def _preview_batch(op_table: dict, step_schemas: dict) -> Callable:
+    """``document_batch`` with the step tables bound, taking only the batch's own arguments.
+
+    A preview passes the operation's ``args`` as keywords, so the tables cannot be keyword
+    defaults an argument of the same name could override.
+    """
+
+    def run(registry, doc=None, steps=None, recompute=True, confirm=None, audit_sink=None):
+        return batch.document_batch(
+            registry, op_table, step_schemas, doc, steps, recompute, confirm, audit_sink
+        )
+
+    return run
+
+
+def step_op_table() -> dict:
+    """The ``{tool name: use-case function}`` table of the typed tools a batch runs as steps."""
     table = {}
-    for spec in (*_sketch_specs(), *_feature_specs(), *_object_edit_specs()):
+    for spec in _step_specs():
         module = sketches if spec.name.startswith("sketch_") else features
         fn = getattr(module, spec.name, None)
         if fn is not None:
             table[spec.name] = fn
     return table
+
+
+def _step_specs() -> list[ToolSpec]:
+    return [*_sketch_specs(), *_feature_specs(), *_object_edit_specs()]
+
+
+def _step_schemas() -> dict[str, dict]:
+    return {spec.name: spec.input_schema for spec in _step_specs()}
 
 
 def _object_edit_specs():
@@ -1378,6 +1414,123 @@ def _object_edit_specs():
     ]
 
 
+def _batch_budget_s(params: dict) -> float:
+    """The run budget of a batch: the sum of its steps' budgets (AD-36).
+
+    A step this cannot price (unknown tool, malformed entry) adds the default typed-tool budget
+    and is not refused here: the use case refuses it with ``batch.invalid_step``, which a refusal
+    raised by a budget function could not carry.
+    """
+    specs = {spec.name: spec for spec in _step_specs()}
+    steps = params.get("steps")
+    total = 0.0
+    for step in steps if isinstance(steps, list) else []:
+        tool = step.get("tool") if isinstance(step, dict) else None
+        step_params = step.get("params") if isinstance(step, dict) else None
+        spec = specs.get(tool) if isinstance(tool, str) else None
+        total += (
+            spec.run_budget_s(step_params if isinstance(step_params, dict) else {})
+            if spec
+            else _DEFAULT_STEP_BUDGET_S
+        )
+    return total or _DEFAULT_STEP_BUDGET_S
+
+
+def _batch_spec() -> ToolSpec:
+    """The ``document_batch`` spec, closing over the step table built here."""
+    op_table = step_op_table()
+    step_schemas = _step_schemas()
+
+    def make(doc_registry, export_registry, caps, render_port, viewport_port):  # noqa: ARG001
+        return lambda **p: batch.document_batch(doc_registry, op_table, step_schemas, **p)
+
+    return ToolSpec(
+        name=batch.TOOL,
+        make_handler=make,
+        input_schema={
+            "type": "object",
+            "properties": {
+                "doc": _DOC_SCHEMA,
+                "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": batch.MAX_STEPS,
+                    "description": "ordered steps, applied as one mutation; at most "
+                    f"{batch.MAX_STEPS} (a longer chain is two batches)",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "tool": {
+                                "type": "string",
+                                "description": "a typed mutating tool: sketch_*, feature_* or "
+                                "document_object_delete",
+                            },
+                            "params": {
+                                "type": "object",
+                                "description": "exactly that tool's input without doc, confirm "
+                                "and recompute",
+                            },
+                        },
+                        "required": ["tool", "params"],
+                        "additionalProperties": False,
+                    },
+                },
+                "recompute": {
+                    "type": "boolean",
+                    "default": True,
+                    "description": "batch-level; false skips the recompute and post-verify "
+                    "after each step and the touched objects join the unverified set (AD-5)",
+                },
+                "confirm": _CONFIRM_SCHEMA,
+            },
+            "required": ["doc", "steps"],
+            "additionalProperties": False,
+        },
+        description="Run several typed mutation steps in order as ONE mutation: one gate, one "
+        "snapshot, one undo step. Use it to chain edits (parameters, sketch "
+        "geometry, features) in one call instead of one call per edit. Each step is "
+        "{tool, params} with that tool's own input; steps skip their own recompute, and the "
+        "batch recomputes after every step and runs that step's full post-verify, as a chain of "
+        "single calls would, so give a sketch its constraints in the step that adds its geometry "
+        "(an under-constrained sketch fails its step; recompute false defers the check). The first "
+        "step that fails is failed_step; it rolls back the whole "
+        "batch. A sweep, loft or boolean result is checked again after the last step; a failure "
+        "there names the step that built it and detail.data.suspect_steps [that step, last]. "
+        "With recompute false no step is checked: the batch closes the earlier steps "
+        "before a step that reads geometry, and a failure there names the last of them and "
+        "detail.data.suspect_steps [first, last], the steps since the previous close. "
+        f"At most {batch.MAX_STEPS} steps. Refused before it starts "
+        "(INVALID_INPUT, started false): batch.invalid_step (unknown or non-step tool, params "
+        "carrying doc/confirm/recompute, an unknown or missing top-level key) and "
+        "batch.name_collision (a name a step creates repeats in the batch or is already an "
+        "object). Result {doc, steps: [{tool, result, post_verify}], failed_step, states, "
+        "undo_steps, mutation}; states holds the final state of each object the steps built and "
+        "a step's recompute-dependent values (a bound expression value) are read after the final "
+        "recompute (not_measured with recompute false); undo_steps is 1 for the whole batch. "
+        "A step's feature_state/sketch_state is the object's FINAL state after the batch, not its "
+        "state after that step. "
+        "The run budget is the sum of the steps' budgets. Previewable with preview_dry_run.",
+        timeout_s=120.0,
+        mutating=True,
+        budget=_batch_budget_s,
+    )
+
+
+def _preview_budget_s(params: dict) -> float:
+    """The run budget of a preview: the copy and render cost plus the previewed batch's budget.
+
+    A typed tool's preview keeps the catalog-fixed ``_PREVIEW_BUDGET_S``, which is that cost plus
+    one typed tool's 120 s. A batch preview runs every step on the copy, so it adds the batch's
+    summed budget instead.
+    """
+    operation = params.get("operation")
+    if isinstance(operation, dict) and operation.get("tool") == batch.TOOL:
+        args = operation.get("args")
+        steps = args.get("steps") if isinstance(args, dict) else None
+        return _PREVIEW_OVERHEAD_S + _batch_budget_s({"steps": steps})
+    return _PREVIEW_BUDGET_S
+
+
 def _preview_spec():
     """The ``preview_dry_run`` spec, closing over the op table built here.
 
@@ -1394,14 +1547,16 @@ def _preview_spec():
         name="preview_dry_run",
         make_handler=make,
         input_schema=_PREVIEW_INPUT_SCHEMA,
-        description="Run a proposed sketch_, feature_ or document_object_delete mutation on a "
+        description="Run a proposed sketch_, feature_, document_object_delete or document_batch "
+        "mutation on a "
         "throwaway copy of the document and return a structured geometry diff plus a "
         "preview_id. The live document and its unverified set are never changed. When the "
         "document holds unverified edits (recompute false), the throwaway copy settles them "
         "first, as an apply would on the live document.",
-        timeout_s=180.0,
+        timeout_s=_PREVIEW_BUDGET_S,
         mutating=False,
         audit_event="preview",
+        budget=_preview_budget_s,
     )
 
 
@@ -2093,6 +2248,7 @@ def tool_specs() -> list[ToolSpec]:
         *_sketch_specs(),
         *_feature_specs(),
         *_object_edit_specs(),
+        _batch_spec(),
         _preview_spec(),
     ]
 

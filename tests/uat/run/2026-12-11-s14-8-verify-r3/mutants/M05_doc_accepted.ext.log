@@ -1,0 +1,39 @@
+............F........................................................... [ 52%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+________ test_Should_refuse_the_step_When_it_is_not_a_valid_step[step7] ________
+
+step = {'tool': 'feature_part_primitive', 'params': {'kind': 'box', 'name': 'A', 'doc': 'd'}}
+
+    @pytest.mark.parametrize(
+        "step",
+        [
+            {"tool": "script_exec", "params": {}},
+            {"tool": "document_batch", "params": {}},
+            {"tool": "feature_freeze", "params": {}},
+            {"tool": 3, "params": {}},
+            {"tool": "feature_pad"},
+            {"tool": "feature_pad", "params": []},
+            {"tool": "feature_part_primitive", "params": {"kind": "box", "name": "A", "recompute": 1}},
+            {"tool": "feature_part_primitive", "params": {"kind": "box", "name": "A", "doc": "d"}},
+            {"tool": "feature_part_primitive", "params": {"kind": "box", "name": "A", "x": 1}},
+            {"tool": "feature_part_primitive", "params": {"kind": "box"}},
+            "not a dict",
+        ],
+    )
+    def test_Should_refuse_the_step_When_it_is_not_a_valid_step(step):
+        # Arrange
+        steps = [_box("Ok"), step]
+    
+        # Act
+        refusal = batch.validate_steps(steps, OP_TABLE, SCHEMAS)
+    
+        # Assert
+>       assert refusal["status"] == "INVALID_INPUT"
+               ^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+../../export/tests/external/test_document_batch.py:107: TypeError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch.py::test_Should_refuse_the_step_When_it_is_not_a_valid_step[step7]
+1 failed, 137 passed in 0.19s

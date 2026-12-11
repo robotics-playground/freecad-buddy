@@ -1,0 +1,83 @@
+........................................................................ [ 50%]
+....................F....F......................F......................  [100%]
+=================================== FAILURES ===================================
+_ test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b00db00>
+
+    def test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes(
+        monkeypatch,
+    ):
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+        reads = []
+        real = tnp_guard.snapshot_references
+    
+        def counting(doc, owners=None):
+            reads.append(owners)
+            return real(doc, owners)
+    
+        monkeypatch.setattr(tnp_guard, "snapshot_references", counting)
+    
+        # Act
+        envelope = _run(document, REFERENCE_STEPS, SCHEMAS, [DATUM, PAD, PAD3])
+    
+        # Assert
+        assert envelope["status"] == "OK"
+        assert len(reads) == 1 + 2 * 3
+        # The reading of what a step wrote covers only the objects it touched.
+>       assert [owners for owners in reads if owners is not None] == [{"Sk"}, {"Pad2"}, {"Pad3"}]
+E       AssertionError: assert [] == [{'Sk'}, {'Pad2'}, {'Pad3'}]
+E         
+E         Right contains 3 more items, first extra item: {'Sk'}
+E         Use -v to get more diff
+
+../../export6/tests/external/test_document_batch_fake.py:667: AssertionError
+_ test_Should_refuse_the_batch_When_a_step_writes_a_reference_of_an_object_it_did_not_report _
+
+    def test_Should_refuse_the_batch_When_a_step_writes_a_reference_of_an_object_it_did_not_report():
+        # Arrange
+        document = _filleted_document()
+        document.on_recompute.clear()
+    
+        def narrow_without_saying_so(doc, _params):
+            doc.refs[FILLET_BASE] = ["Edge1", "Edge2"]
+            return ["Sk"]
+    
+        table = {
+            **REFERENCE_STEPS,
+            "sketch_set_datum": batch_fake.step_tool(
+                "sketch_set_datum", narrow_without_saying_so, state_name="Sk"
+            ),
+        }
+    
+        # Act
+        envelope = _run(document, table, SCHEMAS, [DATUM, PAD])
+    
+        # Assert
+>       assert envelope["status"] == "SPEC_FAILED"
+E       AssertionError: assert 'OK' == 'SPEC_FAILED'
+E         
+E         - SPEC_FAILED
+E         + OK
+
+../../export6/tests/external/test_document_batch_fake.py:819: AssertionError
+______ test_run_mutation_captures_the_written_references_before_recompute ______
+
+    def test_run_mutation_captures_the_written_references_before_recompute():
+        """The capture must sit between the op returning and recompute, or it reads FreeCAD's edit."""
+        bracket = inspect.getsource(transaction._bracket)
+        verify = inspect.getsource(transaction.recompute_and_verify)
+        assert bracket.index("touched = list(op(document)") < bracket.index("recompute_and_verify(")
+>       capture_line = verify.index(
+            "refs_written = _written_references(document, touched, refs_before)"
+        )
+E       ValueError: substring not found
+
+../../export6/tests/external/test_mutation_contract.py:197: ValueError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_read_the_references_twice_per_step_and_once_to_start_When_the_batch_recomputes
+FAILED tests/external/test_document_batch_fake.py::test_Should_refuse_the_batch_When_a_step_writes_a_reference_of_an_object_it_did_not_report
+FAILED tests/external/test_mutation_contract.py::test_run_mutation_captures_the_written_references_before_recompute
+3 failed, 140 passed in 0.25s

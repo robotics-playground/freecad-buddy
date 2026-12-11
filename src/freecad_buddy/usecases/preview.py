@@ -25,7 +25,7 @@ from freecad_buddy.contracts import (
     TnpAuditBlock,
     massprops_equal,
 )
-from freecad_buddy.usecases import confirm, result_projection, shim, unverified
+from freecad_buddy.usecases import batch, confirm, result_projection, shim, unverified
 from freecad_buddy.usecases.documents import DocumentRegistry, ValidationError, temp_dir
 from freecad_buddy.usecases.fingerprint import fingerprint
 from freecad_buddy.usecases.queries import shape_metrics
@@ -461,7 +461,11 @@ def preview_dry_run(
     # copy closes it instead. An apply closes the live set first and compares the token with the
     # digest it read before that close, which is the digest bound here.
     deferred_apply = args.get("recompute") is False
-    needs_close = unverified.needs_close(tool, not deferred_apply)
+    needs_close = (
+        batch.batch_closes_set(args.get("steps") or [], not deferred_apply)
+        if tool == batch.TOOL
+        else unverified.needs_close(tool, not deferred_apply)
+    )
     handle, live, live_unverified = registry.with_document(
         doc, lambda h, d: (h, d, registry.unverified(h))
     )
@@ -509,7 +513,12 @@ def preview_dry_run(
             with confirm.preview_exemption() as exemption:
                 op_envelope = op_fn(registry, doc=temp_handle, **run_args)
             gated_args_digest = exemption.args_digest
-            refused = (op_envelope.get("detail") or {}).get("code") == unverified.CLOSE_FAILED_CODE
+            detail = op_envelope.get("detail") or {}
+            # A call that never started (a failed close, a batch refused before its start) has no
+            # diff to report: its refusal is the answer.
+            refused = detail.get("code") == unverified.CLOSE_FAILED_CODE or (
+                op_envelope["status"] != "OK" and (detail.get("data") or {}).get("started") is False
+            )
             if refused:
                 _audit(audit_sink, "after", tool, doc, params, op_envelope["status"])
                 return op_envelope

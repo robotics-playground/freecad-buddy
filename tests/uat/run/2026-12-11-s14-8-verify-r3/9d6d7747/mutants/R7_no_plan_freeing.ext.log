@@ -1,0 +1,29 @@
+........................................................................ [ 50%]
+.......................F..............................................   [100%]
+=================================== FAILURES ===================================
+___ test_Should_free_the_names_of_the_members_When_a_step_deletes_their_body ___
+
+    def test_Should_free_the_names_of_the_members_When_a_step_deletes_their_body():
+        # Arrange
+        document = batch_fake.Doc(["Body", "Pad", "Sketch"])
+        document.getObject("Body").TypeId = "PartDesign::Body"
+        document.getObject("Body").Group = [document.getObject("Pad"), document.getObject("Sketch")]
+        for obj in document.Objects:
+            obj.isDerivedFrom = lambda _type: False
+            obj.InList = []
+        steps = [
+            {"tool": "document_object_delete", "params": {"objects": ["Body"]}},
+            {"tool": "feature_part_primitive", "params": {"name": "Pad", "kind": "box"}},
+        ]
+    
+        # Act
+        refusal = batch.find_name_collision(steps, document)
+    
+        # Assert
+>       assert refusal is None
+E       assert {'schema': 'fcb.result-envelope/1', 'status': 'INVALID_INPUT', 'detail': {'code': 'batch.name_collision', 'message': "...nd a later step would address the wrong object", 'data': {'started': False, 'step': 1}}, 'structured_content': {}, ...} is None
+
+../../export3/tests/external/test_document_batch_fake.py:768: AssertionError
+=========================== short test summary info ============================
+FAILED tests/external/test_document_batch_fake.py::test_Should_free_the_names_of_the_members_When_a_step_deletes_their_body
+1 failed, 141 passed in 0.19s

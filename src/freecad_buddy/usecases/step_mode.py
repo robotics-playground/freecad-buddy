@@ -1,0 +1,168 @@
+"""Step mode: a typed mutation tool run as one step of a batch (AD-36).
+
+A typed tool builds its ``precheck`` and ``op``, then hands them to ``_feature_mutation`` or
+``_sketch_mutation``, which wrap them in the mutation bracket. While a batch runs a step, a
+``StepRun`` is active and those two functions call ``apply_step`` instead: the op runs on the
+batch's document inside the batch's own transaction, and the tool's own post-processing of its
+result (ids collected by the op, ``report``) runs as usual. The batch owns the gate, the snapshot,
+the recompute and the post-verify.
+
+Kept apart from ``batch`` so ``features`` and ``sketches`` can import it without a cycle.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Collection, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
+
+from freecad_buddy.contracts import ResultEnvelope
+from freecad_buddy.usecases.documents import ValidationError
+
+
+@dataclass
+class StepOutcome:
+    """What one applied step reports to the batch: what its own post-verify needs."""
+
+    touched: list[str]
+    deleted: frozenset[str]
+    removed_bindings: list[tuple[str, str]]
+    recompute_check: Callable[[object], None] | None
+
+
+@dataclass
+class StepRun:
+    """What the steps of one batch share: the document they edit and what the bracket needs back."""
+
+    handle: str
+    document: object
+    index: int = 0
+    # True once every step has been applied: only then does a failure of the commit belong to a
+    # step.
+    applied_all: bool = False
+    # ``(first, last)``: set while a deferred batch closes the steps since its last close, so a
+    # failure there names the range that may hold the cause.
+    suspects: tuple[int, int] | None = None
+    touched: list[str] = field(default_factory=list)
+    # The refusal a step raised before its op; it names the batch failure's status and code.
+    refusal: ValidationError | None = None
+    # The step applied last; the batch reads it to verify that step.
+    last: StepOutcome | None = None
+    # ``(step index, owners, check)`` of each result-validity check; the batch runs them again
+    # after its last step.
+    result_checks: list[tuple[int, list[str], Callable[[object], None]]] = field(
+        default_factory=list
+    )
+    # The objects each step reports on, by step index: its own object, else everything it touched.
+    owners: dict[int, list[str]] = field(default_factory=dict)
+    # Object Name -> index of the step that deleted it.
+    deleted_at: dict[str, int] = field(default_factory=dict)
+    # ``{object name: reader}``: reads the state of an object a step reported; a later step wins.
+    state_readers: dict[str, Callable[[object], dict]] = field(default_factory=dict)
+    # Step index -> the tool's ``report``; the batch reads it again after the final recompute.
+    reports: dict[int, Callable[[object], dict]] = field(default_factory=dict)
+    # True while a step's op runs: a refusal raised before it is the step's own, one raised
+    # inside it is a failure of the mutation, as in a single call.
+    in_op: bool = False
+
+
+_ACTIVE: ContextVar[StepRun | None] = ContextVar("fcb_batch_step", default=None)
+
+
+def result_check(check: Callable[[object], None]) -> Callable[[object], None]:
+    """Mark a recompute check that grades the shape its own step built.
+
+    The batch runs such a check again after its last step, since a later step can degrade the
+    shape without invalidating it. A check that pins a value its step wrote is not marked: a later
+    step may rewrite that value on purpose.
+    """
+    check.is_result_check = True
+    return check
+
+
+def active() -> StepRun | None:
+    """The batch step being run on this thread, or ``None`` outside a batch."""
+    return _ACTIVE.get()
+
+
+@contextmanager
+def running(run: StepRun) -> Iterator[None]:
+    """Make ``run`` the active step run for the body of the ``with``."""
+    token = _ACTIVE.set(run)
+    try:
+        yield
+    finally:
+        _ACTIVE.reset(token)
+
+
+def apply_step(
+    run: StepRun,
+    op: Callable[[object], list[str]],
+    precheck: Callable[[object], None] | None,
+    deleted: Collection[str] | None,
+    removed_bindings: Collection[tuple[str, str]],
+    recompute_check: Callable[[object], None] | None,
+    state_name: str | None,
+    state_reader: Callable[[object], dict],
+    report: Callable[[object], dict] | None = None,
+) -> list[str]:
+    """Run one step's precheck and op on the batch document; return the names the op touched.
+
+    The precheck runs here, inside the batch's transaction, because a later step's precheck reads
+    objects an earlier step created. A refusal raised by either rolls back the whole batch.
+
+    :param state_name: the object whose final state the batch reports; ``None`` reports none.
+    :param report: the tool's result fields; the batch reads them again after the final recompute,
+        since a value read inside the transaction predates it.
+    """
+    if precheck is not None:
+        precheck(run.document)
+    deleted_names = frozenset(deleted or ())
+    for name in deleted_names:
+        run.deleted_at[name] = run.index
+        run.state_readers.pop(name, None)
+    run.in_op = True
+    try:
+        touched = list(op(run.document) or [])
+    finally:
+        run.in_op = False
+    run.touched.extend(name for name in touched if name not in run.touched)
+    run.last = StepOutcome(touched, deleted_names, list(removed_bindings), recompute_check)
+    run.owners[run.index] = [state_name] if state_name else list(touched)
+    if getattr(recompute_check, "is_result_check", False):
+        run.result_checks.append((run.index, run.owners[run.index], recompute_check))
+    if report is not None:
+        run.reports[run.index] = report
+    if state_name:
+        # The first reader stays: a sketch edited again by a feature tool is still a sketch.
+        run.state_readers.setdefault(state_name, state_reader)
+    return touched
+
+
+def step_envelope(content: dict) -> ResultEnvelope:
+    """The ``OK`` envelope a step hands back to its tool; it has no ``mutation`` block."""
+    return {
+        "schema": "fcb.result-envelope/1",
+        "status": "OK",
+        "detail": None,
+        "structured_content": content,
+        "text": "",
+    }
+
+
+class HeldRegistry:
+    """The registry a step sees: it resolves only the batch's document, without the lock.
+
+    The batch already holds the registry lock, which is not re-entrant, so a tool that reads the
+    document through ``with_document`` before its bracket would deadlock on the real registry.
+    """
+
+    def __init__(self, run: StepRun) -> None:
+        self._run = run
+
+    def with_document(self, doc: str | None, fn: Callable[[str, object], object]) -> object:
+        """Run ``fn(handle, document)`` on the batch document; any other handle is refused."""
+        if doc not in (None, self._run.handle):
+            raise ValidationError(f"a batch step can only address the batch document, not {doc}")
+        return fn(self._run.handle, self._run.document)

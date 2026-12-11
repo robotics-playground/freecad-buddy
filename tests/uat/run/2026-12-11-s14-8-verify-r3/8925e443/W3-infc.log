@@ -1,0 +1,26 @@
+test_should_name_the_step_when_its_recompute_check_fails (infc.test_document_batch.DressUpRecomputeTest.test_should_name_the_step_when_its_recompute_check_fails) ... ok
+test_should_pass_when_a_later_step_deletes_the_object_an_earlier_step_edited (infc.test_document_batch.DressUpRecomputeTest.test_should_pass_when_a_later_step_deletes_the_object_an_earlier_step_edited) ... ok
+test_should_pass_when_a_later_step_rewrites_the_value_an_earlier_step_set (infc.test_document_batch.DressUpRecomputeTest.test_should_pass_when_a_later_step_rewrites_the_value_an_earlier_step_set) ... ok
+test_should_refuse_a_fillet_when_its_inner_recompute_drops_an_external_edge_of_a_sketch (infc.test_document_batch.DressUpRecomputeTest.test_should_refuse_a_fillet_when_its_inner_recompute_drops_an_external_edge_of_a_sketch) ... FAIL
+
+======================================================================
+FAIL: test_should_refuse_a_fillet_when_its_inner_recompute_drops_an_external_edge_of_a_sketch (infc.test_document_batch.DressUpRecomputeTest.test_should_refuse_a_fillet_when_its_inner_recompute_drops_an_external_edge_of_a_sketch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/fcb-verify-148c/m/W3/tests/infc/test_document_batch.py", line 1259, in test_should_refuse_a_fillet_when_its_inner_recompute_drops_an_external_edge_of_a_sketch
+    self.assertEqual(envelope["status"], "SPEC_FAILED", envelope.get("detail"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'OK' != 'SPEC_FAILED'
+- OK
++ SPEC_FAILED
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.470s
+
+FAILED (failures=1)
+FreeCAD 26.3.0, Libs: 26.3.0R20261203 (Git shallow)
+(C) 2001-2026 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+rc=1
