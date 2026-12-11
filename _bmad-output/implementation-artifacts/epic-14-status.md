@@ -1,17 +1,17 @@
 # Epic 14 status
 
 Goal: GUI responsiveness and MCP call latency, per `_bmad-output/specs/spec-gui-responsiveness/SPEC.md` (CAP-1..CAP-8), 10 stories from its `stories.yaml`.
-Done: 14.3, 14.3b, 14.1, 14.2, 14.4, 14.4b, 14.5, 14.6, 14.7a, 14.7b — merged into feat/gui-responsiveness (14.7b story head 84c2c3db)
-In progress: 14.8 — speed round done (code 6d4f0876, head 683893a2); builder live profile: about 0.09 s per extra step, saveCopy snapshot is 75-85% of a call (fixed part, kept); verifier-14-8c final re-verify + live CAP-6; redteam-14-8d on the touched-only read.
+Done: 14.3, 14.3b, 14.1, 14.2, 14.4, 14.4b, 14.5, 14.6, 14.7a, 14.7b, 14.8 — merged into feat/gui-responsiveness (14.8 merge 4165d8da)
+In progress: 14.9 feature_freeze/feature_unfreeze — branch feat/gui-responsiveness-14-9 from 31f8bfdd; builder-14-9 planning.
 Pre-existing failures (do not chase): host `pytest tests/external` 18 failed / 2108 passed / 4 skipped, all host-environment (plan Appendix A). Host 26.3 infc numbers in plan Appendix B were taken before the no-host rule; treat as 14.3 hints only.
-Remaining: 14.8 document_batch, 14.9 freeze, 14.10 overhead budget
-Branch / head: feat/gui-responsiveness @ 6c3425a7 (local; origin at 464549a8, CI green)
+Remaining: 14.9 freeze, 14.10 overhead budget
+Branch / head: feat/gui-responsiveness @ 31f8bfdd (local; origin at 464549a8, CI green); story branch feat/gui-responsiveness-14-9
 Blockers: none
-Open decisions: none (decisions 1-10 in epic-14-decisions.md)
+Open decisions: none (decisions 1-49 in epic-14-decisions.md)
 Open for the user to confirm: decision 9; every leader decision after decision 19; formatter files reverted (decision 36)
-Agents alive: builder-14-8-r5 (RT-8 tests), verifier-14-8c (final re-verify)
-Next: 14.6, then 14.7..14.10; push after 14.10 (decision 3).
-Updated: 2026-12-09 at e8aac7ea
+Agents alive: builder-14-9
+Next: 14.9, then 14.10; push feat/gui-responsiveness after 14.10 (decision 3); epic close.
+Updated: 2026-12-11 at 31f8bfdd
 
 ## Environment
 Skill version: bmad-leader 9c214a97 (2026-11-17), SKILL.md sha1 4c1213333bd6
@@ -19,7 +19,7 @@ Host: macOS 25.6 arm64, zsh, user timezone +07 (Asia/Ho_Chi_Minh). Stays awake w
 Shell and tools: BSD userland. Use `gtimeout` (Homebrew) for timeouts, not `timeout` semantics from GNU docs. `uv` at /opt/homebrew/bin/uv. Docker Desktop.
 Container: `fcb-desktop` is amd64 under Rosetta. Set `DOCKER_DEFAULT_PLATFORM=linux/amd64` for compose builds. Rosetta hides `/proc/<pid>/exe` of other processes; read argv[0] from `/proc/<pid>/cmdline` instead.
 Container repo mount: `../../..:/repo:ro` (the main working tree, read-only) plus `tests/uat/run` writable. A git worktree is NOT visible to the container, so builders work in the main tree on the Story branch.
-FreeCAD: runs ONLY inside `fcb-desktop` (user rule 2026-12-09: never run FreeCAD on the host — no host FreeCAD.app, no host freecadcmd, not even for infc tests or benches). Container = 1.1.4 until Story 14.3 moves it to 26.3. Infc tests, timing benches and UAT all run via `docker exec -u cua fcb-desktop ...`.
+FreeCAD: runs ONLY inside `fcb-desktop` (user rule 2026-12-09: never run FreeCAD on the host — no host FreeCAD.app, no host freecadcmd, not even for infc tests or benches). Container runs FreeCAD 26.3 AppImage (since 14.3). Infc tests, timing benches and UAT all run via `docker exec -u cua fcb-desktop ...`.
 GUI control and screen capture: MCP `cua-driver-docker` (runs `docker exec -i -u cua fcb-desktop fcb-cua-mcp`); it reads the element tree and captures screenshots. Bridge calls: MCP `freecad-buddy-docker` (http://127.0.0.1:18765/mcp). Do NOT use `cua-vm` (tart VM `factory-lab` of another project, port 8011) or host `cua-computer-use` / `freecad-buddy`.
 Reference document: `/Users/tannt/Work/GIT/Personal/Sources/3d-printer-ender2v2/versions/v4/cad/sherpa-pico-sensor/sherpa-pico-sensor.FCStd` — READ-ONLY. Copy it to a private path before any run; never open or save the original.
 Credentials: none needed. No push; remote `origin` is not touched.
