@@ -193,7 +193,9 @@ def test_should_fail_naming_the_op_when_a_fixed_budget_meets_samples_of_another_
     outcome = overhead.evaluate(_budget(budget_ms=20.0), tmp_path)
 
     # Assert
-    assert outcome.failure == "bridge overhead samples measure op 'feature_pad', not 'sketch_create'"
+    assert outcome.failure == (
+        "bridge overhead samples measure op 'feature_pad', not 'sketch_create'"
+    )
 
 
 _MISSING = object()
