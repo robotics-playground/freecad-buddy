@@ -94,7 +94,7 @@ assertions:
 
 audit_references:
   suite: g2/fault-injection/
-  validator_sha: "6979f40dbb9e289b8337462143de69d292d4cdfe37fdc3eda2e11b66150e0af3"
+  validator_sha: "cd04c7f053c9156666cfec569a39296f896525201418c131bff1f4d8102b0105"
   last_run:
     run_id: g2-2026-12-10-1
     sensitivity: 1.0

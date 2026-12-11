@@ -589,7 +589,7 @@ def record_step_writes(
 
     ``reading`` is the step's read of the objects it edited right after its op. ``baseline``, when
     given, is the whole document as the step began, after a recompute FreeCAD may have rewritten
-    references in: only a record that differs from it was written by the step. A edited object's
+    references in: only a record that differs from it was written by the step. An edited object's
     record that ``reading`` no longer holds (a cleared binding) leaves ``written``; one that
     equals ``baseline`` keeps what an earlier step wrote.
     """
