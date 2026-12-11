@@ -1190,13 +1190,15 @@ def _offline_profile_registry():
     instead build the real profile via ``build_readonly_profile`` over a live document registry.
     """
     from freecad_buddy.adapters.rpc_dispatch import MethodRegistry, RpcMethod
-    from freecad_buddy.hosts.tool_catalog import READ_ONLY_PROFILE
+    from freecad_buddy.hosts.tool_catalog import READ_ONLY_PROFILE, tool_specs
 
+    mutating = {spec.name: spec.mutating for spec in tool_specs()}
     registry = MethodRegistry()
     for name in sorted(READ_ONLY_PROFILE):
         registry.register(
             RpcMethod(
                 name=name,
+                mutating=mutating[name],
                 handler=lambda **_kwargs: {
                     "schema": "fcb.result-envelope/1",
                     "status": "INVALID_INPUT",
